@@ -1,0 +1,209 @@
+wound:
+  #damage,mobdamage,consume,temperature, proxmity
+  display-name: "Bloody Wound"
+  description: "You have a wound."
+  infection-type: damage
+  infection-method:
+    - "entity_attack:3" #damage:minamount|golden_apple|<:15
+    - "projectile:5" #damage:minamount|golden_apple|<:15
+  infection-chance: 50
+  contagious: false
+  contagious-chance: 10
+  infection-message: "&cYou broke your leg."
+  cure-message: "&aYour leg has been repaired."
+  symptoms-message: "Slowness & damages every 5 seconds."
+  #https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Sound.html
+  sounds:
+    - "5:ENTITY_BLAZE_DEATH:5:1"
+  actions:
+    slowness_pot:
+      type: POTION_EFFECT
+      #https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/potion/PotionEffectType.html
+      potion: SLOW
+      interval: -1
+      duration: 99999 # until the end of diseases
+      amplifier: 1
+      particles: false
+    damage_lef:
+      type: DAMAGE
+      interval: 10
+      amount: 1.0
+    give_dirt:
+      type: COMMAND
+      interval: 10
+      commands:
+        - "give %player% dirt 1"
+
+broken_leg:
+  #damage,mobdamage,consume,temperature, proxmity
+  display-name: "Broken leg"
+  description: "Your leg is broken"
+  infection-type: damage
+  infection-method:
+   - "fall:5" #damage:minamount|golden_apple|<:15
+  infection-chance: 50
+  contagious: false
+  contagious-chance: 10
+  infection-message: "&cYou broke your leg."
+  cure-message: "&aYour leg has been repaired."
+  symptoms-message: "Slowness & damages every 5 seconds."
+  #https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Sound.html
+  sounds:
+    - "5:ENTITY_BLAZE_DEATH:5:1"
+  actions:
+    slowness_pot:
+      type: POTION_EFFECT
+      #https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/potion/PotionEffectType.html
+      potion: SLOW
+      interval: -1
+      duration: 99999 # until the end of diseases
+      amplifier: 1
+      particles: false
+    damage_lef:
+      type: DAMAGE
+      interval: 10
+      amount: 1.0
+    give_dirt:
+      type: COMMAND
+      interval: 10
+      commands:
+        - "give %player% dirt 1"
+
+cholera:
+  #damage,mobdamage,consume,temperature, proxmity
+  display-name: "Cholera"
+  description: "Bacteria causing a diarrhea."
+  infection-type: consume
+  infection-method:
+   - "rabbit" #damage:minamount|golden_apple|<:15
+  infection-chance: 70
+  contagious: true
+  contagious-chance: 10
+  infection-message: "&cYou need to go to the toilets."
+  cure-message: "&aYou're cured from cholera."
+  symptoms-message: "Slowness & damages every 5 seconds."
+  #https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Sound.html
+  sounds:
+    - "5:ENTITY_BLAZE_DEATH:5:1"
+  actions:
+    confusion_pot:
+      type: POTION_EFFECT
+      #https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/potion/PotionEffectType.html
+      potion: CONFUSION
+      interval: -1
+      duration: 99999 # until the end of diseases
+      amplifier: 1
+      particles: false
+    damage_lef:
+      type: DAMAGE
+      interval: 10
+      amount: 1.0
+
+travelHarm:
+  #damage,mobdamage,consume,temperature, proxmity
+  display-name: "Travel Harm"
+  description: "Caused by traveling a lot."
+  infection-type: biome
+  infection-method:
+    - "GROVE"
+    - "DESERT"
+  infection-chance: 70
+  contagious: false
+  contagious-chance: 10
+  infection-message: "&cYou need to go to the toilets."
+  cure-message: "&aYou're cured from cholera."
+  symptoms-message: "Slowness & damages every 5 seconds."
+  #https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Sound.html
+  sounds:
+    - "5:ENTITY_BLAZE_DEATH:5:1"
+  actions:
+    confusion_pot:
+      type: POTION_EFFECT
+      #https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/potion/PotionEffectType.html
+      potion: CONFUSION
+      interval: -1
+      duration: 99999 # until the end of diseases
+      amplifier: 1
+      particles: false
+    damage_lef:
+      type: DAMAGE
+      interval: 10
+      amount: 1.0
+
+rage:
+  #damage,mobdamage,consume,temperature, proxmity
+  display-name: "Rage"
+  description: "Virus transforming into Zombie."
+  infection-type: mobdamage
+  infection-method: zombie:4.2 #damage:minamount|golden_apple|<:15
+  infection-chance: 30
+  contagious: false
+  contagious-chance: 10
+  infection-message: "&cYou are transforming into a zombie."
+  cure-message: "&aYou had been cured from the rage virus."
+  symptoms-message: "Slowness."
+  #https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Sound.html
+  sounds:
+    - "5:ENTITY_ZOMBIE_AMBIENT:2:1"
+  actions:
+    confusion_pot:
+      type: POTION_EFFECT
+      #https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/potion/PotionEffectType.html
+      potion: SLOW
+      interval: -1
+      duration: 99999 # until the end of diseases
+      amplifier: 1
+      particles: false
+pox:
+  #damage,mobdamage,consume,temperature, proxmity
+  display-name: "Pox"
+  description: "Pox."
+  infection-type: proximity
+  infection-method: #damage:minamount|golden_apple|<:15
+    - "PIG:2"
+  infection-chance: 30
+  contagious: false
+  contagious-chance: 10
+  infection-message: "&cYou caught pox."
+  cure-message: "&aYou had been cured from the pox."
+  symptoms-message: "harm."
+  #https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Sound.html
+  sounds:
+    - "5:ENTITY_ZOMBIE_AMBIENT:2:1"
+  actions:
+    confusion_pot:
+      type: POTION_EFFECT
+      #https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/potion/PotionEffectType.html
+      potion: SLOW
+      interval: -1
+      duration: 99999 # until the end of diseases
+      amplifier: 1
+      particles: false
+
+pneumonia:
+  #damage,mobdamage,consume,temperature
+  display-name: "Pneumonia"
+  description: "Bacteria attacking lungs."
+  infection-type: temperature
+  infection-method: <:15 #damage:minamount|golden_apple|<:15
+  infection-chance: 10
+  contagious: false
+  contagious-chance: 10
+  infection-message: "&cYou caught a pneumonia."
+  cure-message: "&aYou had been cured from the pneumonia."
+  symptoms-message: "."
+  #https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Sound.html
+  sounds: []
+  actions:
+    confusion_pot:
+      type: POTION_EFFECT
+      #https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/potion/PotionEffectType.html
+      potion: CONFUSION
+      interval: -1
+      duration: 999999 # until the end of diseases
+      amplifier: 2
+      particles: false
+    damage:
+      type: DAMAGE
+      interval: 15
+      amount: 1.1

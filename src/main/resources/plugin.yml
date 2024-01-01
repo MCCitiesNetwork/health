@@ -1,0 +1,16 @@
+name: DemocracyDiseases
+author: Zeltuv
+version: 4.0
+main: tr.zeltuv.democracy.DiseasePlugin
+api-version: 1.18
+softdepend: [PlaceholderAPI]
+depend: [WorldEdit,WorldGuard]
+libraries:
+  - "org.apache.commons:commons-lang3:3.12.0"
+  - "com.zaxxer:HikariCP:5.0.1"
+  - "com.mysql:mysql-connector-j:8.0.33"
+  - 'com.google.code.gson:gson:2.10.1'
+commands:
+  disease:
+  health:
+  temp:

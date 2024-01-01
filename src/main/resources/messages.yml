@@ -1,0 +1,64 @@
+prefix: "&a&lDiseases &8» &r"
+
+player-not-found: "&cPlayer not found."
+no-perm: "&cYou don't have the permission to execute this command."
+invalid-number: "&cInvalid number."
+inventory-full-other: "&cInventory of target is full."
+inventory-full: "&cYour inventory is full."
+disease-not-found: "&cDisease couldn't be found."
+cure-not-found: "&cCure couldn't be found."
+cure-received: "&aYou received 1x%cure_id%."
+help-message:
+  - "&a&lDisease Help Page &8>"
+  - "&7/health"
+  - "&7/temp"
+  - "&7/disease list"
+  - "&7/disease curelist"
+  - "&7/disease info <disease>"
+  - "&7/disease infect <player> <disease>"
+  - "&7/disease cure <player> <disease:all>"
+  - "&7/disease givecure <player> <cure>"
+  - "&7/disease check <player>"
+disease-list:
+  - "&a&lDisease List &8>"
+  - "&8- &7%disease_id% : %disease_displayname%"
+cure-list:
+  - "&a&lCure List &8>"
+  - "&8- &7%cure_id% : %cured_diseases%"
+health-stat:
+  - "&a&l%player%'s Health &8>"
+  - "&eTemperature&8: &7%temperature%"
+  - "&eDiseases&8: &7%diseases%"
+
+mobdamage-method-info: "Get infected by %entity%"
+
+proximity-method-info: "Being near: %list%"
+biome-method-info: "Staying in: %list%"
+damage-method-info: "Take damage from %list%"
+consume-method-info: "Eat %item%"
+temperature-method-info: "%operator%%temp%"
+
+already-infected-other: "&cThis player is already infected"
+infected-other: "&aYou infected %target% successfully."
+cured-other: "&aYou cured %target% from %disease_id% (%disease_displayname%) successfully."
+cured-other-all: "&aYou cured %target% from all diseases successfully."
+not-infected-other: "&cThis player isn't infected by this disease."
+
+cure-held-message: "&cRight click for yourself : Left click for other"
+
+disease-info:
+  - "&a%disease_displayname%'s info &8>"
+  - "&eID&8: &7%disease_id%"
+  - "&eName&8: &7%disease_displayname%"
+  - "&eDescription&8: &7%disease_description%"
+  - "&eSymptoms &8: &7%disease_symptoms%"
+  - "&eInfection Chances &8: &7%disease_chance%"
+  - "&eInfection Type&8: &7%disease_type%"
+  - "&eInfection Method&8: &7%disease_method%"
+  - "&eContagious &8: &7%disease_contagious%"
+  - "&eContagious Chances &8: &7%disease_contagious_chance%"
+
+temperature-display: "&cTemperature: %temp%"
+temperature-message: "&eYour temperature is %temp%°C."
+health-usage: "&cWrong command (/health)."
+temp-usage: "&cWrong command (/temp)."

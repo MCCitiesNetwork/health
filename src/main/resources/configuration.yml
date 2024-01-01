@@ -1,0 +1,95 @@
+exempt-perm: "disease.bypass"
+
+MySQL:
+  host: "localhost"
+  user: "root"
+  password: ""
+  database: "diseases"
+  port: 3306
+  max-pool: 20
+  use-ssl: false
+
+disabled-worlds:
+  - "world_the_end"
+  - "world_nether"
+
+placeholder-none: "nothing"
+
+disabled-regions:
+  world:
+    - "test"
+
+temperature-per-armor:
+  HEAD: 0.0
+  CHEST: 1.3
+  LEGS: 2.1
+  FEET: 0.3
+
+default-temp: 17.0
+
+contagious-distance-x: 5.0
+contagious-distance-y: 1.0
+contagious-distance-z: 5.0
+
+check-biome-diseases: 5
+
+
+
+biome-modifier:
+  RIVER: -1.2
+  DEEP_LUKEWARM_OCEAN: 1.3
+  DEEP_OCEAN: -1.2
+  OCEAN: -1.4
+  COLD_OCEAN: -1.8
+  DEEP_FROZEN_OCEAN: -4.5
+  DEEP_COLD_OCEAN: -1.2
+  FROZEN_OCEAN: -1.2
+  FROZEN_RIVER: -1.2
+  WARM_OCEAN: 1.6
+  LUKEWARM_OCEAN: 2.0
+  FROZEN_PEAKS: 1.0
+  ICE_SPIKES: 1.0
+  GROVE: 1.0
+  SNOWY_BEACH: 1.0
+  SNOWY_PLAINS: 1.0
+  SNOWY_SLOPES: 1.0
+  SNOWY_TAIGA: 1.0
+  BEACH: 1.0
+  DESERT: 1.0
+
+time-biome-modifier:
+  DESERT:
+    time: 10
+    temperature: 0.6
+
+nether-biome-modifier: 4.7
+
+toggle-temp-display: false
+
+permissions:
+  disease:
+    main: "disease.use"
+    list: "disease.list"
+    curelist: "disease.curelist"
+    check: "disease.check"
+    info: "disease.info"
+    givecure: "disease.givecure"
+    infect: "disease.infect"
+    cure: "disease.cure"
+  health: "health.use"
+  temp: "temp.use"
+
+lava-modifier:
+  hold-lava: 2.4
+  near-lava: 1.2
+
+night-modifier:
+  out-house: -1.3
+
+rain-modifier:
+  out-house: -2.1
+
+campfire-modifier:
+  distance: 5
+  temp: 2.3
+

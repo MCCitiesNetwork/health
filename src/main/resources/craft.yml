@@ -1,0 +1,19 @@
+broken_leg_cure:
+  cured-diseases:
+    - "broken_leg"
+  ingredients:
+    paper:
+      material: "paper"
+      symbol: "p"
+    gold:
+      material: "gold_ingot"
+      symbol: "c"
+  pattern:
+   - "ccc"
+   - " p "
+   - "ccc"
+  result:
+    material: LIGHT_GRAY_DYE
+    name: "&cLong Bandage"
+    lore:
+      - "&7Cure broken leg."
