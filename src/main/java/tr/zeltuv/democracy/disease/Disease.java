@@ -69,6 +69,7 @@ public class Disease {
         if (this.diseaseManager.getDisabledWorlds().contains(player.getPlayer().getWorld().getName())) {
             return;
         }
+
         if (this.diseaseManager.isDisabledRegion(player.getPlayer().getLocation())) {
             return;
         }

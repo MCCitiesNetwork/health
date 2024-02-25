@@ -1,6 +1,6 @@
 /*
  * Decompiled with CFR 0.152.
- * 
+ *
  * Could not load the following classes:
  *  net.md_5.bungee.api.ChatMessageType
  *  net.md_5.bungee.api.chat.BaseComponent
@@ -21,6 +21,7 @@ import java.util.Map;
 import java.util.StringJoiner;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+
 import net.md_5.bungee.api.ChatMessageType;
 import net.md_5.bungee.api.chat.BaseComponent;
 import net.md_5.bungee.api.chat.TextComponent;
@@ -63,7 +64,7 @@ public class OnlinePlayer {
     }
 
     private void start() {
-        this.task = new BukkitRunnable(){
+        this.task = new BukkitRunnable() {
             int i = 0;
             int biomeCheckDelay = Configuration.CONFIGURATION.getInt("check-biome-diseases");
             int c = 0;
@@ -83,7 +84,7 @@ public class OnlinePlayer {
                     ++this.i;
                 }
             }
-        }.runTaskTimer((Plugin)DiseasePlugin.get(), 0L, 20L);
+        }.runTaskTimer((Plugin) DiseasePlugin.get(), 0L, 20L);
     }
 
     private void tick() {
@@ -91,20 +92,28 @@ public class OnlinePlayer {
         this.checkContagious();
         this.tickSickness();
         if (Configuration.CONFIGURATION.getBoolean("toggle-temp-display")) {
-            this.player.spigot().sendMessage(ChatMessageType.ACTION_BAR, (BaseComponent)new TextComponent(Configuration.getMessage("temperature-display", false).replace("%temp%", Utils.format(this.temperature))));
+            this.player.spigot().sendMessage(ChatMessageType.ACTION_BAR, (BaseComponent) new TextComponent(Configuration.getMessage("temperature-display", false).replace("%temp%", Utils.format(this.temperature))));
         }
     }
 
     private void checkContagious() {
         DiseasePlugin plugin = DiseasePlugin.get();
         Vector vector = plugin.diseaseManager.getContagiousArea();
-        List<Player> nearbyPlayers = this.player.getNearbyEntities(vector.getX(), vector.getY(), vector.getZ()).stream().filter(entity -> entity.getType() == EntityType.PLAYER && !entity.getName().equals(this.player.getName())).map(entity -> (Player)entity).toList();
+        List<Player> nearbyPlayers = this.player.getNearbyEntities(vector.getX(), vector.getY(), vector.getZ()).stream().filter(entity -> entity instanceof Player && !entity.getName().equals(this.player.getName())).map(entity -> (Player) entity).toList();
+
         if (nearbyPlayers.size() == 0) {
             return;
         }
         for (Player nearbyPlayer : nearbyPlayers) {
+
             for (Disease value : this.diseases.values()) {
-                if (!value.isContagious() || !value.checkRandomContagious()) continue;
+                if(value.getId().equals("cholera")) {
+                }
+                if(!value.isContagious())
+                    continue;
+                if (!value.checkRandomContagious())
+                    continue;
+
                 OnlinePlayer onlinePlayer = plugin.userManager.getUsers().get(nearbyPlayer);
                 if (onlinePlayer.diseases.containsKey(value.getId())) continue;
                 value.infectOnChance(onlinePlayer);
@@ -131,7 +140,7 @@ public class OnlinePlayer {
         for (Disease disease : this.diseases.values()) {
             disease.getSickSounds().forEach((soundWrapper, integer) -> {
                 if (this.sicknessTick % integer == 0) {
-                    this.player.getWorld().playSound(this.player.getLocation(), soundWrapper.getSound(), (float)soundWrapper.getYaw(), (float)soundWrapper.getPitch());
+                    this.player.getWorld().playSound(this.player.getLocation(), soundWrapper.getSound(), (float) soundWrapper.getYaw(), (float) soundWrapper.getPitch());
                 }
             });
             disease.tick(this, this.sicknessTick);

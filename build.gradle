@@ -62,7 +62,7 @@ shadowJar {
     toRelocate.forEach(lib -> relocate(lib['origin'], packageName + lib['name']))
 
     if (changeBuildDir) {
-      //  destinationDirectory.set(file('C:\\Users\\MonHuawei\\Documents'))
+        destinationDirectory.set(file('C:\\Users\\zeltu\\Local Servers\\Server-1.20.4\\plugins'))
     }
 }
 
