@@ -14,8 +14,7 @@ import tr.zeltuv.democracy.disease.InfectionType;
 import tr.zeltuv.democracy.disease.action.Action;
 import tr.zeltuv.democracy.utils.SoundWrapper;
 
-public class MobDamageInfection
-extends Disease {
+public class MobDamageInfection extends Disease {
     private EntityType entityType;
     private double damage;
 

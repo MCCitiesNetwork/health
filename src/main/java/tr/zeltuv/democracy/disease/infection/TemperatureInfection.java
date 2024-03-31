@@ -11,8 +11,7 @@ import tr.zeltuv.democracy.disease.InfectionType;
 import tr.zeltuv.democracy.disease.action.Action;
 import tr.zeltuv.democracy.utils.SoundWrapper;
 
-public class TemperatureInfection
-extends Disease {
+public class TemperatureInfection extends Disease {
     private double temp;
     private InfectionType.Operator operator;
 

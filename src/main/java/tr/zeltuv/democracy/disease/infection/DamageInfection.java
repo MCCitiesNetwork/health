@@ -15,9 +15,8 @@ import tr.zeltuv.democracy.disease.InfectionType;
 import tr.zeltuv.democracy.disease.action.Action;
 import tr.zeltuv.democracy.utils.SoundWrapper;
 
-public class DamageInfection
-extends Disease {
-    Map<EntityDamageEvent.DamageCause, Double> damages = new HashMap<EntityDamageEvent.DamageCause, Double>();
+public class DamageInfection extends Disease {
+    Map<EntityDamageEvent.DamageCause, Double> damages;
 
     public DamageInfection(String id, double infectionChance, String displayName, String description, InfectionType infectionType, String infectionMethod, String symptomsMessage, boolean contagious, double contagiousChance, String infectionMessage, String cureMessage, Map<SoundWrapper, Integer> sickSounds, List<Action> actionList, Map<EntityDamageEvent.DamageCause, Double> damages) {
         super(id, infectionChance, displayName, description, infectionType, infectionMethod, symptomsMessage, contagious, contagiousChance, infectionMessage, cureMessage, sickSounds, actionList);
@@ -25,7 +24,7 @@ extends Disease {
     }
 
     public Map<EntityDamageEvent.DamageCause, Double> getDamages() {
-        return this.damages;
+        return Map.copyOf(this.damages);
     }
 }
 

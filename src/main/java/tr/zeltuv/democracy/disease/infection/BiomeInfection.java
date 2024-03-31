@@ -27,7 +27,7 @@ public class BiomeInfection extends Disease {
     }
 
     public Collection<Biome> getBiomes() {
-        return this.biomes;
+        return Set.copyOf(this.biomes);
     }
 }
 
