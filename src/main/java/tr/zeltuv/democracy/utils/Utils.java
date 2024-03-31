@@ -10,6 +10,9 @@
  */
 package tr.zeltuv.democracy.utils;
 
+import org.bukkit.Location;
+import org.bukkit.block.Block;
+
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -17,12 +20,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.StringJoiner;
 import java.util.stream.Collectors;
-import org.bukkit.Location;
-import org.bukkit.Material;
-import org.bukkit.block.Block;
-import org.bukkit.inventory.Inventory;
-import org.bukkit.inventory.ItemStack;
-import tr.zeltuv.democracy.utils.ItemBuilder;
 
 public class Utils {
     private static DecimalFormat decimalFormat = new DecimalFormat("#.##");
@@ -38,13 +35,6 @@ public class Utils {
             return new ArrayList<>();
         }
         return Arrays.stream(str.split(",")).collect(Collectors.toList());
-    }
-
-    public static void fillInv(Inventory inventory) {
-        for (int i = 0; i < inventory.getSize(); ++i) {
-            if (inventory.getItem(i) != null) continue;
-            inventory.setItem(i, new ItemBuilder(Material.BLACK_STAINED_GLASS_PANE).name("�c"));
-        }
     }
 
     public static double getRandomDouble(int min, int max, String pattern) {

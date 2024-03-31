@@ -22,9 +22,8 @@ import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.Recipe;
 import org.bukkit.inventory.ShapedRecipe;
-import tr.zeltuv.democracy.utils.ItemBuilder;
+import org.bukkit.inventory.meta.ItemMeta;
 
 public class Cure {
     private String id;
@@ -71,7 +70,15 @@ public class Cure {
     }
 
     public ItemStack getItem(int amount) {
-        NBTItem nbtItem = new NBTItem(new ItemBuilder(this.itemMaterial).amount(amount).name(this.itemDisplayName).lore(this.itemLore));
+
+        ItemStack itemStack = new ItemStack(this.itemMaterial);
+        itemStack.setAmount(amount);
+        ItemMeta meta = itemStack.getItemMeta();
+        meta.setDisplayName(this.itemDisplayName);
+        meta.setLore(this.itemLore);
+        itemStack.setItemMeta(meta);
+
+        NBTItem nbtItem = new NBTItem(itemStack);
         nbtItem.setString("cureId", this.id);
         return nbtItem.getItem();
     }
