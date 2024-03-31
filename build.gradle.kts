@@ -7,7 +7,6 @@ group = "tr.zeltuv"
 version = "1.0"
 
 repositories {
-    mavenLocal()
     mavenCentral()
     maven {
         url = uri("https://repo.codemc.io/repository/maven-public/")
@@ -19,13 +18,17 @@ repositories {
     maven {
         url = uri("https://maven.enginehub.org/repo/")
     }
+    maven("https://repo.papermc.io/repository/maven-public/")
+}
 
+java {
+    toolchain.languageVersion.set(JavaLanguageVersion.of(17))
 }
 
 dependencies {
 
     // Minecraft Platform
-    compileOnly("org.spigotmc:spigot:1.19.4-R0.1-SNAPSHOT")
+    compileOnly("io.papermc.paper:paper-api:1.20.4-R0.1-SNAPSHOT")
 
     // Externals APIs
     compileOnly("net.milkbowl.vault:VaultAPI:1.7")
