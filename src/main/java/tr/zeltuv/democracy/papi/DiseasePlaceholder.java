@@ -23,7 +23,7 @@ public class DiseasePlaceholder
 extends PlaceholderExpansion {
     @NotNull
     public String getIdentifier() {
-        return "democracydiseases";
+        return "DemocracyHealth";
     }
 
     @NotNull

@@ -36,8 +36,7 @@ import tr.zeltuv.democracy.manager.impl.PlaceholderManager;
 import tr.zeltuv.democracy.manager.impl.UserManager;
 import tr.zeltuv.democracy.utils.Threads;
 
-public class DiseasePlugin
-extends JavaPlugin {
+public class DiseasePlugin extends JavaPlugin {
     private static DiseasePlugin instance;
     private static Logger logger;
     public ConfigurationManager configurationManager = new ConfigurationManager();
