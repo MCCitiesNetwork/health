@@ -145,7 +145,7 @@ implements ICommand {
                                 break;
                             }
                             case DAMAGE: {
-                                DamageInfection damageInfection = disease2;
+                                DamageInfection damageInfection = (DamageInfection) disease2;
                                 StringJoiner stringJoiner = new StringJoiner(", ");
                                 damageInfection.getDamages().forEach((damageCause, integer) -> stringJoiner.add(("" + damageCause.name().charAt(0)).toUpperCase() + damageCause.name().substring(1).toLowerCase() + " (" + integer + " block)"));
                                 infectionMethod = Configuration.getMessage("damage-method-info", false).replace("%list%", stringJoiner.toString());
@@ -159,7 +159,7 @@ implements ICommand {
                                 break;
                             }
                             case MOBDAMAGE: {
-                                MobDamageInfection damageInfection = disease2;
+                                MobDamageInfection damageInfection = (MobDamageInfection) disease2;
                                 String entityName = damageInfection.getEntityType().name().charAt(0) + damageInfection.getEntityType().name().replaceFirst("" + damageInfection.getEntityType().name().charAt(0), "").toLowerCase();
                                 infectionMethod = Configuration.getMessage("mobdamage-method-info", false).replace("%entity%", entityName);
                             }
