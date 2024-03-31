@@ -22,7 +22,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
-import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 import tr.zeltuv.democracy.cache.OnlinePlayer;
 import tr.zeltuv.democracy.cache.PlayerData;
@@ -82,8 +81,9 @@ extends JavaPlugin {
 
     public void initPlayer(Player player) {
         if (!this.database.exists(player.getUniqueId())) {
-            this.userManager.getUsers().put(player, new OnlinePlayer(player, new PlayerData(player.getUniqueId(), new ArrayList<String>())));
-            this.database.create(new PlayerData(player.getUniqueId(), new ArrayList<String>()));
+            this.userManager.getUsers().put(player, new OnlinePlayer(player, new PlayerData(player.getUniqueId(),
+                    new ArrayList<>())));
+            this.database.create(new PlayerData(player.getUniqueId(), new ArrayList<>()));
             return;
         }
         PlayerData playerData = this.database.get(player.getUniqueId());

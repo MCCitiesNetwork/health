@@ -29,12 +29,12 @@ public class EzqlQuery {
         List<EzqlColumn> columns = table.getColumns();
         StringJoiner stringJoiner = new StringJoiner(",");
         for (EzqlColumn column : columns) {
-            stringJoiner.add(column.getName() + " " + column.getDataType() + (String)(column.getLength() == 0 ? "" : "(" + column.getLength() + ")"));
+            stringJoiner.add(column.getName() + " " + column.getDataType() + (column.getLength() == 0 ? "" : "(" + column.getLength() + ")"));
             if (!column.isPrimary()) continue;
             stringJoiner.add("PRIMARY KEY(" + column.getName() + ")");
         }
         try (Connection connection = this.database.getConnection();
-             PreparedStatement preparedStatement = connection.prepareStatement("CREATE TABLE IF NOT EXISTS " + name + " (" + stringJoiner + ") CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");){
+             PreparedStatement preparedStatement = connection.prepareStatement("CREATE TABLE IF NOT EXISTS " + name + " (" + stringJoiner + ") CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci")){
             preparedStatement.executeUpdate();
         }
         catch (SQLException sqlException) {
@@ -51,7 +51,7 @@ public class EzqlQuery {
             fields.add("`" + ezqlColumn.getName() + "`");
         }
         try (Connection connection = this.database.getConnection();
-             PreparedStatement preparedStatement = connection.prepareStatement("INSERT INTO " + name + " (" + fields + ") VALUES (" + questionMarks + ")");){
+             PreparedStatement preparedStatement = connection.prepareStatement("INSERT INTO " + name + " (" + fields + ") VALUES (" + questionMarks + ")")){
             for (int i = 0; i < values.length; ++i) {
                 preparedStatement.setObject(i + 1, values[i]);
             }
@@ -63,14 +63,14 @@ public class EzqlQuery {
     }
 
     public List<EzqlRow> getRows(EzqlTable table, String where, Object whereValue, Set<String> neededColumns) {
-        ArrayList<EzqlRow> resultRows = new ArrayList<EzqlRow>();
+        ArrayList<EzqlRow> resultRows = new ArrayList<>();
         try {
             Connection connection = this.database.getConnection();
             PreparedStatement preparedStatement = connection.prepareStatement("SELECT * FROM " + table.getName() + " WHERE `" + where + "`= ?");
             preparedStatement.setObject(1, whereValue);
             ResultSet resultSet = preparedStatement.executeQuery();
             while (resultSet.next()) {
-                EzqlRow results = new EzqlRow(new Object[0]);
+                EzqlRow results = new EzqlRow();
                 for (String column : neededColumns) {
                     if (!column.equals(where)) {
                         Object result = resultSet.getObject(column);
@@ -92,7 +92,7 @@ public class EzqlQuery {
     }
 
     public EzqlRow getSingleRow(EzqlTable table, String where, Object whereValue, Set<String> neededColumns) {
-        EzqlRow results = new EzqlRow(new Object[0]);
+        EzqlRow results = new EzqlRow();
         try {
             Connection connection = this.database.getConnection();
             PreparedStatement preparedStatement = connection.prepareStatement("SELECT * FROM " + table.getName() + " WHERE `" + where + "`= ?");
@@ -119,12 +119,12 @@ public class EzqlQuery {
     }
 
     public LinkedList<EzqlRow> getAllRows(EzqlTable table, Set<String> neededColumns) {
-        LinkedList<EzqlRow> resultRows = new LinkedList<EzqlRow>();
+        LinkedList<EzqlRow> resultRows = new LinkedList<>();
         try (Connection connection = this.database.getConnection();
              PreparedStatement preparedStatement = connection.prepareStatement("SELECT * FROM " + table.getName());
-             ResultSet resultSet = preparedStatement.executeQuery();){
+             ResultSet resultSet = preparedStatement.executeQuery()){
             while (resultSet.next()) {
-                EzqlRow results = new EzqlRow(new Object[0]);
+                EzqlRow results = new EzqlRow();
                 for (String column : neededColumns) {
                     Object result = resultSet.getObject(column);
                     results.addValue(column, result);
@@ -140,7 +140,7 @@ public class EzqlQuery {
 
     public void truncate(EzqlTable table) {
         try (Connection connection = this.database.getConnection();
-             PreparedStatement preparedStatement = connection.prepareStatement("TRUNCATE TABLE " + table.getName());){
+             PreparedStatement preparedStatement = connection.prepareStatement("TRUNCATE TABLE " + table.getName())){
             preparedStatement.executeUpdate();
         }
         catch (SQLException sqlException) {

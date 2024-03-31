@@ -1,6 +1,6 @@
 /*
  * Decompiled with CFR 0.152.
- * 
+ *
  * Could not load the following classes:
  *  com.zaxxer.hikari.pool.HikariPool$PoolInitializationException
  *  org.bukkit.entity.Player
@@ -27,13 +27,11 @@ import tr.zeltuv.democracy.utils.Utils;
 
 public class MySQLDatabase
 implements IDatabase {
-    private DiseasePlugin plugin;
     private EzqlDatabase database;
     private EzqlTable table;
 
     @Override
     public boolean init(DiseasePlugin plugin) {
-        this.plugin = plugin;
         this.database = new EzqlDatabase(new EzqlCredentials(Configuration.CONFIGURATION.getString("MySQL.host"), Configuration.CONFIGURATION.getString("MySQL.database"), Configuration.CONFIGURATION.getString("MySQL.user"), Configuration.CONFIGURATION.getString("MySQL.password"), Configuration.CONFIGURATION.getInt("MySQL.max-pool"), Configuration.CONFIGURATION.getInt("MySQL.port"), Configuration.CONFIGURATION.getBoolean("MySQL.use-ssl")));
         try {
             this.database.connect();
@@ -63,10 +61,7 @@ implements IDatabase {
     public boolean exists(UUID uuid) {
         return Threads.getData(() -> {
             EzqlRow row = this.table.getSingleRow("uuid", uuid.toString());
-            if (row.getValues().isEmpty()) {
-                return false;
-            }
-            return true;
+            return !row.getValues().isEmpty();
         });
     }
 
@@ -75,10 +70,10 @@ implements IDatabase {
         return Threads.getData(() -> {
             EzqlRow row = this.table.getSingleRow("uuid", uuid.toString());
             if (row.getValues().isEmpty()) {
-                this.create(new PlayerData(uuid, new ArrayList<String>()));
-                return new PlayerData(uuid, new ArrayList<String>());
+                this.create(new PlayerData(uuid, new ArrayList<>()));
+                return new PlayerData(uuid, new ArrayList<>());
             }
-            List<String> diseases = Utils.fromStringToDisease((String)row.getValue("diseases"));
+            List<String> diseases = Utils.fromStringToDisease(row.getValue("diseases"));
             return new PlayerData(uuid, diseases);
         });
     }

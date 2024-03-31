@@ -11,6 +11,8 @@ package tr.zeltuv.democracy.command.impl;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Stream;
+
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
@@ -31,22 +33,23 @@ implements TabCompleter {
 
     public List<String> onTabComplete(CommandSender commandSender, Command command, String s, String[] args) {
         if (args.length == 1) {
-            return Arrays.asList("list", "curelist", "info", "infect", "cure", "givecure", "check").stream().filter(s1 -> this.hasPermission(commandSender, (String)s1)).toList();
+            return Stream.of("list", "curelist", "info", "infect", "cure", "givecure", "check").filter(s1 -> this.hasPermission(commandSender,
+                    s1)).toList();
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("info") && this.hasPermission(commandSender, "info")) {
-            return new ArrayList<String>(this.diseaseManager.getAllDiseases().keySet());
+            return new ArrayList<>(this.diseaseManager.getAllDiseases().keySet());
         }
         if (args.length == 3) {
             if (args[0].equalsIgnoreCase("infect") && this.hasPermission(commandSender, "infect")) {
-                return new ArrayList<String>(this.diseaseManager.getAllDiseases().keySet());
+                return new ArrayList<>(this.diseaseManager.getAllDiseases().keySet());
             }
             if (args[0].equalsIgnoreCase("cure") && this.hasPermission(commandSender, "cure")) {
-                ArrayList<String> strings = new ArrayList<String>(this.diseaseManager.getAllDiseases().keySet());
+                ArrayList<String> strings = new ArrayList<>(this.diseaseManager.getAllDiseases().keySet());
                 strings.add("all");
                 return strings;
             }
             if (args[0].equalsIgnoreCase("givecure") && this.hasPermission(commandSender, "givecure")) {
-                return new ArrayList<String>(this.diseaseManager.getCures().keySet());
+                return new ArrayList<>(this.diseaseManager.getCures().keySet());
             }
         }
         return null;

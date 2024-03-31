@@ -25,7 +25,6 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import net.md_5.bungee.api.ChatMessageType;
 import net.md_5.bungee.api.chat.BaseComponent;
 import net.md_5.bungee.api.chat.TextComponent;
-import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -43,8 +42,8 @@ import tr.zeltuv.democracy.utils.Utils;
 public class OnlinePlayer {
     private Player player;
     private double temperature;
-    private List<ModifierEnum> tempModifiers = new CopyOnWriteArrayList<ModifierEnum>();
-    private Map<String, Disease> diseases = new ConcurrentHashMap<String, Disease>();
+    private List<ModifierEnum> tempModifiers = new CopyOnWriteArrayList<>();
+    private Map<String, Disease> diseases = new ConcurrentHashMap<>();
     private PlayerData playerData;
     private BukkitTask task;
     private int sicknessTick = 0;
@@ -84,7 +83,7 @@ public class OnlinePlayer {
                     ++this.i;
                 }
             }
-        }.runTaskTimer((Plugin) DiseasePlugin.get(), 0L, 20L);
+        }.runTaskTimer(DiseasePlugin.get(), 0L, 20L);
     }
 
     private void tick() {
@@ -92,7 +91,8 @@ public class OnlinePlayer {
         this.checkContagious();
         this.tickSickness();
         if (Configuration.CONFIGURATION.getBoolean("toggle-temp-display")) {
-            this.player.spigot().sendMessage(ChatMessageType.ACTION_BAR, (BaseComponent) new TextComponent(Configuration.getMessage("temperature-display", false).replace("%temp%", Utils.format(this.temperature))));
+            this.player.spigot().sendMessage(ChatMessageType.ACTION_BAR,
+                    new TextComponent(Configuration.getMessage("temperature-display", false).replace("%temp%", Utils.format(this.temperature))));
         }
     }
 
@@ -101,7 +101,7 @@ public class OnlinePlayer {
         Vector vector = plugin.diseaseManager.getContagiousArea();
         List<Player> nearbyPlayers = this.player.getNearbyEntities(vector.getX(), vector.getY(), vector.getZ()).stream().filter(entity -> entity instanceof Player && !entity.getName().equals(this.player.getName())).map(entity -> (Player) entity).toList();
 
-        if (nearbyPlayers.size() == 0) {
+        if (nearbyPlayers.isEmpty()) {
             return;
         }
         for (Player nearbyPlayer : nearbyPlayers) {
@@ -158,7 +158,7 @@ public class OnlinePlayer {
     public List<String> getHealthCheckMessage() {
         StringJoiner stringJoiner = new StringJoiner(", ");
         this.diseases.forEach((s, disease) -> stringJoiner.add(disease.getDisplayName() + " (" + s + ")"));
-        ArrayList<String> strings = new ArrayList<String>();
+        ArrayList<String> strings = new ArrayList<>();
         for (String s2 : Configuration.MESSAGES.getStringList("health-stat", true)) {
             strings.add(s2.replace("%player%", this.player.getName()).replace("%temperature%", Utils.format(this.temperature)).replace("%diseases%", this.diseases.isEmpty() ? "None" : stringJoiner.toString()));
         }

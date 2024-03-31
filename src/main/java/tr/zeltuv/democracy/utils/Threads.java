@@ -37,7 +37,7 @@ public class Threads {
         if (shutdown) {
             return null;
         }
-        return (T)CompletableFuture.supplyAsync(runnable::run, databaseExecutor).join();
+        return CompletableFuture.supplyAsync(runnable::run, databaseExecutor).join();
     }
 
     public static void close() {
@@ -68,15 +68,15 @@ public class Threads {
     }
 
     public static void runSync(Runnable runnable) {
-        Bukkit.getScheduler().runTask((Plugin)plugin, runnable);
+        Bukkit.getScheduler().runTask(plugin, runnable);
     }
 
     static {
         shutdown = false;
     }
 
-    public static interface RunnableReturn<T> {
-        public T run();
+    public interface RunnableReturn<T> {
+        T run();
     }
 }
 

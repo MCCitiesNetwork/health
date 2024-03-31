@@ -17,12 +17,8 @@ import tr.zeltuv.democracy.manager.impl.DiseaseManager;
 
 public class HoldListener
 implements Listener {
-    private DiseasePlugin plugin;
-    private DiseaseManager diseaseManager;
 
     public HoldListener(DiseasePlugin diseasePlugin, DiseaseManager diseaseManager) {
-        this.plugin = diseasePlugin;
-        this.diseaseManager = diseaseManager;
     }
 
     @EventHandler
@@ -39,7 +35,8 @@ implements Listener {
         })) {
             return;
         }
-        player.spigot().sendMessage(ChatMessageType.ACTION_BAR, (BaseComponent)new TextComponent(Configuration.getMessage("cure-held-message", true)));
+        player.spigot().sendMessage(ChatMessageType.ACTION_BAR,
+                new TextComponent(Configuration.getMessage("cure-held-message", true)));
     }
 }
 

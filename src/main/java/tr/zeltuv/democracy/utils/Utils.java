@@ -35,7 +35,7 @@ public class Utils {
 
     public static List<String> fromStringToDisease(String str) {
         if (str.isBlank() || str.isEmpty()) {
-            return new ArrayList<String>();
+            return new ArrayList<>();
         }
         return Arrays.stream(str.split(",")).collect(Collectors.toList());
     }
@@ -43,7 +43,7 @@ public class Utils {
     public static void fillInv(Inventory inventory) {
         for (int i = 0; i < inventory.getSize(); ++i) {
             if (inventory.getItem(i) != null) continue;
-            inventory.setItem(i, (ItemStack)new ItemBuilder(Material.BLACK_STAINED_GLASS_PANE).name("§c"));
+            inventory.setItem(i, new ItemBuilder(Material.BLACK_STAINED_GLASS_PANE).name("ï¿½c"));
         }
     }
 
@@ -59,7 +59,7 @@ public class Utils {
     }
 
     public static Iterator<Block> getNearbyBlocks(Location location, int radius) {
-        ArrayList<Block> blocks = new ArrayList<Block>();
+        ArrayList<Block> blocks = new ArrayList<>();
         for (int x = location.getBlockX() - radius; x <= location.getBlockX() + radius; ++x) {
             for (int y = location.getBlockY() - radius; y <= location.getBlockY() + radius; ++y) {
                 for (int z = location.getBlockZ() - radius; z <= location.getBlockZ() + radius; ++z) {

@@ -34,7 +34,7 @@ implements Listener {
 
     public PlayerListener(DiseasePlugin plugin) {
         this.plugin = plugin;
-        Bukkit.getPluginManager().registerEvents((Listener)this, (Plugin)plugin);
+        Bukkit.getPluginManager().registerEvents(this, plugin);
     }
 
     @EventHandler

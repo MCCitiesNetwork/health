@@ -28,8 +28,8 @@ public class Disease {
     private String infectionMessage;
     private String cureMessage;
     private String symptomsMessage;
-    private Map<SoundWrapper, Integer> sickSounds = new HashMap<SoundWrapper, Integer>();
-    private List<Action> actionList = new ArrayList<Action>();
+    private Map<SoundWrapper, Integer> sickSounds = new HashMap<>();
+    private List<Action> actionList = new ArrayList<>();
     private DiseaseManager diseaseManager;
 
     public Disease(String id, double infectionChance, String displayName, String description, InfectionType infectionType, String infectionMethod, String symptomsMessage, boolean contagious, double contagiousChance, String infectionMessage, String cureMessage, Map<SoundWrapper, Integer> sickSounds, List<Action> actionList) {

@@ -21,7 +21,7 @@ public class SoundWrapper {
 
     public SoundWrapper(String data) {
         String[] strings = data.split(":");
-        this.sound = Sound.valueOf((String)strings[0].toUpperCase());
+        this.sound = Sound.valueOf(strings[0].toUpperCase());
         this.yaw = Integer.parseInt(strings[1]);
         this.pitch = Integer.parseInt(strings[2]);
     }

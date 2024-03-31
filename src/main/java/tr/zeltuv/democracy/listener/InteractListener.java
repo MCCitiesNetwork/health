@@ -56,17 +56,17 @@ implements Listener {
         if (itemStack.getType() == Material.AIR) {
             return;
         }
-        if (!((Boolean) NBT.get((ItemStack)itemStack, readableNBT -> {return readableNBT.hasTag("cureId");}))) {
+        if (!((Boolean) NBT.get(itemStack, readableNBT -> {return readableNBT.hasTag("cureId");}))) {
             return;
         }
-        Cure cure = this.diseaseManager.getCures().get(NBT.get((ItemStack)itemStack, readableNBT -> {return readableNBT.getString("cureId");}));
+        Cure cure = this.diseaseManager.getCures().get(NBT.get(itemStack, readableNBT -> {return readableNBT.getString("cureId");}));
         if (cure == null) {
             return;
         }
         event.setCancelled(true);
         player.updateInventory();
         OnlinePlayer onlinePlayer = this.plugin.userManager.getUsers().get(player);
-        ArrayList<Disease> diseasesToCure = new ArrayList<Disease>();
+        ArrayList<Disease> diseasesToCure = new ArrayList<>();
         for (String curedDisease : cure.getCuredDiseases()) {
             if (!onlinePlayer.getDiseases().containsKey(curedDisease)) continue;
             diseasesToCure.add(onlinePlayer.getDiseases().get(curedDisease));
@@ -87,10 +87,9 @@ implements Listener {
         if (event.getHand() != EquipmentSlot.HAND) {
             return;
         }
-        if (!(event.getRightClicked() instanceof Player)) {
+        if (!(event.getRightClicked() instanceof Player target)) {
             return;
         }
-        Player target = (Player)event.getRightClicked();
         ItemStack itemStack = player.getInventory().getItemInMainHand();
         if (itemStack.getType() == Material.AIR) {
             return;
@@ -105,7 +104,7 @@ implements Listener {
         event.setCancelled(true);
         player.updateInventory();
         OnlinePlayer targetPlayer = this.plugin.userManager.getUsers().get(target);
-        ArrayList<Disease> diseasesToCure = new ArrayList<Disease>();
+        ArrayList<Disease> diseasesToCure = new ArrayList<>();
         for (String curedDisease : cure.getCuredDiseases()) {
             if (!targetPlayer.getDiseases().containsKey(curedDisease)) continue;
             diseasesToCure.add(targetPlayer.getDiseases().get(curedDisease));

@@ -44,7 +44,7 @@ public enum DataType {
 
     private DataCategory dataCategory;
 
-    private DataType(DataCategory dataCategory) {
+    DataType(DataCategory dataCategory) {
         this.dataCategory = dataCategory;
     }
 
@@ -52,14 +52,14 @@ public enum DataType {
         return this.dataCategory;
     }
 
-    static enum DataCategory {
+    public enum DataCategory {
         INTEGER,
         REAL,
         TEXT,
         BINARY,
         TEMPORAL,
         SPATIAL,
-        OTHER;
+        OTHER
 
     }
 }

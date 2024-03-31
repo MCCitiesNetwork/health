@@ -47,7 +47,7 @@ extends ItemStack {
     public ItemBuilder skullOwner(String owner) {
         SkullMeta skullMeta = (SkullMeta)this.getItemMeta();
         skullMeta.setOwner(owner);
-        this.setItemMeta((ItemMeta)skullMeta);
+        this.setItemMeta(skullMeta);
         return this;
     }
 
@@ -74,7 +74,7 @@ extends ItemStack {
 
     public ItemBuilder lore(String ... text) {
         ItemMeta meta = this.getItemMeta();
-        meta.setLore(Arrays.asList((String[])text.clone()));
+        meta.setLore(Arrays.asList(text.clone()));
         this.setItemMeta(meta);
         return this;
     }
@@ -110,13 +110,13 @@ extends ItemStack {
 
     public ItemBuilder clearLore() {
         ItemMeta meta = this.getItemMeta();
-        meta.setLore(new ArrayList());
+        meta.setLore(new ArrayList<>());
         this.setItemMeta(meta);
         return this;
     }
 
     public ItemBuilder clearEnchantments() {
-        this.getEnchantments().keySet().forEach(arg_0 -> ((ItemBuilder)this).removeEnchantment(arg_0));
+        this.getEnchantments().keySet().forEach(arg_0 -> this.removeEnchantment(arg_0));
         return this;
     }
 
@@ -124,7 +124,7 @@ extends ItemStack {
         if (this.getType() == Material.LEATHER_BOOTS || this.getType() == Material.LEATHER_CHESTPLATE || this.getType() == Material.LEATHER_HELMET || this.getType() == Material.LEATHER_LEGGINGS) {
             LeatherArmorMeta meta = (LeatherArmorMeta)this.getItemMeta();
             meta.setColor(color);
-            this.setItemMeta((ItemMeta)meta);
+            this.setItemMeta(meta);
             return this;
         }
         throw new IllegalArgumentException("color() only applicable for leather armor!");

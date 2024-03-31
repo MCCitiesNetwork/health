@@ -17,7 +17,7 @@ import tr.zeltuv.democracy.database.mysql.objects.EzqlRow;
 public class EzqlTable {
     private String name;
     private EzqlDatabase database;
-    private List<EzqlColumn> columns = new ArrayList<EzqlColumn>();
+    private List<EzqlColumn> columns = new ArrayList<>();
 
     protected EzqlTable(String name, EzqlDatabase database, EzqlColumn ... ezqlColumn) {
         this.name = name;

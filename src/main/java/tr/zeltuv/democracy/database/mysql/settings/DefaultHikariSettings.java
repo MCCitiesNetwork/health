@@ -19,9 +19,9 @@ implements CustomHikariSettings {
         hikariConfig.setDriverClassName("com.mysql.cj.jdbc.Driver");
         hikariConfig.setUsername(creds.getUsername());
         hikariConfig.setPassword(creds.getPassword());
-        hikariConfig.addDataSourceProperty("cachePrepStmts", (Object)"true");
-        hikariConfig.addDataSourceProperty("prepStmtCacheSize", (Object)"250");
-        hikariConfig.addDataSourceProperty("prepStmtCacheSqlLimit", (Object)"2048");
+        hikariConfig.addDataSourceProperty("cachePrepStmts", "true");
+        hikariConfig.addDataSourceProperty("prepStmtCacheSize", "250");
+        hikariConfig.addDataSourceProperty("prepStmtCacheSqlLimit", "2048");
         hikariConfig.setMinimumIdle(1);
         hikariConfig.setAutoCommit(true);
         hikariConfig.setMaximumPoolSize(creds.getMaxPool());

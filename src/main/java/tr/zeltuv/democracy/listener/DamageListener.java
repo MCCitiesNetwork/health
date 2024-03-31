@@ -36,10 +36,9 @@ implements Listener {
 
     @EventHandler
     public void onDamage(EntityDamageEvent event) {
-        if (!(event.getEntity() instanceof Player)) {
+        if (!(event.getEntity() instanceof Player player)) {
             return;
         }
-        Player player = (Player)event.getEntity();
         OnlinePlayer onlinePlayer = this.plugin.userManager.getUsers().get(player);
         if (onlinePlayer == null) {
             return;
@@ -54,10 +53,9 @@ implements Listener {
 
     @EventHandler
     public void onDamageByEntity(EntityDamageByEntityEvent event) {
-        if (!(event.getEntity() instanceof Player)) {
+        if (!(event.getEntity() instanceof Player player)) {
             return;
         }
-        Player player = (Player)event.getEntity();
         OnlinePlayer onlinePlayer = this.plugin.userManager.getUsers().get(player);
         if (onlinePlayer == null) {
             return;

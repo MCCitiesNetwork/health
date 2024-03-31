@@ -28,8 +28,8 @@ import tr.zeltuv.democracy.utils.ItemBuilder;
 
 public class Cure {
     private String id;
-    private List<String> curedDiseases = new ArrayList<String>();
-    Map<Character, Material> ingredients = new HashMap<Character, Material>();
+    private List<String> curedDiseases = new ArrayList<>();
+    Map<Character, Material> ingredients = new HashMap<>();
     private String[] pattern;
     private Material itemMaterial;
     private String itemDisplayName;
@@ -47,17 +47,17 @@ public class Cure {
     }
 
     public void load() {
-        Bukkit.addRecipe((Recipe)this.getShapedRecipe());
+        Bukkit.addRecipe(this.getShapedRecipe());
     }
 
     public ShapedRecipe getShapedRecipe() {
         if (this.shapedRecipe == null) {
-            if (Bukkit.getRecipe((NamespacedKey)NamespacedKey.minecraft((String)this.id)) != null) {
-                Bukkit.removeRecipe((NamespacedKey)NamespacedKey.minecraft((String)this.id));
+            if (Bukkit.getRecipe(NamespacedKey.minecraft(this.id)) != null) {
+                Bukkit.removeRecipe(NamespacedKey.minecraft(this.id));
             }
-            this.shapedRecipe = new ShapedRecipe(NamespacedKey.minecraft((String)this.id), this.getItem(1));
+            this.shapedRecipe = new ShapedRecipe(NamespacedKey.minecraft(this.id), this.getItem(1));
             this.shapedRecipe.shape(this.pattern);
-            this.ingredients.forEach((character, material) -> this.shapedRecipe.setIngredient(character.charValue(), material));
+            this.ingredients.forEach((character, material) -> this.shapedRecipe.setIngredient(character, material));
         }
         return this.shapedRecipe;
     }
@@ -71,7 +71,7 @@ public class Cure {
     }
 
     public ItemStack getItem(int amount) {
-        NBTItem nbtItem = new NBTItem((ItemStack)new ItemBuilder(this.itemMaterial).amount(amount).name(this.itemDisplayName).lore(this.itemLore));
+        NBTItem nbtItem = new NBTItem(new ItemBuilder(this.itemMaterial).amount(amount).name(this.itemDisplayName).lore(this.itemLore));
         nbtItem.setString("cureId", this.id);
         return nbtItem.getItem();
     }

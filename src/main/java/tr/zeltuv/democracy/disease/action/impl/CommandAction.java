@@ -27,7 +27,8 @@ extends Action {
     @Override
     public void apply(Player player) {
         for (String command : this.commands) {
-            Bukkit.dispatchCommand((CommandSender)Bukkit.getConsoleSender(), (String)command.replace("%player%", player.getName()));
+            Bukkit.dispatchCommand(Bukkit.getConsoleSender(),
+                    command.replace("%player%", player.getName()));
         }
     }
 

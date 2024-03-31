@@ -35,7 +35,7 @@ extends Action {
 
     @Override
     public void apply(Player player) {
-        this.potionEffect.apply((LivingEntity)player);
+        this.potionEffect.apply(player);
     }
 
     @Override

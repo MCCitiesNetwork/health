@@ -9,7 +9,7 @@ import java.util.UUID;
 
 public class PlayerData {
     private UUID uuid;
-    private List<String> diseases = new ArrayList<String>();
+    private List<String> diseases = new ArrayList<>();
 
     public PlayerData(UUID uuid, List<String> diseases) {
         this.uuid = uuid;

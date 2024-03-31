@@ -10,6 +10,6 @@ import com.zaxxer.hikari.HikariConfig;
 import tr.zeltuv.democracy.database.mysql.settings.EzqlCredentials;
 
 public interface CustomHikariSettings {
-    public HikariConfig getHikariConfig(EzqlCredentials var1);
+    HikariConfig getHikariConfig(EzqlCredentials var1);
 }
 

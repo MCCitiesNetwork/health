@@ -12,9 +12,9 @@ public enum InfectionType {
     BIOME;
 
 
-    public static enum Operator {
+    public enum Operator {
         LESS,
-        MORE;
+        MORE
 
     }
 }

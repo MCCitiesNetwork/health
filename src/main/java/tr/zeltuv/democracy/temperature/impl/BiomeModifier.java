@@ -19,22 +19,22 @@ import tr.zeltuv.democracy.temperature.UserBiomeData;
 
 public class BiomeModifier
 extends TempModifier {
-    private Map<Player, UserBiomeData> userBiomeDatas = new ConcurrentHashMap<Player, UserBiomeData>();
-    private Map<Biome, Double> tempPerBiome = new ConcurrentHashMap<Biome, Double>();
-    private Map<Biome, BiomeData> biomeDatas = new ConcurrentHashMap<Biome, BiomeData>();
+    private Map<Player, UserBiomeData> userBiomeDatas = new ConcurrentHashMap<>();
+    private Map<Biome, Double> tempPerBiome = new ConcurrentHashMap<>();
+    private Map<Biome, BiomeData> biomeDatas = new ConcurrentHashMap<>();
 
     public BiomeModifier() {
         super("biome");
         double temp;
         for (String key : Configuration.CONFIGURATION.getFileConfiguration().getConfigurationSection("biome-modifier").getKeys(false)) {
             temp = Configuration.CONFIGURATION.getDouble("biome-modifier." + key);
-            Biome biome = Biome.valueOf((String)key.toUpperCase());
+            Biome biome = Biome.valueOf(key.toUpperCase());
             this.tempPerBiome.put(biome, temp);
         }
         for (String key : Configuration.CONFIGURATION.getFileConfiguration().getConfigurationSection("time-biome-modifier").getKeys(false)) {
             temp = Configuration.CONFIGURATION.getDouble("time-biome-modifier." + key + ".temperature");
             int time = Configuration.CONFIGURATION.getInt("time-biome-modifier." + key + ".time");
-            Biome biome = Biome.valueOf((String)key.toUpperCase());
+            Biome biome = Biome.valueOf(key.toUpperCase());
             this.biomeDatas.put(biome, new BiomeData(time, temp));
         }
     }

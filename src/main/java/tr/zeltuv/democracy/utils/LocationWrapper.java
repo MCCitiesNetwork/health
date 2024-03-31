@@ -25,7 +25,7 @@ public class LocationWrapper {
 
     public LocationWrapper(String s) {
         String[] strings = s.split(":");
-        this.world = Bukkit.getWorld((String)strings[0]);
+        this.world = Bukkit.getWorld(strings[0]);
         this.x = Double.parseDouble(strings[1]);
         this.y = Double.parseDouble(strings[2]);
         this.z = Double.parseDouble(strings[3]);

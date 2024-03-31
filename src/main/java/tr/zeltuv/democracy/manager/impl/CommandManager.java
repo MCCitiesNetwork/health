@@ -26,7 +26,7 @@ implements IManager {
         for (ICommand command : this.commands) {
             this.register(command);
         }
-        plugin.getCommand("disease").setTabCompleter((TabCompleter)new DiseaseTabComplete(plugin.diseaseManager));
+        plugin.getCommand("disease").setTabCompleter(new DiseaseTabComplete(plugin.diseaseManager));
     }
 
     @Override

@@ -18,12 +18,12 @@ import tr.zeltuv.democracy.temperature.TempModifier;
 
 public class ArmorModifier
 extends TempModifier {
-    private Map<EquipmentSlot, Double> temperaturePerArmor = new HashMap<EquipmentSlot, Double>();
+    private Map<EquipmentSlot, Double> temperaturePerArmor = new HashMap<>();
 
     public ArmorModifier() {
         super("armor");
         for (String key : Configuration.CONFIGURATION.getFileConfiguration().getConfigurationSection("temperature-per-armor").getKeys(false)) {
-            this.temperaturePerArmor.put(EquipmentSlot.valueOf((String)key), Configuration.CONFIGURATION.getDouble("temperature-per-armor." + key));
+            this.temperaturePerArmor.put(EquipmentSlot.valueOf(key), Configuration.CONFIGURATION.getDouble("temperature-per-armor." + key));
         }
     }
 

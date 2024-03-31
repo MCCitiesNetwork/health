@@ -25,7 +25,7 @@ public enum Configuration {
     private FileConfiguration config;
     private final String fileName;
 
-    private Configuration(String fileName) {
+    Configuration(String fileName) {
         this.fileName = fileName;
     }
 
@@ -38,7 +38,7 @@ public enum Configuration {
         if (!this.file.exists()) {
             DiseasePlugin.get().saveResource(this.fileName + ".yml", false);
         }
-        this.config = YamlConfiguration.loadConfiguration((File)this.file);
+        this.config = YamlConfiguration.loadConfiguration(this.file);
         DiseasePlugin.log(this.fileName + ".yml loaded successfully !");
     }
 
@@ -52,7 +52,7 @@ public enum Configuration {
     }
 
     public void reloadConfig() {
-        this.config = YamlConfiguration.loadConfiguration((File)this.file);
+        this.config = YamlConfiguration.loadConfiguration(this.file);
     }
 
     public String getString(String path) {
@@ -93,7 +93,7 @@ public enum Configuration {
     public List<String> getStringList(String path, boolean replace) {
         List<String> strings = this.getFileConfiguration().getStringList(path);
         if (replace) {
-            strings = new ArrayList<String>();
+            strings = new ArrayList<>();
             for (String s : this.getFileConfiguration().getStringList(path)) {
                 strings.add(s.replace("&", "§"));
             }

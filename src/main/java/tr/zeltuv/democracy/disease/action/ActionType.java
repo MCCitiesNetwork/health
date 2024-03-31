@@ -6,7 +6,7 @@ package tr.zeltuv.democracy.disease.action;
 public enum ActionType {
     POTION_EFFECT,
     DAMAGE,
-    COMMAND;
+    COMMAND
 
 }
 

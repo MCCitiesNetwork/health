@@ -16,13 +16,11 @@ import tr.zeltuv.democracy.manager.IManager;
 
 public class UserManager
 implements IManager {
-    private Map<Player, OnlinePlayer> users = new ConcurrentHashMap<Player, OnlinePlayer>();
-    private DiseasePlugin plugin;
+    private Map<Player, OnlinePlayer> users = new ConcurrentHashMap<>();
     private double defaultTemp;
 
     @Override
     public void load(DiseasePlugin plugin) {
-        this.plugin = plugin;
         this.loadConfig();
     }
 

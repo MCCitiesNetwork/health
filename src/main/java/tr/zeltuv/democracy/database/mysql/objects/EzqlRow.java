@@ -7,7 +7,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class EzqlRow {
-    private Map<String, Object> results = new HashMap<String, Object>();
+    private Map<String, Object> results = new HashMap<>();
 
     public EzqlRow(Object ... objects) {
         if (objects.length % 2 != 0) {

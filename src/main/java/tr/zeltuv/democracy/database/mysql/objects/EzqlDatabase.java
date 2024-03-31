@@ -25,7 +25,7 @@ public class EzqlDatabase {
     private EzqlQuery ezqlQuery = new EzqlQuery(this);
     private CustomHikariSettings customHikariSettings;
     private HikariDataSource hikariDataSource;
-    private Map<String, EzqlTable> tables = new HashMap<String, EzqlTable>();
+    private Map<String, EzqlTable> tables = new HashMap<>();
 
     public EzqlDatabase(EzqlCredentials credentials) {
         this.credentials = credentials;

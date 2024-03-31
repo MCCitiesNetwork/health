@@ -26,7 +26,7 @@ implements ICommand {
 
     @Override
     public void execute(CommandSender sender, Command command, String label, String[] args) {
-        if (!(sender instanceof Player)) {
+        if (!(sender instanceof Player player)) {
             return;
         }
         if (!sender.hasPermission(Configuration.CONFIGURATION.getString("permissions.temp"))) {
@@ -37,7 +37,6 @@ implements ICommand {
             sender.sendMessage(Configuration.getMessage("health-usage", true));
             return;
         }
-        Player player = (Player)sender;
         DiseasePlugin plugin = DiseasePlugin.get();
         OnlinePlayer onlinePlayer = plugin.userManager.getUsers().get(player);
         player.sendMessage(Configuration.getMessage("temperature-message", true).replace("%temp%", Utils.format(onlinePlayer.getTemperature())));

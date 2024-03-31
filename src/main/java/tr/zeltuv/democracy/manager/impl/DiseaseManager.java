@@ -71,32 +71,30 @@ import tr.zeltuv.democracy.utils.SoundWrapper;
 
 public class DiseaseManager
 implements IManager {
-    private DiseasePlugin plugin;
     private Map<String, Disease> allDisease = null;
     private Map<String, Disease> contagiousDiseases = null;
-    private Map<String, TemperatureInfection> temperatureDiseases = new HashMap<String, TemperatureInfection>();
-    private Map<String, DamageInfection> damageDiseases = new HashMap<String, DamageInfection>();
-    private Map<String, MobDamageInfection> mobDamageDiseases = new HashMap<String, MobDamageInfection>();
-    private Map<String, ConsumeInfection> consumeDiseases = new HashMap<String, ConsumeInfection>();
-    private Map<String, BiomeInfection> biomeDiseases = new HashMap<String, BiomeInfection>();
-    private Map<String, ProximityInfection> proximityDiseases = new HashMap<String, ProximityInfection>();
-    private Map<String, List<String>> disabledRegions = new HashMap<String, List<String>>();
-    private Map<String, Cure> cures = new HashMap<String, Cure>();
-    private List<String> disabledWorlds = new ArrayList<String>();
+    private Map<String, TemperatureInfection> temperatureDiseases = new HashMap<>();
+    private Map<String, DamageInfection> damageDiseases = new HashMap<>();
+    private Map<String, MobDamageInfection> mobDamageDiseases = new HashMap<>();
+    private Map<String, ConsumeInfection> consumeDiseases = new HashMap<>();
+    private Map<String, BiomeInfection> biomeDiseases = new HashMap<>();
+    private Map<String, ProximityInfection> proximityDiseases = new HashMap<>();
+    private Map<String, List<String>> disabledRegions = new HashMap<>();
+    private Map<String, Cure> cures = new HashMap<>();
+    private List<String> disabledWorlds = new ArrayList<>();
     private Vector contagiousArea = null;
 
     @Override
     public void load(DiseasePlugin plugin) {
-        this.plugin = plugin;
         this.loadDiseases();
         this.loadCures();
         this.loadContagiousArea();
         this.loadDisableWorlds();
         this.loadDisableRegions();
-        Bukkit.getPluginManager().registerEvents((Listener)new ConsumeListener(plugin, this), (Plugin)plugin);
-        Bukkit.getPluginManager().registerEvents((Listener)new DamageListener(plugin, this), (Plugin)plugin);
-        Bukkit.getPluginManager().registerEvents((Listener)new HoldListener(plugin, this), (Plugin)plugin);
-        Bukkit.getPluginManager().registerEvents((Listener)new InteractListener(plugin, this), (Plugin)plugin);
+        Bukkit.getPluginManager().registerEvents(new ConsumeListener(plugin, this), plugin);
+        Bukkit.getPluginManager().registerEvents(new DamageListener(plugin, this), plugin);
+        Bukkit.getPluginManager().registerEvents(new HoldListener(plugin, this), plugin);
+        Bukkit.getPluginManager().registerEvents(new InteractListener(plugin, this), plugin);
     }
 
     @Override
@@ -114,7 +112,7 @@ implements IManager {
         World world = location.getWorld();
         RegionContainer container = WorldGuard.getInstance().getPlatform().getRegionContainer();
         RegionQuery query = container.createQuery();
-        ApplicableRegionSet set = query.getApplicableRegions(BukkitAdapter.adapt((Location)location));
+        ApplicableRegionSet set = query.getApplicableRegions(BukkitAdapter.adapt(location));
         for (ProtectedRegion region : set.getRegions()) {
             if (!this.disabledRegions.containsKey(world.getName()) || !this.disabledRegions.get(world.getName()).contains(region.getId())) continue;
             return true;
@@ -176,7 +174,7 @@ implements IManager {
                 SoundWrapper soundWrapper = new SoundWrapper((s22).replaceFirst(strings[0] + ":", ""));
                 sounds.put(soundWrapper, i);
             }
-            ArrayList<Action> actionList = new ArrayList<Action>();
+            ArrayList<Action> actionList = new ArrayList<>();
             for (String actions : section.getConfigurationSection("actions").getKeys(false)) {
                 ConfigurationSection actionSection = section.getConfigurationSection("actions." + actions);
                 ActionType actionType = ActionType.valueOf(actionSection.getString("type"));
@@ -204,7 +202,7 @@ implements IManager {
             switch (infectionType) {
                 case DAMAGE: {
                     List<String> infectionMethods = section.getStringList("infection-method");
-                    HashMap<EntityDamageEvent.DamageCause, Double> damages = new HashMap<EntityDamageEvent.DamageCause, Double>();
+                    HashMap<EntityDamageEvent.DamageCause, Double> damages = new HashMap<>();
                     for (String method : infectionMethods) {
                         String[] strings = method.split(":");
                         EntityDamageEvent.DamageCause damageCause = EntityDamageEvent.DamageCause.valueOf(strings[0].toUpperCase());
@@ -216,10 +214,10 @@ implements IManager {
                 }
                 case PROXIMITY: {
                     List<String> infectionMethods = section.getStringList("infection-method");
-                    HashMap<EntityType, Integer> entityTypes = new HashMap<EntityType, Integer>();
+                    HashMap<EntityType, Integer> entityTypes = new HashMap<>();
                     for (String method : infectionMethods) {
                         String[] strings = method.split(":");
-                        EntityType entityType = EntityType.valueOf((String)strings[0].toUpperCase());
+                        EntityType entityType = EntityType.valueOf(strings[0].toUpperCase());
                         int distance = Integer.parseInt(strings[1]);
                         entityTypes.put(entityType, distance);
                     }
@@ -227,25 +225,25 @@ implements IManager {
                     break;
                 }
                 case MOBDAMAGE: {
-                    EntityType entityType = EntityType.valueOf((String)infectionMethod.split(":")[0].toUpperCase());
+                    EntityType entityType = EntityType.valueOf(infectionMethod.split(":")[0].toUpperCase());
                     double damage = Double.parseDouble(infectionMethod.split(":")[1]);
                     this.mobDamageDiseases.put(key, new MobDamageInfection(key, infectionChance, displayName, description, infectionType, infectionMethod, symptomsMessage, contagious, contagiousChance, infectionMessage, cureMessage, sounds, actionList, entityType, damage));
                     break;
                 }
                 case CONSUME: {
                     List<String> infectionMethods = section.getStringList("infection-method");
-                    ArrayList<Material> materials = new ArrayList<Material>();
+                    ArrayList<Material> materials = new ArrayList<>();
                     for (String method : infectionMethods) {
-                        if (Material.matchMaterial((String)method) == null) {
+                        if (Material.matchMaterial(method) == null) {
                             System.out.println("ERROR IN CONFIG FOR " + displayName + ", '" + method + "' MATERIAL DOESN'T EXIST.");
                         }
-                        materials.add(Material.matchMaterial((String)method));
+                        materials.add(Material.matchMaterial(method));
                     }
                     this.consumeDiseases.put(key, new ConsumeInfection(key, infectionChance, displayName, description, infectionType, infectionMethod, symptomsMessage, contagious, contagiousChance, infectionMessage, cureMessage, sounds, actionList, materials));
                     break;
                 }
                 case BIOME: {
-                    List<Biome> biomes = section.getStringList("infection-method").stream().map(s -> Biome.valueOf((String)s.toUpperCase())).toList();
+                    List<Biome> biomes = section.getStringList("infection-method").stream().map(s -> Biome.valueOf(s.toUpperCase())).toList();
                     this.biomeDiseases.put(key, new BiomeInfection(key, infectionChance, displayName, description, infectionType, infectionMethod, symptomsMessage, contagious, contagiousChance, infectionMessage, cureMessage, sounds, actionList, biomes));
                     break;
                 }
@@ -285,7 +283,7 @@ implements IManager {
 
     public Map<String, Disease> getAllDiseases() {
         if (this.allDisease == null) {
-            this.allDisease = new HashMap<String, Disease>();
+            this.allDisease = new HashMap<>();
             this.allDisease.putAll(this.consumeDiseases);
             this.allDisease.putAll(this.damageDiseases);
             this.allDisease.putAll(this.temperatureDiseases);
@@ -298,7 +296,7 @@ implements IManager {
 
     public Map<String, Disease> getContagiousDiseases() {
         if (this.contagiousDiseases == null) {
-            this.contagiousDiseases = new HashMap<String, Disease>();
+            this.contagiousDiseases = new HashMap<>();
             for (Disease value : this.getAllDiseases().values()) {
                 if (!value.isContagious()) continue;
                 this.contagiousDiseases.put(value.getId(), value);

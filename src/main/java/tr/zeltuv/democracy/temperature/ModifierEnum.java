@@ -23,7 +23,7 @@ public enum ModifierEnum {
 
     private TempModifier modifier;
 
-    private ModifierEnum(TempModifier modifier) {
+    ModifierEnum(TempModifier modifier) {
         this.modifier = modifier;
     }
 
