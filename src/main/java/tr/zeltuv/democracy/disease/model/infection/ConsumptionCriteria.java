@@ -4,13 +4,14 @@ import org.bukkit.Material;
 import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 
 import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.Set;
 
 @ConfigSerializable
 public record ConsumptionCriteria(Set<Material> items) implements InfectionCriteria {
 
     public ConsumptionCriteria(Set<Material> items) {
-        this.items = Set.copyOf(EnumSet.copyOf(items));
+        this.items = Set.copyOf(new HashSet<>(items));
     }
 
 }
