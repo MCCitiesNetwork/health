@@ -1,4 +1,8 @@
 package tr.zeltuv.democracy.disease.model.infection;
 
-public record ContagionProximityCriteria(double spreadChancePercent, int radius) implements InfectionCriteria {
+import org.spongepowered.configurate.objectmapping.meta.Required;
+import org.spongepowered.configurate.objectmapping.meta.Setting;
+
+public record ContagionProximityCriteria(@Setting @Required double spreadChancePercent,
+                                         @Setting @Required int radius) implements InfectionCriteria {
 }
