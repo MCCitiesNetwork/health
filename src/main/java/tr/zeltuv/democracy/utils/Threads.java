@@ -1,6 +1,6 @@
 /*
  * Decompiled with CFR 0.152.
- * 
+ *
  * Could not load the following classes:
  *  com.google.common.util.concurrent.ThreadFactoryBuilder
  *  org.bukkit.Bukkit
@@ -9,70 +9,69 @@
 package tr.zeltuv.democracy.utils;
 
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
+import org.bukkit.Bukkit;
+import tr.zeltuv.democracy.DiseasePlugin;
+
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
-import org.bukkit.Bukkit;
-import org.bukkit.plugin.Plugin;
-import tr.zeltuv.democracy.DiseasePlugin;
 
 public class Threads {
-    private static final DiseasePlugin plugin = DiseasePlugin.get();
-    private static ExecutorService databaseExecutor;
+    private static final DiseasePlugin PLUGIN = DiseasePlugin.get();
+    private static ExecutorService executor;
     private static boolean shutdown;
 
+    static {
+        shutdown = false;
+    }
+
     public static void init() {
-        databaseExecutor = Executors.newFixedThreadPool(Math.max(1, Bukkit.getMaxPlayers() / 20), new ThreadFactoryBuilder().setNameFormat("ModernHome Database Thread %d").build());
+        executor = Executors.newFixedThreadPool(Math.min(Runtime.getRuntime().availableProcessors(), 2),
+                new ThreadFactoryBuilder().setNameFormat("DemocracyHealth Database Thread %d").build());
     }
 
     public static void executeData(Runnable runnable) {
         if (shutdown) {
             return;
         }
-        databaseExecutor.execute(runnable);
+        executor.execute(runnable);
     }
 
     public static <T> T getData(RunnableReturn<T> runnable) {
         if (shutdown) {
             return null;
         }
-        return CompletableFuture.supplyAsync(runnable::run, databaseExecutor).join();
+        return CompletableFuture.supplyAsync(runnable::run, executor).join();
     }
 
     public static void close() {
         try {
             shutdown = true;
-            plugin.getLogger().info("Shutting down database executor now...");
+            PLUGIN.getLogger().info("Shutting down database executor now...");
             Threads.shutdownAndAwaitTermination();
-        }
-        catch (Exception ex) {
+        } catch (Exception ex) {
             ex.printStackTrace();
         }
     }
 
     private static void shutdownAndAwaitTermination() {
-        databaseExecutor.shutdown();
+        executor.shutdown();
         try {
-            if (databaseExecutor.awaitTermination(60L, TimeUnit.SECONDS)) {
-                databaseExecutor.shutdownNow();
-                if (!databaseExecutor.awaitTermination(60L, TimeUnit.SECONDS)) {
-                    plugin.getLogger().severe("Pool did not terminate!");
+            if (executor.awaitTermination(60L, TimeUnit.SECONDS)) {
+                executor.shutdownNow();
+                if (!executor.awaitTermination(60L, TimeUnit.SECONDS)) {
+                    PLUGIN.getLogger().severe("Pool did not terminate!");
                 }
             }
-        }
-        catch (InterruptedException ie) {
-            databaseExecutor.shutdownNow();
+        } catch (InterruptedException ie) {
+            executor.shutdownNow();
             Thread.currentThread().interrupt();
         }
     }
 
     public static void runSync(Runnable runnable) {
-        Bukkit.getScheduler().runTask(plugin, runnable);
-    }
-
-    static {
-        shutdown = false;
+        Bukkit.getScheduler().runTask(PLUGIN, runnable);
     }
 
     public interface RunnableReturn<T> {
