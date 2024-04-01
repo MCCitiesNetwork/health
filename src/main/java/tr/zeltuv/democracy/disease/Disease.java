@@ -79,9 +79,8 @@ public class Disease {
         if (player.getPlayer().hasPermission(Configuration.CONFIGURATION.getString("exempt-perm"))) {
             return;
         }
-        double randomNumber = Utils.getRandomDouble(0, 99, "#.###");
-        if (randomNumber < this.infectionChance) {
-            this.infect(player);
+        if (Utils.shouldRollPercent(this.contagiousChance)) {
+            infect(player);
         }
     }
 
@@ -116,8 +115,7 @@ public class Disease {
     }
 
     public boolean checkRandomContagious() {
-        double randomNumber = Utils.getRandomDouble(0, 99, "#.###");
-        return randomNumber < this.contagiousChance;
+        return Utils.shouldRollPercent(this.contagiousChance);
     }
 
     public void setInfectionChance(double infectionChance) {
