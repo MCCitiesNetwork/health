@@ -9,20 +9,18 @@
  */
 package tr.zeltuv.democracy.disease.action.impl;
 
-import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import tr.zeltuv.democracy.disease.action.Action;
 import tr.zeltuv.democracy.disease.action.ActionType;
 
-public class PotionEffectAction
-extends Action {
-    private PotionEffectType potionEffectType;
-    private int duration;
-    private int amplifier;
-    private boolean particles;
-    private PotionEffect potionEffect;
+public class PotionEffectAction extends Action {
+    private final PotionEffectType potionEffectType;
+    private final int duration;
+    private final int amplifier;
+    private final boolean particles;
+    private final PotionEffect potionEffect;
 
     public PotionEffectAction(int interval, PotionEffectType potionEffectType, int duration, int amplifier, boolean particles) {
         super(ActionType.POTION_EFFECT, interval);

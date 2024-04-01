@@ -10,10 +10,10 @@ import org.bukkit.entity.Player;
 import tr.zeltuv.democracy.disease.action.ActionType;
 
 public abstract class Action {
-    private ActionType actionType;
-    private int interval;
+    private final ActionType actionType;
+    private final int interval;
 
-    public Action(ActionType type, int interval) {
+    protected Action(ActionType type, int interval) {
         this.actionType = type;
         this.interval = interval;
     }

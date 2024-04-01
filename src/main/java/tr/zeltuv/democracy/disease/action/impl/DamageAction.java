@@ -10,9 +10,8 @@ import org.bukkit.entity.Player;
 import tr.zeltuv.democracy.disease.action.Action;
 import tr.zeltuv.democracy.disease.action.ActionType;
 
-public class DamageAction
-extends Action {
-    private double amount;
+public class DamageAction extends Action {
+    private final double amount;
 
     public DamageAction(int interval, double amount) {
         super(ActionType.DAMAGE, interval);

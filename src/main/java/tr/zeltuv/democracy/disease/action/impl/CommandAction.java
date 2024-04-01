@@ -15,13 +15,12 @@ import org.bukkit.entity.Player;
 import tr.zeltuv.democracy.disease.action.Action;
 import tr.zeltuv.democracy.disease.action.ActionType;
 
-public class CommandAction
-extends Action {
-    private List<String> commands;
+public class CommandAction extends Action {
+    private final List<String> commands;
 
     public CommandAction(int interval, List<String> commands) {
         super(ActionType.COMMAND, interval);
-        this.commands = commands;
+        this.commands = List.copyOf(commands);
     }
 
     @Override
