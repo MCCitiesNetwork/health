@@ -45,19 +45,27 @@ dependencies {
 
     // Other dependencies
     implementation("de.tr7zw:item-nbt-api:2.12.2")
+    implementation("org.spongepowered:configurate-yaml:4.0.0")
 
     testImplementation("org.junit.jupiter:junit-jupiter-api:5.8.2")
     testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:5.8.2")
 }
 
 tasks {
+    assemble {
+        dependsOn(shadowJar)
+    }
+
     shadowJar {
         archiveClassifier.set("")
         archiveVersion.set("")
 
-        val packageName = "tr.zeltuv.democracy.loader."
+        val packageName = "tr.zeltuv.democracy.libraries."
 
         relocate("de.tr7zw", packageName + "nbtapi")
+        relocate("org.spongepowered", packageName + "spongepowered")
+        relocate("org.yaml", packageName + "yaml")
+        relocate("io.leangen", packageName + "leangen")
     }
 
     withType(JavaCompile::class).configureEach {
