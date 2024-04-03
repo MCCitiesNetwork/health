@@ -26,6 +26,11 @@ public class TickListener implements Listener {
         Collection< OnlinePlayer> users = this.userManager.getUsers().values();
         for (OnlinePlayer user : users) {
             user.checkAndApplyInfections(this.diseaseManager);
+            for (Disease disease : this.diseaseManager.getAllDiseases().values()) {
+                if (!user.isInfected(disease) && disease.canInfect(user)) {
+                    disease.infect(user);
+                }
+            }
         }
     }
 
