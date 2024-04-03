@@ -9,14 +9,19 @@
  */
 package tr.zeltuv.democracy.papi;
 
+import java.util.Iterator;
 import java.util.StringJoiner;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TextComponent;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import tr.zeltuv.democracy.DiseasePlugin;
 import tr.zeltuv.democracy.cache.OnlinePlayer;
 import tr.zeltuv.democracy.configuration.Configuration;
+import tr.zeltuv.democracy.disease.Disease;
 import tr.zeltuv.democracy.utils.Utils;
 
 public class DiseasePlaceholder
@@ -48,9 +53,20 @@ extends PlaceholderExpansion {
                 return Utils.format(onlinePlayer.getTemperature());
             }
             case "diseases": {
-                StringJoiner stringJoiner = new StringJoiner(", ");
-                onlinePlayer.getDiseases().forEach((s, disease) -> stringJoiner.add(disease.getDisplayName()));
-                return onlinePlayer.getDiseases().isEmpty() ? Configuration.CONFIGURATION.getString("placeholder-none", true) : stringJoiner.toString();
+                TextComponent.Builder builder = Component.text();
+                Iterator<Disease> iterator = onlinePlayer.getDiseases().values().iterator();
+                if (!iterator.hasNext()) {
+                    return Configuration.CONFIGURATION.getString("placeholder-none", true);
+                }
+                Component delimiter = Component.text(", ");
+                while (iterator.hasNext()) {
+                    Disease disease = iterator.next();
+                    builder.append(disease.data().name());
+                    if (iterator.hasNext()) {
+                        builder.append(delimiter).appendNewline();
+                    }
+                }
+                return LegacyComponentSerializer.legacySection().serialize(builder.build());
             }
         }
         return "Wrong Placeholder";

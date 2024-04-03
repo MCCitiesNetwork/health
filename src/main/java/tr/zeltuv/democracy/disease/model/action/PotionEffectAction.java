@@ -7,13 +7,11 @@
  *  org.bukkit.potion.PotionEffect
  *  org.bukkit.potion.PotionEffectType
  */
-package tr.zeltuv.democracy.disease.action.impl;
+package tr.zeltuv.democracy.disease.model.action;
 
 import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
-import tr.zeltuv.democracy.disease.action.Action;
-import tr.zeltuv.democracy.disease.action.ActionType;
 
 public class PotionEffectAction extends Action {
     private final PotionEffectType potionEffectType;

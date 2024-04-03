@@ -11,31 +11,29 @@ package tr.zeltuv.democracy.listener;
 
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
+import org.bukkit.inventory.ItemStack;
 import tr.zeltuv.democracy.DiseasePlugin;
 import tr.zeltuv.democracy.cache.OnlinePlayer;
-import tr.zeltuv.democracy.disease.infection.ConsumeInfection;
-import tr.zeltuv.democracy.manager.impl.DiseaseManager;
+import tr.zeltuv.democracy.disease.infection.ConsumptionInfectionCriteria;
+import tr.zeltuv.democracy.utils.store.KeyValueStore;
 
-public class ConsumeListener
-implements Listener {
-    private DiseasePlugin diseasePlugin;
-    private DiseaseManager diseaseManager;
+public class ConsumeListener implements Listener {
+    private final DiseasePlugin diseasePlugin;
 
-    public ConsumeListener(DiseasePlugin diseasePlugin, DiseaseManager diseaseManager) {
+    public ConsumeListener(DiseasePlugin diseasePlugin) {
         this.diseasePlugin = diseasePlugin;
-        this.diseaseManager = diseaseManager;
     }
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
     public void onConsume(PlayerItemConsumeEvent event) {
         Player player = event.getPlayer();
         OnlinePlayer onlinePlayer = this.diseasePlugin.userManager.getUsers().get(player);
-        for (ConsumeInfection value : this.diseaseManager.getConsumeDiseases().values()) {
-            if (!value.getMaterials().contains(event.getItem().getType()) || onlinePlayer.getDiseases().containsKey(value.getId())) continue;
-            value.infectOnChance(onlinePlayer);
-        }
+        ItemStack consumed = event.getItem();
+        KeyValueStore keyValueStore = onlinePlayer.keyValueStore();
+        keyValueStore.value(ConsumptionInfectionCriteria.KEY_LAST_CONSUMED_ITEM, consumed);
     }
 }
 

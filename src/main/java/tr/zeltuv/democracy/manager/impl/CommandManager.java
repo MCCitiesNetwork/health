@@ -6,7 +6,6 @@
  */
 package tr.zeltuv.democracy.manager.impl;
 
-import org.bukkit.command.TabCompleter;
 import tr.zeltuv.democracy.DiseasePlugin;
 import tr.zeltuv.democracy.command.ICommand;
 import tr.zeltuv.democracy.command.impl.DiseaseCommand;
@@ -15,8 +14,7 @@ import tr.zeltuv.democracy.command.impl.HealthCommand;
 import tr.zeltuv.democracy.command.impl.TempCommand;
 import tr.zeltuv.democracy.manager.IManager;
 
-public class CommandManager
-implements IManager {
+public class CommandManager implements IManager {
     private DiseasePlugin plugin;
     private ICommand[] commands = new ICommand[]{new DiseaseCommand(), new HealthCommand(), new TempCommand()};
 

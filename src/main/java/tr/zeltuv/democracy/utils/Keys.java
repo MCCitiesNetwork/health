@@ -1,0 +1,20 @@
+package tr.zeltuv.democracy.utils;
+
+import net.kyori.adventure.key.Key;
+import net.kyori.adventure.key.KeyPattern;
+
+import javax.annotation.Nonnull;
+
+public class Keys {
+
+    private static final String PLUGIN_NAMESPACE = "democracy-health";
+
+    private Keys() {
+        throw new IllegalStateException("Cannot instantiate static utility class");
+    }
+
+    public static Key create(@Nonnull @KeyPattern.Value String value) {
+        return Key.key(PLUGIN_NAMESPACE, value);
+    }
+
+}

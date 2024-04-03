@@ -33,10 +33,9 @@ import tr.zeltuv.democracy.disease.Disease;
 import tr.zeltuv.democracy.disease.craft.Cure;
 import tr.zeltuv.democracy.manager.impl.DiseaseManager;
 
-public class InteractListener
-implements Listener {
-    private DiseasePlugin plugin;
-    private DiseaseManager diseaseManager;
+public class InteractListener implements Listener {
+    private final DiseasePlugin plugin;
+    private final DiseaseManager diseaseManager;
 
     public InteractListener(DiseasePlugin diseasePlugin, DiseaseManager diseaseManager) {
         this.plugin = diseasePlugin;

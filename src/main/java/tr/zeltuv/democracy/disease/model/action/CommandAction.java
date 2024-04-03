@@ -6,14 +6,11 @@
  *  org.bukkit.command.CommandSender
  *  org.bukkit.entity.Player
  */
-package tr.zeltuv.democracy.disease.action.impl;
+package tr.zeltuv.democracy.disease.model.action;
 
 import java.util.List;
 import org.bukkit.Bukkit;
-import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-import tr.zeltuv.democracy.disease.action.Action;
-import tr.zeltuv.democracy.disease.action.ActionType;
 
 public class CommandAction extends Action {
     private final List<String> commands;

@@ -27,14 +27,19 @@ import tr.zeltuv.democracy.cache.OnlinePlayer;
 import tr.zeltuv.democracy.cache.PlayerData;
 import tr.zeltuv.democracy.database.IDatabase;
 import tr.zeltuv.democracy.database.impl.MySQLDatabase;
+import tr.zeltuv.democracy.disease.infection.DamageCriteria;
+import tr.zeltuv.democracy.disease.infection.MobDamageInfectionCriteria;
 import tr.zeltuv.democracy.listener.PlayerListener;
+import tr.zeltuv.democracy.listener.TickListener;
 import tr.zeltuv.democracy.manager.IManager;
 import tr.zeltuv.democracy.manager.impl.CommandManager;
 import tr.zeltuv.democracy.manager.impl.ConfigurationManager;
 import tr.zeltuv.democracy.manager.impl.DiseaseManager;
 import tr.zeltuv.democracy.manager.impl.PlaceholderManager;
 import tr.zeltuv.democracy.manager.impl.UserManager;
+import tr.zeltuv.democracy.utils.DamageCache;
 import tr.zeltuv.democracy.utils.Threads;
+import tr.zeltuv.democracy.utils.store.KeyValueStore;
 
 public class DiseasePlugin extends JavaPlugin {
     private static DiseasePlugin instance;
@@ -45,7 +50,6 @@ public class DiseasePlugin extends JavaPlugin {
     public DiseaseManager diseaseManager = new DiseaseManager();
     public PlaceholderManager placeholderManager = new PlaceholderManager();
     private IDatabase database;
-    private boolean isJoinable = false;
     private final IManager[] managers = new IManager[]{
             this.configurationManager,
             this.userManager,
@@ -53,18 +57,9 @@ public class DiseasePlugin extends JavaPlugin {
             this.commandManager,
             this.placeholderManager};
 
+    @Override
     public void onEnable() {
         instance = this;
-        this.getServer().getPluginManager().registerEvents(new Listener(){
-
-            @EventHandler
-            public void onPreLogin(AsyncPlayerPreLoginEvent event) {
-                if (!DiseasePlugin.this.isJoinable) {
-                    event.setKickMessage(ChatColor.RED + "Server not initialized yet.");
-                    event.setLoginResult(AsyncPlayerPreLoginEvent.Result.KICK_OTHER);
-                }
-            }
-        }, this);
         Threads.init();
         for (IManager manager : this.managers) {
             manager.load(this);
@@ -72,10 +67,11 @@ public class DiseasePlugin extends JavaPlugin {
         this.database = new MySQLDatabase();
         this.database.init(this);
         new PlayerListener(this);
-        for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
-            this.initPlayer(onlinePlayer);
+        for (Player onlinePlayer : getServer().getOnlinePlayers()) {
+            initPlayer(onlinePlayer);
         }
-        this.isJoinable = true;
+        TickListener tickListener = new TickListener(this.userManager, this.diseaseManager);
+        getServer().getPluginManager().registerEvents(tickListener, this);
     }
 
     public void initPlayer(Player player) {
@@ -86,13 +82,18 @@ public class DiseasePlugin extends JavaPlugin {
             return;
         }
         PlayerData playerData = this.database.get(player.getUniqueId());
-        this.userManager.getUsers().put(player, new OnlinePlayer(player, playerData));
+        OnlinePlayer onlinePlayer = new OnlinePlayer(player, playerData);
+        KeyValueStore keyValueStore = onlinePlayer.keyValueStore();
+        // Initialize damage cache on join
+        keyValueStore.value(DamageCriteria.KEY_DAMAGE_CACHE, new DamageCache());
+        this.userManager.getUsers().put(player, onlinePlayer);
     }
 
     public IDatabase getDatabase() {
         return this.database;
     }
 
+    @Override
     public void onDisable() {
         for (IManager manager : this.managers) {
             manager.unload();

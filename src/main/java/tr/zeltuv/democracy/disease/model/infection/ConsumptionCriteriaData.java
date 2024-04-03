@@ -1,6 +1,7 @@
 package tr.zeltuv.democracy.disease.model.infection;
 
 import org.bukkit.Material;
+import org.jetbrains.annotations.NotNull;
 import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 import org.spongepowered.configurate.objectmapping.meta.Required;
 import org.spongepowered.configurate.objectmapping.meta.Setting;
@@ -10,10 +11,17 @@ import java.util.HashSet;
 import java.util.Set;
 
 @ConfigSerializable
-public record ConsumptionCriteria(@Setting @Required @Nonnull Set<Material> items) implements InfectionCriteria {
+public record ConsumptionCriteriaData(@Setting @Required @Nonnull Set<Material> items)
+        implements InfectionCriteriaData
+{
 
-    public ConsumptionCriteria(Set<Material> items) {
+    public ConsumptionCriteriaData(Set<Material> items) {
         this.items = Set.copyOf(new HashSet<>(items));
     }
 
+    @NotNull
+    @Override
+    public InfectionCriteriaType type() {
+        return DefaultInfectionCriteria.CONSUMPTION;
+    }
 }

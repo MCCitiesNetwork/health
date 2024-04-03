@@ -2,6 +2,7 @@
 package tr.zeltuv.democracy.listener;
 
 import de.tr7zw.changeme.nbtapi.NBT;
+import net.kyori.adventure.text.Component;
 import net.md_5.bungee.api.ChatMessageType;
 import net.md_5.bungee.api.chat.BaseComponent;
 import net.md_5.bungee.api.chat.TextComponent;
@@ -15,11 +16,8 @@ import tr.zeltuv.democracy.DiseasePlugin;
 import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.manager.impl.DiseaseManager;
 
-public class HoldListener
-implements Listener {
+public class HoldListener implements Listener {
 
-    public HoldListener(DiseasePlugin diseasePlugin, DiseaseManager diseaseManager) {
-    }
 
     @EventHandler
     public void onItemHold(PlayerItemHeldEvent event) {
@@ -35,8 +33,8 @@ implements Listener {
         })) {
             return;
         }
-        player.spigot().sendMessage(ChatMessageType.ACTION_BAR,
-                new TextComponent(Configuration.getMessage("cure-held-message", true)));
+        Component message = Configuration.message("cure-held-message", true);
+        player.sendActionBar(message);
     }
 }
 

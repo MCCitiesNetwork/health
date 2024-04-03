@@ -32,11 +32,11 @@ health-stat:
 
 mobdamage-method-info: "Get infected by %entity%"
 
-proximity-method-info: "Being near: %list%"
-biome-method-info: "Staying in: %list%"
-damage-method-info: "Take damage from %list%"
-consume-method-info: "Eat %item%"
-temperature-method-info: "%operator%%temp%"
+proximity-method-info: "Being near %list%"
+biome-method-info: "Staying in %list%"
+damage-method-info: "Taking damage from %list%"
+consume-method-info: "Eating %item%"
+temperature-method-info: "Having a temperature %operator%%temp%"
 
 already-infected-other: "&cThis player is already infected"
 infected-other: "&aYou infected %target% successfully."
@@ -53,10 +53,9 @@ disease-info:
   - "&eDescription&8: &7%disease_description%"
   - "&eSymptoms &8: &7%disease_symptoms%"
   - "&eInfection Chances &8: &7%disease_chance%"
-  - "&eInfection Type&8: &7%disease_type%"
-  - "&eInfection Method&8: &7%disease_method%"
   - "&eContagious &8: &7%disease_contagious%"
   - "&eContagious Chances &8: &7%disease_contagious_chance%"
+  - "&eInfection Methods&8: &7%disease_method%"
 
 temperature-display: "&cTemperature: %temp%"
 temperature-message: "&eYour temperature is %temp%°C."

@@ -7,13 +7,18 @@
  */
 package tr.zeltuv.democracy.configuration;
 
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.configuration.file.YamlConfiguration;
+import tr.zeltuv.democracy.DiseasePlugin;
+
+import javax.annotation.Nonnull;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-import org.bukkit.configuration.file.FileConfiguration;
-import org.bukkit.configuration.file.YamlConfiguration;
-import tr.zeltuv.democracy.DiseasePlugin;
+import java.util.function.Function;
 
 public enum Configuration {
     CONFIGURATION("configuration"),
@@ -78,6 +83,16 @@ public enum Configuration {
         return MESSAGES.getString(path, true);
     }
 
+    public static Component message(@Nonnull String path, boolean prefix) {
+        String raw;
+        if (prefix) {
+            raw = getPrefix() + MESSAGES.getString(path, false);
+        } else {
+            raw = MESSAGES.getString(path, false);
+        }
+        return LegacyComponentSerializer.legacyAmpersand().deserialize(raw);
+    }
+
     public int getInt(String path) {
         return this.getFileConfiguration().getInt(path);
     }
@@ -88,6 +103,14 @@ public enum Configuration {
 
     public boolean getBoolean(String path) {
         return this.getFileConfiguration().getBoolean(path);
+    }
+
+    public List<Component> messages(String path) {
+        List<String> strings = this.getFileConfiguration().getStringList(path);
+        return strings.stream()
+                .map(LegacyComponentSerializer.legacyAmpersand()::deserialize)
+                .map(Component.class::cast)
+                .toList();
     }
 
     public List<String> getStringList(String path, boolean replace) {

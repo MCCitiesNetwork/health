@@ -12,29 +12,28 @@
  */
 package tr.zeltuv.democracy.listener;
 
-import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import tr.zeltuv.democracy.DiseasePlugin;
 import tr.zeltuv.democracy.cache.OnlinePlayer;
-import tr.zeltuv.democracy.disease.infection.DamageInfection;
-import tr.zeltuv.democracy.disease.infection.MobDamageInfection;
-import tr.zeltuv.democracy.manager.impl.DiseaseManager;
+import tr.zeltuv.democracy.disease.infection.DamageCriteria;
+import tr.zeltuv.democracy.disease.infection.MobDamageInfectionCriteria;
+import tr.zeltuv.democracy.utils.DamageCache;
 
-public class DamageListener
-implements Listener {
-    private DiseasePlugin plugin;
-    private DiseaseManager diseaseManager;
+import java.util.Optional;
 
-    public DamageListener(DiseasePlugin diseasePlugin, DiseaseManager diseaseManager) {
+public class DamageListener implements Listener {
+    private final DiseasePlugin plugin;
+
+    public DamageListener(DiseasePlugin diseasePlugin) {
         this.plugin = diseasePlugin;
-        this.diseaseManager = diseaseManager;
     }
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
     public void onDamage(EntityDamageEvent event) {
         if (!(event.getEntity() instanceof Player player)) {
             return;
@@ -45,13 +44,16 @@ implements Listener {
         }
         EntityDamageEvent.DamageCause damageCause = event.getCause();
         double damage = event.getFinalDamage();
-        for (DamageInfection value : this.diseaseManager.getDamageDiseases().values()) {
-            if (!value.getDamages().containsKey(damageCause) || !(value.getDamages().get(damageCause) <= damage) || onlinePlayer.getDiseases().containsKey(value.getId())) continue;
-            value.infectOnChance(onlinePlayer);
+        Optional<DamageCache> optional = onlinePlayer.keyValueStore().value(DamageCriteria.KEY_DAMAGE_CACHE);
+        if (optional.isEmpty()) {
+            // FIXME log warning
+            return;
         }
+        DamageCache damageCache = optional.get();
+        damageCache.damage(player.getUniqueId(), damageCause, damage);
     }
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
     public void onDamageByEntity(EntityDamageByEntityEvent event) {
         if (!(event.getEntity() instanceof Player player)) {
             return;
@@ -60,12 +62,9 @@ implements Listener {
         if (onlinePlayer == null) {
             return;
         }
-        EntityType entityType = event.getDamager().getType();
         double damage = event.getFinalDamage();
-        for (MobDamageInfection value : this.diseaseManager.getMobDamageDiseases().values()) {
-            if (value.getEntityType() != entityType || !(damage >= value.getDamage()) || onlinePlayer.getDiseases().containsKey(value.getId())) continue;
-            value.infectOnChance(onlinePlayer);
-        }
+        EntityDamageIncident damageIncident = new EntityDamageIncident(event.getEntity(), damage);
+        onlinePlayer.keyValueStore().value(MobDamageInfectionCriteria.KEY_ENTITY_DAMAGE_INCIDENT, damageIncident);
     }
 }
 

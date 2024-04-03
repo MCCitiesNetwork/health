@@ -14,37 +14,42 @@
  */
 package tr.zeltuv.democracy.cache;
 
+import net.kyori.adventure.text.Component;
+import net.md_5.bungee.api.ChatMessageType;
+import net.md_5.bungee.api.chat.TextComponent;
+import org.bukkit.Bukkit;
+import org.bukkit.World;
+import org.bukkit.entity.Player;
+import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.scheduler.BukkitTask;
+import org.bukkit.util.Vector;
+import tr.zeltuv.democracy.DiseasePlugin;
+import tr.zeltuv.democracy.configuration.Configuration;
+import tr.zeltuv.democracy.disease.Disease;
+import tr.zeltuv.democracy.manager.impl.DiseaseManager;
+import tr.zeltuv.democracy.temperature.ModifierEnum;
+import tr.zeltuv.democracy.utils.SoundData;
+import tr.zeltuv.democracy.utils.Utils;
+import tr.zeltuv.democracy.utils.store.KeyValueStore;
+
+import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.StringJoiner;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-import net.md_5.bungee.api.ChatMessageType;
-import net.md_5.bungee.api.chat.BaseComponent;
-import net.md_5.bungee.api.chat.TextComponent;
-import org.bukkit.entity.Player;
-import org.bukkit.plugin.Plugin;
-import org.bukkit.scheduler.BukkitRunnable;
-import org.bukkit.scheduler.BukkitTask;
-import org.bukkit.util.Vector;
-import tr.zeltuv.democracy.DiseasePlugin;
-import tr.zeltuv.democracy.cache.PlayerData;
-import tr.zeltuv.democracy.configuration.Configuration;
-import tr.zeltuv.democracy.disease.Disease;
-import tr.zeltuv.democracy.disease.infection.BiomeInfection;
-import tr.zeltuv.democracy.disease.infection.TemperatureInfection;
-import tr.zeltuv.democracy.temperature.ModifierEnum;
-import tr.zeltuv.democracy.utils.Utils;
-
 public class OnlinePlayer {
-    private Player player;
+    private final Player player;
     private double temperature;
-    private List<ModifierEnum> tempModifiers = new CopyOnWriteArrayList<>();
-    private Map<String, Disease> diseases = new ConcurrentHashMap<>();
-    private PlayerData playerData;
+    private final List<ModifierEnum> tempModifiers = new CopyOnWriteArrayList<>();
+    private final Map<String, Disease> diseases = new ConcurrentHashMap<>();
+
+    private final KeyValueStore keyValueStore = new KeyValueStore();
+    private final PlayerData playerData;
     private BukkitTask task;
     private int sicknessTick = 0;
 
@@ -53,9 +58,14 @@ public class OnlinePlayer {
         this.playerData = playerData;
         this.temperature = this.getDefaultTemp();
         this.tempModifiers.addAll(Arrays.asList(ModifierEnum.values()));
-        this.start();
         List<Disease> diseases = playerData.getDiseases().stream().map(s -> DiseasePlugin.get().diseaseManager.getAllDiseases().get(s)).toList();
         diseases.forEach(disease -> disease.infect(this, false));
+        start();
+    }
+
+    @Nonnull
+    public KeyValueStore keyValueStore() {
+        return this.keyValueStore;
     }
 
     public PlayerData getPlayerData() {
@@ -63,27 +73,7 @@ public class OnlinePlayer {
     }
 
     private void start() {
-        this.task = new BukkitRunnable() {
-            int i = 0;
-            int biomeCheckDelay = Configuration.CONFIGURATION.getInt("check-biome-diseases");
-            int c = 0;
-
-            public void run() {
-                OnlinePlayer.this.tick();
-                if (this.c >= this.biomeCheckDelay) {
-                    OnlinePlayer.this.checkBiome();
-                    this.c = 0;
-                } else {
-                    ++this.c;
-                }
-                if (this.i > 2) {
-                    OnlinePlayer.this.checkTemperature();
-                    this.i = 0;
-                } else {
-                    ++this.i;
-                }
-            }
-        }.runTaskTimer(DiseasePlugin.get(), 0L, 20L);
+        this.task = Bukkit.getScheduler().runTaskTimer(DiseasePlugin.get(), this::tick, 0L, 20L);
     }
 
     private void tick() {
@@ -91,58 +81,58 @@ public class OnlinePlayer {
         this.checkContagious();
         this.tickSickness();
         if (Configuration.CONFIGURATION.getBoolean("toggle-temp-display")) {
-            this.player.spigot().sendMessage(ChatMessageType.ACTION_BAR,
-                    new TextComponent(Configuration.getMessage("temperature-display", false).replace("%temp%", Utils.format(this.temperature))));
+            Component component = Configuration.message("temperature-display", false)
+                    .replaceText(b -> b.matchLiteral("%temp%").replacement(Utils.format(this.temperature)));
+            this.player.sendActionBar(component);
         }
     }
 
     private void checkContagious() {
         DiseasePlugin plugin = DiseasePlugin.get();
-        Vector vector = plugin.diseaseManager.getContagiousArea();
+        DiseaseManager diseaseManager = plugin.diseaseManager;
+        Vector vector = diseaseManager.getContagiousArea();
         List<Player> nearbyPlayers = this.player.getNearbyEntities(vector.getX(), vector.getY(), vector.getZ()).stream().filter(entity -> entity instanceof Player && !entity.getName().equals(this.player.getName())).map(entity -> (Player) entity).toList();
 
         if (nearbyPlayers.isEmpty()) {
             return;
         }
         for (Player nearbyPlayer : nearbyPlayers) {
-
-            for (Disease value : this.diseases.values()) {
-                if(value.getId().equals("cholera")) {
+            for (Disease disease : this.diseases.values()) {
+                if (!disease.isContagious()) {
+                    continue;
                 }
-                if(!value.isContagious())
-                    continue;
-                if (!value.checkRandomContagious())
-                    continue;
 
                 OnlinePlayer onlinePlayer = plugin.userManager.getUsers().get(nearbyPlayer);
-                if (onlinePlayer.diseases.containsKey(value.getId())) continue;
-                value.infectOnChance(onlinePlayer);
+                if (!onlinePlayer.diseases.containsKey(disease.getId())) {
+                    disease.rollInfectionSpread(diseaseManager, onlinePlayer);
+                }
             }
         }
     }
 
-    private void checkTemperature() {
-        for (TemperatureInfection value : DiseasePlugin.get().diseaseManager.getTemperatureDiseases().values()) {
-            if (!value.canBeInfected(this)) continue;
-            value.infectOnChance(this);
+
+    public void checkAndApplyInfections(@Nonnull DiseaseManager diseaseManager) {
+        Collection<Disease> allDiseases = diseaseManager.getAllDiseases().values();
+        for (Disease disease : allDiseases) {
+            if (disease.canInfect(this)) {
+                disease.infect(this);
+            }
+
         }
     }
 
-    private void checkBiome() {
-        for (BiomeInfection value : DiseasePlugin.get().diseaseManager.getBiomeDiseases().values()) {
-            if (!value.getBiomes().contains(this.player.getLocation().getBlock().getBiome())) continue;
-            value.infectOnChance(this);
-        }
-    }
 
     private void tickSickness() {
         ++this.sicknessTick;
         for (Disease disease : this.diseases.values()) {
-            disease.getSickSounds().forEach((soundWrapper, integer) -> {
-                if (this.sicknessTick % integer == 0) {
-                    this.player.getWorld().playSound(this.player.getLocation(), soundWrapper.getSound(), (float) soundWrapper.getYaw(), (float) soundWrapper.getPitch());
+            for (SoundData sound : disease.data().sounds()) {
+                int interval = sound.intervalTicks();
+                if (this.sicknessTick % interval != 0) {
+                    return;
                 }
-            });
+                World world = this.player.getWorld();
+                world.playSound(this.player.getLocation(), sound.sound(), sound.yaw(), sound.pitch());
+            }
             disease.tick(this, this.sicknessTick);
         }
     }
@@ -178,6 +168,9 @@ public class OnlinePlayer {
     }
 
     public void stop() {
+        if (this.task.isCancelled()) {
+            return;
+        }
         for (Disease value : this.diseases.values()) {
             value.cure(this, false);
         }
@@ -188,8 +181,16 @@ public class OnlinePlayer {
         return DiseasePlugin.get().userManager.getDefaultTemp();
     }
 
+    public void removeDisease(@Nonnull Disease disease) {
+        this.diseases.remove(disease.getId());
+    }
+
+    public boolean isInfected(@Nonnull Disease disease) {
+        return this.diseases.containsKey(disease.getId());
+    }
+
     public Map<String, Disease> getDiseases() {
-        return this.diseases;
+        return Map.copyOf(this.diseases);
     }
 }
 

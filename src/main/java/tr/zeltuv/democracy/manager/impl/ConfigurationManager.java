@@ -7,8 +7,7 @@ import tr.zeltuv.democracy.DiseasePlugin;
 import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.manager.IManager;
 
-public class ConfigurationManager
-implements IManager {
+public class ConfigurationManager implements IManager {
     @Override
     public void load(DiseasePlugin plugin) {
         for (Configuration value : Configuration.values()) {

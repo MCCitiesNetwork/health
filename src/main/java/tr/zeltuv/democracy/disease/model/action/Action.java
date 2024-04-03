@@ -4,10 +4,9 @@
  * Could not load the following classes:
  *  org.bukkit.entity.Player
  */
-package tr.zeltuv.democracy.disease.action;
+package tr.zeltuv.democracy.disease.model.action;
 
 import org.bukkit.entity.Player;
-import tr.zeltuv.democracy.disease.action.ActionType;
 
 public abstract class Action {
     private final ActionType actionType;

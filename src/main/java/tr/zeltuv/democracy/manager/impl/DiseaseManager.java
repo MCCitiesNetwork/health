@@ -30,55 +30,33 @@ import com.sk89q.worldguard.protection.ApplicableRegionSet;
 import com.sk89q.worldguard.protection.regions.ProtectedRegion;
 import com.sk89q.worldguard.protection.regions.RegionContainer;
 import com.sk89q.worldguard.protection.regions.RegionQuery;
-
-import java.util.*;
-
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
-import org.bukkit.block.Biome;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
-import org.bukkit.entity.EntityType;
-import org.bukkit.event.Listener;
-import org.bukkit.event.entity.EntityDamageEvent;
-import org.bukkit.plugin.Plugin;
-import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Vector;
 import tr.zeltuv.democracy.DiseasePlugin;
 import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.disease.Disease;
-import tr.zeltuv.democracy.disease.InfectionType;
-import tr.zeltuv.democracy.disease.action.Action;
-import tr.zeltuv.democracy.disease.action.ActionType;
-import tr.zeltuv.democracy.disease.action.impl.CommandAction;
-import tr.zeltuv.democracy.disease.action.impl.DamageAction;
-import tr.zeltuv.democracy.disease.action.impl.PotionEffectAction;
 import tr.zeltuv.democracy.disease.craft.Cure;
-import tr.zeltuv.democracy.disease.infection.BiomeInfection;
-import tr.zeltuv.democracy.disease.infection.ConsumeInfection;
-import tr.zeltuv.democracy.disease.infection.DamageInfection;
-import tr.zeltuv.democracy.disease.infection.MobDamageInfection;
-import tr.zeltuv.democracy.disease.infection.ProximityInfection;
-import tr.zeltuv.democracy.disease.infection.TemperatureInfection;
 import tr.zeltuv.democracy.listener.ConsumeListener;
 import tr.zeltuv.democracy.listener.DamageListener;
 import tr.zeltuv.democracy.listener.HoldListener;
 import tr.zeltuv.democracy.listener.InteractListener;
+import tr.zeltuv.democracy.listener.TickListener;
 import tr.zeltuv.democracy.manager.IManager;
-import tr.zeltuv.democracy.utils.SoundWrapper;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 public class DiseaseManager
 implements IManager {
     private Map<String, Disease> allDisease = null;
     private Map<String, Disease> contagiousDiseases = null;
-    private Map<String, TemperatureInfection> temperatureDiseases = new HashMap<>();
-    private Map<String, DamageInfection> damageDiseases = new HashMap<>();
-    private Map<String, MobDamageInfection> mobDamageDiseases = new HashMap<>();
-    private Map<String, ConsumeInfection> consumeDiseases = new HashMap<>();
-    private Map<String, BiomeInfection> biomeDiseases = new HashMap<>();
-    private Map<String, ProximityInfection> proximityDiseases = new HashMap<>();
     private Map<String, List<String>> disabledRegions = new HashMap<>();
     private Map<String, Cure> cures = new HashMap<>();
     private List<String> disabledWorlds = new ArrayList<>();
@@ -86,15 +64,17 @@ implements IManager {
 
     @Override
     public void load(DiseasePlugin plugin) {
-        this.loadDiseases();
         this.loadCures();
         this.loadContagiousArea();
         this.loadDisableWorlds();
         this.loadDisableRegions();
-        Bukkit.getPluginManager().registerEvents(new ConsumeListener(plugin, this), plugin);
-        Bukkit.getPluginManager().registerEvents(new DamageListener(plugin, this), plugin);
-        Bukkit.getPluginManager().registerEvents(new HoldListener(plugin, this), plugin);
+        UserManager userManager = plugin.userManager;
+        DiseaseManager diseaseManager = plugin.diseaseManager;
+        Bukkit.getPluginManager().registerEvents(new ConsumeListener(plugin), plugin);
+        Bukkit.getPluginManager().registerEvents(new DamageListener(plugin), plugin);
+        Bukkit.getPluginManager().registerEvents(new HoldListener(), plugin);
         Bukkit.getPluginManager().registerEvents(new InteractListener(plugin, this), plugin);
+        Bukkit.getPluginManager().registerEvents(new TickListener(userManager, diseaseManager), plugin);
     }
 
     @Override
@@ -153,126 +133,6 @@ implements IManager {
         this.cures.values().forEach(Cure::load);
     }
 
-    public void loadDiseases() {
-        FileConfiguration configuration = Configuration.DISEASES.getFileConfiguration();
-        for (String key : configuration.getKeys(false)) {
-            ConfigurationSection section = configuration.getConfigurationSection(key);
-            String displayName = section.getString("display-name").replace("&", "§");
-            double infectionChance = section.getDouble("infection-chance");
-            String description = section.getString("description").replace("&", "§");
-            String symptomsMessage = section.getString("symptoms-message").replace("&", "§");
-            InfectionType infectionType = InfectionType.valueOf(section.getString("infection-type").toUpperCase());
-            String infectionMethod = section.getString("infection-method");
-            boolean contagious = section.getBoolean("contagious");
-            double contagiousChance = section.getDouble("contagious-chance");
-            String infectionMessage = section.getString("infection-message").replace("&", "§");
-            String cureMessage = section.getString("cure-message").replace("&", "§");
-            HashMap<SoundWrapper, Integer> sounds = new HashMap<>();
-            for (String s22 : section.getStringList("sounds")) {
-                String[] strings = (s22).split(":");
-                int i = Integer.parseInt(strings[0]);
-                SoundWrapper soundWrapper = new SoundWrapper((s22).replaceFirst(strings[0] + ":", ""));
-                sounds.put(soundWrapper, i);
-            }
-            ArrayList<Action> actionList = new ArrayList<>();
-            for (String actions : section.getConfigurationSection("actions").getKeys(false)) {
-                ConfigurationSection actionSection = section.getConfigurationSection("actions." + actions);
-                ActionType actionType = ActionType.valueOf(actionSection.getString("type"));
-                int interval = actionSection.getInt("interval");
-                switch (actionType) {
-                    case DAMAGE: {
-                        double amount = actionSection.getDouble("amount");
-                        actionList.add(new DamageAction(interval, amount));
-                        break;
-                    }
-                    case COMMAND: {
-                        List<String> commands = actionSection.getStringList("commands");
-                        actionList.add(new CommandAction(interval, commands));
-                        break;
-                    }
-                    case POTION_EFFECT: {
-                        int duration = actionSection.getInt("duration");
-                        int amplifier = actionSection.getInt("amplifier");
-                        boolean particles = actionSection.getBoolean("particles");
-                        PotionEffectType potionEffectType = PotionEffectType.getByName(actionSection.getString("potion"));
-                        actionList.add(new PotionEffectAction(interval, potionEffectType, duration, amplifier, particles));
-                    }
-                }
-            }
-            switch (infectionType) {
-                case DAMAGE: {
-                    List<String> infectionMethods = section.getStringList("infection-method");
-                    HashMap<EntityDamageEvent.DamageCause, Double> damages = new HashMap<>();
-                    for (String method : infectionMethods) {
-                        String[] strings = method.split(":");
-                        EntityDamageEvent.DamageCause damageCause = EntityDamageEvent.DamageCause.valueOf(strings[0].toUpperCase());
-                        double min = Double.parseDouble(strings[1]);
-                        damages.put(damageCause, min);
-                    }
-                    this.damageDiseases.put(key, new DamageInfection(key, infectionChance, displayName, description, infectionType, infectionMethod, symptomsMessage, contagious, contagiousChance, infectionMessage, cureMessage, sounds, actionList, damages));
-                    break;
-                }
-                case PROXIMITY: {
-                    List<String> infectionMethods = section.getStringList("infection-method");
-                    HashMap<EntityType, Integer> entityTypes = new HashMap<>();
-                    for (String method : infectionMethods) {
-                        String[] strings = method.split(":");
-                        EntityType entityType = EntityType.valueOf(strings[0].toUpperCase());
-                        int distance = Integer.parseInt(strings[1]);
-                        entityTypes.put(entityType, distance);
-                    }
-                    this.proximityDiseases.put(key, new ProximityInfection(key, infectionChance, displayName, description, infectionType, infectionMethod, symptomsMessage, contagious, contagiousChance, infectionMessage, cureMessage, sounds, actionList, entityTypes));
-                    break;
-                }
-                case MOBDAMAGE: {
-                    EntityType entityType = EntityType.valueOf(infectionMethod.split(":")[0].toUpperCase());
-                    double damage = Double.parseDouble(infectionMethod.split(":")[1]);
-                    this.mobDamageDiseases.put(key, new MobDamageInfection(key, infectionChance, displayName, description, infectionType, infectionMethod, symptomsMessage, contagious, contagiousChance, infectionMessage, cureMessage, sounds, actionList, entityType, damage));
-                    break;
-                }
-                case CONSUME: {
-                    List<String> infectionMethods = section.getStringList("infection-method");
-                    ArrayList<Material> materials = new ArrayList<>();
-                    for (String method : infectionMethods) {
-                        if (Material.matchMaterial(method) == null) {
-                            System.out.println("ERROR IN CONFIG FOR " + displayName + ", '" + method + "' MATERIAL DOESN'T EXIST.");
-                        }
-                        materials.add(Material.matchMaterial(method));
-                    }
-                    this.consumeDiseases.put(key, new ConsumeInfection(key, infectionChance, displayName, description, infectionType, infectionMethod, symptomsMessage, contagious, contagiousChance, infectionMessage, cureMessage, sounds, actionList, materials));
-                    break;
-                }
-                case BIOME: {
-                    List<Biome> biomes = section.getStringList("infection-method").stream().map(s -> Biome.valueOf(s.toUpperCase())).toList();
-                    this.biomeDiseases.put(key, new BiomeInfection(key, infectionChance, displayName, description, infectionType, infectionMethod, symptomsMessage, contagious, contagiousChance, infectionMessage, cureMessage, sounds, actionList, biomes));
-                    break;
-                }
-                case TEMPERATURE: {
-                    String[] strings = infectionMethod.split(":");
-                    InfectionType.Operator operator = strings[0].equals(">") ? InfectionType.Operator.MORE : InfectionType.Operator.LESS;
-                    int temp = Integer.parseInt(strings[1]);
-                    this.temperatureDiseases.put(key, new TemperatureInfection(key, infectionChance, displayName, description, infectionType, infectionMethod, symptomsMessage, contagious, contagiousChance, infectionMessage, cureMessage, sounds, actionList, operator, temp));
-                }
-            }
-        }
-    }
-
-    public Map<String, ConsumeInfection> getConsumeDiseases() {
-        return this.consumeDiseases;
-    }
-
-    public Map<String, DamageInfection> getDamageDiseases() {
-        return this.damageDiseases;
-    }
-
-    public Map<String, TemperatureInfection> getTemperatureDiseases() {
-        return this.temperatureDiseases;
-    }
-
-    public Map<String, ProximityInfection> getProximityDiseases() {
-        return this.proximityDiseases;
-    }
-
     public List<String> getDisabledWorlds() {
         return this.disabledWorlds;
     }
@@ -284,12 +144,6 @@ implements IManager {
     public Map<String, Disease> getAllDiseases() {
         if (this.allDisease == null) {
             this.allDisease = new HashMap<>();
-            this.allDisease.putAll(this.consumeDiseases);
-            this.allDisease.putAll(this.damageDiseases);
-            this.allDisease.putAll(this.temperatureDiseases);
-            this.allDisease.putAll(this.mobDamageDiseases);
-            this.allDisease.putAll(this.proximityDiseases);
-            this.allDisease.putAll(this.biomeDiseases);
         }
         return this.allDisease;
     }
@@ -303,14 +157,6 @@ implements IManager {
             }
         }
         return this.contagiousDiseases;
-    }
-
-    public Map<String, BiomeInfection> getBiomeDiseases() {
-        return this.biomeDiseases;
-    }
-
-    public Map<String, MobDamageInfection> getMobDamageDiseases() {
-        return this.mobDamageDiseases;
     }
 
     public Map<String, Cure> getCures() {

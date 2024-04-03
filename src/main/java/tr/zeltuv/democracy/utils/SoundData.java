@@ -1,8 +1,10 @@
 package tr.zeltuv.democracy.utils;
 
 import org.bukkit.Sound;
+import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 
 import javax.annotation.Nonnull;
 
-public record SoundData(@Nonnull Sound sound, int yaw, int pitch, int delay) {
+@ConfigSerializable
+public record SoundData(@Nonnull Sound sound, float yaw, float pitch, int intervalTicks) {
 }

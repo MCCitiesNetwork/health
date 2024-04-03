@@ -29,11 +29,11 @@ implements ICommand {
             return;
         }
         if (!sender.hasPermission(Configuration.CONFIGURATION.getString("permissions.health"))) {
-            sender.sendMessage(Configuration.getMessage("no-perm", true));
+            sender.sendMessage(Configuration.message("no-perm", true));
             return;
         }
         if (args.length != 0) {
-            sender.sendMessage(Configuration.getMessage("health-usage", true));
+            sender.sendMessage(Configuration.message("health-usage", true));
             return;
         }
         DiseasePlugin plugin = DiseasePlugin.get();

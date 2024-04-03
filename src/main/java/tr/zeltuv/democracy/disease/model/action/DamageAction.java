@@ -4,11 +4,9 @@
  * Could not load the following classes:
  *  org.bukkit.entity.Player
  */
-package tr.zeltuv.democracy.disease.action.impl;
+package tr.zeltuv.democracy.disease.model.action;
 
 import org.bukkit.entity.Player;
-import tr.zeltuv.democracy.disease.action.Action;
-import tr.zeltuv.democracy.disease.action.ActionType;
 
 public class DamageAction extends Action {
     private final double amount;

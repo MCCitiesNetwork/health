@@ -10,6 +10,7 @@
  */
 package tr.zeltuv.democracy.utils;
 
+import com.sk89q.util.StringUtil;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.block.Block;
@@ -18,6 +19,7 @@ import javax.annotation.Nonnull;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.StringJoiner;
@@ -31,7 +33,7 @@ public class Utils {
     }
     private static final DecimalFormat DECIMAL_FORMAT = new DecimalFormat("#.##");
 
-    public static String diseasesToString(List<String> diseaseSet) {
+    public static String diseasesToString(Collection<String> diseaseSet) {
         StringJoiner stringJoiner = new StringJoiner(",");
         diseaseSet.forEach(stringJoiner::add);
         return stringJoiner.toString();
@@ -61,6 +63,22 @@ public class Utils {
         }
         double value = ThreadLocalRandom.current().nextDouble(0, 100);
         return chance < value;
+    }
+
+    public static String toTitleCase(@Nonnull String text) {
+        String[] split = text.split(" ");
+        for (int i = 0; i < split.length; i++) {
+            String raw = split[i];
+            if (raw.length() > 1) {
+                String formatted = Character.toUpperCase(raw.charAt(0)) + raw.substring(1);
+                split[i] = formatted;
+            }
+        }
+        StringJoiner joiner = new StringJoiner(" ");
+        for (String s : split) {
+            joiner.add(s);
+        }
+        return joiner.toString();
     }
 
     public static String format(double d) {

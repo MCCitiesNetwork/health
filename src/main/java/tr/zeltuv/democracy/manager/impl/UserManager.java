@@ -14,8 +14,7 @@ import tr.zeltuv.democracy.cache.OnlinePlayer;
 import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.manager.IManager;
 
-public class UserManager
-implements IManager {
+public class UserManager implements IManager {
     private Map<Player, OnlinePlayer> users = new ConcurrentHashMap<>();
     private double defaultTemp;
 

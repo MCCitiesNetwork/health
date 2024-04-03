@@ -20,17 +20,15 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
-import org.bukkit.plugin.Plugin;
 import tr.zeltuv.democracy.DiseasePlugin;
 import tr.zeltuv.democracy.cache.OnlinePlayer;
 import tr.zeltuv.democracy.disease.Disease;
-import tr.zeltuv.democracy.disease.action.Action;
+import tr.zeltuv.democracy.disease.model.action.Action;
 import tr.zeltuv.democracy.temperature.ModifierEnum;
 import tr.zeltuv.democracy.temperature.impl.BiomeModifier;
 
-public class PlayerListener
-implements Listener {
-    private DiseasePlugin plugin;
+public class PlayerListener implements Listener {
+    private final DiseasePlugin plugin;
 
     public PlayerListener(DiseasePlugin plugin) {
         this.plugin = plugin;

@@ -9,26 +9,27 @@
  */
 package tr.zeltuv.democracy.command.impl;
 
-import java.util.List;
-import java.util.Map;
-import java.util.StringJoiner;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TextComponent;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
-import org.bukkit.inventory.ItemStack;
 import tr.zeltuv.democracy.DiseasePlugin;
 import tr.zeltuv.democracy.cache.OnlinePlayer;
 import tr.zeltuv.democracy.command.ICommand;
 import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.disease.Disease;
-import tr.zeltuv.democracy.disease.InfectionType;
 import tr.zeltuv.democracy.disease.craft.Cure;
-import tr.zeltuv.democracy.disease.infection.BiomeInfection;
-import tr.zeltuv.democracy.disease.infection.ConsumeInfection;
-import tr.zeltuv.democracy.disease.infection.DamageInfection;
-import tr.zeltuv.democracy.disease.infection.MobDamageInfection;
-import tr.zeltuv.democracy.disease.infection.ProximityInfection;
-import tr.zeltuv.democracy.disease.infection.TemperatureInfection;
+import tr.zeltuv.democracy.disease.infection.InfectionCriteria;
+import tr.zeltuv.democracy.disease.model.DiseaseData;
+
+import javax.annotation.Nonnull;
+import java.text.NumberFormat;
+import java.util.List;
+import java.util.Map;
+import java.util.StringJoiner;
 
 public class DiseaseCommand
 implements ICommand {
@@ -45,7 +46,7 @@ implements ICommand {
     public void execute(CommandSender sender, Command command, String label, String[] args) {
         DiseasePlugin diseasePlugin = DiseasePlugin.get();
         if (!this.hasPermission(sender, "main")) {
-            sender.sendMessage(Configuration.getMessage("no-perm", true));
+            sender.sendMessage(Configuration.message("no-perm", true));
             return;
         }
         switch (args.length) {
@@ -53,22 +54,24 @@ implements ICommand {
                 switch (args[0].toLowerCase()) {
                     case "list": {
                         if (!this.hasPermission(sender, "list")) {
-                            sender.sendMessage(Configuration.getMessage("no-perm", true));
+                            sender.sendMessage(Configuration.message("no-perm", true));
                             return;
                         }
-                        List<String> messages = Configuration.MESSAGES.getStringList("disease-list", true);
+                        List<Component> messages = Configuration.MESSAGES.messages("disease-list");
                         for (int i = 0; i < messages.size() - 1; ++i) {
                             sender.sendMessage(messages.get(i));
                         }
-                        String elementFormat = messages.get(messages.size() - 1);
-                        for (Disease allDisease : diseasePlugin.diseaseManager.getAllDiseases().values()) {
-                            sender.sendMessage(elementFormat.replace("%disease_id%", allDisease.getId()).replace("%disease_displayname%", allDisease.getDisplayName()));
+                        Component elementFormat = messages.get(messages.size() - 1);
+                        for (Disease disease : diseasePlugin.diseaseManager.getAllDiseases().values()) {
+                            Component message = elementFormat.replaceText(b -> b.matchLiteral("%disease_id%")
+                                    .replacement(disease.data().name()));
+                            sender.sendMessage(message);
                         }
                         return;
                     }
                     case "curelist": {
                         if (!this.hasPermission(sender, "curelist")) {
-                            sender.sendMessage(Configuration.getMessage("no-perm", true));
+                            sender.sendMessage(Configuration.message("no-perm", true));
                             return;
                         }
                         List<String> messages = Configuration.MESSAGES.getStringList("cure-list", true);
@@ -83,6 +86,7 @@ implements ICommand {
                         }
                         return;
                     }
+                    default:
                 }
                 break;
             }
@@ -90,12 +94,12 @@ implements ICommand {
                 switch (args[0].toLowerCase()) {
                     case "check": {
                         if (!this.hasPermission(sender, "check")) {
-                            sender.sendMessage(Configuration.getMessage("no-perm", true));
+                            sender.sendMessage(Configuration.message("no-perm", true));
                             return;
                         }
                         String target = args[1];
                         if (Bukkit.getPlayer(target) == null) {
-                            sender.sendMessage(Configuration.getMessage("player-not-found", true));
+                            sender.sendMessage(Configuration.message("player-not-found", true));
                             return;
                         }
                         OnlinePlayer targetUser = diseasePlugin.userManager.getUsers().get(Bukkit.getPlayer(target));
@@ -105,70 +109,22 @@ implements ICommand {
                         return;
                     }
                     case "info": {
-                        String id;
+                        String id = args[1];
                         if (!this.hasPermission(sender, "info")) {
-                            sender.sendMessage(Configuration.getMessage("no-perm", true));
+                            sender.sendMessage(Configuration.message("no-perm", true));
                             return;
                         }
                         Map<String, Disease> diseases = diseasePlugin.diseaseManager.getAllDiseases();
-                        if (!diseases.containsKey(id = args[1])) {
-                            sender.sendMessage(Configuration.getMessage("disease-not-found", true));
+                        Disease disease2 = diseases.get(id);
+                        if (disease2 == null) {
+                            sender.sendMessage(Configuration.message("disease-not-found", true));
                             return;
                         }
-                        Disease disease2 = diseases.get(id);
-                        String displayName = disease2.getDisplayName();
-                        String description = disease2.getDescription();
-                        String symptoms = disease2.getSymptomsMessage();
-                        InfectionType infectionType = disease2.getInfectionType();
-                        String infectionMethod = "";
-                        String contagious = disease2.isContagious() ? "Yes" : "No";
-                        double contagiousChance = disease2.getContagiousChance();
-                        double infectionChance = disease2.getInfectionChance();
-                        switch (infectionType) {
-                            case TEMPERATURE: {
-                                TemperatureInfection temperatureInfection = (TemperatureInfection)disease2;
-                                infectionMethod = Configuration.getMessage("temperature-method-info", false).replace("%operator%", temperatureInfection.getOperator() == InfectionType.Operator.MORE ? ">" : "<").replace("%temp%", "" + temperatureInfection.getTemp());
-                                break;
-                            }
-                            case CONSUME: {
-                                ConsumeInfection consumeInfection = (ConsumeInfection)disease2;
-                                StringJoiner stringJoiner = new StringJoiner(", ");
-                                consumeInfection.getMaterials().forEach(material -> stringJoiner.add(material.name().toUpperCase().charAt(0) + material.name().substring(1).toLowerCase()));
-                                infectionMethod = Configuration.getMessage("consume-method-info", false).replace("%item%", stringJoiner.toString());
-                                break;
-                            }
-                            case PROXIMITY: {
-                                ProximityInfection proximityInfection = (ProximityInfection)disease2;
-                                StringJoiner stringJoiner = new StringJoiner(", ");
-                                proximityInfection.getEntityTypes().forEach((entityType, integer) -> stringJoiner.add(("" + entityType.name().charAt(0)).toUpperCase() + entityType.name().substring(1).toLowerCase() + " (" + integer + " block)"));
-                                infectionMethod = Configuration.getMessage("proximity-method-info", false).replace("%list%", stringJoiner.toString());
-                                break;
-                            }
-                            case DAMAGE: {
-                                DamageInfection damageInfection = (DamageInfection) disease2;
-                                StringJoiner stringJoiner = new StringJoiner(", ");
-                                damageInfection.getDamages().forEach((damageCause, integer) -> stringJoiner.add(("" + damageCause.name().charAt(0)).toUpperCase() + damageCause.name().substring(1).toLowerCase() + " (" + integer + " block)"));
-                                infectionMethod = Configuration.getMessage("damage-method-info", false).replace("%list%", stringJoiner.toString());
-                                break;
-                            }
-                            case BIOME: {
-                                BiomeInfection biomeInfection = (BiomeInfection)disease2;
-                                StringJoiner stringJoiner = new StringJoiner(", ");
-                                biomeInfection.getBiomes().forEach(biome -> stringJoiner.add(("" + biome.name().charAt(0)).toUpperCase() + biome.name().substring(1).toLowerCase()));
-                                infectionMethod = Configuration.getMessage("biome-method-info", false).replace("%list%", stringJoiner.toString());
-                                break;
-                            }
-                            case MOBDAMAGE: {
-                                MobDamageInfection damageInfection = (MobDamageInfection) disease2;
-                                String entityName = damageInfection.getEntityType().name().charAt(0) + damageInfection.getEntityType().name().replaceFirst("" + damageInfection.getEntityType().name().charAt(0), "").toLowerCase();
-                                infectionMethod = Configuration.getMessage("mobdamage-method-info", false).replace("%entity%", entityName);
-                            }
-                        }
-                        for (String s : Configuration.MESSAGES.getStringList("disease-info", true)) {
-                            sender.sendMessage(s.replace("%disease_displayname%", displayName).replace("%disease_id%", id).replace("%disease_description%", description).replace("%disease_symptoms%", symptoms).replace("%disease_type%", infectionType.name()).replace("%disease_method%", infectionMethod).replace("%disease_contagious%", contagious).replace("%disease_chance%", "" + infectionChance).replace("%disease_contagious_chance%", "" + contagiousChance));
-                        }
+                        Component message = buildDiseaseDisplayMessage(disease2);
+                        sender.sendMessage(message);
                         return;
                     }
+                    default:
                 }
                 break;
             }
@@ -177,91 +133,142 @@ implements ICommand {
                     case "givecure": {
                         String id;
                         if (!this.hasPermission(sender, "givecure")) {
-                            sender.sendMessage(Configuration.getMessage("no-perm", true));
+                            sender.sendMessage(Configuration.message("no-perm", true));
                             return;
                         }
                         String targetStr = args[1];
                         if (Bukkit.getPlayer(targetStr) == null) {
-                            sender.sendMessage(Configuration.getMessage("player-not-found", true));
+                            sender.sendMessage(Configuration.message("player-not-found", true));
                             return;
                         }
                         OnlinePlayer targetUser = diseasePlugin.userManager.getUsers().get(Bukkit.getPlayer(targetStr));
                         Map<String, Cure> cures = diseasePlugin.diseaseManager.getCures();
                         if (!cures.containsKey(id = args[2])) {
-                            sender.sendMessage(Configuration.getMessage("cure-not-found", true));
+                            sender.sendMessage(Configuration.message("cure-not-found", true));
                             return;
                         }
                         Cure cure = cures.get(id);
                         if (targetUser.getPlayer().getInventory().firstEmpty() == -1) {
-                            sender.sendMessage(Configuration.getMessage("inventory-full-other", true));
+                            sender.sendMessage(Configuration.message("inventory-full-other", true));
                             return;
                         }
                         targetUser.getPlayer().getInventory().addItem(cure.getItem(1));
                         targetUser.getPlayer().updateInventory();
-                        targetUser.getPlayer().sendMessage(Configuration.getMessage("cure-received", true).replace("%cure_id%", cure.getId()));
+                        Component message = Configuration.message("cure-received", true)
+                                .replaceText(b -> b.matchLiteral("%cure_id%").replacement(cure.getId()));
+                        targetUser.getPlayer().sendMessage(message);
                         return;
                     }
                     case "infect": {
                         String id;
                         if (!this.hasPermission(sender, "infect")) {
-                            sender.sendMessage(Configuration.getMessage("no-perm", true));
+                            sender.sendMessage(Configuration.message("no-perm", true));
                             return;
                         }
                         String target = args[1];
                         if (Bukkit.getPlayer(target) == null) {
-                            sender.sendMessage(Configuration.getMessage("player-not-found", true));
+                            sender.sendMessage(Configuration.message("player-not-found", true));
                             return;
                         }
                         OnlinePlayer targetUser = diseasePlugin.userManager.getUsers().get(Bukkit.getPlayer(target));
                         Map<String, Disease> diseases = diseasePlugin.diseaseManager.getAllDiseases();
                         if (!diseases.containsKey(id = args[2])) {
-                            sender.sendMessage(Configuration.getMessage("disease-not-found", true));
+                            sender.sendMessage(Configuration.message("disease-not-found", true));
                             return;
                         }
                         Disease disease3 = diseases.get(id);
                         if (targetUser.getDiseases().containsKey(disease3.getId())) {
-                            sender.sendMessage(Configuration.getMessage("already-infected-other", true));
+                            sender.sendMessage(Configuration.message("already-infected-other", true));
                             return;
                         }
-                        sender.sendMessage(Configuration.getMessage("infected-other", true).replace("%target%", targetUser.getPlayer().getName()));
+                        Component playerName = targetUser.getPlayer().displayName();
+                        Component message = Configuration.message("infected-other", true)
+                                .replaceText(b -> b.matchLiteral("%target%").replacement(playerName));
+                        sender.sendMessage(message);
                         disease3.infect(targetUser);
                         return;
                     }
                     case "cure": {
                         if (!this.hasPermission(sender, "cure")) {
-                            sender.sendMessage(Configuration.getMessage("no-perm", true));
+                            sender.sendMessage(Configuration.message("no-perm", true));
                             return;
                         }
                         String target = args[1];
                         if (Bukkit.getPlayer(target) == null) {
-                            sender.sendMessage(Configuration.getMessage("player-not-found", true));
+                            sender.sendMessage(Configuration.message("player-not-found", true));
                             return;
                         }
                         OnlinePlayer targetUser = diseasePlugin.userManager.getUsers().get(Bukkit.getPlayer(target));
                         Map<String, Disease> diseases = diseasePlugin.diseaseManager.getAllDiseases();
                         String id = args[2];
                         if (id.equalsIgnoreCase("all")) {
-                            sender.sendMessage(Configuration.getMessage("cured-other-all", true).replace("%target%", targetUser.getPlayer().getName()));
+                            Component playerName = targetUser.getPlayer().displayName();
+                            Component message = Configuration.message("cured-other-all", true)
+                                    .replaceText(b -> b.matchLiteral("%target%").replacement(playerName));
+                            sender.sendMessage(message);
                             targetUser.getDiseases().values().forEach(disease -> disease.cure(targetUser));
                             return;
                         }
                         if (!diseases.containsKey(id)) {
-                            sender.sendMessage(Configuration.getMessage("disease-not-found", true));
+                            sender.sendMessage(Configuration.message("disease-not-found", true));
                             return;
                         }
                         Disease disease4 = diseases.get(id);
                         if (!targetUser.getDiseases().containsKey(disease4.getId())) {
-                            sender.sendMessage(Configuration.getMessage("not-infected-other", true));
+                            sender.sendMessage(Configuration.message("not-infected-other", true));
                             return;
                         }
-                        sender.sendMessage(Configuration.getMessage("cured-other", true).replace("%target%", targetUser.getPlayer().getName()).replace("%disease_id%", disease4.getId()).replace("%disease_displayname%", disease4.getDisplayName()));
+                        Component playerName = targetUser.getPlayer().displayName();
+                        Component message = Configuration.message("cured-other", true)
+                                .replaceText(b -> b.matchLiteral("%target%").replacement(playerName))
+                                .replaceText(b -> b.matchLiteral("%disease_id%").replacement(disease4.data().id()))
+                                .replaceText(b -> b.matchLiteral("%disease_displayname%")
+                                        .replacement(disease4.data().name()));
+                        sender.sendMessage(message);
                         disease4.cure(targetUser);
                         return;
                     }
+                    default:
                 }
+                break;
             }
+            default:
         }
         Configuration.MESSAGES.getStringList("help-message", true).forEach(arg_0 -> sender.sendMessage(arg_0));
+    }
+
+    private Component buildDiseaseDisplayMessage(@Nonnull Disease disease) {
+        DiseaseData data = disease.data();
+        String id = data.id();
+        Component displayName = data.name();
+        Component description = data.description();
+        Component symptoms = data.symptomsMessage();
+        String contagious = disease.isContagious() ? "Yes" : "No";
+        String spreadChance = NumberFormat.getPercentInstance().format(disease.getSpreadChance());
+        String infectionChance = NumberFormat.getPercentInstance().format(disease.getInfectionChance());
+        TextComponent.Builder methodBuilder = Component.text();
+        for (InfectionCriteria criteria : disease.infectionCriteria()) {
+            Component infectionMessage = criteria.buildInfectionMessage();
+            Component line = Component.text("    - ", NamedTextColor.GRAY)
+                    .append(infectionMessage);
+            methodBuilder.append(infectionMessage.append(line)).appendNewline();
+        }
+        Component infectionMethod = methodBuilder.build();
+        TextComponent.Builder builder = Component.text();
+        for (String s : Configuration.MESSAGES.getStringList("disease-info", true)) {
+            Component message = LegacyComponentSerializer.legacyAmpersand().deserialize(s);
+            Component formatted =
+                    message.replaceText(b -> b.matchLiteral("%disease_displayname%").replacement(displayName))
+                            .replaceText(b -> b.matchLiteral("%disease_id%").replacement(id))
+                            .replaceText(b -> b.matchLiteral("%disease_description%").replacement(description))
+                            .replaceText(b -> b.matchLiteral("%disease_symptoms%").replacement(symptoms))
+                            .replaceText(b -> b.matchLiteral("%disease_method%").replacement(infectionMethod))
+                            .replaceText(b -> b.matchLiteral("%disease_contagious%").replacement(contagious))
+                            .replaceText(b -> b.matchLiteral("%disease_chance%").replacement(infectionChance))
+                            .replaceText(b -> b.matchLiteral("%disease_contagious_chance%").replacement(spreadChance));
+            builder.append(formatted).appendNewline();
+        }
+        return builder.build();
     }
 }
 

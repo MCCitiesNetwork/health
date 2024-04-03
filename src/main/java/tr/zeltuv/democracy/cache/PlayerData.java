@@ -3,25 +3,38 @@
  */
 package tr.zeltuv.democracy.cache;
 
-import java.util.ArrayList;
+import javax.annotation.Nonnull;
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 public class PlayerData {
     private UUID uuid;
-    private List<String> diseases;
+    private Set<String> diseases;
 
-    public PlayerData(UUID uuid, List<String> diseases) {
+    public PlayerData(UUID uuid, Collection<String> diseases) {
         this.uuid = uuid;
-        this.diseases = diseases;
+        this.diseases = new HashSet<>(diseases);
     }
 
     public UUID getUuid() {
         return this.uuid;
     }
 
-    public List<String> getDiseases() {
-        return this.diseases;
+    public Set<String> getDiseases() {
+        return Set.copyOf(this.diseases);
     }
+
+    public void addDisease(@Nonnull String disease) {
+        this.diseases.add(disease);
+    }
+
+    public void removeDisease(@Nonnull String disease) {
+        this.diseases.remove(disease);
+    }
+
+
 }
 

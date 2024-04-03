@@ -8,6 +8,7 @@
  */
 package tr.zeltuv.democracy.command.impl;
 
+import net.kyori.adventure.text.Component;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -30,16 +31,19 @@ implements ICommand {
             return;
         }
         if (!sender.hasPermission(Configuration.CONFIGURATION.getString("permissions.temp"))) {
-            sender.sendMessage(Configuration.getMessage("no-perm", true));
+            sender.sendMessage(Configuration.message("no-perm", true));
             return;
         }
         if (args.length != 0) {
-            sender.sendMessage(Configuration.getMessage("health-usage", true));
+            sender.sendMessage(Configuration.message("health-usage", true));
             return;
         }
         DiseasePlugin plugin = DiseasePlugin.get();
         OnlinePlayer onlinePlayer = plugin.userManager.getUsers().get(player);
-        player.sendMessage(Configuration.getMessage("temperature-message", true).replace("%temp%", Utils.format(onlinePlayer.getTemperature())));
+        String temperature = Utils.format(onlinePlayer.getTemperature());
+        Component message = Configuration.message("temperature-message", true)
+                        .replaceText(b -> b.matchLiteral("%temp%").replacement(temperature));
+        player.sendMessage(message);
     }
 }
 
