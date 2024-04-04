@@ -179,6 +179,7 @@ public class OnlinePlayer {
 
     public void removeDisease(@Nonnull Disease disease) {
         this.diseases.remove(disease.getId());
+        this.playerData.removeDisease(disease.getId());
     }
 
     public boolean isInfected(@Nonnull Disease disease) {

@@ -32,15 +32,12 @@ import com.sk89q.worldguard.protection.regions.RegionContainer;
 import com.sk89q.worldguard.protection.regions.RegionQuery;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
-import org.bukkit.Material;
 import org.bukkit.World;
-import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.util.Vector;
 import tr.zeltuv.democracy.DiseasePlugin;
 import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.disease.Disease;
-import tr.zeltuv.democracy.disease.craft.Cure;
+import tr.zeltuv.democracy.disease.PillTreatment;
 import tr.zeltuv.democracy.listener.ConsumeListener;
 import tr.zeltuv.democracy.listener.DamageListener;
 import tr.zeltuv.democracy.listener.HoldListener;
@@ -58,13 +55,12 @@ implements IManager {
     private Map<String, Disease> allDisease = null;
     private Map<String, Disease> contagiousDiseases = null;
     private Map<String, List<String>> disabledRegions = new HashMap<>();
-    private Map<String, Cure> cures = new HashMap<>();
+    private Map<String, PillTreatment> treatements = new HashMap<>();
     private List<String> disabledWorlds = new ArrayList<>();
     private Vector contagiousArea = null;
 
     @Override
     public void load(DiseasePlugin plugin) {
-        this.loadCures();
         this.loadContagiousArea();
         this.loadDisableWorlds();
         this.loadDisableRegions();
@@ -111,28 +107,6 @@ implements IManager {
         this.contagiousArea = new Vector(x, y, z);
     }
 
-    public void loadCures() {
-        FileConfiguration configuration = Configuration.CRAFT.getFileConfiguration();
-        for (String key : configuration.getKeys(false)) {
-            ConfigurationSection section = configuration.getConfigurationSection(key);
-            List<String> curedDiseases = section.getStringList("cured-diseases");
-            HashMap<Character, Material> ingredients = new HashMap<>();
-            for (String s2 : section.getConfigurationSection("ingredients").getKeys(false)) {
-                ConfigurationSection ingredientSection = section.getConfigurationSection("ingredients." + s2);
-                Material material = Material.matchMaterial(ingredientSection.getString("material"));
-                char c = ingredientSection.getString("symbol").charAt(0);
-                ingredients.put(c, material);
-            }
-            String[] pattern = section.getStringList("pattern").toArray(new String[0]);
-            Material material = Material.matchMaterial(section.getString("result.material"));
-            String displayName = section.getString("result.name").replace("&", "§");
-            List<String> lore = section.getStringList("result.lore").stream().map(s -> s.replace("&", "§")).toList();
-            Cure cure = new Cure(key, curedDiseases, ingredients, pattern, material, displayName, lore);
-            this.cures.put(key, cure);
-        }
-        this.cures.values().forEach(Cure::load);
-    }
-
     public List<String> getDisabledWorlds() {
         return this.disabledWorlds;
     }
@@ -159,8 +133,8 @@ implements IManager {
         return this.contagiousDiseases;
     }
 
-    public Map<String, Cure> getCures() {
-        return this.cures;
+    public Map<String, PillTreatment> getTreatments() {
+        return this.treatements;
     }
 }
 

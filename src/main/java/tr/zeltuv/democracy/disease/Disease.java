@@ -45,18 +45,17 @@ public class Disease {
 
     public void cure(OnlinePlayer player, boolean save) {
         player.getPlayer().sendMessage(this.data.cureMessage());
-        player.getDiseases().remove(this);
+        player.removeDisease(this);
         for (Action action : this.data.actions()) {
             action.remove(player.getPlayer());
         }
-        player.getPlayerData().removeDisease(this.data.id());
         if (save) {
             DiseasePlugin.get().getDatabase().save(player.getPlayerData());
         }
     }
 
     public void cure(OnlinePlayer player) {
-        this.cure(player, true);
+        cure(player, true);
     }
 
     public void rollInfectionSpread(@Nonnull DiseaseManager diseaseManager, @Nonnull OnlinePlayer player) {

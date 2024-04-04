@@ -15,8 +15,6 @@
  */
 package tr.zeltuv.democracy.listener;
 
-import java.util.ArrayList;
-
 import de.tr7zw.changeme.nbtapi.NBT;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -30,8 +28,10 @@ import org.bukkit.inventory.ItemStack;
 import tr.zeltuv.democracy.DiseasePlugin;
 import tr.zeltuv.democracy.cache.OnlinePlayer;
 import tr.zeltuv.democracy.disease.Disease;
-import tr.zeltuv.democracy.disease.craft.Cure;
+import tr.zeltuv.democracy.disease.PillTreatment;
 import tr.zeltuv.democracy.manager.impl.DiseaseManager;
+
+import java.util.ArrayList;
 
 public class InteractListener implements Listener {
     private final DiseasePlugin plugin;
@@ -58,15 +58,15 @@ public class InteractListener implements Listener {
         if (!((Boolean) NBT.get(itemStack, readableNBT -> {return readableNBT.hasTag("cureId");}))) {
             return;
         }
-        Cure cure = this.diseaseManager.getCures().get(NBT.get(itemStack, readableNBT -> {return readableNBT.getString("cureId");}));
-        if (cure == null) {
+        PillTreatment treatment = this.diseaseManager.getTreatments().get(NBT.get(itemStack, readableNBT -> {return readableNBT.getString("cureId");}));
+        if (treatment == null) {
             return;
         }
         event.setCancelled(true);
         player.updateInventory();
         OnlinePlayer onlinePlayer = this.plugin.userManager.getUsers().get(player);
         ArrayList<Disease> diseasesToCure = new ArrayList<>();
-        for (String curedDisease : cure.getCuredDiseases()) {
+        for (String curedDisease : treatment.data().curedDiseases()) {
             if (!onlinePlayer.getDiseases().containsKey(curedDisease)) continue;
             diseasesToCure.add(onlinePlayer.getDiseases().get(curedDisease));
         }
@@ -96,15 +96,15 @@ public class InteractListener implements Listener {
         if (!NBT.get(itemStack, readableNBT -> {return readableNBT.hasTag("cureId");})) {
             return;
         }
-        Cure cure = this.diseaseManager.getCures().get(NBT.get(itemStack, readableNBT -> {return readableNBT.getString("cureId");}));
-        if (cure == null) {
+        PillTreatment treatment = this.diseaseManager.getTreatments().get(NBT.get(itemStack, readableNBT -> {return readableNBT.getString("cureId");}));
+        if (treatment == null) {
             return;
         }
         event.setCancelled(true);
         player.updateInventory();
         OnlinePlayer targetPlayer = this.plugin.userManager.getUsers().get(target);
         ArrayList<Disease> diseasesToCure = new ArrayList<>();
-        for (String curedDisease : cure.getCuredDiseases()) {
+        for (String curedDisease : treatment.data().curedDiseases()) {
             if (!targetPlayer.getDiseases().containsKey(curedDisease)) continue;
             diseasesToCure.add(targetPlayer.getDiseases().get(curedDisease));
         }

@@ -21,7 +21,7 @@ import tr.zeltuv.democracy.cache.OnlinePlayer;
 import tr.zeltuv.democracy.command.ICommand;
 import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.disease.Disease;
-import tr.zeltuv.democracy.disease.craft.Cure;
+import tr.zeltuv.democracy.disease.PillTreatment;
 import tr.zeltuv.democracy.disease.infection.InfectionCriteria;
 import tr.zeltuv.democracy.disease.model.DiseaseData;
 
@@ -79,10 +79,10 @@ implements ICommand {
                             sender.sendMessage(messages.get(i));
                         }
                         String elementFormat = messages.get(messages.size() - 1);
-                        for (Cure cure : diseasePlugin.diseaseManager.getCures().values()) {
+                        for (PillTreatment treatment : diseasePlugin.diseaseManager.getTreatments().values()) {
                             StringJoiner stringJoiner = new StringJoiner(", ");
-                            cure.getCuredDiseases().forEach(stringJoiner::add);
-                            sender.sendMessage(elementFormat.replace("%cure_id%", cure.getId()).replace("%cured_diseases%", stringJoiner.toString()));
+                            treatment.data().curedDiseases().forEach(stringJoiner::add);
+                            sender.sendMessage(elementFormat.replace("%cure_id%", treatment.data().id()).replace("%cured_diseases%", stringJoiner.toString()));
                         }
                         return;
                     }
@@ -142,20 +142,20 @@ implements ICommand {
                             return;
                         }
                         OnlinePlayer targetUser = diseasePlugin.userManager.getUsers().get(Bukkit.getPlayer(targetStr));
-                        Map<String, Cure> cures = diseasePlugin.diseaseManager.getCures();
-                        if (!cures.containsKey(id = args[2])) {
+                        Map<String, PillTreatment> treatments = diseasePlugin.diseaseManager.getTreatments();
+                        if (!treatments.containsKey(id = args[2])) {
                             sender.sendMessage(Configuration.message("cure-not-found", true));
                             return;
                         }
-                        Cure cure = cures.get(id);
+                        PillTreatment treatment = treatments.get(id);
                         if (targetUser.getPlayer().getInventory().firstEmpty() == -1) {
                             sender.sendMessage(Configuration.message("inventory-full-other", true));
                             return;
                         }
-                        targetUser.getPlayer().getInventory().addItem(cure.getItem(1));
+                        targetUser.getPlayer().getInventory().addItem(treatment.data().recipe().result().asItemStack());
                         targetUser.getPlayer().updateInventory();
                         Component message = Configuration.message("cure-received", true)
-                                .replaceText(b -> b.matchLiteral("%cure_id%").replacement(cure.getId()));
+                                .replaceText(b -> b.matchLiteral("%cure_id%").replacement(treatment.data().id()));
                         targetUser.getPlayer().sendMessage(message);
                         return;
                     }

@@ -9,7 +9,6 @@
 package tr.zeltuv.democracy.command.impl;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -49,7 +48,7 @@ implements TabCompleter {
                 return strings;
             }
             if (args[0].equalsIgnoreCase("givecure") && this.hasPermission(commandSender, "givecure")) {
-                return new ArrayList<>(this.diseaseManager.getCures().keySet());
+                return new ArrayList<>(this.diseaseManager.getTreatments().keySet());
             }
         }
         return null;
