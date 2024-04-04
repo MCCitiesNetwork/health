@@ -114,10 +114,9 @@ public class OnlinePlayer {
     public void checkAndApplyInfections(@Nonnull DiseaseManager diseaseManager) {
         Collection<Disease> allDiseases = diseaseManager.getAllDiseases().values();
         for (Disease disease : allDiseases) {
-            if (disease.canInfect(this)) {
+            if (!this.diseases.containsKey(disease.getId()) && disease.canInfect(this)) {
                 disease.infect(this);
             }
-
         }
     }
 

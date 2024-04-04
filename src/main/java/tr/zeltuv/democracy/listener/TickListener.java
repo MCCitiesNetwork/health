@@ -25,11 +25,7 @@ public class TickListener implements Listener {
     public void onServerTickEnd(@Nonnull ServerTickEndEvent event) {
         Collection< OnlinePlayer> users = this.userManager.getUsers().values();
         for (OnlinePlayer user : users) {
-            for (Disease disease : this.diseaseManager.getAllDiseases().values()) {
-                if (!user.isInfected(disease) && disease.canInfect(user)) {
-                    disease.infect(user);
-                }
-            }
+            user.checkAndApplyInfections(this.diseaseManager);
         }
     }
 
