@@ -6,6 +6,7 @@ import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 import org.spongepowered.configurate.objectmapping.meta.Required;
 import org.spongepowered.configurate.objectmapping.meta.Setting;
 import tr.zeltuv.democracy.disease.infection.DefaultInfectionCriteria;
+import tr.zeltuv.democracy.disease.infection.MobDamageInfectionCriteria;
 
 import javax.annotation.Nonnull;
 
@@ -19,5 +20,11 @@ public record MobDamageData(
     @Override
     public InfectionCriteriaType type() {
         return DefaultInfectionCriteria.MOB_DAMAGE;
+    }
+
+    @NotNull
+    @Override
+    public MobDamageInfectionCriteria createCriteria() {
+        return new MobDamageInfectionCriteria(this);
     }
 }

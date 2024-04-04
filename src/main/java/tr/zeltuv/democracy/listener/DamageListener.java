@@ -20,7 +20,7 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import tr.zeltuv.democracy.DiseasePlugin;
 import tr.zeltuv.democracy.cache.OnlinePlayer;
-import tr.zeltuv.democracy.disease.infection.DamageCriteria;
+import tr.zeltuv.democracy.disease.infection.DamageInfectionCriteria;
 import tr.zeltuv.democracy.disease.infection.MobDamageInfectionCriteria;
 import tr.zeltuv.democracy.utils.DamageCache;
 
@@ -44,7 +44,7 @@ public class DamageListener implements Listener {
         }
         EntityDamageEvent.DamageCause damageCause = event.getCause();
         double damage = event.getFinalDamage();
-        Optional<DamageCache> optional = onlinePlayer.keyValueStore().value(DamageCriteria.KEY_DAMAGE_CACHE);
+        Optional<DamageCache> optional = onlinePlayer.keyValueStore().value(DamageInfectionCriteria.KEY_DAMAGE_CACHE);
         if (optional.isEmpty()) {
             // FIXME log warning
             return;

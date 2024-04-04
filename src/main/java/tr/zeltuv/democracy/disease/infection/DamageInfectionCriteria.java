@@ -20,7 +20,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.StringJoiner;
 
-public class DamageCriteria implements InfectionCriteria {
+public class DamageInfectionCriteria implements InfectionCriteria {
 
     public static final TypedKey<DamageCache> KEY_DAMAGE_CACHE =
             new TypedKey<>(DamageCache.class, Keys.create("recent-damage"));
@@ -31,7 +31,7 @@ public class DamageCriteria implements InfectionCriteria {
 
     private final TextReplacementConfig replacements;
 
-    public DamageCriteria(@Nonnull DamageData data) {
+    public DamageInfectionCriteria(@Nonnull DamageData data) {
         this.data = data;
         this.replacements = replacementsFor(data);
     }

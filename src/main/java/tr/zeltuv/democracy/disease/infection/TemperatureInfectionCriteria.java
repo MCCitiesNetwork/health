@@ -12,14 +12,14 @@ import javax.annotation.Nonnull;
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
 
-public class TemperatureCriteria implements InfectionCriteria {
+public class TemperatureInfectionCriteria implements InfectionCriteria {
 
     private static final NumberFormat TEMPERATURE_FORMAT = new DecimalFormat("##.##");
 
     private final TemperatureData data;
     private final TextReplacementConfig replacements;
 
-    public TemperatureCriteria(@Nonnull TemperatureData data) {
+    public TemperatureInfectionCriteria(@Nonnull TemperatureData data) {
         this.data = data;
         this.replacements = replacementsFor(data);
     }

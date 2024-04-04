@@ -5,6 +5,8 @@ import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 import org.spongepowered.configurate.objectmapping.meta.Required;
 import org.spongepowered.configurate.objectmapping.meta.Setting;
 import tr.zeltuv.democracy.disease.infection.DefaultInfectionCriteria;
+import tr.zeltuv.democracy.disease.infection.InfectionCriteria;
+import tr.zeltuv.democracy.disease.infection.TemperatureInfectionCriteria;
 import tr.zeltuv.democracy.utils.model.ComparisonOperator;
 
 import javax.annotation.Nonnull;
@@ -19,5 +21,11 @@ public record TemperatureData(
     @Override
     public InfectionCriteriaType type() {
         return DefaultInfectionCriteria.TEMPERATURE;
+    }
+
+    @NotNull
+    @Override
+    public InfectionCriteria createCriteria() {
+        return new TemperatureInfectionCriteria(this);
     }
 }

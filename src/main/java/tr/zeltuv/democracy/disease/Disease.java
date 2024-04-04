@@ -11,9 +11,10 @@ import tr.zeltuv.democracy.disease.infection.InfectionCriteria;
 import tr.zeltuv.democracy.disease.model.ContagionSpreadData;
 import tr.zeltuv.democracy.disease.model.DiseaseData;
 import tr.zeltuv.democracy.disease.model.action.Action;
+import tr.zeltuv.democracy.disease.model.infection.InfectionCriteriaData;
 import tr.zeltuv.democracy.manager.impl.DiseaseManager;
-import tr.zeltuv.democracy.utils.model.SoundData;
 import tr.zeltuv.democracy.utils.Utils;
+import tr.zeltuv.democracy.utils.model.SoundData;
 
 import javax.annotation.Nonnull;
 import java.util.List;
@@ -22,9 +23,11 @@ public class Disease {
     private final DiseaseData data;
     private final List<InfectionCriteria> infectionCriteria;
 
-    public Disease(@Nonnull DiseaseData data, @Nonnull List<InfectionCriteria> criteria) {
+    public Disease(@Nonnull DiseaseData data) {
         this.data = data;
-        this.infectionCriteria = List.copyOf(criteria);
+        this.infectionCriteria = this.data.infectionData().infectionCriterion().stream()
+                .map(InfectionCriteriaData::createCriteria)
+                .toList();
     }
 
     public boolean canInfect(@Nonnull OnlinePlayer subject){

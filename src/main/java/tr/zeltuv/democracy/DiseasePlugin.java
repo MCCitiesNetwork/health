@@ -23,7 +23,7 @@ import tr.zeltuv.democracy.cache.OnlinePlayer;
 import tr.zeltuv.democracy.cache.PlayerData;
 import tr.zeltuv.democracy.database.IDatabase;
 import tr.zeltuv.democracy.database.impl.MySQLDatabase;
-import tr.zeltuv.democracy.disease.infection.DamageCriteria;
+import tr.zeltuv.democracy.disease.infection.DamageInfectionCriteria;
 import tr.zeltuv.democracy.disease.model.DiseaseData;
 import tr.zeltuv.democracy.disease.model.PillTreatmentData;
 import tr.zeltuv.democracy.listener.PlayerListener;
@@ -110,7 +110,7 @@ public class DiseasePlugin extends JavaPlugin {
         OnlinePlayer onlinePlayer = new OnlinePlayer(player, playerData);
         KeyValueStore keyValueStore = onlinePlayer.keyValueStore();
         // Initialize damage cache on join
-        keyValueStore.value(DamageCriteria.KEY_DAMAGE_CACHE, new DamageCache());
+        keyValueStore.value(DamageInfectionCriteria.KEY_DAMAGE_CACHE, new DamageCache());
         this.userManager.getUsers().put(player, onlinePlayer);
     }
 

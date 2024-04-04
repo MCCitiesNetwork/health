@@ -5,7 +5,9 @@ import org.jetbrains.annotations.NotNull;
 import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 import org.spongepowered.configurate.objectmapping.meta.Required;
 import org.spongepowered.configurate.objectmapping.meta.Setting;
+import tr.zeltuv.democracy.disease.infection.DamageInfectionCriteria;
 import tr.zeltuv.democracy.disease.infection.DefaultInfectionCriteria;
+import tr.zeltuv.democracy.disease.infection.InfectionCriteria;
 
 import javax.annotation.Nonnull;
 import java.util.EnumMap;
@@ -24,5 +26,11 @@ public record DamageData(
     @Override
     public InfectionCriteriaType type() {
         return DefaultInfectionCriteria.DAMAGE;
+    }
+
+    @NotNull
+    @Override
+    public InfectionCriteria createCriteria() {
+        return new DamageInfectionCriteria(this);
     }
 }
