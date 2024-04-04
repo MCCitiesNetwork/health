@@ -5,17 +5,18 @@ import org.jetbrains.annotations.NotNull;
 import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 import org.spongepowered.configurate.objectmapping.meta.Required;
 import org.spongepowered.configurate.objectmapping.meta.Setting;
+import tr.zeltuv.democracy.disease.infection.DefaultInfectionCriteria;
 
 import javax.annotation.Nonnull;
 import java.util.EnumMap;
 import java.util.Map;
 
 @ConfigSerializable
-public record DamageCriteriaData(
+public record DamageData(
         @Setting @Required @Nonnull Map<EntityDamageEvent.DamageCause, Double> damageCauses
 ) implements InfectionCriteriaData {
 
-    public DamageCriteriaData(Map<EntityDamageEvent.DamageCause, Double> damageCauses) {
+    public DamageData(Map<EntityDamageEvent.DamageCause, Double> damageCauses) {
         this.damageCauses = Map.copyOf(new EnumMap<>(damageCauses));
     }
 

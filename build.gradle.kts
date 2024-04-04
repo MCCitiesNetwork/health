@@ -45,7 +45,7 @@ dependencies {
 
     // Other dependencies
     implementation("de.tr7zw:item-nbt-api:2.12.2")
-    implementation("org.spongepowered:configurate-yaml:4.0.0")
+    implementation("org.spongepowered:configurate-yaml:4.1.2")
 
     testImplementation("org.junit.jupiter:junit-jupiter-api:5.8.2")
     testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:5.8.2")

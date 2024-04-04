@@ -5,22 +5,19 @@ import org.jetbrains.annotations.NotNull;
 import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 import org.spongepowered.configurate.objectmapping.meta.Required;
 import org.spongepowered.configurate.objectmapping.meta.Setting;
+import tr.zeltuv.democracy.disease.infection.DefaultInfectionCriteria;
 
 import javax.annotation.Nonnull;
-import java.util.HashMap;
-import java.util.Map;
 
 @ConfigSerializable
-public record EntityProximityCriteriaData(@Setting @Required @Nonnull Map<EntityType, Integer> entityProximities)
-        implements InfectionCriteriaData {
-
-    public EntityProximityCriteriaData(@Nonnull Map<EntityType, Integer> entityProximities) {
-        this.entityProximities = Map.copyOf(new HashMap<>(entityProximities));
-    }
+public record MobDamageData(
+        @Setting @Required @Nonnull EntityType entityType,
+        @Setting @Required double damageMinThreshold
+) implements InfectionCriteriaData {
 
     @NotNull
     @Override
     public InfectionCriteriaType type() {
-        return DefaultInfectionCriteria.ENTITY_PROXIMITY;
+        return DefaultInfectionCriteria.MOB_DAMAGE;
     }
 }

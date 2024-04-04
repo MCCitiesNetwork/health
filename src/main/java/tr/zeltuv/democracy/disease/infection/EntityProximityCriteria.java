@@ -9,7 +9,7 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import tr.zeltuv.democracy.cache.OnlinePlayer;
 import tr.zeltuv.democracy.configuration.Configuration;
-import tr.zeltuv.democracy.disease.model.infection.EntityProximityCriteriaData;
+import tr.zeltuv.democracy.disease.model.infection.EntityProximityData;
 import tr.zeltuv.democracy.utils.Utils;
 
 import javax.annotation.Nonnull;
@@ -21,18 +21,18 @@ import java.util.StringJoiner;
 
 public class EntityProximityCriteria implements InfectionCriteria {
 
-    private final EntityProximityCriteriaData data;
+    private final EntityProximityData data;
 
     private final TextReplacementConfig infoReplacements;
 
-    public EntityProximityCriteria(@Nonnull EntityProximityCriteriaData data) {
+    public EntityProximityCriteria(@Nonnull EntityProximityData data) {
         this.data = data;
 
         // Cache the entity type proximity information string as the EntityProximityCriteriaData is immutable.
         this.infoReplacements = infoReplacementsFor(data);
     }
 
-    private static TextReplacementConfig infoReplacementsFor(@Nonnull EntityProximityCriteriaData data) {
+    private static TextReplacementConfig infoReplacementsFor(@Nonnull EntityProximityData data) {
         StringJoiner joiner = new StringJoiner(", ");
         for (Map.Entry<EntityType, Integer> entry : data.entityProximities().entrySet()) {
             EntityType entityType = entry.getKey();

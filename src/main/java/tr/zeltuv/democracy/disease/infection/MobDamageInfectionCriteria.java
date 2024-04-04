@@ -6,7 +6,7 @@ import org.bukkit.entity.EntityType;
 import org.jetbrains.annotations.NotNull;
 import tr.zeltuv.democracy.cache.OnlinePlayer;
 import tr.zeltuv.democracy.configuration.Configuration;
-import tr.zeltuv.democracy.disease.model.infection.MobDamageCriteriaData;
+import tr.zeltuv.democracy.disease.model.infection.MobDamageData;
 import tr.zeltuv.democracy.listener.EntityDamageIncident;
 import tr.zeltuv.democracy.utils.Keys;
 import tr.zeltuv.democracy.utils.Utils;
@@ -22,15 +22,15 @@ public class MobDamageInfectionCriteria implements InfectionCriteria {
     public static final TypedKey<EntityDamageIncident> KEY_ENTITY_DAMAGE_INCIDENT =
             new TypedKey<>(EntityDamageIncident.class, Keys.create("last-entity-damage"));
 
-    private final MobDamageCriteriaData data;
+    private final MobDamageData data;
     private final TextReplacementConfig replacements;
 
-    public MobDamageInfectionCriteria(@Nonnull MobDamageCriteriaData data) {
+    public MobDamageInfectionCriteria(@Nonnull MobDamageData data) {
         this.data = data;
         this.replacements = replacementsFor(data);
     }
 
-    private static TextReplacementConfig replacementsFor(@Nonnull MobDamageCriteriaData data) {
+    private static TextReplacementConfig replacementsFor(@Nonnull MobDamageData data) {
         String entityName = data.entityType().name().replace("_", " ").toLowerCase(Locale.ENGLISH);
         return TextReplacementConfig.builder()
                 .matchLiteral("%entity%")

@@ -7,7 +7,7 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import tr.zeltuv.democracy.cache.OnlinePlayer;
 import tr.zeltuv.democracy.configuration.Configuration;
-import tr.zeltuv.democracy.disease.model.infection.ConsumptionCriteriaData;
+import tr.zeltuv.democracy.disease.model.infection.ConsumptionData;
 import tr.zeltuv.democracy.utils.Keys;
 import tr.zeltuv.democracy.utils.Utils;
 import tr.zeltuv.democracy.utils.store.TypedKey;
@@ -22,15 +22,15 @@ public class ConsumptionInfectionCriteria implements InfectionCriteria {
     public static final TypedKey<ItemStack> KEY_LAST_CONSUMED_ITEM =
             new TypedKey<>(ItemStack.class, Keys.create("last-consumed-item"));
 
-    private final ConsumptionCriteriaData data;
+    private final ConsumptionData data;
     private final TextReplacementConfig itemReplacements;
 
-    public ConsumptionInfectionCriteria(@Nonnull ConsumptionCriteriaData data) {
+    public ConsumptionInfectionCriteria(@Nonnull ConsumptionData data) {
         this.data = data;
         this.itemReplacements = itemReplacementsFor(data);
     }
 
-    private static TextReplacementConfig itemReplacementsFor(@Nonnull ConsumptionCriteriaData data) {
+    private static TextReplacementConfig itemReplacementsFor(@Nonnull ConsumptionData data) {
         StringJoiner joiner = new StringJoiner(", ");
         for (Material material : data.items()) {
             String materialName = material.name().replace("_", " ").toLowerCase(Locale.ENGLISH);

@@ -5,7 +5,7 @@ import net.kyori.adventure.text.TextReplacementConfig;
 import org.jetbrains.annotations.NotNull;
 import tr.zeltuv.democracy.cache.OnlinePlayer;
 import tr.zeltuv.democracy.configuration.Configuration;
-import tr.zeltuv.democracy.disease.model.infection.TemperatureCriteriaData;
+import tr.zeltuv.democracy.disease.model.infection.TemperatureData;
 import tr.zeltuv.democracy.utils.ComparisonOperator;
 
 import javax.annotation.Nonnull;
@@ -16,15 +16,15 @@ public class TemperatureCriteria implements InfectionCriteria {
 
     private static final NumberFormat TEMPERATURE_FORMAT = new DecimalFormat("##.##");
 
-    private final TemperatureCriteriaData data;
+    private final TemperatureData data;
     private final TextReplacementConfig replacements;
 
-    public TemperatureCriteria(@Nonnull TemperatureCriteriaData data) {
+    public TemperatureCriteria(@Nonnull TemperatureData data) {
         this.data = data;
         this.replacements = replacementsFor(data);
     }
 
-    private static TextReplacementConfig replacementsFor(@Nonnull TemperatureCriteriaData data) {
+    private static TextReplacementConfig replacementsFor(@Nonnull TemperatureData data) {
         ComparisonOperator operator = data.comparisonOperator();
         String temp = TEMPERATURE_FORMAT.format(data.temperature());
         return TextReplacementConfig.builder()

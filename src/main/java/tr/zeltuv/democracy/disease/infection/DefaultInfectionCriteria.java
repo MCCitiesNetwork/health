@@ -1,7 +1,8 @@
-package tr.zeltuv.democracy.disease.model.infection;
+package tr.zeltuv.democracy.disease.infection;
 
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.key.KeyPattern;
+import tr.zeltuv.democracy.disease.model.infection.InfectionCriteriaType;
 import tr.zeltuv.democracy.utils.Keys;
 
 import javax.annotation.Nonnull;

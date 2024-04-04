@@ -9,7 +9,7 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import tr.zeltuv.democracy.cache.OnlinePlayer;
 import tr.zeltuv.democracy.configuration.Configuration;
-import tr.zeltuv.democracy.disease.model.infection.BiomeCriteriaData;
+import tr.zeltuv.democracy.disease.model.infection.BiomeData;
 import tr.zeltuv.democracy.utils.Utils;
 
 import javax.annotation.Nonnull;
@@ -18,15 +18,15 @@ import java.util.StringJoiner;
 
 public class BiomeInfectionCriteria implements InfectionCriteria {
 
-    private final BiomeCriteriaData data;
+    private final BiomeData data;
     private final TextReplacementConfig replacements;
 
-    public BiomeInfectionCriteria(@Nonnull BiomeCriteriaData data) {
+    public BiomeInfectionCriteria(@Nonnull BiomeData data) {
         this.data = data;
         this.replacements = replacementsFor(data);
     }
 
-    private static TextReplacementConfig replacementsFor(@Nonnull BiomeCriteriaData data) {
+    private static TextReplacementConfig replacementsFor(@Nonnull BiomeData data) {
         StringJoiner stringJoiner = new StringJoiner(", ");
         for (Biome biome : data.allowedBiomes()) {
             String biomeName = biome.name().replace("_", " ").toLowerCase(Locale.ENGLISH);

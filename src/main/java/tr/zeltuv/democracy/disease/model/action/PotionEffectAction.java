@@ -12,21 +12,28 @@ package tr.zeltuv.democracy.disease.model.action;
 import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
+import tr.zeltuv.democracy.utils.PotionData;
+
+import javax.annotation.Nonnull;
 
 public class PotionEffectAction extends Action {
-    private final PotionEffectType potionEffectType;
-    private final int duration;
-    private final int amplifier;
-    private final boolean particles;
+    private final PotionData data;
     private final PotionEffect potionEffect;
 
-    public PotionEffectAction(int interval, PotionEffectType potionEffectType, int duration, int amplifier, boolean particles) {
+    public PotionEffectAction(int interval, @Nonnull PotionData data) {
         super(ActionType.POTION_EFFECT, interval);
-        this.potionEffectType = potionEffectType;
-        this.duration = duration;
-        this.amplifier = amplifier;
-        this.particles = particles;
-        this.potionEffect = new PotionEffect(potionEffectType, duration * 20, amplifier - 1, true, particles);
+        this.data = data;
+        this.potionEffect = new PotionEffect(
+                data.potionEffectType(),
+                data.durationSeconds() * 20,
+                data.amplifier() - 1,
+                true,
+                data.particles()
+        );
+    }
+
+    public PotionData data() {
+        return this.data;
     }
 
     @Override
@@ -36,27 +43,7 @@ public class PotionEffectAction extends Action {
 
     @Override
     public void remove(Player player) {
-        player.removePotionEffect(this.potionEffectType);
-    }
-
-    public PotionEffect getPotionEffect() {
-        return this.potionEffect;
-    }
-
-    public int getAmplifier() {
-        return this.amplifier;
-    }
-
-    public int getDuration() {
-        return this.duration;
-    }
-
-    public PotionEffectType getPotionEffectType() {
-        return this.potionEffectType;
-    }
-
-    public boolean hasParticles() {
-        return this.particles;
+        player.removePotionEffect(this.data.potionEffectType());
     }
 }
 

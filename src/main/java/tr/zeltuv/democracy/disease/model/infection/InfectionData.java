@@ -10,12 +10,12 @@ import java.util.List;
 @ConfigSerializable
 public record InfectionData(
         @Setting @Required double infectionChancePercent,
-        @Setting @Required @Nonnull List<InfectionCriteriaData> infectionCriterionData) {
+        @Setting @Required @Nonnull List<InfectionCriteriaData> infectionCriterion) {
 
 
-    public InfectionData(double infectionChancePercent, @Nonnull List<InfectionCriteriaData> infectionCriterionData) {
+    public InfectionData(double infectionChancePercent, @Nonnull List<InfectionCriteriaData> infectionCriterion) {
         this.infectionChancePercent = infectionChancePercent;
-        this.infectionCriterionData = List.copyOf(infectionCriterionData);
+        this.infectionCriterion = List.copyOf(infectionCriterion);
     }
 
 }

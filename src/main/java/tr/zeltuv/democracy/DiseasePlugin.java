@@ -14,21 +14,22 @@
  */
 package tr.zeltuv.democracy;
 
+import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.logging.Logger;
-import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
+
 import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.Listener;
-import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.spongepowered.configurate.ConfigurationNode;
+import org.spongepowered.configurate.yaml.NodeStyle;
+import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
 import tr.zeltuv.democracy.cache.OnlinePlayer;
 import tr.zeltuv.democracy.cache.PlayerData;
 import tr.zeltuv.democracy.database.IDatabase;
 import tr.zeltuv.democracy.database.impl.MySQLDatabase;
 import tr.zeltuv.democracy.disease.infection.DamageCriteria;
-import tr.zeltuv.democracy.disease.infection.MobDamageInfectionCriteria;
+import tr.zeltuv.democracy.disease.model.DiseaseData;
 import tr.zeltuv.democracy.listener.PlayerListener;
 import tr.zeltuv.democracy.listener.TickListener;
 import tr.zeltuv.democracy.manager.IManager;
@@ -38,6 +39,7 @@ import tr.zeltuv.democracy.manager.impl.DiseaseManager;
 import tr.zeltuv.democracy.manager.impl.PlaceholderManager;
 import tr.zeltuv.democracy.manager.impl.UserManager;
 import tr.zeltuv.democracy.utils.DamageCache;
+import tr.zeltuv.democracy.utils.Serializers;
 import tr.zeltuv.democracy.utils.Threads;
 import tr.zeltuv.democracy.utils.store.KeyValueStore;
 
@@ -64,14 +66,34 @@ public class DiseasePlugin extends JavaPlugin {
         for (IManager manager : this.managers) {
             manager.load(this);
         }
+        saveDummyData();
         this.database = new MySQLDatabase();
-        this.database.init(this);
+        // this.database.init(this);
         new PlayerListener(this);
         for (Player onlinePlayer : getServer().getOnlinePlayers()) {
             initPlayer(onlinePlayer);
         }
         TickListener tickListener = new TickListener(this.userManager, this.diseaseManager);
         getServer().getPluginManager().registerEvents(tickListener, this);
+    }
+
+    private void saveDummyData() {
+        DiseaseData data = DummyData.generateDiseaseData();
+        File file = new File(getDataFolder(), "dummy-data.yml");
+        try {
+            var loader = YamlConfigurationLoader.builder().file(file)
+                    .defaultOptions(options -> options.serializers(Serializers.createDefaults()))
+                    .indent(2)
+                    .nodeStyle(NodeStyle.BLOCK)
+                    .build();
+
+            ConfigurationNode node = loader.createNode();
+            node.set(data);
+            loader.save(node);
+        } catch (IOException ex) {
+            getLogger().warning("Failed to write dummy data!");
+            ex.printStackTrace();
+        }
     }
 
     public void initPlayer(Player player) {

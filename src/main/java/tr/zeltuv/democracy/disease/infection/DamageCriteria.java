@@ -7,7 +7,7 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.jetbrains.annotations.NotNull;
 import tr.zeltuv.democracy.cache.OnlinePlayer;
 import tr.zeltuv.democracy.configuration.Configuration;
-import tr.zeltuv.democracy.disease.model.infection.DamageCriteriaData;
+import tr.zeltuv.democracy.disease.model.infection.DamageData;
 import tr.zeltuv.democracy.utils.DamageCache;
 import tr.zeltuv.democracy.utils.Keys;
 import tr.zeltuv.democracy.utils.store.TypedKey;
@@ -27,16 +27,16 @@ public class DamageCriteria implements InfectionCriteria {
 
     private static final NumberFormat DAMAGE_FORMAT = new DecimalFormat("##.##");
 
-    private final DamageCriteriaData data;
+    private final DamageData data;
 
     private final TextReplacementConfig replacements;
 
-    public DamageCriteria(@Nonnull DamageCriteriaData data) {
+    public DamageCriteria(@Nonnull DamageData data) {
         this.data = data;
         this.replacements = replacementsFor(data);
     }
 
-    private static TextReplacementConfig replacementsFor(@Nonnull DamageCriteriaData data) {
+    private static TextReplacementConfig replacementsFor(@Nonnull DamageData data) {
         StringJoiner joiner = new StringJoiner(", ");
         for (Map.Entry<EntityDamageEvent.DamageCause, Double> entry : data.damageCauses().entrySet()) {
             EntityDamageEvent.DamageCause damageCause = entry.getKey();

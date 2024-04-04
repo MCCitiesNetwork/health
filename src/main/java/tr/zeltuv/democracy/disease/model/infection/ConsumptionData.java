@@ -5,17 +5,18 @@ import org.jetbrains.annotations.NotNull;
 import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 import org.spongepowered.configurate.objectmapping.meta.Required;
 import org.spongepowered.configurate.objectmapping.meta.Setting;
+import tr.zeltuv.democracy.disease.infection.DefaultInfectionCriteria;
 
 import javax.annotation.Nonnull;
 import java.util.HashSet;
 import java.util.Set;
 
 @ConfigSerializable
-public record ConsumptionCriteriaData(@Setting @Required @Nonnull Set<Material> items)
+public record ConsumptionData(@Setting @Required @Nonnull Set<Material> items)
         implements InfectionCriteriaData
 {
 
-    public ConsumptionCriteriaData(Set<Material> items) {
+    public ConsumptionData(Set<Material> items) {
         this.items = Set.copyOf(new HashSet<>(items));
     }
 

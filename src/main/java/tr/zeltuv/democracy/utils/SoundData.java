@@ -6,5 +6,5 @@ import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 import javax.annotation.Nonnull;
 
 @ConfigSerializable
-public record SoundData(@Nonnull Sound sound, float yaw, float pitch, int intervalTicks) {
+public record SoundData(int intervalTicks, @Nonnull Sound sound, float yaw, float pitch) {
 }

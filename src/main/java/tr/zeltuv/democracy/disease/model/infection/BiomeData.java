@@ -2,16 +2,13 @@ package tr.zeltuv.democracy.disease.model.infection;
 
 import org.bukkit.block.Biome;
 import org.jetbrains.annotations.NotNull;
-import org.spongepowered.configurate.objectmapping.ConfigSerializable;
-import org.spongepowered.configurate.objectmapping.meta.Required;
-import org.spongepowered.configurate.objectmapping.meta.Setting;
+import tr.zeltuv.democracy.disease.infection.DefaultInfectionCriteria;
 
 import javax.annotation.Nonnull;
 import java.util.HashSet;
 import java.util.Set;
 
-@ConfigSerializable
-public record BiomeCriteriaData(@Setting @Required @Nonnull Set<Biome> allowedBiomes) implements InfectionCriteriaData {
+public record BiomeData(@Nonnull Set<Biome> allowedBiomes) implements InfectionCriteriaData {
 
     @NotNull
     @Override
@@ -19,7 +16,7 @@ public record BiomeCriteriaData(@Setting @Required @Nonnull Set<Biome> allowedBi
         return DefaultInfectionCriteria.BIOME;
     }
 
-    public BiomeCriteriaData(@Nonnull Set<Biome> allowedBiomes) {
+    public BiomeData(@Nonnull Set<Biome> allowedBiomes) {
         this.allowedBiomes = Set.copyOf(new HashSet<>(allowedBiomes));
     }
 
