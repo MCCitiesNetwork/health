@@ -6,7 +6,7 @@ import org.spongepowered.configurate.serialize.SerializationException;
 import org.spongepowered.configurate.serialize.TypeSerializer;
 import tr.zeltuv.democracy.disease.model.action.ActionType;
 import tr.zeltuv.democracy.disease.model.action.PotionEffectAction;
-import tr.zeltuv.democracy.utils.PotionData;
+import tr.zeltuv.democracy.utils.model.PotionData;
 
 import java.lang.reflect.Type;
 

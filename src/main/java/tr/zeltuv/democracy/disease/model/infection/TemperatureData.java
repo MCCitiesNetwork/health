@@ -5,7 +5,7 @@ import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 import org.spongepowered.configurate.objectmapping.meta.Required;
 import org.spongepowered.configurate.objectmapping.meta.Setting;
 import tr.zeltuv.democracy.disease.infection.DefaultInfectionCriteria;
-import tr.zeltuv.democracy.utils.ComparisonOperator;
+import tr.zeltuv.democracy.utils.model.ComparisonOperator;
 
 import javax.annotation.Nonnull;
 

@@ -1,4 +1,4 @@
-package tr.zeltuv.democracy.utils;
+package tr.zeltuv.democracy.utils.model;
 
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.key.KeyPattern;

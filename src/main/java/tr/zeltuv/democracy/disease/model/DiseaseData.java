@@ -6,7 +6,7 @@ import org.spongepowered.configurate.objectmapping.meta.Required;
 import org.spongepowered.configurate.objectmapping.meta.Setting;
 import tr.zeltuv.democracy.disease.model.action.Action;
 import tr.zeltuv.democracy.disease.model.infection.InfectionData;
-import tr.zeltuv.democracy.utils.SoundData;
+import tr.zeltuv.democracy.utils.model.SoundData;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;

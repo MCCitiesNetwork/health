@@ -11,8 +11,7 @@ package tr.zeltuv.democracy.disease.model.action;
 
 import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffect;
-import org.bukkit.potion.PotionEffectType;
-import tr.zeltuv.democracy.utils.PotionData;
+import tr.zeltuv.democracy.utils.model.PotionData;
 
 import javax.annotation.Nonnull;
 

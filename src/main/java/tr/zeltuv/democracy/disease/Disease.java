@@ -12,13 +12,11 @@ import tr.zeltuv.democracy.disease.model.ContagionSpreadData;
 import tr.zeltuv.democracy.disease.model.DiseaseData;
 import tr.zeltuv.democracy.disease.model.action.Action;
 import tr.zeltuv.democracy.manager.impl.DiseaseManager;
-import tr.zeltuv.democracy.utils.SoundData;
-import tr.zeltuv.democracy.utils.SoundWrapper;
+import tr.zeltuv.democracy.utils.model.SoundData;
 import tr.zeltuv.democracy.utils.Utils;
 
 import javax.annotation.Nonnull;
 import java.util.List;
-import java.util.Map;
 
 public class Disease {
     private final DiseaseData data;

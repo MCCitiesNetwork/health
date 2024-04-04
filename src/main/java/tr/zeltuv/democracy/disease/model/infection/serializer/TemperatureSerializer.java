@@ -6,7 +6,7 @@ import org.spongepowered.configurate.serialize.SerializationException;
 import org.spongepowered.configurate.serialize.TypeSerializer;
 import tr.zeltuv.democracy.disease.infection.DefaultInfectionCriteria;
 import tr.zeltuv.democracy.disease.model.infection.TemperatureData;
-import tr.zeltuv.democracy.utils.ComparisonOperator;
+import tr.zeltuv.democracy.utils.model.ComparisonOperator;
 
 import java.lang.reflect.Type;
 

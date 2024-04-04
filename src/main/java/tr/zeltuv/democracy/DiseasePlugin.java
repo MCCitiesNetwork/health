@@ -14,11 +14,6 @@
  */
 package tr.zeltuv.democracy;
 
-import java.io.File;
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.logging.Logger;
-
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.spongepowered.configurate.ConfigurationNode;
@@ -30,6 +25,7 @@ import tr.zeltuv.democracy.database.IDatabase;
 import tr.zeltuv.democracy.database.impl.MySQLDatabase;
 import tr.zeltuv.democracy.disease.infection.DamageCriteria;
 import tr.zeltuv.democracy.disease.model.DiseaseData;
+import tr.zeltuv.democracy.disease.model.PillTreatmentData;
 import tr.zeltuv.democracy.listener.PlayerListener;
 import tr.zeltuv.democracy.listener.TickListener;
 import tr.zeltuv.democracy.manager.IManager;
@@ -39,9 +35,14 @@ import tr.zeltuv.democracy.manager.impl.DiseaseManager;
 import tr.zeltuv.democracy.manager.impl.PlaceholderManager;
 import tr.zeltuv.democracy.manager.impl.UserManager;
 import tr.zeltuv.democracy.utils.DamageCache;
-import tr.zeltuv.democracy.utils.Serializers;
 import tr.zeltuv.democracy.utils.Threads;
+import tr.zeltuv.democracy.utils.model.Serializers;
 import tr.zeltuv.democracy.utils.store.KeyValueStore;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.logging.Logger;
 
 public class DiseasePlugin extends JavaPlugin {
     private static DiseasePlugin instance;
@@ -78,7 +79,8 @@ public class DiseasePlugin extends JavaPlugin {
     }
 
     private void saveDummyData() {
-        DiseaseData data = DummyData.generateDiseaseData();
+        DiseaseData diseaseData = DummyData.generateDiseaseData();
+        PillTreatmentData pillTreatmentData = DummyData.generatePillTreatmentData();
         File file = new File(getDataFolder(), "dummy-data.yml");
         try {
             var loader = YamlConfigurationLoader.builder().file(file)
@@ -88,7 +90,8 @@ public class DiseasePlugin extends JavaPlugin {
                     .build();
 
             ConfigurationNode node = loader.createNode();
-            node.set(data);
+            node.node("dummy-disease").set(diseaseData);
+            node.node("dummy-pill-treatment").set(pillTreatmentData);
             loader.save(node);
         } catch (IOException ex) {
             getLogger().warning("Failed to write dummy data!");

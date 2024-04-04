@@ -6,7 +6,7 @@ import org.jetbrains.annotations.NotNull;
 import tr.zeltuv.democracy.cache.OnlinePlayer;
 import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.disease.model.infection.TemperatureData;
-import tr.zeltuv.democracy.utils.ComparisonOperator;
+import tr.zeltuv.democracy.utils.model.ComparisonOperator;
 
 import javax.annotation.Nonnull;
 import java.text.DecimalFormat;

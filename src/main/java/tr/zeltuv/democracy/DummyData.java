@@ -7,9 +7,11 @@ import org.bukkit.Sound;
 import org.bukkit.block.Biome;
 import org.bukkit.entity.EntityType;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffectType;
 import tr.zeltuv.democracy.disease.model.ContagionSpreadData;
 import tr.zeltuv.democracy.disease.model.DiseaseData;
+import tr.zeltuv.democracy.disease.model.PillTreatmentData;
 import tr.zeltuv.democracy.disease.model.action.Action;
 import tr.zeltuv.democracy.disease.model.action.CommandAction;
 import tr.zeltuv.democracy.disease.model.action.DamageAction;
@@ -22,14 +24,18 @@ import tr.zeltuv.democracy.disease.model.infection.InfectionCriteriaData;
 import tr.zeltuv.democracy.disease.model.infection.InfectionData;
 import tr.zeltuv.democracy.disease.model.infection.MobDamageData;
 import tr.zeltuv.democracy.disease.model.infection.TemperatureData;
-import tr.zeltuv.democracy.utils.ComparisonOperator;
-import tr.zeltuv.democracy.utils.PotionData;
-import tr.zeltuv.democracy.utils.SoundData;
+import tr.zeltuv.democracy.utils.model.ComparisonOperator;
+import tr.zeltuv.democracy.utils.model.PotionData;
+import tr.zeltuv.democracy.utils.model.RecipeData;
+import tr.zeltuv.democracy.utils.model.SimpleItemStack;
+import tr.zeltuv.democracy.utils.model.SoundData;
 
 import javax.annotation.Nonnull;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.StringJoiner;
 
 public class DummyData {
 
@@ -90,6 +96,21 @@ public class DummyData {
     @Nonnull
     public static PotionData generatePotionData() {
         return new PotionData(PotionEffectType.CONFUSION, 4, 5, true);
+    }
+
+    @Nonnull
+    public static PillTreatmentData generatePillTreatmentData() {
+        return new PillTreatmentData("pill-cure", generateRecipeData(), List.of("disease-1", "disease-2"));
+    }
+
+    @Nonnull
+    public static RecipeData generateRecipeData() {
+        Map<Character, Material> characterMap = new HashMap<>();
+        characterMap.put('A', Material.STICK);
+        characterMap.put('B', Material.COBBLESTONE);
+        List<String> shape = List.of("A A A", "A B A", "A A A");
+        SimpleItemStack itemStack = SimpleItemStack.fromItemStack(new ItemStack(Material.CHICKEN));
+        return new RecipeData(characterMap, shape, itemStack);
     }
 
 }

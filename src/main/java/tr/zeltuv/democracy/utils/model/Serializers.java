@@ -1,4 +1,4 @@
-package tr.zeltuv.democracy.utils;
+package tr.zeltuv.democracy.utils.model;
 
 import org.spongepowered.configurate.serialize.TypeSerializerCollection;
 import tr.zeltuv.democracy.disease.model.action.Action;

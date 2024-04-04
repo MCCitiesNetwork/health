@@ -15,12 +15,9 @@
 package tr.zeltuv.democracy.cache;
 
 import net.kyori.adventure.text.Component;
-import net.md_5.bungee.api.ChatMessageType;
-import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
-import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.util.Vector;
 import tr.zeltuv.democracy.DiseasePlugin;
@@ -28,7 +25,7 @@ import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.disease.Disease;
 import tr.zeltuv.democracy.manager.impl.DiseaseManager;
 import tr.zeltuv.democracy.temperature.ModifierEnum;
-import tr.zeltuv.democracy.utils.SoundData;
+import tr.zeltuv.democracy.utils.model.SoundData;
 import tr.zeltuv.democracy.utils.Utils;
 import tr.zeltuv.democracy.utils.store.KeyValueStore;
 
