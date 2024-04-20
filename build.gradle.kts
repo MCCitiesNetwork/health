@@ -36,6 +36,7 @@ dependencies {
     compileOnly("me.clip:placeholderapi:2.11.3")
     compileOnly("com.sk89q.worldedit:worldedit-bukkit:7.3.0")
     compileOnly("com.sk89q.worldguard:worldguard-bukkit:7.0.9")
+    compileOnly("com.arcaniax:HeadDatabase-API:1.3.1")
 
     // Spigot library-loader dependencies
     compileOnly("org.apache.commons:commons-lang3:3.12.0")

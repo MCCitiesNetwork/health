@@ -67,6 +67,7 @@ public class DiseasePlugin extends JavaPlugin {
         for (IManager manager : this.managers) {
             manager.load(this);
         }
+        loadDummyData();
         saveDummyData();
         this.database = new MySQLDatabase();
         // this.database.init(this);
@@ -76,6 +77,22 @@ public class DiseasePlugin extends JavaPlugin {
         }
         TickListener tickListener = new TickListener(this.userManager, this.diseaseManager);
         getServer().getPluginManager().registerEvents(tickListener, this);
+    }
+
+    private void loadDummyData() {
+        File file = new File(getDataFolder(), "dummy-input.yml");
+        try {
+            var loader = YamlConfigurationLoader.builder().file(file)
+                    .defaultOptions(options -> options.serializers(Serializers.createDefaults()))
+                    .indent(2)
+                    .nodeStyle(NodeStyle.BLOCK)
+                    .build();
+            ConfigurationNode node = loader.load();
+            DiseaseData diseaseData = node.get(DiseaseData.class);
+        } catch (IOException ex) {
+            getLogger().warning("Failed to load dummy data");
+            ex.printStackTrace();
+        }
     }
 
     private void saveDummyData() {

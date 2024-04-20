@@ -18,7 +18,7 @@ public class MobDamageDataSerializer implements TypeSerializer<MobDamageData> {
 
     @Override
     public MobDamageData deserialize(Type type, ConfigurationNode node) throws SerializationException {
-        InfectionCriteriaDataSerializer.ensureCriteriaType(DefaultInfectionCriteria.ENTITY_PROXIMITY, node);
+        InfectionCriteriaDataSerializer.ensureCriteriaType(DefaultInfectionCriteria.MOB_DAMAGE, node);
         EntityType entityType = node.node(KEY_ENTITY_TYPE).get(EntityType.class);
         double damage = node.node(KEY_DAMAGE).getDouble(-1);
         if (entityType == null) {

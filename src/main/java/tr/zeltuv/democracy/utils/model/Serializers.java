@@ -16,14 +16,14 @@ public class Serializers {
         return TypeSerializerCollection.defaults().childBuilder()
                 // POJOs
                 .register(ComponentSerializer.MINI_MESSAGE)
-                .register(new ComparisonOperatorSerializer())
-                .register(new PotionEffectTypeSerializer())
+                .registerExact(new ComparisonOperatorSerializer())
+                .registerExact(new PotionEffectTypeSerializer())
 
                 // Actions
-                .register(Action.class, ActionSerializer.createDefault())
+                .registerExact(Action.class, ActionSerializer.createDefault())
 
                 // InfectionCriteria
-                .register(InfectionCriteriaData.class, InfectionCriteriaDataSerializer.createDefault())
+                .registerExact(InfectionCriteriaData.class, InfectionCriteriaDataSerializer.createDefault())
                 .build();
     }
 

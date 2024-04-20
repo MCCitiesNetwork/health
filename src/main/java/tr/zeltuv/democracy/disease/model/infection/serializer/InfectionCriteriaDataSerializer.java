@@ -71,7 +71,7 @@ public class InfectionCriteriaDataSerializer implements TypeSerializer<Infection
         knownTypes.put(DefaultInfectionCriteria.DAMAGE, DamageData.class);
         knownTypes.put(DefaultInfectionCriteria.ENTITY_PROXIMITY, EntityProximityData.class);
         knownTypes.put(DefaultInfectionCriteria.MOB_DAMAGE, MobDamageData.class);
-        knownTypes.put(DefaultInfectionCriteria.TEMPERATURE, DamageData.class);
+        knownTypes.put(DefaultInfectionCriteria.TEMPERATURE, TemperatureData.class);
         return new InfectionCriteriaDataSerializer(knownTypes, createDefaultSerializers());
     }
 
@@ -89,12 +89,15 @@ public class InfectionCriteriaDataSerializer implements TypeSerializer<Infection
 
     public static void serialize(@Nonnull DefaultInfectionCriteria dataType, @Nonnull ConfigurationNode node)
             throws SerializationException{
-        node.node(InfectionCriteriaDataSerializer.KEY_CRITERIA_TYPE).set(dataType);
+        node.node(KEY_CRITERIA_TYPE).set(dataType);
     }
 
     @Override
     public InfectionCriteriaData deserialize(Type type, ConfigurationNode node) throws SerializationException {
-        String rawType = node.getString(KEY_CRITERIA_TYPE);
+        String rawType = node.node(KEY_CRITERIA_TYPE).getString();
+        if (rawType == null) {
+            throw new SerializationException("Missing criteria type!");
+        }
         InfectionCriteriaType criteriaType;
         try {
             criteriaType = DefaultInfectionCriteria.valueOf(rawType.toUpperCase(Locale.ENGLISH));
@@ -105,7 +108,11 @@ public class InfectionCriteriaDataSerializer implements TypeSerializer<Infection
         if (knownType == null) {
             throw new SerializationException("Unsupported InfectionCriteriaType: " + criteriaType);
         }
-        return node.get(knownType);
+        TypeSerializer<? extends InfectionCriteriaData> serializer = this.knownSerializers.get(knownType);
+        if (serializer == null) {
+            throw new SerializationException("Unsupported InfectionCriteriaType: " + criteriaType);
+        }
+        return serializer.deserialize(knownType, node);
     }
 
     @Override

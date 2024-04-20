@@ -21,7 +21,7 @@ public class DamageDataSerializer implements TypeSerializer<DamageData> {
 
     @Override
     public DamageData deserialize(Type type, ConfigurationNode node) throws SerializationException {
-        InfectionCriteriaDataSerializer.ensureCriteriaType(DefaultInfectionCriteria.ENTITY_PROXIMITY, node);
+        InfectionCriteriaDataSerializer.ensureCriteriaType(DefaultInfectionCriteria.DAMAGE, node);
         Map<EntityDamageEvent.DamageCause, Double> damageData = node.node(KEY_DAMAGE_CAUSES).get(TYPE_DAMAGE_CAUSES);
         if (damageData == null || damageData.isEmpty()) {
             throw new SerializationException("Damage causes is empty!");

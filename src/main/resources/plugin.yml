@@ -3,7 +3,7 @@ author: Zeltuv
 version: 4.0
 main: tr.zeltuv.democracy.DiseasePlugin
 api-version: 1.18
-softdepend: [PlaceholderAPI]
+softdepend: [PlaceholderAPI, HeadDatabase]
 depend: [WorldEdit,WorldGuard]
 libraries:
   - "org.apache.commons:commons-lang3:3.12.0"

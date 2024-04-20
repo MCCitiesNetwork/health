@@ -15,7 +15,7 @@ public class DamageActionSerializer implements TypeSerializer<DamageAction> {
 
     @Override
     public DamageAction deserialize(Type type, ConfigurationNode node) throws SerializationException {
-        ActionSerializer.ensureActionType(ActionType.COMMAND, node);
+        ActionSerializer.ensureActionType(ActionType.DAMAGE, node);
         double damage = node.node(KEY_DAMAGE).getDouble(-1);
         if (damage == -1) {
             throw new SerializationException("Missing damage!");

@@ -16,7 +16,7 @@ public class PotionEffectActionSerializer implements TypeSerializer<PotionEffect
 
     @Override
     public PotionEffectAction deserialize(Type type, ConfigurationNode node) throws SerializationException {
-        ActionSerializer.ensureActionType(ActionType.COMMAND, node);
+        ActionSerializer.ensureActionType(ActionType.POTION_EFFECT, node);
         PotionData potionData = node.node(KEY_POTION_DATA).get(PotionData.class);
         if (potionData == null) {
             throw new SerializationException("Empty potion data!");
