@@ -10,7 +10,6 @@
  */
 package tr.zeltuv.democracy.utils;
 
-import com.sk89q.util.StringUtil;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.block.Block;
@@ -22,8 +21,10 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.StringJoiner;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 public class Utils {
@@ -99,6 +100,24 @@ public class Utils {
             }
         }
         return blocks.iterator();
+    }
+
+    public static boolean findBlockNearby(@Nonnull Predicate<Block> processor, @Nonnull Location source, int radius) {
+        World world = Objects.requireNonNull(source.getWorld(), "Source world cannot be null!");
+        int blockX = source.getBlockX();
+        int blockY = source.getBlockY();
+        int blockZ = source.getBlockZ();
+        for (int x = blockX - radius; x <= blockX + radius; ++x) {
+            for (int y = blockY - radius; y <= blockY + radius; ++y) {
+                for (int z = blockZ - radius; z <= blockZ + radius; ++z) {
+                    Block block = world.getBlockAt(x, y, z);
+                    if (processor.test(block)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 }
 

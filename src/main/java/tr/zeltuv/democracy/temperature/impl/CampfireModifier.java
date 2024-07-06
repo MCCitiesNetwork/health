@@ -9,7 +9,6 @@
  */
 package tr.zeltuv.democracy.temperature.impl;
 
-import java.util.Iterator;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.type.Campfire;
@@ -17,6 +16,8 @@ import org.bukkit.entity.Player;
 import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.temperature.TempModifier;
 import tr.zeltuv.democracy.utils.Utils;
+
+import javax.annotation.Nonnull;
 
 public class CampfireModifier
 extends TempModifier {
@@ -29,16 +30,15 @@ extends TempModifier {
 
     @Override
     public double getValue(Player player) {
-        Iterator<Block> blockIterator = Utils.getNearbyBlocks(player.getLocation(), (int)this.distance);
-        boolean nearCampefire = false;
-        while (blockIterator.hasNext()) {
-            Campfire campfire;
-            Block block = blockIterator.next();
-            if (block.getType() != Material.CAMPFIRE || !(campfire = (Campfire)block.getBlockData()).isLit()) continue;
-            nearCampefire = true;
-            break;
+        boolean nearCampfire = Utils.findBlockNearby(CampfireModifier::isCampfire, player.getLocation(), (int) this.distance);
+        return nearCampfire ? this.temp : 0.0;
+    }
+
+    private static boolean isCampfire(@Nonnull Block block) {
+        if (block.getType() != Material.CAMPFIRE) {
+            return false;
         }
-        return nearCampefire ? this.temp : 0.0;
+        return ((Campfire) block.getBlockData()).isLit();
     }
 }
 
