@@ -1,18 +1,21 @@
 package tr.zeltuv.democracy.disease.model.infection.serializer;
 
+import io.leangen.geantyref.TypeToken;
 import org.bukkit.Material;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.serialize.SerializationException;
 import org.spongepowered.configurate.serialize.TypeSerializer;
-import tr.zeltuv.democracy.disease.model.infection.ConsumptionData;
 import tr.zeltuv.democracy.disease.infection.DefaultInfectionCriteria;
+import tr.zeltuv.democracy.disease.model.infection.ConsumptionData;
 
 import java.lang.reflect.Type;
 import java.util.List;
 import java.util.Set;
 
 public class ConsumptionDataSerializer implements TypeSerializer<ConsumptionData> {
+
+    private static final TypeToken<Set<Material>> ITEM_TYPE = new TypeToken<>() {};
 
     private static final String KEY_ITEMS = "items";
 
@@ -35,6 +38,6 @@ public class ConsumptionDataSerializer implements TypeSerializer<ConsumptionData
             return;
         }
         node.node(InfectionCriteriaDataSerializer.KEY_CRITERIA_TYPE, DefaultInfectionCriteria.CONSUMPTION);
-        node.node(KEY_ITEMS).set(KEY_ITEMS);
+        node.node(KEY_ITEMS).set(ITEM_TYPE, obj.items());
     }
 }
