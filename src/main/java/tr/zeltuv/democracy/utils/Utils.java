@@ -10,7 +10,6 @@
  */
 package tr.zeltuv.democracy.utils;
 
-import com.sk89q.util.StringUtil;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.block.Block;
