@@ -6,13 +6,14 @@ import org.bukkit.Server;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.ShapedRecipe;
 import org.bukkit.plugin.Plugin;
+import org.jetbrains.annotations.NotNull;
 import tr.zeltuv.democracy.disease.model.PillTreatmentData;
 import tr.zeltuv.democracy.utils.model.RecipeData;
 
 import javax.annotation.Nonnull;
 import java.util.Map;
 
-public class PillTreatment {
+public class PillTreatment implements Treatment {
 
     private final PillTreatmentData data;
 
@@ -35,4 +36,9 @@ public class PillTreatment {
         server.addRecipe(recipe);
     }
 
+    @NotNull
+    @Override
+    public String id() {
+        return this.data.id();
+    }
 }

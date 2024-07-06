@@ -6,6 +6,7 @@ import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.serialize.SerializationException;
 import org.spongepowered.configurate.serialize.TypeSerializer;
 import tr.zeltuv.democracy.disease.infection.DefaultInfectionCriteria;
+import tr.zeltuv.democracy.disease.model.infection.BadTreatmentData;
 import tr.zeltuv.democracy.disease.model.infection.BiomeData;
 import tr.zeltuv.democracy.disease.model.infection.ConsumptionData;
 import tr.zeltuv.democracy.disease.model.infection.DamageData;
@@ -32,7 +33,7 @@ public class InfectionCriteriaDataSerializer implements TypeSerializer<Infection
             @Nonnull Map<InfectionCriteriaType, Type> knownTypes,
             @Nonnull Map<Type, TypeSerializer<? extends InfectionCriteriaData>> knownSerializers
     ) {
-        this.knownTypes = new HashMap<>(knownTypes.size());
+        this.knownTypes = HashMap.newHashMap(knownTypes.size());
         for (Map.Entry<InfectionCriteriaType, Type> entry : knownTypes.entrySet()) {
             InfectionCriteriaType criteriaType = entry.getKey();
             Type type = entry.getValue();
@@ -60,6 +61,7 @@ public class InfectionCriteriaDataSerializer implements TypeSerializer<Infection
         knownSerializers.put(EntityProximityData.class, new EntityProximityDataSerializer());
         knownSerializers.put(MobDamageData.class, new MobDamageDataSerializer());
         knownSerializers.put(TemperatureData.class, new TemperatureSerializer());
+        knownSerializers.put(BadTreatmentData.class, new BadTreatmentDataSerializer());
         return knownSerializers;
     }
 
@@ -72,6 +74,7 @@ public class InfectionCriteriaDataSerializer implements TypeSerializer<Infection
         knownTypes.put(DefaultInfectionCriteria.ENTITY_PROXIMITY, EntityProximityData.class);
         knownTypes.put(DefaultInfectionCriteria.MOB_DAMAGE, MobDamageData.class);
         knownTypes.put(DefaultInfectionCriteria.TEMPERATURE, TemperatureData.class);
+        knownTypes.put(DefaultInfectionCriteria.BAD_TREATMENT, BadTreatmentData.class);
         return new InfectionCriteriaDataSerializer(knownTypes, createDefaultSerializers());
     }
 

@@ -14,7 +14,8 @@ public enum DefaultInfectionCriteria implements InfectionCriteriaType {
     DAMAGE("damage"),
     ENTITY_PROXIMITY("entity-proximity"),
     MOB_DAMAGE("mob-damage"),
-    TEMPERATURE("temperature");
+    TEMPERATURE("temperature"),
+    BAD_TREATMENT("bad-treatment");
 
     private final Key key;
 
