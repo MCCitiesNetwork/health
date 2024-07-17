@@ -1,6 +1,6 @@
 package tr.zeltuv.democracy.database;
 
-import tr.zeltuv.democracy.cache.PlayerData;
+import tr.zeltuv.democracy.player.PlayerData;
 import tr.zeltuv.democracy.disease.Disease;
 
 import javax.annotation.Nonnull;
@@ -17,5 +17,7 @@ public interface PlayerDatabaseSchema extends DatabaseSchema {
     PlayerData getPlayerData(@Nonnull Connection connection, @Nonnull UUID playerUUID) throws SQLException;
 
     void savePlayerData(@Nonnull Connection connection, @Nonnull PlayerData playerData) throws SQLException;
+
+    void deletePlayerData(@Nonnull Connection connection, @Nonnull UUID playerUUID) throws SQLException;
 
 }

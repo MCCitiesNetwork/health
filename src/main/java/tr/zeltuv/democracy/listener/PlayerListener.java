@@ -13,32 +13,34 @@
  */
 package tr.zeltuv.democracy.listener;
 
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
-import tr.zeltuv.democracy.DiseasePlugin;
-import tr.zeltuv.democracy.cache.OnlinePlayer;
+import org.bukkit.plugin.Plugin;
 import tr.zeltuv.democracy.disease.Disease;
 import tr.zeltuv.democracy.disease.model.action.Action;
+import tr.zeltuv.democracy.manager.impl.UserManager;
+import tr.zeltuv.democracy.player.OnlinePlayer;
 import tr.zeltuv.democracy.temperature.ModifierEnum;
 import tr.zeltuv.democracy.temperature.impl.BiomeModifier;
 
-public class PlayerListener implements Listener {
-    private final DiseasePlugin plugin;
+import javax.annotation.Nonnull;
 
-    public PlayerListener(DiseasePlugin plugin) {
-        this.plugin = plugin;
-        Bukkit.getPluginManager().registerEvents(this, plugin);
+public class PlayerListener implements Listener {
+    private final UserManager userManager;
+
+    public PlayerListener(@Nonnull Plugin plugin, @Nonnull UserManager userManager) {
+        this.userManager = userManager;
+        plugin.getServer().getPluginManager().registerEvents(this, plugin);
     }
 
     @EventHandler
     public void onRespawn(PlayerRespawnEvent event) {
         Player player = event.getPlayer();
-        OnlinePlayer onlinePlayer = this.plugin.userManager.getUsers().get(player);
+        OnlinePlayer onlinePlayer = this.userManager.getOnlinePlayer(player);
         for (Disease value : onlinePlayer.getDiseases().values()) {
             for (Action action : value.getActionList()) {
                 action.remove(player);
@@ -49,16 +51,17 @@ public class PlayerListener implements Listener {
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
-        this.plugin.initPlayer(player);
+        this.userManager.getOrLoadUser(player.getUniqueId(), true);
     }
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         Player player = event.getPlayer();
-        OnlinePlayer onlinePlayer = this.plugin.userManager.getUsers().get(player);
+        OnlinePlayer onlinePlayer = this.userManager.getOnlinePlayer(player);
         BiomeModifier biomeModifier = (BiomeModifier)ModifierEnum.BIOME.getModifier();
         biomeModifier.getUserBiomeDatas().remove(player);
         onlinePlayer.stop();
+        this.userManager.removeOnlinePlayer(player, true);
     }
 }
 

@@ -4,7 +4,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextReplacementConfig;
 import org.bukkit.entity.EntityType;
 import org.jetbrains.annotations.NotNull;
-import tr.zeltuv.democracy.cache.OnlinePlayer;
+import tr.zeltuv.democracy.player.OnlinePlayer;
 import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.disease.model.infection.MobDamageData;
 import tr.zeltuv.democracy.listener.EntityDamageIncident;

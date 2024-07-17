@@ -5,7 +5,6 @@ package tr.zeltuv.democracy.disease;
 
 import net.kyori.adventure.text.Component;
 import tr.zeltuv.democracy.DiseasePlugin;
-import tr.zeltuv.democracy.cache.OnlinePlayer;
 import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.disease.infection.InfectionCriteria;
 import tr.zeltuv.democracy.disease.model.ContagionSpreadData;
@@ -13,6 +12,8 @@ import tr.zeltuv.democracy.disease.model.DiseaseData;
 import tr.zeltuv.democracy.disease.model.action.Action;
 import tr.zeltuv.democracy.disease.model.infection.InfectionCriteriaData;
 import tr.zeltuv.democracy.manager.impl.DiseaseManager;
+import tr.zeltuv.democracy.manager.impl.UserManager;
+import tr.zeltuv.democracy.player.OnlinePlayer;
 import tr.zeltuv.democracy.utils.Utils;
 import tr.zeltuv.democracy.utils.model.SoundData;
 
@@ -20,10 +21,14 @@ import javax.annotation.Nonnull;
 import java.util.List;
 
 public class Disease {
+
+    private final UserManager userManager;
+
     private final DiseaseData data;
     private final List<InfectionCriteria> infectionCriteria;
 
-    public Disease(@Nonnull DiseaseData data) {
+    public Disease(@Nonnull UserManager userManager, @Nonnull DiseaseData data) {
+        this.userManager = userManager;
         this.data = data;
         this.infectionCriteria = this.data.infectionData().infectionCriterion().stream()
                 .map(InfectionCriteriaData::createCriteria)
@@ -50,7 +55,7 @@ public class Disease {
             action.remove(player.getPlayer());
         }
         if (save) {
-            DiseasePlugin.get().getDatabase().save(player.getPlayerData());
+           this.userManager.savePlayer(player.getPlayer());
         }
     }
 
@@ -93,7 +98,7 @@ public class Disease {
         }
         player.getPlayerData().addDisease(this.data.id());
         if (save) {
-            DiseasePlugin.get().getDatabase().save(player.getPlayerData());
+            this.userManager.savePlayer(player.getPlayer());
         }
         return true;
     }

@@ -12,21 +12,21 @@
  *  org.bukkit.scheduler.BukkitTask
  *  org.bukkit.util.Vector
  */
-package tr.zeltuv.democracy.cache;
+package tr.zeltuv.democracy.player;
 
 import net.kyori.adventure.text.Component;
-import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
+import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.util.Vector;
-import tr.zeltuv.democracy.DiseasePlugin;
 import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.disease.Disease;
 import tr.zeltuv.democracy.manager.impl.DiseaseManager;
+import tr.zeltuv.democracy.manager.impl.UserManager;
 import tr.zeltuv.democracy.temperature.ModifierEnum;
-import tr.zeltuv.democracy.utils.model.SoundData;
 import tr.zeltuv.democracy.utils.Utils;
+import tr.zeltuv.democracy.utils.model.SoundData;
 import tr.zeltuv.democracy.utils.store.KeyValueStore;
 
 import javax.annotation.Nonnull;
@@ -41,25 +41,40 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 public class OnlinePlayer {
+
+    private final Plugin plugin;
+    private final DiseaseManager diseaseManager;
+    private final UserManager userManager;
+
     private final Player player;
-    private double temperature;
+
     private final List<ModifierEnum> tempModifiers = new CopyOnWriteArrayList<>();
     private final Map<String, Disease> diseases = new ConcurrentHashMap<>();
-
     private final KeyValueStore keyValueStore = new KeyValueStore();
     private final PlayerData playerData;
+
+    private double temperature;
     private BukkitTask task;
     private int sicknessTick = 0;
 
-    public OnlinePlayer(Player player, PlayerData playerData) {
+    public OnlinePlayer(
+            @Nonnull Plugin plugin,
+            @Nonnull DiseaseManager diseaseManager,
+            @Nonnull UserManager userManager,
+            @Nonnull Player player,
+            @Nonnull PlayerData playerData
+    ) {
+        this.diseaseManager = diseaseManager;
+        this.userManager = userManager;
+        this.plugin = plugin;
         this.player = player;
         this.playerData = playerData;
         this.temperature = this.getDefaultTemp();
         this.tempModifiers.addAll(Arrays.asList(ModifierEnum.values()));
         start();
-        playerData.getDiseases()
+        playerData.diseases()
                 .stream()
-                .map(s -> DiseasePlugin.get().diseaseManager.getAllDiseases().get(s))
+                .map(s -> diseaseManager.getAllDiseases().get(s))
                 .filter(Objects::nonNull)
                 .forEach(disease -> disease.infect(this, false));
     }
@@ -74,7 +89,7 @@ public class OnlinePlayer {
     }
 
     private void start() {
-        this.task = Bukkit.getScheduler().runTaskTimer(DiseasePlugin.get(), this::tick, 0L, 20L);
+        this.task = this.plugin.getServer().getScheduler().runTaskTimer(this.plugin, this::tick, 0L, 20L);
     }
 
     private void tick() {
@@ -89,10 +104,12 @@ public class OnlinePlayer {
     }
 
     private void checkContagious() {
-        DiseasePlugin plugin = DiseasePlugin.get();
-        DiseaseManager diseaseManager = plugin.diseaseManager;
         Vector vector = diseaseManager.getContagiousArea();
-        List<Player> nearbyPlayers = this.player.getNearbyEntities(vector.getX(), vector.getY(), vector.getZ()).stream().filter(entity -> entity instanceof Player && !entity.getName().equals(this.player.getName())).map(entity -> (Player) entity).toList();
+        List<Player> nearbyPlayers = this.player.getNearbyEntities(vector.getX(), vector.getY(), vector.getZ())
+                .stream()
+                .filter(entity -> entity instanceof Player && !entity.getName().equals(this.player.getName()))
+                .map(Player.class::cast)
+                .toList();
 
         if (nearbyPlayers.isEmpty()) {
             return;
@@ -103,24 +120,22 @@ public class OnlinePlayer {
                     continue;
                 }
 
-                OnlinePlayer onlinePlayer = plugin.userManager.getUsers().get(nearbyPlayer);
+                OnlinePlayer onlinePlayer = this.userManager.getOnlinePlayer(nearbyPlayer);
                 if (!onlinePlayer.diseases.containsKey(disease.getId())) {
-                    disease.rollInfectionSpread(diseaseManager, onlinePlayer);
+                    disease.rollInfectionSpread(this.diseaseManager, onlinePlayer);
                 }
             }
         }
     }
 
-
-    public void checkAndApplyInfections(@Nonnull DiseaseManager diseaseManager) {
-        Collection<Disease> allDiseases = diseaseManager.getAllDiseases().values();
+    public void checkAndApplyInfections() {
+        Collection<Disease> allDiseases = this.diseaseManager.getAllDiseases().values();
         for (Disease disease : allDiseases) {
             if (disease.canInfect(this)) {
                 disease.infect(this);
             }
         }
     }
-
 
     private void tickSickness() {
         ++this.sicknessTick;
@@ -138,7 +153,7 @@ public class OnlinePlayer {
     }
 
     private void updateTemperature() {
-        double temp = DiseasePlugin.get().userManager.getDefaultTemp();
+        double temp = this.userManager.getDefaultTemp();
         for (ModifierEnum tempModifier : this.tempModifiers) {
             temp += tempModifier.getModifier().getValue(this.player);
         }
@@ -178,7 +193,7 @@ public class OnlinePlayer {
     }
 
     private double getDefaultTemp() {
-        return DiseasePlugin.get().userManager.getDefaultTemp();
+        return this.userManager.getDefaultTemp();
     }
 
     public void removeDisease(@Nonnull Disease disease) {

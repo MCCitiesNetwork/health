@@ -2,7 +2,7 @@ package tr.zeltuv.democracy.disease.infection;
 
 import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
-import tr.zeltuv.democracy.cache.OnlinePlayer;
+import tr.zeltuv.democracy.player.OnlinePlayer;
 import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.disease.Treatment;
 import tr.zeltuv.democracy.disease.model.infection.BadTreatmentData;

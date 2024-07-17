@@ -5,7 +5,7 @@ import net.kyori.adventure.text.TextReplacementConfig;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
-import tr.zeltuv.democracy.cache.OnlinePlayer;
+import tr.zeltuv.democracy.player.OnlinePlayer;
 import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.disease.model.infection.ConsumptionData;
 import tr.zeltuv.democracy.utils.Keys;

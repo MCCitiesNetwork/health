@@ -26,19 +26,21 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import tr.zeltuv.democracy.DiseasePlugin;
-import tr.zeltuv.democracy.cache.OnlinePlayer;
+import tr.zeltuv.democracy.manager.impl.UserManager;
+import tr.zeltuv.democracy.player.OnlinePlayer;
 import tr.zeltuv.democracy.disease.Disease;
 import tr.zeltuv.democracy.disease.PillTreatment;
 import tr.zeltuv.democracy.manager.impl.DiseaseManager;
 
+import javax.annotation.Nonnull;
 import java.util.ArrayList;
 
 public class InteractListener implements Listener {
-    private final DiseasePlugin plugin;
+    private final UserManager userManager;
     private final DiseaseManager diseaseManager;
 
-    public InteractListener(DiseasePlugin diseasePlugin, DiseaseManager diseaseManager) {
-        this.plugin = diseasePlugin;
+    public InteractListener(@Nonnull UserManager userManager, @Nonnull DiseaseManager diseaseManager) {
+        this.userManager = userManager;
         this.diseaseManager = diseaseManager;
     }
 
@@ -64,7 +66,7 @@ public class InteractListener implements Listener {
         }
         event.setCancelled(true);
         player.updateInventory();
-        OnlinePlayer onlinePlayer = this.plugin.userManager.getUsers().get(player);
+        OnlinePlayer onlinePlayer = this.userManager.getOnlinePlayer(player);
         ArrayList<Disease> diseasesToCure = new ArrayList<>();
         for (String curedDisease : treatment.data().curedDiseases()) {
             if (!onlinePlayer.getDiseases().containsKey(curedDisease)) continue;
@@ -102,7 +104,7 @@ public class InteractListener implements Listener {
         }
         event.setCancelled(true);
         player.updateInventory();
-        OnlinePlayer targetPlayer = this.plugin.userManager.getUsers().get(target);
+        OnlinePlayer targetPlayer = this.userManager.getOnlinePlayer(player);
         ArrayList<Disease> diseasesToCure = new ArrayList<>();
         for (String curedDisease : treatment.data().curedDiseases()) {
             if (!targetPlayer.getDiseases().containsKey(curedDisease)) continue;

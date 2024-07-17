@@ -1,0 +1,49 @@
+package tr.zeltuv.democracy.player;
+
+import org.bukkit.entity.Player;
+import org.bukkit.plugin.Plugin;
+import org.jetbrains.annotations.NotNull;
+import tr.zeltuv.democracy.disease.infection.DamageInfectionCriteria;
+import tr.zeltuv.democracy.manager.impl.DiseaseManager;
+import tr.zeltuv.democracy.manager.impl.UserManager;
+import tr.zeltuv.democracy.utils.DamageCache;
+import tr.zeltuv.democracy.utils.store.KeyValueStore;
+
+import javax.annotation.Nonnull;
+import java.util.UUID;
+
+public class SimplePlayerFactory implements PlayerFactory {
+
+    private final Plugin plugin;
+    private final DiseaseManager diseaseManager;
+    private final UserManager userManager;
+
+
+    public SimplePlayerFactory(
+            @Nonnull Plugin plugin,
+            @Nonnull DiseaseManager diseaseManager,
+            @Nonnull UserManager userManager) {
+        this.plugin = plugin;
+        this.diseaseManager = diseaseManager;
+        this.userManager = userManager;
+    }
+
+    @NotNull
+    @Override
+    public OnlinePlayer createOnlinePlayer(@NotNull PlayerData playerData) {
+        UUID playerUuid = playerData.uuid();
+        Player player = this.plugin.getServer().getPlayer(playerUuid);
+        if (player == null) {
+            throw new IllegalArgumentException("Player is not online: " + playerUuid);
+        }
+        OnlinePlayer onlinePlayer = new OnlinePlayer(this.plugin, this.diseaseManager, this.userManager, player, playerData);
+        initPlayer(onlinePlayer);
+        return onlinePlayer;
+    }
+
+    private void initPlayer(@Nonnull OnlinePlayer onlinePlayer) {
+        KeyValueStore keyValueStore = onlinePlayer.keyValueStore();
+        // Initialize damage cache on join
+        keyValueStore.value(DamageInfectionCriteria.KEY_DAMAGE_CACHE, new DamageCache());
+    }
+}

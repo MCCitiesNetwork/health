@@ -15,22 +15,24 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.inventory.ItemStack;
-import tr.zeltuv.democracy.DiseasePlugin;
-import tr.zeltuv.democracy.cache.OnlinePlayer;
 import tr.zeltuv.democracy.disease.infection.ConsumptionInfectionCriteria;
+import tr.zeltuv.democracy.manager.impl.UserManager;
+import tr.zeltuv.democracy.player.OnlinePlayer;
 import tr.zeltuv.democracy.utils.store.KeyValueStore;
 
-public class ConsumeListener implements Listener {
-    private final DiseasePlugin diseasePlugin;
+import javax.annotation.Nonnull;
 
-    public ConsumeListener(DiseasePlugin diseasePlugin) {
-        this.diseasePlugin = diseasePlugin;
+public class ConsumeListener implements Listener {
+    private final UserManager userManager;
+
+    public ConsumeListener(@Nonnull UserManager userManager) {
+        this.userManager = userManager;
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
     public void onConsume(PlayerItemConsumeEvent event) {
         Player player = event.getPlayer();
-        OnlinePlayer onlinePlayer = this.diseasePlugin.userManager.getUsers().get(player);
+        OnlinePlayer onlinePlayer = this.userManager.getOnlinePlayer(player);
         ItemStack consumed = event.getItem();
         KeyValueStore keyValueStore = onlinePlayer.keyValueStore();
         keyValueStore.value(ConsumptionInfectionCriteria.KEY_LAST_CONSUMED_ITEM, consumed);

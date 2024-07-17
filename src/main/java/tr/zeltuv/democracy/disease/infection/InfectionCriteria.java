@@ -1,7 +1,7 @@
 package tr.zeltuv.democracy.disease.infection;
 
 import net.kyori.adventure.text.Component;
-import tr.zeltuv.democracy.cache.OnlinePlayer;
+import tr.zeltuv.democracy.player.OnlinePlayer;
 
 import javax.annotation.Nonnull;
 

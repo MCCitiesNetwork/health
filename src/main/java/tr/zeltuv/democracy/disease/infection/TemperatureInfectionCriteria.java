@@ -3,7 +3,7 @@ package tr.zeltuv.democracy.disease.infection;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextReplacementConfig;
 import org.jetbrains.annotations.NotNull;
-import tr.zeltuv.democracy.cache.OnlinePlayer;
+import tr.zeltuv.democracy.player.OnlinePlayer;
 import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.disease.model.infection.TemperatureData;
 import tr.zeltuv.democracy.utils.model.ComparisonOperator;

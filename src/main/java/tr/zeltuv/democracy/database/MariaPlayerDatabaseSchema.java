@@ -1,7 +1,7 @@
 package tr.zeltuv.democracy.database;
 
 import org.jetbrains.annotations.NotNull;
-import tr.zeltuv.democracy.cache.PlayerData;
+import tr.zeltuv.democracy.player.PlayerData;
 import tr.zeltuv.democracy.disease.Disease;
 
 import javax.annotation.Nonnull;
@@ -132,8 +132,17 @@ public class MariaPlayerDatabaseSchema extends MariaSchema implements PlayerData
     }
 
     @Override
+    public void deletePlayerData(@NotNull Connection connection, @NotNull UUID playerUUID) throws SQLException {
+        byte[] playerUuidBytes = DatabaseUtil.getBytes(playerUUID);
+        try (PreparedStatement statement = connection.prepareStatement(DELETE_PLAYER)) {
+            statement.setBytes(1, playerUuidBytes);
+            statement.executeUpdate();
+        }
+    }
+
+    @Override
     public void savePlayerData(@NotNull Connection connection, @NotNull PlayerData playerData) throws SQLException {
-        byte[] playerUuidBytes = DatabaseUtil.getBytes(playerData.getUuid());
+        byte[] playerUuidBytes = DatabaseUtil.getBytes(playerData.uuid());
         try (PreparedStatement deleteStatement = connection.prepareStatement(DELETE_PLAYER);
              PreparedStatement insertStatement = connection.prepareStatement(INSERT_PLAYER)) {
             deleteStatement.setBytes(1, playerUuidBytes);
@@ -142,7 +151,7 @@ public class MariaPlayerDatabaseSchema extends MariaSchema implements PlayerData
             // batching will re-use parameters, re-setting them will overwrite only.
             // no need to set the player uuid every batch
             insertStatement.setBytes(1, playerUuidBytes);
-            for (String diseaseId : playerData.getDiseases()) {
+            for (String diseaseId : playerData.diseases()) {
                 insertStatement.setString(2, diseaseId);
                 insertStatement.addBatch();
             }

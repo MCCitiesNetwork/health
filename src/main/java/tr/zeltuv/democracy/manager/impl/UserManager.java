@@ -6,17 +6,48 @@
  */
 package tr.zeltuv.democracy.manager.impl;
 
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.entity.Player;
+import org.bukkit.plugin.Plugin;
 import tr.zeltuv.democracy.DiseasePlugin;
-import tr.zeltuv.democracy.cache.OnlinePlayer;
 import tr.zeltuv.democracy.configuration.Configuration;
+import tr.zeltuv.democracy.database.PlayerDatabaseAdapter;
 import tr.zeltuv.democracy.manager.IManager;
+import tr.zeltuv.democracy.player.OnlinePlayer;
+import tr.zeltuv.democracy.player.PlayerData;
+import tr.zeltuv.democracy.player.PlayerFactory;
+import tr.zeltuv.democracy.utils.ExecutorUtil;
+
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class UserManager implements IManager {
-    private Map<Player, OnlinePlayer> users = new ConcurrentHashMap<>();
+
+    private final Plugin plugin;
+    private final PlayerFactory playerFactory;
+    private final ExecutorUtil executorUtil;
+    private final PlayerDatabaseAdapter databaseAdapter;
+    private final Map<UUID, OnlinePlayer> users = new ConcurrentHashMap<>();
     private double defaultTemp;
+
+    public UserManager(
+            @Nonnull Plugin plugin,
+            @Nonnull ExecutorUtil executorUtil,
+            @Nonnull PlayerFactory playerFactory,
+            @Nonnull PlayerDatabaseAdapter databaseAdapter
+    ) {
+        this.plugin = plugin;
+        this.executorUtil = executorUtil;
+        this.playerFactory = playerFactory;
+        this.databaseAdapter = databaseAdapter;
+    }
 
     @Override
     public void load(DiseasePlugin plugin) {
@@ -31,8 +62,80 @@ public class UserManager implements IManager {
     public void unload() {
     }
 
-    public Map<Player, OnlinePlayer> getUsers() {
-        return this.users;
+    public void savePlayer(@Nonnull Player player) {
+        OnlinePlayer onlinePlayer = getOnlinePlayer(player);
+        if (onlinePlayer != null) {
+            this.executorUtil.runAsync(() -> this.databaseAdapter.savePlayerData(onlinePlayer.getPlayerData()))
+                    .whenComplete((unused, exception) -> {
+                        this.plugin.getLogger()
+                                .severe(() -> "Failed to save player data for player: " + player.getName());
+                        exception.printStackTrace();
+                    });
+        } else {
+            this.executorUtil.runAsync(() -> this.databaseAdapter.removePlayerData(player.getUniqueId()));
+        }
+    }
+
+    public void removeOnlinePlayer(@Nonnull Player player, boolean save) {
+        if (save) {
+            savePlayer(player);
+        }
+        this.users.remove(player.getUniqueId());
+    }
+
+    @Nullable
+    public OnlinePlayer getOnlinePlayer(@Nonnull Player player) {
+        return this.users.get(player.getUniqueId());
+    }
+
+    @Nonnull
+    public Optional<OnlinePlayer> getOnlinePlayer(@Nonnull String name) {
+        Player player = this.plugin.getServer().getPlayerExact(name);
+        if (player == null) {
+            return Optional.empty();
+        }
+        return Optional.of(this.users.get(player.getUniqueId()));
+    }
+
+    @Nonnull
+    public OnlinePlayer getOrCreateOnlinePlayer(@Nonnull UUID playerUuid) {
+        return this.users.computeIfAbsent(playerUuid, this::createOnlinePlayer);
+    }
+
+    @Nonnull
+    private OnlinePlayer createOnlinePlayer(@Nonnull UUID playerUuid) {
+        return this.playerFactory.createOnlinePlayer(new PlayerData(playerUuid, new ArrayList<>()));
+    }
+
+    public CompletableFuture<OnlinePlayer> getOrLoadUser(@Nonnull UUID playerUuid, boolean forceLoad) {
+        OnlinePlayer existingPlayer = this.users.get(playerUuid);
+        if (existingPlayer != null && !forceLoad) {
+            return CompletableFuture.completedFuture(existingPlayer);
+        }
+        CompletableFuture<OnlinePlayer> future = new CompletableFuture<>();
+        this.executorUtil.runAsync(() -> this.databaseAdapter.getPlayerData(playerUuid)).exceptionally(exception -> {
+            if (exception != null) {
+                this.plugin.getLogger().severe(() -> "Failed to load player data for user: " + playerUuid);
+                exception.printStackTrace();
+            }
+            return null;
+        }).thenAccept(playerData -> {
+            if (playerData == null) {
+                return;
+            }
+            this.executorUtil.runSync(() -> {
+                OnlinePlayer onlinePlayer = this.playerFactory.createOnlinePlayer(playerData);
+                this.users.put(playerUuid, onlinePlayer);
+                future.complete(onlinePlayer);
+                future.complete(null);
+            });
+        });
+        return future;
+    }
+
+    @Nonnull
+    public Collection<OnlinePlayer> onlinePlayers() {
+        return List.copyOf(this.users.values());
     }
 
     public double getDefaultTemp() {

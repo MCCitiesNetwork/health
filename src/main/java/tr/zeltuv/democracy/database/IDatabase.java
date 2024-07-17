@@ -9,7 +9,7 @@ package tr.zeltuv.democracy.database;
 import java.util.UUID;
 import org.bukkit.entity.Player;
 import tr.zeltuv.democracy.DiseasePlugin;
-import tr.zeltuv.democracy.cache.PlayerData;
+import tr.zeltuv.democracy.player.PlayerData;
 
 public interface IDatabase {
     boolean init(DiseasePlugin var1);

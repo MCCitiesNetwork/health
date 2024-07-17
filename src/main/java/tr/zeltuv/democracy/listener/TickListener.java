@@ -3,7 +3,7 @@ package tr.zeltuv.democracy.listener;
 import com.destroystokyo.paper.event.server.ServerTickEndEvent;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import tr.zeltuv.democracy.cache.OnlinePlayer;
+import tr.zeltuv.democracy.player.OnlinePlayer;
 import tr.zeltuv.democracy.disease.Disease;
 import tr.zeltuv.democracy.manager.impl.DiseaseManager;
 import tr.zeltuv.democracy.manager.impl.UserManager;
@@ -23,9 +23,9 @@ public class TickListener implements Listener {
 
     @EventHandler
     public void onServerTickEnd(@Nonnull ServerTickEndEvent event) {
-        Collection< OnlinePlayer> users = this.userManager.getUsers().values();
+        Collection< OnlinePlayer> users = this.userManager.onlinePlayers();
         for (OnlinePlayer user : users) {
-            user.checkAndApplyInfections(this.diseaseManager);
+            user.checkAndApplyInfections();
             for (Disease disease : this.diseaseManager.getAllDiseases().values()) {
                 if (!user.isInfected(disease) && disease.canInfect(user)) {
                     disease.infect(user);

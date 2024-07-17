@@ -10,7 +10,7 @@
 package tr.zeltuv.democracy.papi;
 
 import java.util.Iterator;
-import java.util.StringJoiner;
+
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
@@ -19,13 +19,22 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import tr.zeltuv.democracy.DiseasePlugin;
-import tr.zeltuv.democracy.cache.OnlinePlayer;
+import tr.zeltuv.democracy.manager.impl.UserManager;
+import tr.zeltuv.democracy.player.OnlinePlayer;
 import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.disease.Disease;
 import tr.zeltuv.democracy.utils.Utils;
 
-public class DiseasePlaceholder
-extends PlaceholderExpansion {
+import javax.annotation.Nonnull;
+
+public class DiseasePlaceholder extends PlaceholderExpansion {
+
+    private final UserManager userManager;
+
+    public DiseasePlaceholder(@Nonnull UserManager userManager) {
+        this.userManager = userManager;
+    }
+
     @NotNull
     public String getIdentifier() {
         return "DemocracyHealth";
@@ -44,7 +53,7 @@ extends PlaceholderExpansion {
     @Nullable
     public String onPlaceholderRequest(Player player, @NotNull String params) {
         DiseasePlugin plugin = DiseasePlugin.get();
-        OnlinePlayer onlinePlayer = plugin.userManager.getUsers().get(player);
+        OnlinePlayer onlinePlayer = this.userManager.getOnlinePlayer(player);
         if (onlinePlayer == null) {
             return "Loading ...";
         }

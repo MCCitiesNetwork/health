@@ -17,22 +17,33 @@ import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import tr.zeltuv.democracy.DiseasePlugin;
-import tr.zeltuv.democracy.cache.OnlinePlayer;
 import tr.zeltuv.democracy.command.ICommand;
 import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.disease.Disease;
 import tr.zeltuv.democracy.disease.PillTreatment;
 import tr.zeltuv.democracy.disease.infection.InfectionCriteria;
 import tr.zeltuv.democracy.disease.model.DiseaseData;
+import tr.zeltuv.democracy.manager.impl.DiseaseManager;
+import tr.zeltuv.democracy.manager.impl.UserManager;
+import tr.zeltuv.democracy.player.OnlinePlayer;
 
 import javax.annotation.Nonnull;
 import java.text.NumberFormat;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.StringJoiner;
 
-public class DiseaseCommand
-implements ICommand {
+public class DiseaseCommand implements ICommand {
+
+    private final UserManager userManager;
+    private final DiseaseManager diseaseManager;
+
+    public DiseaseCommand(@Nonnull UserManager userManager, @Nonnull DiseaseManager diseaseManager) {
+        this.userManager = userManager;
+        this.diseaseManager = diseaseManager;
+    }
+
     @Override
     public String getCommandName() {
         return "disease";
@@ -44,7 +55,6 @@ implements ICommand {
 
     @Override
     public void execute(CommandSender sender, Command command, String label, String[] args) {
-        DiseasePlugin diseasePlugin = DiseasePlugin.get();
         if (!this.hasPermission(sender, "main")) {
             sender.sendMessage(Configuration.message("no-perm", true));
             return;
@@ -62,7 +72,7 @@ implements ICommand {
                             sender.sendMessage(messages.get(i));
                         }
                         Component elementFormat = messages.get(messages.size() - 1);
-                        for (Disease disease : diseasePlugin.diseaseManager.getAllDiseases().values()) {
+                        for (Disease disease : this.diseaseManager.getAllDiseases().values()) {
                             Component message = elementFormat.replaceText(b -> b.matchLiteral("%disease_id%")
                                     .replacement(disease.data().name()));
                             sender.sendMessage(message);
@@ -79,7 +89,7 @@ implements ICommand {
                             sender.sendMessage(messages.get(i));
                         }
                         String elementFormat = messages.get(messages.size() - 1);
-                        for (PillTreatment treatment : diseasePlugin.diseaseManager.getTreatments().values()) {
+                        for (PillTreatment treatment : this.diseaseManager.getTreatments().values()) {
                             StringJoiner stringJoiner = new StringJoiner(", ");
                             treatment.data().curedDiseases().forEach(stringJoiner::add);
                             sender.sendMessage(elementFormat.replace("%cure_id%", treatment.data().id()).replace("%cured_diseases%", stringJoiner.toString()));
@@ -98,12 +108,13 @@ implements ICommand {
                             return;
                         }
                         String target = args[1];
-                        if (Bukkit.getPlayer(target) == null) {
+                        Optional<OnlinePlayer> targetUser = this.userManager.getOnlinePlayer(target);
+                        if (targetUser.isEmpty()) {
                             sender.sendMessage(Configuration.message("player-not-found", true));
                             return;
                         }
-                        OnlinePlayer targetUser = diseasePlugin.userManager.getUsers().get(Bukkit.getPlayer(target));
-                        for (String s : targetUser.getHealthCheckMessage()) {
+                        OnlinePlayer onlinePlayer = targetUser.get();
+                        for (String s : onlinePlayer.getHealthCheckMessage()) {
                             sender.sendMessage(s);
                         }
                         return;
@@ -114,7 +125,7 @@ implements ICommand {
                             sender.sendMessage(Configuration.message("no-perm", true));
                             return;
                         }
-                        Map<String, Disease> diseases = diseasePlugin.diseaseManager.getAllDiseases();
+                        Map<String, Disease> diseases = this.diseaseManager.getAllDiseases();
                         Disease disease2 = diseases.get(id);
                         if (disease2 == null) {
                             sender.sendMessage(Configuration.message("disease-not-found", true));
@@ -141,8 +152,13 @@ implements ICommand {
                             sender.sendMessage(Configuration.message("player-not-found", true));
                             return;
                         }
-                        OnlinePlayer targetUser = diseasePlugin.userManager.getUsers().get(Bukkit.getPlayer(targetStr));
-                        Map<String, PillTreatment> treatments = diseasePlugin.diseaseManager.getTreatments();
+                        Optional<OnlinePlayer> onlinePlayer = this.userManager.getOnlinePlayer(targetStr);
+                        if (onlinePlayer.isEmpty()) {
+                            sender.sendMessage(Configuration.message("player-not-found", true));
+                            return;
+                        }
+                        OnlinePlayer targetUser = onlinePlayer.get();
+                        Map<String, PillTreatment> treatments = this.diseaseManager.getTreatments();
                         if (!treatments.containsKey(id = args[2])) {
                             sender.sendMessage(Configuration.message("cure-not-found", true));
                             return;
@@ -170,8 +186,13 @@ implements ICommand {
                             sender.sendMessage(Configuration.message("player-not-found", true));
                             return;
                         }
-                        OnlinePlayer targetUser = diseasePlugin.userManager.getUsers().get(Bukkit.getPlayer(target));
-                        Map<String, Disease> diseases = diseasePlugin.diseaseManager.getAllDiseases();
+                        Optional<OnlinePlayer> onlinePlayer = this.userManager.getOnlinePlayer(target);
+                        if (onlinePlayer.isEmpty()) {
+                            sender.sendMessage(Configuration.message("player-not-found", true));
+                            return;
+                        }
+                        OnlinePlayer targetUser = onlinePlayer.get();
+                        Map<String, Disease> diseases = this.diseaseManager.getAllDiseases();
                         if (!diseases.containsKey(id = args[2])) {
                             sender.sendMessage(Configuration.message("disease-not-found", true));
                             return;
@@ -198,8 +219,13 @@ implements ICommand {
                             sender.sendMessage(Configuration.message("player-not-found", true));
                             return;
                         }
-                        OnlinePlayer targetUser = diseasePlugin.userManager.getUsers().get(Bukkit.getPlayer(target));
-                        Map<String, Disease> diseases = diseasePlugin.diseaseManager.getAllDiseases();
+                        Optional<OnlinePlayer> onlinePlayer = this.userManager.getOnlinePlayer(target);
+                        if (onlinePlayer.isEmpty()) {
+                            sender.sendMessage(Configuration.message("player-not-found", true));
+                            return;
+                        }
+                        OnlinePlayer targetUser = onlinePlayer.get();
+                        Map<String, Disease> diseases = this.diseaseManager.getAllDiseases();
                         String id = args[2];
                         if (id.equalsIgnoreCase("all")) {
                             Component playerName = targetUser.getPlayer().displayName();

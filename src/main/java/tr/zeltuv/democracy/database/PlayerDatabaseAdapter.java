@@ -2,7 +2,7 @@ package tr.zeltuv.democracy.database;
 
 import com.zaxxer.hikari.HikariDataSource;
 import tr.zeltuv.democracy.DatabaseSettings;
-import tr.zeltuv.democracy.cache.PlayerData;
+import tr.zeltuv.democracy.player.PlayerData;
 import tr.zeltuv.democracy.disease.Disease;
 
 import javax.annotation.Nonnull;
@@ -49,6 +49,12 @@ public class PlayerDatabaseAdapter implements Closeable {
     public void savePlayerData(@Nonnull PlayerData playerData) throws SQLException {
         try (Connection connection = this.dataSource.getConnection()) {
             this.schema.savePlayerData(connection, playerData);
+        }
+    }
+
+    public void removePlayerData(@Nonnull UUID player) throws SQLException {
+        try (Connection connection = this.dataSource.getConnection()) {
+            this.schema.deletePlayerData(connection, player);
         }
     }
 }

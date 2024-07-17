@@ -30,9 +30,9 @@ import com.sk89q.worldguard.protection.ApplicableRegionSet;
 import com.sk89q.worldguard.protection.regions.ProtectedRegion;
 import com.sk89q.worldguard.protection.regions.RegionContainer;
 import com.sk89q.worldguard.protection.regions.RegionQuery;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.plugin.PluginManager;
 import org.bukkit.util.Vector;
 import tr.zeltuv.democracy.DiseasePlugin;
 import tr.zeltuv.democracy.configuration.Configuration;
@@ -45,13 +45,16 @@ import tr.zeltuv.democracy.listener.InteractListener;
 import tr.zeltuv.democracy.listener.TickListener;
 import tr.zeltuv.democracy.manager.IManager;
 
+import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class DiseaseManager
-implements IManager {
+public class DiseaseManager implements IManager {
+
+    private final UserManager userManager;
+
     private Map<String, Disease> allDisease = null;
     private Map<String, Disease> contagiousDiseases = null;
     private Map<String, List<String>> disabledRegions = new HashMap<>();
@@ -59,18 +62,21 @@ implements IManager {
     private List<String> disabledWorlds = new ArrayList<>();
     private Vector contagiousArea = null;
 
+    public DiseaseManager(@Nonnull UserManager userManager) {
+        this.userManager = userManager;
+    }
+
     @Override
     public void load(DiseasePlugin plugin) {
         this.loadContagiousArea();
         this.loadDisableWorlds();
         this.loadDisableRegions();
-        UserManager userManager = plugin.userManager;
-        DiseaseManager diseaseManager = plugin.diseaseManager;
-        Bukkit.getPluginManager().registerEvents(new ConsumeListener(plugin), plugin);
-        Bukkit.getPluginManager().registerEvents(new DamageListener(plugin), plugin);
-        Bukkit.getPluginManager().registerEvents(new HoldListener(), plugin);
-        Bukkit.getPluginManager().registerEvents(new InteractListener(plugin, this), plugin);
-        Bukkit.getPluginManager().registerEvents(new TickListener(userManager, diseaseManager), plugin);
+        PluginManager pluginManager = plugin.getServer().getPluginManager();
+        pluginManager.registerEvents(new ConsumeListener(this.userManager), plugin);
+        pluginManager.registerEvents(new DamageListener(this.userManager), plugin);
+        pluginManager.registerEvents(new HoldListener(), plugin);
+        pluginManager.registerEvents(new InteractListener(this.userManager, this), plugin);
+        pluginManager.registerEvents(new TickListener(userManager, this), plugin);
     }
 
     @Override

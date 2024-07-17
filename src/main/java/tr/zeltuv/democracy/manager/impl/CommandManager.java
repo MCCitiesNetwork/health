@@ -6,6 +6,8 @@
  */
 package tr.zeltuv.democracy.manager.impl;
 
+import org.bukkit.plugin.Plugin;
+import org.bukkit.plugin.java.JavaPlugin;
 import tr.zeltuv.democracy.DiseasePlugin;
 import tr.zeltuv.democracy.command.ICommand;
 import tr.zeltuv.democracy.command.impl.DiseaseCommand;
@@ -14,17 +16,36 @@ import tr.zeltuv.democracy.command.impl.HealthCommand;
 import tr.zeltuv.democracy.command.impl.TempCommand;
 import tr.zeltuv.democracy.manager.IManager;
 
+import javax.annotation.Nonnull;
+
 public class CommandManager implements IManager {
-    private DiseasePlugin plugin;
-    private ICommand[] commands = new ICommand[]{new DiseaseCommand(), new HealthCommand(), new TempCommand()};
+
+    private final JavaPlugin plugin;
+    private final UserManager userManager;
+    private final DiseaseManager diseaseManager;
+
+    public CommandManager(
+            @Nonnull JavaPlugin plugin,
+            @Nonnull UserManager userManager,
+            @Nonnull DiseaseManager diseaseManager
+    ) {
+        this.plugin = plugin;
+        this.userManager = userManager;
+        this.diseaseManager = diseaseManager;
+    }
 
     @Override
     public void load(DiseasePlugin plugin) {
-        this.plugin = plugin;
-        for (ICommand command : this.commands) {
+        ICommand[] commands = new ICommand[]{
+                new DiseaseCommand(this.userManager, this.diseaseManager),
+                new HealthCommand(this.userManager),
+                new TempCommand(this.userManager)
+        };
+        ;
+        for (ICommand command : commands) {
             this.register(command);
         }
-        plugin.getCommand("disease").setTabCompleter(new DiseaseTabComplete(plugin.diseaseManager));
+        plugin.getCommand("disease").setTabCompleter(new DiseaseTabComplete(this.diseaseManager));
     }
 
     @Override

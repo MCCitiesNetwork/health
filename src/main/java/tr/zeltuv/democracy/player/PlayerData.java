@@ -1,29 +1,36 @@
 /*
  * Decompiled with CFR 0.152.
  */
-package tr.zeltuv.democracy.cache;
+package tr.zeltuv.democracy.player;
 
 import javax.annotation.Nonnull;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
 public class PlayerData {
-    private UUID uuid;
-    private Set<String> diseases;
 
-    public PlayerData(UUID uuid, Collection<String> diseases) {
+    private final UUID uuid;
+    private final Set<String> diseases;
+
+    public PlayerData(@Nonnull UUID uuid) {
+        this(uuid, Collections.emptySet());
+    }
+
+    public PlayerData(@Nonnull UUID uuid, @Nonnull Collection<String> diseases) {
         this.uuid = uuid;
         this.diseases = new HashSet<>(diseases);
     }
 
-    public UUID getUuid() {
+    @Nonnull
+    public UUID uuid() {
         return this.uuid;
     }
 
-    public Set<String> getDiseases() {
+    @Nonnull
+    public Set<String> diseases() {
         return Set.copyOf(this.diseases);
     }
 

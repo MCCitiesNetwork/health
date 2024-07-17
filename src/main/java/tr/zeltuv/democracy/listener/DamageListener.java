@@ -18,19 +18,20 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
-import tr.zeltuv.democracy.DiseasePlugin;
-import tr.zeltuv.democracy.cache.OnlinePlayer;
 import tr.zeltuv.democracy.disease.infection.DamageInfectionCriteria;
 import tr.zeltuv.democracy.disease.infection.MobDamageInfectionCriteria;
+import tr.zeltuv.democracy.manager.impl.UserManager;
+import tr.zeltuv.democracy.player.OnlinePlayer;
 import tr.zeltuv.democracy.utils.DamageCache;
 
+import javax.annotation.Nonnull;
 import java.util.Optional;
 
 public class DamageListener implements Listener {
-    private final DiseasePlugin plugin;
+    private final UserManager userManager;
 
-    public DamageListener(DiseasePlugin diseasePlugin) {
-        this.plugin = diseasePlugin;
+    public DamageListener(@Nonnull UserManager userManager) {
+        this.userManager = userManager;
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
@@ -38,10 +39,7 @@ public class DamageListener implements Listener {
         if (!(event.getEntity() instanceof Player player)) {
             return;
         }
-        OnlinePlayer onlinePlayer = this.plugin.userManager.getUsers().get(player);
-        if (onlinePlayer == null) {
-            return;
-        }
+        OnlinePlayer onlinePlayer = this.userManager.getOnlinePlayer(player);
         EntityDamageEvent.DamageCause damageCause = event.getCause();
         double damage = event.getFinalDamage();
         Optional<DamageCache> optional = onlinePlayer.keyValueStore().value(DamageInfectionCriteria.KEY_DAMAGE_CACHE);
@@ -58,10 +56,7 @@ public class DamageListener implements Listener {
         if (!(event.getEntity() instanceof Player player)) {
             return;
         }
-        OnlinePlayer onlinePlayer = this.plugin.userManager.getUsers().get(player);
-        if (onlinePlayer == null) {
-            return;
-        }
+        OnlinePlayer onlinePlayer = this.userManager.getOnlinePlayer(player);
         double damage = event.getFinalDamage();
         EntityDamageIncident damageIncident = new EntityDamageIncident(event.getEntity(), damage);
         onlinePlayer.keyValueStore().value(MobDamageInfectionCriteria.KEY_ENTITY_DAMAGE_INCIDENT, damageIncident);
