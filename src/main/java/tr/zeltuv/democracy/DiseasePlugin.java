@@ -22,7 +22,6 @@ import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
 import tr.zeltuv.democracy.cache.OnlinePlayer;
 import tr.zeltuv.democracy.cache.PlayerData;
 import tr.zeltuv.democracy.database.IDatabase;
-import tr.zeltuv.democracy.database.impl.MySQLDatabase;
 import tr.zeltuv.democracy.disease.infection.DamageInfectionCriteria;
 import tr.zeltuv.democracy.disease.model.DiseaseData;
 import tr.zeltuv.democracy.disease.model.PillTreatmentData;
@@ -69,7 +68,6 @@ public class DiseasePlugin extends JavaPlugin {
         }
         loadDummyData();
         saveDummyData();
-        this.database = new MySQLDatabase();
         // this.database.init(this);
         new PlayerListener(this);
         for (Player onlinePlayer : getServer().getOnlinePlayers()) {
