@@ -7,13 +7,14 @@ import javax.annotation.Nonnull;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.Collection;
+import java.util.UUID;
 
 public interface PlayerDatabaseSchema extends DatabaseSchema {
 
-    void updateDiseases(@Nonnull Collection<Disease> diseases);
+    void updateDiseases(@Nonnull Connection connection, @Nonnull Collection<Disease> diseases) throws SQLException;
 
     @Nonnull
-    PlayerData getPlayerData(@Nonnull Connection connection) throws SQLException;
+    PlayerData getPlayerData(@Nonnull Connection connection, @Nonnull UUID playerUUID) throws SQLException;
 
     void savePlayerData(@Nonnull Connection connection, @Nonnull PlayerData playerData) throws SQLException;
 
