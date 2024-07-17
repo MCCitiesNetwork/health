@@ -35,6 +35,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.StringJoiner;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -55,9 +56,12 @@ public class OnlinePlayer {
         this.playerData = playerData;
         this.temperature = this.getDefaultTemp();
         this.tempModifiers.addAll(Arrays.asList(ModifierEnum.values()));
-        List<Disease> diseases = playerData.getDiseases().stream().map(s -> DiseasePlugin.get().diseaseManager.getAllDiseases().get(s)).toList();
-        diseases.forEach(disease -> disease.infect(this, false));
         start();
+        playerData.getDiseases()
+                .stream()
+                .map(s -> DiseasePlugin.get().diseaseManager.getAllDiseases().get(s))
+                .filter(Objects::nonNull)
+                .forEach(disease -> disease.infect(this, false));
     }
 
     @Nonnull
