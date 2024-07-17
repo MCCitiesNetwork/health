@@ -39,10 +39,9 @@ dependencies {
     compileOnly("com.arcaniax:HeadDatabase-API:1.3.1")
 
     // Spigot library-loader dependencies
+    compileOnly("org.mariadb.jdbc:mariadb-java-client:3.4.0")
     compileOnly("org.apache.commons:commons-lang3:3.12.0")
-    compileOnly("com.zaxxer:HikariCP:5.0.1")
-    compileOnly("com.mysql:mysql-connector-j:8.2.0")
-    compileOnly("com.google.code.gson:gson:2.10.1")
+    compileOnly("com.zaxxer:HikariCP:5.1.0")
 
     // Other dependencies
     implementation("de.tr7zw:item-nbt-api:2.12.2")
