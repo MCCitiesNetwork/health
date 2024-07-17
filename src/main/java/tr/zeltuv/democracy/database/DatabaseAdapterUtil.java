@@ -15,7 +15,7 @@ public class DatabaseAdapterUtil {
     }
 
     @Nonnull
-    public static DataSource initDataSource(
+    public static HikariDataSource initDataSource(
             @Nonnull DatabaseSettings settings,
             @Nonnull DatabaseSchema schema
     ) throws SQLException {
@@ -30,7 +30,7 @@ public class DatabaseAdapterUtil {
         config.addDataSourceProperty("prepStmtCacheSqlLimit", 2048);
         config.addDataSourceProperty("cachePrepStmts", true);
         config.addDataSourceProperty("useServerPrepStmts", true);
-        DataSource dataSource = new HikariDataSource(config);
+        HikariDataSource dataSource = new HikariDataSource(config);
         if (settings.initializeSchema()) {
             try (Connection connection = dataSource.getConnection()) {
                 schema.initializeSchema(connection);

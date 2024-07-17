@@ -18,5 +18,4 @@ public interface PlayerDatabaseSchema extends DatabaseSchema {
 
     void savePlayerData(@Nonnull Connection connection, @Nonnull PlayerData playerData) throws SQLException;
 
-
 }
