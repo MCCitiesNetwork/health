@@ -54,6 +54,7 @@ import java.util.Map;
 public class DiseaseManager implements IManager {
 
     private final UserManager userManager;
+    private final TreatmentRegistry treatmentRegistry;
 
     private Map<String, Disease> allDisease = null;
     private Map<String, Disease> contagiousDiseases = null;
@@ -64,6 +65,7 @@ public class DiseaseManager implements IManager {
 
     public DiseaseManager(@Nonnull UserManager userManager) {
         this.userManager = userManager;
+        this.treatmentRegistry = new TreatmentRegistry();
     }
 
     @Override
@@ -74,7 +76,7 @@ public class DiseaseManager implements IManager {
         PluginManager pluginManager = plugin.getServer().getPluginManager();
         pluginManager.registerEvents(new ConsumeListener(this.userManager), plugin);
         pluginManager.registerEvents(new DamageListener(this.userManager), plugin);
-        pluginManager.registerEvents(new HoldListener(), plugin);
+        pluginManager.registerEvents(new HoldListener(this.treatmentRegistry), plugin);
         pluginManager.registerEvents(new InteractListener(this.userManager, this), plugin);
         pluginManager.registerEvents(new TickListener(userManager, this), plugin);
     }
@@ -139,8 +141,9 @@ public class DiseaseManager implements IManager {
         return this.contagiousDiseases;
     }
 
-    public Map<String, PillTreatment> getTreatments() {
-        return this.treatements;
+    @Nonnull
+    public TreatmentRegistry treatmentRegistry() {
+        return this.treatmentRegistry;
     }
 }
 

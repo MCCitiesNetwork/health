@@ -16,14 +16,15 @@ import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
-import tr.zeltuv.democracy.DiseasePlugin;
 import tr.zeltuv.democracy.command.ICommand;
 import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.disease.Disease;
 import tr.zeltuv.democracy.disease.PillTreatment;
+import tr.zeltuv.democracy.disease.Treatment;
 import tr.zeltuv.democracy.disease.infection.InfectionCriteria;
 import tr.zeltuv.democracy.disease.model.DiseaseData;
 import tr.zeltuv.democracy.manager.impl.DiseaseManager;
+import tr.zeltuv.democracy.manager.impl.TreatmentRegistry;
 import tr.zeltuv.democracy.manager.impl.UserManager;
 import tr.zeltuv.democracy.player.OnlinePlayer;
 
@@ -89,10 +90,10 @@ public class DiseaseCommand implements ICommand {
                             sender.sendMessage(messages.get(i));
                         }
                         String elementFormat = messages.get(messages.size() - 1);
-                        for (PillTreatment treatment : this.diseaseManager.getTreatments().values()) {
+                        for (Treatment treatment : this.diseaseManager.treatmentRegistry().treatments()) {
                             StringJoiner stringJoiner = new StringJoiner(", ");
-                            treatment.data().curedDiseases().forEach(stringJoiner::add);
-                            sender.sendMessage(elementFormat.replace("%cure_id%", treatment.data().id()).replace("%cured_diseases%", stringJoiner.toString()));
+                            treatment.curedDiseases().forEach(stringJoiner::add);
+                            sender.sendMessage(elementFormat.replace("%cure_id%", treatment.id()).replace("%cured_diseases%", stringJoiner.toString()));
                         }
                         return;
                     }
@@ -142,7 +143,6 @@ public class DiseaseCommand implements ICommand {
             case 3: {
                 switch (args[0].toLowerCase()) {
                     case "givecure": {
-                        String id;
                         if (!this.hasPermission(sender, "givecure")) {
                             sender.sendMessage(Configuration.message("no-perm", true));
                             return;
@@ -158,20 +158,22 @@ public class DiseaseCommand implements ICommand {
                             return;
                         }
                         OnlinePlayer targetUser = onlinePlayer.get();
-                        Map<String, PillTreatment> treatments = this.diseaseManager.getTreatments();
-                        if (!treatments.containsKey(id = args[2])) {
+                        TreatmentRegistry treatments = this.diseaseManager.treatmentRegistry();
+                        String id = args[2];
+                        Optional<Treatment> optionalTreatment = treatments.getTreatment(id);
+                        if (optionalTreatment.isEmpty()) {
                             sender.sendMessage(Configuration.message("cure-not-found", true));
                             return;
                         }
-                        PillTreatment treatment = treatments.get(id);
                         if (targetUser.getPlayer().getInventory().firstEmpty() == -1) {
                             sender.sendMessage(Configuration.message("inventory-full-other", true));
                             return;
                         }
-                        targetUser.getPlayer().getInventory().addItem(treatment.data().recipe().result().asItemStack());
+                        Treatment treatment = optionalTreatment.get();
+                        targetUser.getPlayer().getInventory().addItem(treatment.itemStack());
                         targetUser.getPlayer().updateInventory();
                         Component message = Configuration.message("cure-received", true)
-                                .replaceText(b -> b.matchLiteral("%cure_id%").replacement(treatment.data().id()));
+                                .replaceText(b -> b.matchLiteral("%cure_id%").replacement(treatment.id()));
                         targetUser.getPlayer().sendMessage(message);
                         return;
                     }

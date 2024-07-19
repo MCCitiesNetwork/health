@@ -48,7 +48,7 @@ implements TabCompleter {
                 return strings;
             }
             if (args[0].equalsIgnoreCase("givecure") && this.hasPermission(commandSender, "givecure")) {
-                return new ArrayList<>(this.diseaseManager.getTreatments().keySet());
+                return new ArrayList<>(this.diseaseManager.treatmentRegistry().treatmentIds());
             }
         }
         return null;

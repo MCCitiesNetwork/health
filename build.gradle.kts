@@ -20,6 +20,9 @@ repositories {
         url = uri("https://maven.enginehub.org/repo/")
     }
     maven("https://repo.papermc.io/repository/maven-public/")
+    maven {
+        url = uri("https://jitpack.io")
+    }
 }
 
 java {
@@ -37,6 +40,7 @@ dependencies {
     compileOnly("com.sk89q.worldedit:worldedit-bukkit:7.3.0")
     compileOnly("com.sk89q.worldguard:worldguard-bukkit:7.0.9")
     compileOnly("com.arcaniax:HeadDatabase-API:1.3.1")
+    compileOnly("com.github.LoneDev6:API-ItemsAdder:3.6.1")
 
     // Spigot library-loader dependencies
     compileOnly("org.mariadb.jdbc:mariadb-java-client:3.4.0")
@@ -44,7 +48,6 @@ dependencies {
     compileOnly("com.zaxxer:HikariCP:5.1.0")
 
     // Other dependencies
-    implementation("de.tr7zw:item-nbt-api:2.12.2")
     implementation("org.spongepowered:configurate-yaml:4.1.2")
 
     testImplementation("org.junit.jupiter:junit-jupiter-api:5.8.2")

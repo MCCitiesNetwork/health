@@ -100,7 +100,7 @@ public class DummyData {
 
     @Nonnull
     public static PillTreatmentData generatePillTreatmentData() {
-        return new PillTreatmentData("pill-cure", generateRecipeData(), List.of("disease-1", "disease-2"));
+        return new PillTreatmentData("pill-cure", "democracyhealth:pill-cure", List.of("disease-1", "disease-2"));
     }
 
     @Nonnull
