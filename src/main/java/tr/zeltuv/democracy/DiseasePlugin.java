@@ -34,8 +34,12 @@ import tr.zeltuv.democracy.player.SimplePlayerFactory;
 import tr.zeltuv.democracy.utils.ExecutorUtil;
 import tr.zeltuv.democracy.utils.model.Serializers;
 
+import javax.annotation.Nonnull;
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
+import java.io.Reader;
+import java.nio.file.Files;
 import java.util.logging.Logger;
 
 public class DiseasePlugin extends JavaPlugin {
@@ -43,7 +47,7 @@ public class DiseasePlugin extends JavaPlugin {
     private static Logger logger;
 
 
-    private DatabaseSettings databaseSettings;
+    private Settings settings;
     private BlockDatabaseAdapter blockDatabaseAdapter;
     private PlayerDatabaseAdapter playerDatabaseAdapter;
     private UserManager userManager;
@@ -59,9 +63,16 @@ public class DiseasePlugin extends JavaPlugin {
 
     @Override
     public void onLoad() {
-        // FIXME load database settings
-        this.blockDatabaseAdapter = new BlockDatabaseAdapter(this.databaseSettings);
-        this.playerDatabaseAdapter = new PlayerDatabaseAdapter(this.databaseSettings);
+        try {
+            initDataFolder();
+            this.settings = loadSettings();
+        } catch (IOException ex) {
+            ex.printStackTrace();
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
+        this.blockDatabaseAdapter = new BlockDatabaseAdapter(this.settings.databaseSettings());
+        this.playerDatabaseAdapter = new PlayerDatabaseAdapter(this.settings.databaseSettings());
     }
 
     private void loadManagers() {
@@ -132,6 +143,45 @@ public class DiseasePlugin extends JavaPlugin {
             getLogger().warning("Failed to write dummy data!");
             ex.printStackTrace();
         }
+    }
+
+    private void initDataFolder() throws IOException {
+        File dataFolder = getDataFolder();
+        if (!dataFolder.isDirectory()) {
+            Files.createDirectory(dataFolder.toPath());
+        }
+    }
+
+    private ConfigurationNode copyDefaultsYaml(@Nonnull String resourceName) throws IOException {
+        String fileName = resourceName + ".yml";
+        YamlConfigurationLoader defaultLoader = yamlLoader()
+                .source(() -> {
+                    Reader reader = getTextResource(fileName);
+                    if (reader == null) {
+                        throw new IllegalStateException("Could not find text resource: " + fileName);
+                    }
+                    return new BufferedReader(reader);
+                })
+                .build();
+        YamlConfigurationLoader existingLoader = yamlLoader()
+                .file(new File(getDataFolder(), fileName))
+                .build();
+        ConfigurationNode defaults = defaultLoader.load();
+        ConfigurationNode existing = existingLoader.load();
+        existing.mergeFrom(defaults);
+        existingLoader.save(existing);
+        return existing;
+    }
+
+    private YamlConfigurationLoader.Builder yamlLoader() {
+        return YamlConfigurationLoader.builder()
+                .defaultOptions(options -> options.serializers(Serializers.createDefaults()))
+                .nodeStyle(NodeStyle.BLOCK);
+    }
+
+    private Settings loadSettings() throws IOException {
+        ConfigurationNode settingsRoot = copyDefaultsYaml("settings");
+        return settingsRoot.get(Settings.class);
     }
 
     @Deprecated(forRemoval = true)

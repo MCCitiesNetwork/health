@@ -1,0 +1,6 @@
+database-settings:
+  url: ''
+  username: ''
+  password: ''
+  require-auth: false
+  initialize-schema: true
