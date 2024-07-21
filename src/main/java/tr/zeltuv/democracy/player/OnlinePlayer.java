@@ -27,6 +27,7 @@ import tr.zeltuv.democracy.manager.impl.UserManager;
 import tr.zeltuv.democracy.temperature.ModifierEnum;
 import tr.zeltuv.democracy.utils.Utils;
 import tr.zeltuv.democracy.utils.model.SoundData;
+import tr.zeltuv.democracy.utils.registry.GameModelRegistry;
 import tr.zeltuv.democracy.utils.store.KeyValueStore;
 
 import javax.annotation.Nonnull;
@@ -36,6 +37,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.StringJoiner;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -72,10 +74,12 @@ public class OnlinePlayer {
         this.temperature = this.getDefaultTemp();
         this.tempModifiers.addAll(Arrays.asList(ModifierEnum.values()));
         start();
+        GameModelRegistry<Disease> diseaseRegistry = diseaseManager.diseaseRegistry();
         playerData.diseases()
                 .stream()
-                .map(s -> diseaseManager.getAllDiseases().get(s))
-                .filter(Objects::nonNull)
+                .map(diseaseRegistry::getFor)
+                .filter(Optional::isPresent)
+                .map(Optional::get)
                 .forEach(disease -> disease.infect(this, false));
     }
 
@@ -129,7 +133,7 @@ public class OnlinePlayer {
     }
 
     public void checkAndApplyInfections() {
-        Collection<Disease> allDiseases = this.diseaseManager.getAllDiseases().values();
+        Collection<Disease> allDiseases = this.diseaseManager.diseaseRegistry().values();
         for (Disease disease : allDiseases) {
             if (disease.canInfect(this)) {
                 disease.infect(this);

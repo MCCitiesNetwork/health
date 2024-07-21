@@ -78,7 +78,7 @@ public class DiseasePlugin extends JavaPlugin {
 
     private void loadManagers() {
         this.userManager = new UserManager(this, this.executorUtil, this.playerFactory, this.playerDatabaseAdapter);
-        this.diseaseManager = new DiseaseManager(this.userManager);
+        this.diseaseManager = new DiseaseManager(this.getDataFolder(), this.userManager);
         this.commandManager = new CommandManager(this, this.userManager, this.diseaseManager);
         this.placeholderManager = new PlaceholderManager(this.userManager);
         this.managers = new IManager[]{

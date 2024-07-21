@@ -73,7 +73,7 @@ public class DiseaseCommand implements ICommand {
                             sender.sendMessage(messages.get(i));
                         }
                         Component elementFormat = messages.get(messages.size() - 1);
-                        for (Disease disease : this.diseaseManager.getAllDiseases().values()) {
+                        for (Disease disease : this.diseaseManager.diseaseRegistry().values()) {
                             Component message = elementFormat.replaceText(b -> b.matchLiteral("%disease_id%")
                                     .replacement(disease.data().name()));
                             sender.sendMessage(message);
@@ -126,13 +126,13 @@ public class DiseaseCommand implements ICommand {
                             sender.sendMessage(Configuration.message("no-perm", true));
                             return;
                         }
-                        Map<String, Disease> diseases = this.diseaseManager.getAllDiseases();
-                        Disease disease2 = diseases.get(id);
-                        if (disease2 == null) {
+                        Optional<Disease> optional = this.diseaseManager.diseaseRegistry().getFor(id);
+
+                        if (optional.isEmpty()) {
                             sender.sendMessage(Configuration.message("disease-not-found", true));
                             return;
                         }
-                        Component message = buildDiseaseDisplayMessage(disease2);
+                        Component message = buildDiseaseDisplayMessage(optional.get());
                         sender.sendMessage(message);
                         return;
                     }
@@ -178,7 +178,7 @@ public class DiseaseCommand implements ICommand {
                         return;
                     }
                     case "infect": {
-                        String id;
+                        String id = args[2];
                         if (!this.hasPermission(sender, "infect")) {
                             sender.sendMessage(Configuration.message("no-perm", true));
                             return;
@@ -194,13 +194,12 @@ public class DiseaseCommand implements ICommand {
                             return;
                         }
                         OnlinePlayer targetUser = onlinePlayer.get();
-                        Map<String, Disease> diseases = this.diseaseManager.getAllDiseases();
-                        if (!diseases.containsKey(id = args[2])) {
+                        Optional<Disease> optional = this.diseaseManager.diseaseRegistry().getFor(id);
+                        if (optional.isEmpty()) {
                             sender.sendMessage(Configuration.message("disease-not-found", true));
                             return;
                         }
-                        Disease disease3 = diseases.get(id);
-                        if (targetUser.getDiseases().containsKey(disease3.getId())) {
+                        if (targetUser.getDiseases().containsKey(id)) {
                             sender.sendMessage(Configuration.message("already-infected-other", true));
                             return;
                         }
@@ -208,7 +207,7 @@ public class DiseaseCommand implements ICommand {
                         Component message = Configuration.message("infected-other", true)
                                 .replaceText(b -> b.matchLiteral("%target%").replacement(playerName));
                         sender.sendMessage(message);
-                        disease3.infect(targetUser);
+                        optional.get().infect(targetUser);
                         return;
                     }
                     case "cure": {
@@ -227,7 +226,6 @@ public class DiseaseCommand implements ICommand {
                             return;
                         }
                         OnlinePlayer targetUser = onlinePlayer.get();
-                        Map<String, Disease> diseases = this.diseaseManager.getAllDiseases();
                         String id = args[2];
                         if (id.equalsIgnoreCase("all")) {
                             Component playerName = targetUser.getPlayer().displayName();
@@ -237,11 +235,12 @@ public class DiseaseCommand implements ICommand {
                             targetUser.getDiseases().values().forEach(disease -> disease.cure(targetUser));
                             return;
                         }
-                        if (!diseases.containsKey(id)) {
+                        Optional<Disease> optional = this.diseaseManager.diseaseRegistry().getFor(id);
+                        if (optional.isEmpty()) {
                             sender.sendMessage(Configuration.message("disease-not-found", true));
                             return;
                         }
-                        Disease disease4 = diseases.get(id);
+                        Disease disease4 = optional.get();
                         if (!targetUser.getDiseases().containsKey(disease4.getId())) {
                             sender.sendMessage(Configuration.message("not-infected-other", true));
                             return;

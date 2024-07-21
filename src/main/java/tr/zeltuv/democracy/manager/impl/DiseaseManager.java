@@ -34,26 +34,38 @@ import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.util.Vector;
+import org.spongepowered.configurate.ConfigurationNode;
+import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
 import tr.zeltuv.democracy.DiseasePlugin;
 import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.disease.Disease;
 import tr.zeltuv.democracy.disease.ItemTreatment;
 import tr.zeltuv.democracy.disease.Symptom;
 import tr.zeltuv.democracy.disease.Treatment;
+import tr.zeltuv.democracy.disease.model.DiseaseData;
+import tr.zeltuv.democracy.disease.model.ItemTreatmentData;
+import tr.zeltuv.democracy.disease.model.SymptomData;
 import tr.zeltuv.democracy.listener.ConsumeListener;
 import tr.zeltuv.democracy.listener.DamageListener;
 import tr.zeltuv.democracy.listener.HoldListener;
 import tr.zeltuv.democracy.listener.InteractListener;
 import tr.zeltuv.democracy.listener.TickListener;
 import tr.zeltuv.democracy.manager.IManager;
+import tr.zeltuv.democracy.utils.model.Serializers;
 import tr.zeltuv.democracy.utils.registry.GameModelRegistry;
 import tr.zeltuv.democracy.utils.registry.SimpleRegistry;
 
 import javax.annotation.Nonnull;
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.logging.Logger;
+import java.util.stream.Stream;
 
 public class DiseaseManager implements IManager {
 
@@ -62,14 +74,14 @@ public class DiseaseManager implements IManager {
     private final GameModelRegistry<Disease> diseaseRegistry;
     private final GameModelRegistry<Symptom> symptomRegistry;
 
-    private Map<String, Disease> allDisease = null;
-    private Map<String, Disease> contagiousDiseases = null;
-    private Map<String, List<String>> disabledRegions = new HashMap<>();
-    private Map<String, ItemTreatment> treatements = new HashMap<>();
-    private List<String> disabledWorlds = new ArrayList<>();
+    private final Map<String, List<String>> disabledRegions = new HashMap<>();
+    private final List<String> disabledWorlds = new ArrayList<>();
     private Vector contagiousArea = null;
 
-    public DiseaseManager(@Nonnull UserManager userManager) {
+    private final Path dataFolder;
+
+    public DiseaseManager(@Nonnull File dataFolder, @Nonnull UserManager userManager) {
+        this.dataFolder = dataFolder.toPath();
         this.userManager = userManager;
         this.treatmentRegistry = new SimpleRegistry<>("democracyhealth:treatments");
         this.diseaseRegistry = new SimpleRegistry<>("democracyhealth:diseases");
@@ -79,15 +91,18 @@ public class DiseaseManager implements IManager {
 
     @Override
     public void load(DiseasePlugin plugin) {
-        this.loadContagiousArea();
-        this.loadDisableWorlds();
-        this.loadDisableRegions();
+        try {
+            loadData(plugin.getLogger());
+        } catch (IOException ex) {
+            plugin.getLogger().severe("Disease manager failed to load data!");
+            ex.printStackTrace();
+        }
         PluginManager pluginManager = plugin.getServer().getPluginManager();
         pluginManager.registerEvents(new ConsumeListener(this.userManager), plugin);
         pluginManager.registerEvents(new DamageListener(this.userManager), plugin);
         pluginManager.registerEvents(new HoldListener(this.treatmentRegistry), plugin);
-        pluginManager.registerEvents(new InteractListener(this.userManager, this), plugin);
-        pluginManager.registerEvents(new TickListener(userManager, this), plugin);
+        pluginManager.registerEvents(new InteractListener(this.userManager, this.treatmentRegistry), plugin);
+        pluginManager.registerEvents(new TickListener(userManager, this.diseaseRegistry), plugin);
     }
 
     @Override
@@ -132,12 +147,89 @@ public class DiseaseManager implements IManager {
         return this.contagiousArea;
     }
 
-    @Deprecated
-    public Map<String, Disease> getAllDiseases() {
-        if (this.allDisease == null) {
-            this.allDisease = new HashMap<>();
+    private void loadData(@Nonnull Logger logger) throws IOException {
+        loadSymptoms(logger);
+        loadDiseases(logger);
+        loadTreatments(logger);
+
+        // Load legacy
+        this.loadContagiousArea();
+        this.loadDisableWorlds();
+        this.loadDisableRegions();
+    }
+
+
+    private void loadTreatments(@Nonnull Logger logger) throws IOException {
+        try (Stream<Path> stream = Files.walk(this.dataFolder.resolve("treatments"), 1)) {
+            stream.forEach(path -> {
+                var loader = YamlConfigurationLoader.builder()
+                        .source(() -> Files.newBufferedReader(path))
+                        .defaultOptions(options -> options.serializers(Serializers.createDefaults()))
+                        .build();
+                try {
+                    ConfigurationNode root = loader.load();
+                    ItemTreatmentData itemTreatmentData = root.get(ItemTreatmentData.class);
+                    if (itemTreatmentData == null) {
+                        logger.warning("Item treatment data is null: " + path.getFileName());
+                        return;
+                    }
+                    ItemTreatment itemTreatment = new ItemTreatment(itemTreatmentData);
+                    this.treatmentRegistry.register(itemTreatment);
+                } catch (IOException ex) {
+                    logger.warning("Failed to load treatment: " + path.getFileName());
+                    ex.printStackTrace();
+                }
+            });
         }
-        return this.allDisease;
+    }
+
+    private void loadSymptoms(@Nonnull Logger logger) throws IOException {
+        try (Stream<Path> stream = Files.walk(this.dataFolder.resolve("symptoms"), 1)) {
+            stream.forEach(path -> {
+                var loader = YamlConfigurationLoader.builder()
+                        .source(() -> Files.newBufferedReader(path))
+                        .defaultOptions(options -> options.serializers(Serializers.createDefaults()))
+                        .build();
+                try {
+                    ConfigurationNode root = loader.load();
+                    SymptomData symptomData = root.get(SymptomData.class);
+                    if (symptomData == null) {
+                        logger.warning("Symptom data is null: " + path.getFileName());
+                        return;
+                    }
+                    Symptom symptom = new Symptom(symptomData);
+                    this.symptomRegistry.register(symptom);
+                } catch (IOException ex) {
+                    logger.warning("Failed to load symptom: " + path.getFileName());
+                    ex.printStackTrace();
+                }
+            });
+        }
+    }
+
+    private void loadDiseases(@Nonnull Logger logger) throws IOException {
+        try (Stream<Path> stream = Files.walk(this.dataFolder.resolve("diseases"), 1)) {
+            stream.forEach(path -> {
+                var loader = YamlConfigurationLoader.builder()
+                        .source(() -> Files.newBufferedReader(path))
+                        .defaultOptions(options -> options.serializers(Serializers.createDefaults()))
+                        .build();
+                try {
+                    ConfigurationNode root = loader.load();
+                    DiseaseData diseaseData = root.get(DiseaseData.class);
+                    if (diseaseData == null) {
+                        logger.warning("Disease data is null: " + path.getFileName());
+                        return;
+                    }
+                    Disease disease = new Disease(this.userManager, this.symptomRegistry, diseaseData);
+                    this.diseaseRegistry.register(disease);
+                } catch (IOException ex) {
+                    logger.warning("Failed to load disease: " + path.getFileName());
+                    ex.printStackTrace();
+
+                }
+            });
+        }
     }
 
     @Nonnull

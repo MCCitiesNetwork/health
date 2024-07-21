@@ -36,14 +36,14 @@ implements TabCompleter {
                     s1)).toList();
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("info") && this.hasPermission(commandSender, "info")) {
-            return new ArrayList<>(this.diseaseManager.getAllDiseases().keySet());
+            return new ArrayList<>(this.diseaseManager.diseaseRegistry().ids());
         }
         if (args.length == 3) {
             if (args[0].equalsIgnoreCase("infect") && this.hasPermission(commandSender, "infect")) {
-                return new ArrayList<>(this.diseaseManager.getAllDiseases().keySet());
+                return new ArrayList<>(this.diseaseManager.diseaseRegistry().ids());
             }
             if (args[0].equalsIgnoreCase("cure") && this.hasPermission(commandSender, "cure")) {
-                ArrayList<String> strings = new ArrayList<>(this.diseaseManager.getAllDiseases().keySet());
+                ArrayList<String> strings = new ArrayList<>(this.diseaseManager.diseaseRegistry().ids());
                 strings.add("all");
                 return strings;
             }

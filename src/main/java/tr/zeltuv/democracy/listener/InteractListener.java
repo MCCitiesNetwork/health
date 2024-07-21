@@ -38,11 +38,11 @@ import java.util.Optional;
 
 public class InteractListener implements Listener {
     private final UserManager userManager;
-    private final DiseaseManager diseaseManager;
+    private final GameModelRegistry<Treatment> treatmentRegistry;
 
-    public InteractListener(@Nonnull UserManager userManager, @Nonnull DiseaseManager diseaseManager) {
+    public InteractListener(@Nonnull UserManager userManager, @Nonnull GameModelRegistry<Treatment> treatmentRegistry) {
         this.userManager = userManager;
-        this.diseaseManager = diseaseManager;
+        this.treatmentRegistry = treatmentRegistry;
     }
 
     @EventHandler
@@ -62,8 +62,7 @@ public class InteractListener implements Listener {
         if (customStack == null) {
             return;
         }
-        GameModelRegistry<Treatment> treatmentRegistry = this.diseaseManager.treatmentRegistry();
-        Optional<Treatment> optionalTreatment = treatmentRegistry.getFor(customStack.getNamespacedID());
+        Optional<Treatment> optionalTreatment = this.treatmentRegistry.getFor(customStack.getNamespacedID());
         if (optionalTreatment.isEmpty()) {
             return;
         }
@@ -103,8 +102,7 @@ public class InteractListener implements Listener {
         if (customStack == null) {
             return;
         }
-        GameModelRegistry<Treatment> treatmentRegistry = this.diseaseManager.treatmentRegistry();
-        Optional<Treatment> optionalTreatment = treatmentRegistry.getFor(customStack.getNamespacedID());
+        Optional<Treatment> optionalTreatment = this.treatmentRegistry.getFor(customStack.getNamespacedID());
         if (optionalTreatment.isEmpty()) {
             return;
         }
