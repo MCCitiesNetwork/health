@@ -52,7 +52,6 @@ public class DiseasePlaceholder extends PlaceholderExpansion {
 
     @Nullable
     public String onPlaceholderRequest(Player player, @NotNull String params) {
-        DiseasePlugin plugin = DiseasePlugin.get();
         OnlinePlayer onlinePlayer = this.userManager.getOnlinePlayer(player);
         if (onlinePlayer == null) {
             return "Loading ...";
