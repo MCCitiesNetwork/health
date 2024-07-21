@@ -1,0 +1,43 @@
+package tr.zeltuv.democracy.manager.impl;
+
+import org.bukkit.plugin.PluginManager;
+import tr.zeltuv.democracy.DiseasePlugin;
+import tr.zeltuv.democracy.basin.WashBasinController;
+import tr.zeltuv.democracy.database.BlockDatabaseAdapter;
+import tr.zeltuv.democracy.listener.WashBasinListener;
+import tr.zeltuv.democracy.manager.IManager;
+
+import javax.annotation.Nonnull;
+
+public class WashBasinManager implements IManager {
+
+    private final UserManager userManager;
+    private final BlockDatabaseAdapter databaseAdapter;
+    private WashBasinController controller;
+
+    public WashBasinManager(@Nonnull BlockDatabaseAdapter databaseAdapter, @Nonnull UserManager userManager) {
+        this.databaseAdapter = databaseAdapter;
+        this.userManager = userManager;
+    }
+
+    @Override
+    public void load(DiseasePlugin plugin) {
+        this.controller = new WashBasinController(plugin, this.databaseAdapter);
+        this.controller.loadFromDatabase();
+        PluginManager pluginManager = plugin.getServer().getPluginManager();
+        pluginManager.registerEvents(new WashBasinListener(this.controller, this.userManager), plugin);
+    }
+
+    @Override
+    public void unload() {
+
+    }
+
+    @Nonnull
+    public WashBasinController washBasinController() {
+        if (this.controller == null) {
+            throw new IllegalStateException("WashBasinManager not yet loaded!");
+        }
+        return this.controller;
+    }
+}

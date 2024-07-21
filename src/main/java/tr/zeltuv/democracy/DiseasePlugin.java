@@ -30,6 +30,7 @@ import tr.zeltuv.democracy.manager.impl.ConfigurationManager;
 import tr.zeltuv.democracy.manager.impl.DiseaseManager;
 import tr.zeltuv.democracy.manager.impl.PlaceholderManager;
 import tr.zeltuv.democracy.manager.impl.UserManager;
+import tr.zeltuv.democracy.manager.impl.WashBasinManager;
 import tr.zeltuv.democracy.player.PlayerFactory;
 import tr.zeltuv.democracy.player.SimplePlayerFactory;
 import tr.zeltuv.democracy.utils.ExecutorUtil;
@@ -44,9 +45,9 @@ import java.nio.file.Files;
 import java.util.logging.Logger;
 
 public class DiseasePlugin extends JavaPlugin {
+
     private static DiseasePlugin instance;
     private static Logger logger;
-
 
     private Settings settings;
     private BlockDatabaseAdapter blockDatabaseAdapter;
@@ -55,10 +56,11 @@ public class DiseasePlugin extends JavaPlugin {
     private ExecutorUtil executorUtil = new ExecutorUtil(this);
     private PlayerFactory playerFactory;
 
-    private ConfigurationManager configurationManager = new ConfigurationManager();
+    private final ConfigurationManager configurationManager = new ConfigurationManager();
     private CommandManager commandManager;
     private DiseaseManager diseaseManager;
     private PlaceholderManager placeholderManager;
+    private WashBasinManager washBasinManager;
 
     private IManager[] managers;
 
@@ -81,12 +83,15 @@ public class DiseasePlugin extends JavaPlugin {
         this.diseaseManager = new DiseaseManager(this.getDataFolder(), this.userManager);
         this.commandManager = new CommandManager(this, this.userManager, this.diseaseManager);
         this.placeholderManager = new PlaceholderManager(this.userManager);
+        this.washBasinManager = new WashBasinManager(this.blockDatabaseAdapter, this.userManager);
         this.managers = new IManager[]{
                 this.configurationManager,
                 this.userManager,
                 this.diseaseManager,
                 this.commandManager,
-                this.placeholderManager};
+                this.placeholderManager,
+                this.washBasinManager
+        };
         for (IManager manager : this.managers) {
             manager.load(this);
         }

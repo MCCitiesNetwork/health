@@ -160,7 +160,13 @@ public class DiseaseManager implements IManager {
 
 
     private void loadTreatments(@Nonnull Logger logger) throws IOException {
-        try (Stream<Path> stream = Files.walk(this.dataFolder.resolve("treatments"), 1)) {
+        Path dirPath = this.dataFolder.resolve("treatments");
+        if (!Files.isDirectory(dirPath)) {
+            Files.createDirectory(dirPath);
+            logger.warning("No treatments found!");
+            return;
+        }
+        try (Stream<Path> stream = Files.walk(dirPath, 1)) {
             stream.forEach(path -> {
                 var loader = YamlConfigurationLoader.builder()
                         .source(() -> Files.newBufferedReader(path))
@@ -184,7 +190,13 @@ public class DiseaseManager implements IManager {
     }
 
     private void loadSymptoms(@Nonnull Logger logger) throws IOException {
-        try (Stream<Path> stream = Files.walk(this.dataFolder.resolve("symptoms"), 1)) {
+        Path dirPath = this.dataFolder.resolve("symptoms");
+        if (!Files.isDirectory(dirPath)) {
+            Files.createDirectory(dirPath);
+            logger.warning("No symptoms found!");
+            return;
+        }
+        try (Stream<Path> stream = Files.walk(dirPath, 1)) {
             stream.forEach(path -> {
                 var loader = YamlConfigurationLoader.builder()
                         .source(() -> Files.newBufferedReader(path))
@@ -208,7 +220,13 @@ public class DiseaseManager implements IManager {
     }
 
     private void loadDiseases(@Nonnull Logger logger) throws IOException {
-        try (Stream<Path> stream = Files.walk(this.dataFolder.resolve("diseases"), 1)) {
+        Path dirPath = this.dataFolder.resolve("diseases");
+        if (!Files.isDirectory(dirPath)) {
+            Files.createDirectory(dirPath);
+            logger.warning("No diseases found!");
+            return;
+        }
+        try (Stream<Path> stream = Files.walk(dirPath, 1)) {
             stream.forEach(path -> {
                 var loader = YamlConfigurationLoader.builder()
                         .source(() -> Files.newBufferedReader(path))

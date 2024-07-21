@@ -14,4 +14,26 @@ public record DatabaseBlockPosition(@Nonnull UUID worldUID, int x, int y, int z)
         return new DatabaseBlockPosition(world.getUID(), location.getBlockX(), location.getBlockY(), location.getBlockZ());
     }
 
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof DatabaseBlockPosition position)) return false;
+        return x == position.x && y == position.y && z == position.z && Objects.equals(worldUID,
+                position.worldUID);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(worldUID, x, y, z);
+    }
+
+    @Override
+    public String toString() {
+        return "DatabaseBlockPosition{" +
+                "worldUID=" + worldUID +
+                ", x=" + x +
+                ", y=" + y +
+                ", z=" + z +
+                '}';
+    }
 }
