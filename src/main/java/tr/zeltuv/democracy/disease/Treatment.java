@@ -1,18 +1,13 @@
 package tr.zeltuv.democracy.disease;
 
-import org.bukkit.inventory.ItemStack;
+import tr.zeltuv.democracy.utils.registry.Identifiable;
 
 import javax.annotation.Nonnull;
 import java.util.Set;
 
-public interface Treatment {
-
-    @Nonnull String id();
+public interface Treatment extends Identifiable {
 
     @Nonnull
     Set<String> curedDiseases();
-
-    @Nonnull
-    ItemStack itemStack();
 
 }

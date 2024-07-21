@@ -5,12 +5,13 @@ import org.spongepowered.configurate.objectmapping.meta.Required;
 import org.spongepowered.configurate.objectmapping.meta.Setting;
 
 import javax.annotation.Nonnull;
-import java.util.List;
 
 @ConfigSerializable
-public record PillTreatmentData(
-        @Setting @Required @Nonnull String id,
-        @Setting("itemsadder-id") @Required @Nonnull String itemsadderId,
-        @Setting @Required @Nonnull List<String> curedDiseases
+public record SideEffectData(
+        @Setting @Required @Nonnull String symptomId,
+        @Setting @Required double duration,
+        @Setting @Required double chancePercent,
+        @Setting @Required SideEffectCause cause
 ) {
+
 }

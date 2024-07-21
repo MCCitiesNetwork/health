@@ -26,11 +26,11 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import tr.zeltuv.democracy.disease.Treatment;
-import tr.zeltuv.democracy.manager.impl.TreatmentRegistry;
 import tr.zeltuv.democracy.manager.impl.UserManager;
 import tr.zeltuv.democracy.player.OnlinePlayer;
 import tr.zeltuv.democracy.disease.Disease;
 import tr.zeltuv.democracy.manager.impl.DiseaseManager;
+import tr.zeltuv.democracy.utils.registry.GameModelRegistry;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
@@ -62,8 +62,8 @@ public class InteractListener implements Listener {
         if (customStack == null) {
             return;
         }
-        TreatmentRegistry treatmentRegistry = this.diseaseManager.treatmentRegistry();
-        Optional<Treatment> optionalTreatment = treatmentRegistry.getTreatment(customStack.getNamespacedID());
+        GameModelRegistry<Treatment> treatmentRegistry = this.diseaseManager.treatmentRegistry();
+        Optional<Treatment> optionalTreatment = treatmentRegistry.getFor(customStack.getNamespacedID());
         if (optionalTreatment.isEmpty()) {
             return;
         }
@@ -103,8 +103,8 @@ public class InteractListener implements Listener {
         if (customStack == null) {
             return;
         }
-        TreatmentRegistry treatmentRegistry = this.diseaseManager.treatmentRegistry();
-        Optional<Treatment> optionalTreatment = treatmentRegistry.getTreatment(customStack.getNamespacedID());
+        GameModelRegistry<Treatment> treatmentRegistry = this.diseaseManager.treatmentRegistry();
+        Optional<Treatment> optionalTreatment = treatmentRegistry.getFor(customStack.getNamespacedID());
         if (optionalTreatment.isEmpty()) {
             return;
         }

@@ -140,7 +140,7 @@ public class OnlinePlayer {
     private void tickSickness() {
         ++this.sicknessTick;
         for (Disease disease : this.diseases.values()) {
-            for (SoundData sound : disease.data().sounds()) {
+            for (SoundData sound : disease.getSickSounds()) {
                 int interval = sound.intervalTicks();
                 if (this.sicknessTick % interval != 0) {
                     return;

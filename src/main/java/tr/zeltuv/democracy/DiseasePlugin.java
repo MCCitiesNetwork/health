@@ -21,7 +21,8 @@ import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
 import tr.zeltuv.democracy.database.BlockDatabaseAdapter;
 import tr.zeltuv.democracy.database.PlayerDatabaseAdapter;
 import tr.zeltuv.democracy.disease.model.DiseaseData;
-import tr.zeltuv.democracy.disease.model.PillTreatmentData;
+import tr.zeltuv.democracy.disease.model.ItemTreatmentData;
+import tr.zeltuv.democracy.disease.model.SymptomData;
 import tr.zeltuv.democracy.listener.PlayerListener;
 import tr.zeltuv.democracy.manager.IManager;
 import tr.zeltuv.democracy.manager.impl.CommandManager;
@@ -96,8 +97,8 @@ public class DiseasePlugin extends JavaPlugin {
         instance = this;
         this.playerFactory = new SimplePlayerFactory(this, this.diseaseManager, this.userManager);
         loadManagers();
-        loadDummyData();
         saveDummyData();
+        loadDummyData();
         new PlayerListener(this, this.userManager);
     }
 
@@ -126,7 +127,8 @@ public class DiseasePlugin extends JavaPlugin {
 
     private void saveDummyData() {
         DiseaseData diseaseData = DummyData.generateDiseaseData();
-        PillTreatmentData pillTreatmentData = DummyData.generatePillTreatmentData();
+        ItemTreatmentData itemTreatmentData = DummyData.generateItemTreatmentData();
+        SymptomData symptomData = DummyData.generateSymptomData();
         File file = new File(getDataFolder(), "dummy-data.yml");
         try {
             var loader = YamlConfigurationLoader.builder().file(file)
@@ -137,7 +139,8 @@ public class DiseasePlugin extends JavaPlugin {
 
             ConfigurationNode node = loader.createNode();
             node.node("dummy-disease").set(diseaseData);
-            node.node("dummy-pill-treatment").set(pillTreatmentData);
+            node.node("dummy-symptom").set(symptomData);
+            node.node("dummy-item-treatment").set(itemTreatmentData);
             loader.save(node);
         } catch (IOException ex) {
             getLogger().warning("Failed to write dummy data!");

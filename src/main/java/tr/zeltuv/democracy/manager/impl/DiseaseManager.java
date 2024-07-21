@@ -37,13 +37,17 @@ import org.bukkit.util.Vector;
 import tr.zeltuv.democracy.DiseasePlugin;
 import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.disease.Disease;
-import tr.zeltuv.democracy.disease.PillTreatment;
+import tr.zeltuv.democracy.disease.ItemTreatment;
+import tr.zeltuv.democracy.disease.Symptom;
+import tr.zeltuv.democracy.disease.Treatment;
 import tr.zeltuv.democracy.listener.ConsumeListener;
 import tr.zeltuv.democracy.listener.DamageListener;
 import tr.zeltuv.democracy.listener.HoldListener;
 import tr.zeltuv.democracy.listener.InteractListener;
 import tr.zeltuv.democracy.listener.TickListener;
 import tr.zeltuv.democracy.manager.IManager;
+import tr.zeltuv.democracy.utils.registry.GameModelRegistry;
+import tr.zeltuv.democracy.utils.registry.SimpleRegistry;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
@@ -54,18 +58,23 @@ import java.util.Map;
 public class DiseaseManager implements IManager {
 
     private final UserManager userManager;
-    private final TreatmentRegistry treatmentRegistry;
+    private final GameModelRegistry<Treatment> treatmentRegistry;
+    private final GameModelRegistry<Disease> diseaseRegistry;
+    private final GameModelRegistry<Symptom> symptomRegistry;
 
     private Map<String, Disease> allDisease = null;
     private Map<String, Disease> contagiousDiseases = null;
     private Map<String, List<String>> disabledRegions = new HashMap<>();
-    private Map<String, PillTreatment> treatements = new HashMap<>();
+    private Map<String, ItemTreatment> treatements = new HashMap<>();
     private List<String> disabledWorlds = new ArrayList<>();
     private Vector contagiousArea = null;
 
     public DiseaseManager(@Nonnull UserManager userManager) {
         this.userManager = userManager;
-        this.treatmentRegistry = new TreatmentRegistry();
+        this.treatmentRegistry = new SimpleRegistry<>("democracyhealth:treatments");
+        this.diseaseRegistry = new SimpleRegistry<>("democracyhealth:diseases");
+        this.symptomRegistry = new SimpleRegistry<>("democracyhealth:symptoms");
+
     }
 
     @Override
@@ -123,6 +132,7 @@ public class DiseaseManager implements IManager {
         return this.contagiousArea;
     }
 
+    @Deprecated
     public Map<String, Disease> getAllDiseases() {
         if (this.allDisease == null) {
             this.allDisease = new HashMap<>();
@@ -130,20 +140,19 @@ public class DiseaseManager implements IManager {
         return this.allDisease;
     }
 
-    public Map<String, Disease> getContagiousDiseases() {
-        if (this.contagiousDiseases == null) {
-            this.contagiousDiseases = new HashMap<>();
-            for (Disease value : this.getAllDiseases().values()) {
-                if (!value.isContagious()) continue;
-                this.contagiousDiseases.put(value.getId(), value);
-            }
-        }
-        return this.contagiousDiseases;
+    @Nonnull
+    public GameModelRegistry<Treatment> treatmentRegistry() {
+        return this.treatmentRegistry;
     }
 
     @Nonnull
-    public TreatmentRegistry treatmentRegistry() {
-        return this.treatmentRegistry;
+    public GameModelRegistry<Disease> diseaseRegistry() {
+        return this.diseaseRegistry;
+    }
+
+    @Nonnull
+    public GameModelRegistry<Symptom> symptomRegistry() {
+        return this.symptomRegistry;
     }
 }
 

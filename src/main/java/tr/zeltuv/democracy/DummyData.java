@@ -9,9 +9,12 @@ import org.bukkit.entity.EntityType;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffectType;
-import tr.zeltuv.democracy.disease.model.ContagionSpreadData;
 import tr.zeltuv.democracy.disease.model.DiseaseData;
-import tr.zeltuv.democracy.disease.model.PillTreatmentData;
+import tr.zeltuv.democracy.disease.model.ItemTreatmentData;
+import tr.zeltuv.democracy.disease.model.SideEffectCause;
+import tr.zeltuv.democracy.disease.model.SideEffectData;
+import tr.zeltuv.democracy.disease.model.SymptomData;
+import tr.zeltuv.democracy.disease.model.TransmissionData;
 import tr.zeltuv.democracy.disease.model.action.Action;
 import tr.zeltuv.democracy.disease.model.action.CommandAction;
 import tr.zeltuv.democracy.disease.model.action.DamageAction;
@@ -35,7 +38,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.StringJoiner;
 
 public class DummyData {
 
@@ -52,10 +54,14 @@ public class DummyData {
                 Component.text("dummy infection", NamedTextColor.RED),
                 Component.text("dummy symptoms", NamedTextColor.AQUA),
                 generateInfectionData(),
-                generateSpreadData(),
-                generateActions(),
-                generateSounds()
+                generateTransmissionData(),
+                List.of("dummy-symptom")
         );
+    }
+
+    @Nonnull
+    public static SymptomData generateSymptomData() {
+        return new SymptomData("dummy-symptom", Component.text("dummy-message"), generateActions(), generateSounds());
     }
 
     @Nonnull
@@ -74,8 +80,8 @@ public class DummyData {
     }
 
     @Nonnull
-    public static ContagionSpreadData generateSpreadData() {
-        return new ContagionSpreadData(5, 10);
+    public static TransmissionData generateTransmissionData() {
+        return new TransmissionData(5, 10);
     }
 
     public static @Nonnull InfectionData generateInfectionData() {
@@ -99,8 +105,20 @@ public class DummyData {
     }
 
     @Nonnull
-    public static PillTreatmentData generatePillTreatmentData() {
-        return new PillTreatmentData("pill-cure", "democracyhealth:pill-cure", List.of("disease-1", "disease-2"));
+    public static ItemTreatmentData generateItemTreatmentData() {
+        return new ItemTreatmentData(
+                "pill-cure",
+                "democracyhealth:item-cure",
+                List.of("disease-1", "disease-2"),
+                generateSideEffectData());
+    }
+
+    @Nonnull
+    public static List<SideEffectData> generateSideEffectData() {
+        return List.of(
+                new SideEffectData("dummy-symptom", 1.0, 2.5, SideEffectCause.MISDIAGNOSIS),
+                new SideEffectData("dummy-symptom", 1.0, 2.5, SideEffectCause.UNAVOIDABLE)
+        );
     }
 
     @Nonnull

@@ -19,14 +19,14 @@ import org.bukkit.command.CommandSender;
 import tr.zeltuv.democracy.command.ICommand;
 import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.disease.Disease;
-import tr.zeltuv.democracy.disease.PillTreatment;
+import tr.zeltuv.democracy.disease.ItemTreatment;
 import tr.zeltuv.democracy.disease.Treatment;
 import tr.zeltuv.democracy.disease.infection.InfectionCriteria;
 import tr.zeltuv.democracy.disease.model.DiseaseData;
 import tr.zeltuv.democracy.manager.impl.DiseaseManager;
-import tr.zeltuv.democracy.manager.impl.TreatmentRegistry;
 import tr.zeltuv.democracy.manager.impl.UserManager;
 import tr.zeltuv.democracy.player.OnlinePlayer;
+import tr.zeltuv.democracy.utils.registry.GameModelRegistry;
 
 import javax.annotation.Nonnull;
 import java.text.NumberFormat;
@@ -90,7 +90,7 @@ public class DiseaseCommand implements ICommand {
                             sender.sendMessage(messages.get(i));
                         }
                         String elementFormat = messages.get(messages.size() - 1);
-                        for (Treatment treatment : this.diseaseManager.treatmentRegistry().treatments()) {
+                        for (Treatment treatment : this.diseaseManager.treatmentRegistry().values()) {
                             StringJoiner stringJoiner = new StringJoiner(", ");
                             treatment.curedDiseases().forEach(stringJoiner::add);
                             sender.sendMessage(elementFormat.replace("%cure_id%", treatment.id()).replace("%cured_diseases%", stringJoiner.toString()));
@@ -158,9 +158,9 @@ public class DiseaseCommand implements ICommand {
                             return;
                         }
                         OnlinePlayer targetUser = onlinePlayer.get();
-                        TreatmentRegistry treatments = this.diseaseManager.treatmentRegistry();
+                        GameModelRegistry<Treatment> treatments = this.diseaseManager.treatmentRegistry();
                         String id = args[2];
-                        Optional<Treatment> optionalTreatment = treatments.getTreatment(id);
+                        Optional<ItemTreatment> optionalTreatment = treatments.getTyped(id, ItemTreatment.class);
                         if (optionalTreatment.isEmpty()) {
                             sender.sendMessage(Configuration.message("cure-not-found", true));
                             return;
@@ -169,7 +169,7 @@ public class DiseaseCommand implements ICommand {
                             sender.sendMessage(Configuration.message("inventory-full-other", true));
                             return;
                         }
-                        Treatment treatment = optionalTreatment.get();
+                        ItemTreatment treatment = optionalTreatment.get();
                         targetUser.getPlayer().getInventory().addItem(treatment.itemStack());
                         targetUser.getPlayer().updateInventory();
                         Component message = Configuration.message("cure-received", true)

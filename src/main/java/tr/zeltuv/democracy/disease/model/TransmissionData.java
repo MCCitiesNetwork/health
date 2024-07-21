@@ -5,9 +5,9 @@ import org.spongepowered.configurate.objectmapping.meta.Required;
 import org.spongepowered.configurate.objectmapping.meta.Setting;
 
 @ConfigSerializable
-public record ContagionSpreadData(
-        @Setting @Required double spreadChancePercent,
-        @Setting @Required int spreadRadius
+public record TransmissionData(
+        @Setting @Required double infectionRatePercent,
+        @Setting @Required int radius
 ) {
 
 }

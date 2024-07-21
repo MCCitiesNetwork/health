@@ -4,11 +4,11 @@
 package tr.zeltuv.democracy.disease;
 
 import net.kyori.adventure.text.Component;
-import tr.zeltuv.democracy.DiseasePlugin;
+import org.jetbrains.annotations.NotNull;
 import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.disease.infection.InfectionCriteria;
-import tr.zeltuv.democracy.disease.model.ContagionSpreadData;
 import tr.zeltuv.democracy.disease.model.DiseaseData;
+import tr.zeltuv.democracy.disease.model.TransmissionData;
 import tr.zeltuv.democracy.disease.model.action.Action;
 import tr.zeltuv.democracy.disease.model.infection.InfectionCriteriaData;
 import tr.zeltuv.democracy.manager.impl.DiseaseManager;
@@ -16,23 +16,64 @@ import tr.zeltuv.democracy.manager.impl.UserManager;
 import tr.zeltuv.democracy.player.OnlinePlayer;
 import tr.zeltuv.democracy.utils.Utils;
 import tr.zeltuv.democracy.utils.model.SoundData;
+import tr.zeltuv.democracy.utils.registry.GameModelRegistry;
+import tr.zeltuv.democracy.utils.registry.Identifiable;
 
 import javax.annotation.Nonnull;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
-public class Disease {
+public class Disease implements Identifiable {
 
     private final UserManager userManager;
 
     private final DiseaseData data;
     private final List<InfectionCriteria> infectionCriteria;
+    private final List<Symptom> symptoms;
+    private final List<Action> actions;
+    private final List<SoundData> sounds;
 
-    public Disease(@Nonnull UserManager userManager, @Nonnull DiseaseData data) {
+    public Disease(@Nonnull UserManager userManager,
+                   @Nonnull GameModelRegistry<Symptom> symptomsRegistry,
+                   @Nonnull DiseaseData data) {
         this.userManager = userManager;
         this.data = data;
         this.infectionCriteria = this.data.infectionData().infectionCriterion().stream()
                 .map(InfectionCriteriaData::createCriteria)
                 .toList();
+        this.symptoms = this.data.symptoms().stream()
+                .map(symptomsRegistry::getFor)
+                .filter(Optional::isPresent)
+                .map(Optional::get)
+                .toList();
+        this.actions = flattenActions(this.symptoms);
+        this.sounds = flattenSounds(this.symptoms);
+    }
+
+    @Nonnull
+    private static List<Action> flattenActions(@Nonnull List<Symptom> symptoms) {
+        List<Action> list = new ArrayList<>();
+        for (Symptom symptom : symptoms) {
+            list.addAll(symptom.data().actions());
+        }
+        return list;
+    }
+
+    @Nonnull
+    private static List<SoundData> flattenSounds(@Nonnull List<Symptom> symptoms) {
+        List<SoundData> list = new ArrayList<>();
+        for (Symptom symptom : symptoms) {
+            list.addAll(symptom.data().sounds());
+        }
+        return list;
+    }
+
+
+    @NotNull
+    @Override
+    public String id() {
+        return this.data.id();
     }
 
     public boolean canInfect(@Nonnull OnlinePlayer subject){
@@ -51,7 +92,7 @@ public class Disease {
     public void cure(OnlinePlayer player, boolean save) {
         player.getPlayer().sendMessage(this.data.cureMessage());
         player.removeDisease(this);
-        for (Action action : this.data.actions()) {
+        for (Action action : getActionList()) {
             action.remove(player.getPlayer());
         }
         if (save) {
@@ -92,7 +133,7 @@ public class Disease {
         }
         player.getPlayer().sendMessage(this.data.infectionMessage());
         player.getDiseases().put(this.data.id(), this);
-        for (Action action : this.data.actions()) {
+        for (Action action : getActionList()) {
             if (action.getInterval() != -1) continue;
             action.apply(player.getPlayer());
         }
@@ -104,18 +145,18 @@ public class Disease {
     }
 
     public void tick(OnlinePlayer player, int i) {
-        for (Action action : this.data.actions()) {
+        for (Action action : getActionList()) {
             if (action.getInterval() == -1 || i % action.getInterval() != 0) continue;
             action.apply(player.getPlayer());
         }
     }
 
     public double getSpreadChance() {
-        ContagionSpreadData spreadData = this.data.spreadData();
+        TransmissionData spreadData = this.data.transmissionData();
         if (spreadData == null) {
             return 0;
         }
-        return spreadData.spreadChancePercent();
+        return spreadData.infectionRatePercent();
     }
 
     public boolean rollSpread() {
@@ -147,16 +188,17 @@ public class Disease {
     }
 
     public boolean isContagious() {
-        return this.data.spreadData() != null;
+        return this.data.transmissionData() != null;
     }
 
-
+    @Nonnull
     public List<SoundData> getSickSounds() {
-        return this.data.sounds();
+        return this.sounds;
     }
 
+    @Nonnull
     public List<Action> getActionList() {
-        return this.data.actions();
+        return this.actions;
     }
 }
 

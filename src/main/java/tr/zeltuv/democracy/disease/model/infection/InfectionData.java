@@ -12,7 +12,6 @@ public record InfectionData(
         @Setting @Required double infectionChancePercent,
         @Setting @Required @Nonnull List<InfectionCriteriaData> infectionCriterion) {
 
-
     public InfectionData(double infectionChancePercent, @Nonnull List<InfectionCriteriaData> infectionCriterion) {
         this.infectionChancePercent = infectionChancePercent;
         this.infectionCriterion = List.copyOf(infectionCriterion);

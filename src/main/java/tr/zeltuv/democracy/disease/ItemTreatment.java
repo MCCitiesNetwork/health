@@ -3,22 +3,22 @@ package tr.zeltuv.democracy.disease;
 import dev.lone.itemsadder.api.CustomStack;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
-import tr.zeltuv.democracy.disease.model.PillTreatmentData;
+import tr.zeltuv.democracy.disease.model.ItemTreatmentData;
 
 import javax.annotation.Nonnull;
 import java.util.Set;
 
-public class PillTreatment implements Treatment {
+public class ItemTreatment implements Treatment {
 
-    private final PillTreatmentData data;
+    private final ItemTreatmentData data;
     private final Set<String> curedDiseases;
 
-    public PillTreatment(@Nonnull PillTreatmentData data) {
+    public ItemTreatment(@Nonnull ItemTreatmentData data) {
         this.data = data;
-        this.curedDiseases = Set.copyOf(this.data.curedDiseases());
+        this.curedDiseases = Set.copyOf(this.data.cureableDiseases());
     }
 
-    public PillTreatmentData data() {
+    public ItemTreatmentData data() {
         return this.data;
     }
 
@@ -35,7 +35,6 @@ public class PillTreatment implements Treatment {
     }
 
     @NotNull
-    @Override
     public ItemStack itemStack() {
         return CustomStack.getInstance(this.data.itemsadderId()).getItemStack();
     }

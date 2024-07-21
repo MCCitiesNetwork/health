@@ -4,9 +4,7 @@ import net.kyori.adventure.text.Component;
 import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 import org.spongepowered.configurate.objectmapping.meta.Required;
 import org.spongepowered.configurate.objectmapping.meta.Setting;
-import tr.zeltuv.democracy.disease.model.action.Action;
 import tr.zeltuv.democracy.disease.model.infection.InfectionData;
-import tr.zeltuv.democracy.utils.model.SoundData;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -29,9 +27,9 @@ public record DiseaseData(
         @Setting @Required @Nonnull
         InfectionData infectionData,
         @Setting @Nullable
-        ContagionSpreadData spreadData,
-        @Setting @Nonnull List<Action> actions,
-        @Setting @Nonnull List<SoundData> sounds
+        TransmissionData transmissionData,
+        @Setting @Required @Nonnull
+        List<String> symptoms
 ) {
 
     public DiseaseData(
@@ -42,9 +40,8 @@ public record DiseaseData(
             @Nonnull Component infectionMessage,
             @Nonnull Component symptomsMessage,
             @Nonnull InfectionData infectionData,
-            @Nullable ContagionSpreadData spreadData,
-            @Nonnull List<Action> actions,
-            @Nonnull List<SoundData> sounds
+            @Nullable TransmissionData transmissionData,
+            @Nonnull List<String> symptoms
     ) {
         this.id = id;
         this.name = name;
@@ -53,8 +50,7 @@ public record DiseaseData(
         this.infectionMessage = infectionMessage;
         this.symptomsMessage = symptomsMessage;
         this.infectionData = infectionData;
-        this.spreadData = spreadData;
-        this.actions = List.copyOf(actions);
-        this.sounds = List.copyOf(sounds);
+        this.transmissionData = transmissionData;
+        this.symptoms = List.copyOf(symptoms);
     }
 }

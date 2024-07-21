@@ -10,15 +10,16 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.inventory.ItemStack;
 import tr.zeltuv.democracy.configuration.Configuration;
-import tr.zeltuv.democracy.manager.impl.TreatmentRegistry;
+import tr.zeltuv.democracy.disease.Treatment;
+import tr.zeltuv.democracy.utils.registry.GameModelRegistry;
 
 import javax.annotation.Nonnull;
 
 public class HoldListener implements Listener {
 
-    private final TreatmentRegistry treatmentRegistry;
+    private final GameModelRegistry<Treatment> treatmentRegistry;
 
-    public HoldListener(@Nonnull TreatmentRegistry treatmentRegistry) {
+    public HoldListener(@Nonnull GameModelRegistry<Treatment> treatmentRegistry) {
         this.treatmentRegistry = treatmentRegistry;
     }
 
@@ -31,7 +32,7 @@ public class HoldListener implements Listener {
             return;
         }
         CustomStack customStack = CustomStack.byItemStack(itemStack);
-        if (customStack == null || !this.treatmentRegistry.isTreatment(customStack.getNamespacedID())) {
+        if (customStack == null || !this.treatmentRegistry.isRegistered(customStack.getNamespacedID())) {
             return;
         }
         Component message = Configuration.message("cure-held-message", true);
