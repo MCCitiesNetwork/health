@@ -4,6 +4,7 @@
 package tr.zeltuv.democracy.disease;
 
 import net.kyori.adventure.text.Component;
+import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import tr.zeltuv.democracy.configuration.Configuration;
@@ -18,6 +19,7 @@ import tr.zeltuv.democracy.utils.Utils;
 import tr.zeltuv.democracy.utils.model.SoundData;
 import tr.zeltuv.democracy.utils.registry.GameModelRegistry;
 import tr.zeltuv.democracy.utils.registry.Identifiable;
+import tr.zeltuv.democracy.utils.TaskContainer;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
@@ -97,24 +99,25 @@ public class Disease implements Identifiable {
         }
     }
 
-    public void applyEffects(@Nonnull Player player) {
+    public void applyEffects(@Nonnull OnlinePlayer onlinePlayer) {
+        Player player = onlinePlayer.getPlayer();
         player.sendMessage(this.data.infectionMessage());
+        TaskContainer taskContainer = onlinePlayer.getTaskContainer(this);
         for (Action action : getActionList()) {
-            if (action.getInterval() != -1) continue;
-            action.apply(player);
+            taskContainer.scheduleTask(() -> action.apply(player), action.getInterval());
+        }
+        for (SoundData sound : getSickSounds()) {
+            int interval = sound.intervalTicks();
+            World world = player.getWorld();
+            taskContainer.scheduleTask(() -> world.playSound(player.getLocation(), sound.sound(), sound.yaw(), sound.pitch()), interval);
         }
     }
 
-    public void removeEffects(@Nonnull Player player) {
+    public void removeEffects(@Nonnull OnlinePlayer onlinePlayer) {
+        Player player = onlinePlayer.getPlayer();
+        onlinePlayer.shutdownTasks(this);
         for (Action action : getActionList()) {
             action.remove(player);
-        }
-    }
-
-    public void tick(OnlinePlayer player, int i) {
-        for (Action action : getActionList()) {
-            if (action.getInterval() == -1 || i % action.getInterval() != 0) continue;
-            action.apply(player.getPlayer());
         }
     }
 

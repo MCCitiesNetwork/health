@@ -36,7 +36,7 @@ public class SimplePlayerFactory implements PlayerFactory {
         if (player == null) {
             throw new IllegalArgumentException("Player is not online: " + playerUuid);
         }
-        OnlinePlayer onlinePlayer = new OnlinePlayer(this.diseaseManager, this.playerManager, player, playerData);
+        OnlinePlayer onlinePlayer = new OnlinePlayer(this.plugin, this.diseaseManager, this.playerManager, player, playerData);
         initPlayer(onlinePlayer);
         return onlinePlayer;
     }

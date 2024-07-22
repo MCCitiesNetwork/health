@@ -54,6 +54,7 @@ public class PlayerListener implements Listener {
         BiomeModifier biomeModifier = TemperatureModifiers.BIOME_MODIFIER;
         OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(player);
         biomeModifier.resetBiomeData(onlinePlayer);
+        onlinePlayer.shutdownTasks();
         this.playerManager.removeOnlinePlayer(player, true);
     }
 }

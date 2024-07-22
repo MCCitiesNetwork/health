@@ -17,6 +17,7 @@ package tr.zeltuv.democracy.player;
 import net.kyori.adventure.text.Component;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
+import org.bukkit.plugin.Plugin;
 import org.bukkit.util.Vector;
 import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.disease.Disease;
@@ -28,10 +29,10 @@ import tr.zeltuv.democracy.utils.Utils;
 import tr.zeltuv.democracy.utils.model.SoundData;
 import tr.zeltuv.democracy.utils.registry.GameModelRegistry;
 import tr.zeltuv.democracy.utils.store.KeyValueStore;
+import tr.zeltuv.democracy.utils.TaskContainer;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
@@ -39,8 +40,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.StringJoiner;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -58,12 +57,17 @@ public class OnlinePlayer {
     private double temperature;
     private int sicknessTick = 0;
 
+    private final Plugin plugin;
+    private final Map<Object, TaskContainer> taskContainers = new HashMap<>();
+
     public OnlinePlayer(
+            @Nonnull Plugin plugin,
             @Nonnull DiseaseManager diseaseManager,
             @Nonnull PlayerManager playerManager,
             @Nonnull Player player,
             @Nonnull PlayerData playerData
     ) {
+        this.plugin = plugin;
         this.diseaseManager = diseaseManager;
         this.playerManager = playerManager;
         this.player = player;
@@ -92,12 +96,28 @@ public class OnlinePlayer {
     public void tick() {
         updateTemperature();
         transmitDiseasesToNearbyPlayers();
-        tickSickness();
         if (Configuration.CONFIGURATION.getBoolean("toggle-temp-display")) {
             Component component = Configuration.message("temperature-display", false)
                     .replaceText(b -> b.matchLiteral("%temp%").replacement(Utils.format(this.temperature)));
             this.player.sendActionBar(component);
         }
+    }
+
+    @Nonnull
+    public TaskContainer getTaskContainer(@Nonnull Object holder) {
+        return this.taskContainers.computeIfAbsent(holder, unused -> new TaskContainer(this.plugin));
+    }
+
+    public void shutdownTasks(@Nonnull Object holder) {
+        TaskContainer container = this.taskContainers.remove(holder);
+        if (container != null) {
+            container.shutdownTasks();
+        }
+    }
+
+    public void shutdownTasks() {
+        this.taskContainers.values().forEach(TaskContainer::shutdownTasks);
+        this.taskContainers.clear();
     }
 
     private void transmitDiseasesToNearbyPlayers() {
@@ -134,21 +154,6 @@ public class OnlinePlayer {
         }
     }
 
-    private void tickSickness() {
-        ++this.sicknessTick;
-        for (Disease disease : this.diseases.values()) {
-            for (SoundData sound : disease.getSickSounds()) {
-                int interval = sound.intervalTicks();
-                if (this.sicknessTick % interval != 0) {
-                    return;
-                }
-                World world = this.player.getWorld();
-                world.playSound(this.player.getLocation(), sound.sound(), sound.yaw(), sound.pitch());
-            }
-            disease.tick(this, this.sicknessTick);
-        }
-    }
-
     private void updateTemperature() {
         double temp = this.playerManager.getDefaultTemp();
         for (TempModifier tempModifier : TemperatureModifiers.modifiers()) {
@@ -177,13 +182,13 @@ public class OnlinePlayer {
 
     public void applyTransientEffects() {
         for (Disease disease : this.diseases.values()) {
-            disease.applyEffects(this.player);
+            disease.applyEffects(this);
         }
     }
 
     public void removeTransientEffects() {
         for (Disease disease : this.diseases.values()) {
-            disease.removeEffects(this.player);
+            disease.removeEffects(this);
         }
     }
 
@@ -196,13 +201,13 @@ public class OnlinePlayer {
             return;
         }
         this.diseases.put(disease.id(), disease);
-        disease.applyEffects(this.player);
+        disease.applyEffects(this);
     }
 
     public void removeDisease(@Nonnull Disease disease) {
         this.diseases.remove(disease.getId());
         this.playerData.removeDisease(disease.getId());
-        disease.removeEffects(this.player);
+        disease.removeEffects(this);
     }
 
     public boolean isInfected(@Nonnull Disease disease) {
