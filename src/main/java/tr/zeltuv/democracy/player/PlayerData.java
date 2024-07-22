@@ -24,6 +24,11 @@ public class PlayerData {
         this.diseases = new HashSet<>(diseases);
     }
 
+    public PlayerData(@Nonnull PlayerData other) {
+        this.uuid = other.uuid();
+        this.diseases = new HashSet<>(other.diseases);
+    }
+
     @Nonnull
     public UUID uuid() {
         return this.uuid;

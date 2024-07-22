@@ -4,3 +4,5 @@ database-settings:
   password: ''
   require-auth: false
   initialize-schema: true
+
+save-period-seconds: 600

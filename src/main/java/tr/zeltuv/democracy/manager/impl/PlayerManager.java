@@ -8,8 +8,10 @@ package tr.zeltuv.democracy.manager.impl;
 
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
+import org.bukkit.scheduler.BukkitScheduler;
 import org.bukkit.scheduler.BukkitTask;
 import tr.zeltuv.democracy.DiseasePlugin;
+import tr.zeltuv.democracy.Settings;
 import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.database.PlayerDatabaseAdapter;
 import tr.zeltuv.democracy.manager.IManager;
@@ -31,6 +33,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class PlayerManager implements IManager {
 
+    private final long saveIntervalTicks;
     private final Plugin plugin;
     private final PlayerFactory playerFactory;
     private final ExecutorUtil executorUtil;
@@ -38,25 +41,43 @@ public class PlayerManager implements IManager {
     private final Map<UUID, OnlinePlayer> users = new ConcurrentHashMap<>();
     private double defaultTemp;
     private BukkitTask updateTask;
+    private BukkitTask saveTask;
 
     public PlayerManager(
             @Nonnull Plugin plugin,
             @Nonnull ExecutorUtil executorUtil,
             @Nonnull PlayerFactory playerFactory,
-            @Nonnull PlayerDatabaseAdapter databaseAdapter
+            @Nonnull PlayerDatabaseAdapter databaseAdapter,
+            @Nonnull Settings settings
     ) {
         this.plugin = plugin;
         this.executorUtil = executorUtil;
         this.playerFactory = playerFactory;
         this.databaseAdapter = databaseAdapter;
+        this.saveIntervalTicks = settings.savePeriodTicks();
     }
 
     @Override
     public void load(DiseasePlugin plugin) {
         this.loadConfig();
-        if (this.updateTask != null) {
+        if (this.updateTask == null) {
             this.updateTask = new PlayerUpdateTask(this).scheduleTask(plugin);
         }
+        if (this.saveTask == null) {
+            BukkitScheduler scheduler = this.plugin.getServer().getScheduler();
+            this.saveTask = scheduler.runTaskTimer(plugin,
+                    this::saveAllPlayers,
+                    this.saveIntervalTicks,
+                    this.saveIntervalTicks);
+        }
+    }
+
+    private void saveAllPlayers() {
+        List<PlayerData> copy = this.users.values().stream()
+                .map(OnlinePlayer::getPlayerData)
+                .map(PlayerData::new)
+                .toList();
+        this.executorUtil.runAsync(() -> this.databaseAdapter.savePlayerData(copy));
     }
 
     public void loadConfig() {
@@ -74,7 +95,8 @@ public class PlayerManager implements IManager {
     public void savePlayer(@Nonnull Player player) {
         OnlinePlayer onlinePlayer = getOnlinePlayer(player);
         if (onlinePlayer != null) {
-            this.executorUtil.runAsync(() -> this.databaseAdapter.savePlayerData(onlinePlayer.getPlayerData()))
+            PlayerData copy = new PlayerData(onlinePlayer.getPlayerData());
+            this.executorUtil.runAsync(() -> this.databaseAdapter.savePlayerData(copy))
                     .whenComplete((unused, exception) -> {
                         this.plugin.getLogger()
                                 .severe(() -> "Failed to save player data for player: " + player.getName());

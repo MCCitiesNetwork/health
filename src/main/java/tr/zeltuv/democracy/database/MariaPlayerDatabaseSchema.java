@@ -160,6 +160,31 @@ public class MariaPlayerDatabaseSchema extends MariaSchema implements PlayerData
     }
 
     @Override
+    public void savePlayerData(@NotNull Connection connection,
+                               @NotNull Collection<PlayerData> playerDatas) throws SQLException {
+        try (PreparedStatement deleteStatement = connection.prepareStatement(DELETE_PLAYER);
+             PreparedStatement insertStatement = connection.prepareStatement(INSERT_PLAYER)) {
+            for (PlayerData playerData : playerDatas) {
+                byte[] playerUuidBytes = DatabaseUtil.getBytes(playerData.uuid());
+                deleteStatement.setBytes(1, playerUuidBytes);
+                deleteStatement.addBatch();
+            }
+            deleteStatement.executeUpdate();
+            for (PlayerData playerData : playerDatas) {
+                byte[] playerUuidBytes = DatabaseUtil.getBytes(playerData.uuid());
+                // batching will re-use parameters, re-setting them will overwrite only.
+                // no need to set the player uuid every batch
+                insertStatement.setBytes(1, playerUuidBytes);
+                for (String diseaseId : playerData.diseases()) {
+                    insertStatement.setString(2, diseaseId);
+                    insertStatement.addBatch();
+                }
+            }
+            insertStatement.executeBatch();
+        }
+    }
+
+    @Override
     public void initializeSchema(@NotNull Connection connection) throws SQLException {
         try (PreparedStatement createDiseaseStatement = connection.prepareStatement(CREATE_DISEASE_TABLE);
              PreparedStatement createDiseaseConstraintsStatement = connection.prepareStatement(

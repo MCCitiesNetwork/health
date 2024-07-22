@@ -52,6 +52,12 @@ public class PlayerDatabaseAdapter implements Closeable {
         }
     }
 
+    public void savePlayerData(@Nonnull Collection<PlayerData> playerDatas) throws SQLException {
+        try (Connection connection = this.dataSource.getConnection()) {
+            this.schema.savePlayerData(connection, playerDatas);
+        }
+    }
+
     public void removePlayerData(@Nonnull UUID player) throws SQLException {
         try (Connection connection = this.dataSource.getConnection()) {
             this.schema.deletePlayerData(connection, player);
