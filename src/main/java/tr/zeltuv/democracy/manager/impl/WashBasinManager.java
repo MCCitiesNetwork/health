@@ -11,13 +11,13 @@ import javax.annotation.Nonnull;
 
 public class WashBasinManager implements IManager {
 
-    private final UserManager userManager;
+    private final PlayerManager playerManager;
     private final BlockDatabaseAdapter databaseAdapter;
     private WashBasinController controller;
 
-    public WashBasinManager(@Nonnull BlockDatabaseAdapter databaseAdapter, @Nonnull UserManager userManager) {
+    public WashBasinManager(@Nonnull BlockDatabaseAdapter databaseAdapter, @Nonnull PlayerManager playerManager) {
         this.databaseAdapter = databaseAdapter;
-        this.userManager = userManager;
+        this.playerManager = playerManager;
     }
 
     @Override
@@ -25,7 +25,7 @@ public class WashBasinManager implements IManager {
         this.controller = new WashBasinController(plugin, this.databaseAdapter);
         this.controller.loadFromDatabase();
         PluginManager pluginManager = plugin.getServer().getPluginManager();
-        pluginManager.registerEvents(new WashBasinListener(this.controller, this.userManager), plugin);
+        pluginManager.registerEvents(new WashBasinListener(this.controller, this.playerManager), plugin);
     }
 
     @Override

@@ -8,6 +8,7 @@ package tr.zeltuv.democracy.manager.impl;
 
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
+import org.bukkit.scheduler.BukkitTask;
 import tr.zeltuv.democracy.DiseasePlugin;
 import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.database.PlayerDatabaseAdapter;
@@ -28,7 +29,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
-public class UserManager implements IManager {
+public class PlayerManager implements IManager {
 
     private final Plugin plugin;
     private final PlayerFactory playerFactory;
@@ -36,8 +37,9 @@ public class UserManager implements IManager {
     private final PlayerDatabaseAdapter databaseAdapter;
     private final Map<UUID, OnlinePlayer> users = new ConcurrentHashMap<>();
     private double defaultTemp;
+    private BukkitTask updateTask;
 
-    public UserManager(
+    public PlayerManager(
             @Nonnull Plugin plugin,
             @Nonnull ExecutorUtil executorUtil,
             @Nonnull PlayerFactory playerFactory,
@@ -52,6 +54,9 @@ public class UserManager implements IManager {
     @Override
     public void load(DiseasePlugin plugin) {
         this.loadConfig();
+        if (this.updateTask != null) {
+            this.updateTask = new PlayerUpdateTask(this).scheduleTask(plugin);
+        }
     }
 
     public void loadConfig() {
@@ -60,6 +65,10 @@ public class UserManager implements IManager {
 
     @Override
     public void unload() {
+        if (this.updateTask != null) {
+            this.updateTask.cancel();
+            this.updateTask = null;
+        }
     }
 
     public void savePlayer(@Nonnull Player player) {
@@ -77,6 +86,8 @@ public class UserManager implements IManager {
     }
 
     public void removeOnlinePlayer(@Nonnull Player player, boolean save) {
+        OnlinePlayer onlinePlayer = this.users.get(player.getUniqueId());
+        onlinePlayer.removeTransientEffects();
         if (save) {
             savePlayer(player);
         }

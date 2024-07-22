@@ -29,7 +29,7 @@ import tr.zeltuv.democracy.manager.impl.CommandManager;
 import tr.zeltuv.democracy.manager.impl.ConfigurationManager;
 import tr.zeltuv.democracy.manager.impl.DiseaseManager;
 import tr.zeltuv.democracy.manager.impl.PlaceholderManager;
-import tr.zeltuv.democracy.manager.impl.UserManager;
+import tr.zeltuv.democracy.manager.impl.PlayerManager;
 import tr.zeltuv.democracy.manager.impl.WashBasinManager;
 import tr.zeltuv.democracy.player.PlayerFactory;
 import tr.zeltuv.democracy.player.SimplePlayerFactory;
@@ -52,7 +52,7 @@ public class DiseasePlugin extends JavaPlugin {
     private Settings settings;
     private BlockDatabaseAdapter blockDatabaseAdapter;
     private PlayerDatabaseAdapter playerDatabaseAdapter;
-    private UserManager userManager;
+    private PlayerManager playerManager;
     private ExecutorUtil executorUtil = new ExecutorUtil(this);
     private PlayerFactory playerFactory;
 
@@ -79,14 +79,14 @@ public class DiseasePlugin extends JavaPlugin {
     }
 
     private void loadManagers() {
-        this.userManager = new UserManager(this, this.executorUtil, this.playerFactory, this.playerDatabaseAdapter);
-        this.diseaseManager = new DiseaseManager(this.getDataFolder(), this.userManager);
-        this.commandManager = new CommandManager(this, this.userManager, this.diseaseManager);
-        this.placeholderManager = new PlaceholderManager(this.userManager);
-        this.washBasinManager = new WashBasinManager(this.blockDatabaseAdapter, this.userManager);
+        this.playerManager = new PlayerManager(this, this.executorUtil, this.playerFactory, this.playerDatabaseAdapter);
+        this.diseaseManager = new DiseaseManager(this.getDataFolder(), this.playerManager);
+        this.commandManager = new CommandManager(this, this.playerManager, this.diseaseManager);
+        this.placeholderManager = new PlaceholderManager(this.playerManager);
+        this.washBasinManager = new WashBasinManager(this.blockDatabaseAdapter, this.playerManager);
         this.managers = new IManager[]{
                 this.configurationManager,
-                this.userManager,
+                this.playerManager,
                 this.diseaseManager,
                 this.commandManager,
                 this.placeholderManager,
@@ -100,11 +100,11 @@ public class DiseasePlugin extends JavaPlugin {
     @Override
     public void onEnable() {
         instance = this;
-        this.playerFactory = new SimplePlayerFactory(this, this.diseaseManager, this.userManager);
+        this.playerFactory = new SimplePlayerFactory(this, this.diseaseManager, this.playerManager);
         loadManagers();
         saveDummyData();
         loadDummyData();
-        new PlayerListener(this, this.userManager);
+        new PlayerListener(this, this.playerManager);
     }
 
     @Override

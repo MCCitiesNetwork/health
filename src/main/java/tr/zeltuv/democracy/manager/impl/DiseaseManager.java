@@ -61,6 +61,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -69,7 +70,7 @@ import java.util.stream.Stream;
 
 public class DiseaseManager implements IManager {
 
-    private final UserManager userManager;
+    private final PlayerManager playerManager;
     private final GameModelRegistry<Treatment> treatmentRegistry;
     private final GameModelRegistry<Disease> diseaseRegistry;
     private final GameModelRegistry<Symptom> symptomRegistry;
@@ -80,9 +81,9 @@ public class DiseaseManager implements IManager {
 
     private final Path dataFolder;
 
-    public DiseaseManager(@Nonnull File dataFolder, @Nonnull UserManager userManager) {
+    public DiseaseManager(@Nonnull File dataFolder, @Nonnull PlayerManager playerManager) {
         this.dataFolder = dataFolder.toPath();
-        this.userManager = userManager;
+        this.playerManager = playerManager;
         this.treatmentRegistry = new SimpleRegistry<>("democracyhealth:treatments");
         this.diseaseRegistry = new SimpleRegistry<>("democracyhealth:diseases");
         this.symptomRegistry = new SimpleRegistry<>("democracyhealth:symptoms");
@@ -98,11 +99,11 @@ public class DiseaseManager implements IManager {
             ex.printStackTrace();
         }
         PluginManager pluginManager = plugin.getServer().getPluginManager();
-        pluginManager.registerEvents(new ConsumeListener(this.userManager), plugin);
-        pluginManager.registerEvents(new DamageListener(this.userManager), plugin);
+        pluginManager.registerEvents(new ConsumeListener(this.playerManager), plugin);
+        pluginManager.registerEvents(new DamageListener(this.playerManager), plugin);
         pluginManager.registerEvents(new HoldListener(this.treatmentRegistry), plugin);
-        pluginManager.registerEvents(new InteractListener(this.userManager, this.treatmentRegistry), plugin);
-        pluginManager.registerEvents(new TickListener(userManager, this.diseaseRegistry), plugin);
+        pluginManager.registerEvents(new InteractListener(this.playerManager, this.treatmentRegistry), plugin);
+        pluginManager.registerEvents(new TickListener(playerManager, this.diseaseRegistry), plugin);
     }
 
     @Override
@@ -118,6 +119,9 @@ public class DiseaseManager implements IManager {
 
     public boolean isDisabledRegion(Location location) {
         World world = location.getWorld();
+        if (isDisabledWorld(world)) {
+            return true;
+        }
         RegionContainer container = WorldGuard.getInstance().getPlatform().getRegionContainer();
         RegionQuery query = container.createQuery();
         ApplicableRegionSet set = query.getApplicableRegions(BukkitAdapter.adapt(location));
@@ -126,6 +130,10 @@ public class DiseaseManager implements IManager {
             return true;
         }
         return false;
+    }
+
+    public boolean isDisabledWorld(@Nonnull World world) {
+        return this.disabledWorlds.contains(world.getName());
     }
 
     public void loadDisableWorlds() {
@@ -140,7 +148,7 @@ public class DiseaseManager implements IManager {
     }
 
     public List<String> getDisabledWorlds() {
-        return this.disabledWorlds;
+        return Collections.unmodifiableList(this.disabledWorlds);
     }
 
     public Vector getContagiousArea() {
@@ -239,7 +247,7 @@ public class DiseaseManager implements IManager {
                         logger.warning("Disease data is null: " + path.getFileName());
                         return;
                     }
-                    Disease disease = new Disease(this.userManager, this.symptomRegistry, diseaseData);
+                    Disease disease = new Disease(this.symptomRegistry, diseaseData);
                     this.diseaseRegistry.register(disease);
                 } catch (IOException ex) {
                     logger.warning("Failed to load disease: " + path.getFileName());

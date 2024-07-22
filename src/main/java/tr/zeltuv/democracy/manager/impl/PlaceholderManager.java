@@ -11,16 +11,16 @@ import javax.annotation.Nonnull;
 
 public class PlaceholderManager implements IManager {
 
-    private final UserManager userManager;
+    private final PlayerManager playerManager;
 
-    public PlaceholderManager(@Nonnull UserManager userManager) {
-        this.userManager = userManager;
+    public PlaceholderManager(@Nonnull PlayerManager playerManager) {
+        this.playerManager = playerManager;
     }
 
     @Override
     public void load(DiseasePlugin plugin) {
         if (plugin.getServer().getPluginManager().getPlugin("PlaceholderAPI") != null) {
-            new DiseasePlaceholder(this.userManager).register();
+            new DiseasePlaceholder(this.playerManager).register();
         }
     }
 

@@ -12,8 +12,7 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-import tr.zeltuv.democracy.DiseasePlugin;
-import tr.zeltuv.democracy.manager.impl.UserManager;
+import tr.zeltuv.democracy.manager.impl.PlayerManager;
 import tr.zeltuv.democracy.player.OnlinePlayer;
 import tr.zeltuv.democracy.command.ICommand;
 import tr.zeltuv.democracy.configuration.Configuration;
@@ -23,10 +22,10 @@ import javax.annotation.Nonnull;
 
 public class TempCommand implements ICommand {
 
-    private final UserManager userManager;
+    private final PlayerManager playerManager;
 
-    public TempCommand(@Nonnull UserManager userManager) {
-        this.userManager = userManager;
+    public TempCommand(@Nonnull PlayerManager playerManager) {
+        this.playerManager = playerManager;
     }
 
     @Override
@@ -47,7 +46,7 @@ public class TempCommand implements ICommand {
             sender.sendMessage(Configuration.message("health-usage", true));
             return;
         }
-        OnlinePlayer onlinePlayer = this.userManager.getOnlinePlayer(player);
+        OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(player);
         String temperature = Utils.format(onlinePlayer.getTemperature());
         Component message = Configuration.message("temperature-message", true)
                         .replaceText(b -> b.matchLiteral("%temp%").replacement(temperature));

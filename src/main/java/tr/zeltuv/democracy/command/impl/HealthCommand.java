@@ -11,8 +11,7 @@ package tr.zeltuv.democracy.command.impl;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-import tr.zeltuv.democracy.DiseasePlugin;
-import tr.zeltuv.democracy.manager.impl.UserManager;
+import tr.zeltuv.democracy.manager.impl.PlayerManager;
 import tr.zeltuv.democracy.player.OnlinePlayer;
 import tr.zeltuv.democracy.command.ICommand;
 import tr.zeltuv.democracy.configuration.Configuration;
@@ -21,10 +20,10 @@ import javax.annotation.Nonnull;
 
 public class HealthCommand implements ICommand {
 
-    private final UserManager userManager;
+    private final PlayerManager playerManager;
 
-    public HealthCommand(@Nonnull UserManager userManager) {
-        this.userManager = userManager;
+    public HealthCommand(@Nonnull PlayerManager playerManager) {
+        this.playerManager = playerManager;
     }
 
     @Override
@@ -45,7 +44,7 @@ public class HealthCommand implements ICommand {
             sender.sendMessage(Configuration.message("health-usage", true));
             return;
         }
-        OnlinePlayer onlinePlayer = this.userManager.getOnlinePlayer(player);
+        OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(player);
         for (String s : onlinePlayer.getHealthCheckMessage()) {
             sender.sendMessage(s);
         }

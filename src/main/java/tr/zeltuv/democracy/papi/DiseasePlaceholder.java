@@ -18,8 +18,7 @@ import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import tr.zeltuv.democracy.DiseasePlugin;
-import tr.zeltuv.democracy.manager.impl.UserManager;
+import tr.zeltuv.democracy.manager.impl.PlayerManager;
 import tr.zeltuv.democracy.player.OnlinePlayer;
 import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.disease.Disease;
@@ -29,10 +28,10 @@ import javax.annotation.Nonnull;
 
 public class DiseasePlaceholder extends PlaceholderExpansion {
 
-    private final UserManager userManager;
+    private final PlayerManager playerManager;
 
-    public DiseasePlaceholder(@Nonnull UserManager userManager) {
-        this.userManager = userManager;
+    public DiseasePlaceholder(@Nonnull PlayerManager playerManager) {
+        this.playerManager = playerManager;
     }
 
     @NotNull
@@ -52,7 +51,7 @@ public class DiseasePlaceholder extends PlaceholderExpansion {
 
     @Nullable
     public String onPlaceholderRequest(Player player, @NotNull String params) {
-        OnlinePlayer onlinePlayer = this.userManager.getOnlinePlayer(player);
+        OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(player);
         if (onlinePlayer == null) {
             return "Loading ...";
         }

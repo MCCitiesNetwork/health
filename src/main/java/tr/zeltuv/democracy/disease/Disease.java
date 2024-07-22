@@ -4,6 +4,7 @@
 package tr.zeltuv.democracy.disease;
 
 import net.kyori.adventure.text.Component;
+import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.disease.infection.InfectionCriteria;
@@ -12,7 +13,6 @@ import tr.zeltuv.democracy.disease.model.TransmissionData;
 import tr.zeltuv.democracy.disease.model.action.Action;
 import tr.zeltuv.democracy.disease.model.infection.InfectionCriteriaData;
 import tr.zeltuv.democracy.manager.impl.DiseaseManager;
-import tr.zeltuv.democracy.manager.impl.UserManager;
 import tr.zeltuv.democracy.player.OnlinePlayer;
 import tr.zeltuv.democracy.utils.Utils;
 import tr.zeltuv.democracy.utils.model.SoundData;
@@ -26,18 +26,13 @@ import java.util.Optional;
 
 public class Disease implements Identifiable {
 
-    private final UserManager userManager;
-
     private final DiseaseData data;
     private final List<InfectionCriteria> infectionCriteria;
     private final List<Symptom> symptoms;
     private final List<Action> actions;
     private final List<SoundData> sounds;
 
-    public Disease(@Nonnull UserManager userManager,
-                   @Nonnull GameModelRegistry<Symptom> symptomsRegistry,
-                   @Nonnull DiseaseData data) {
-        this.userManager = userManager;
+    public Disease(@Nonnull GameModelRegistry<Symptom> symptomsRegistry, @Nonnull DiseaseData data) {
         this.data = data;
         this.infectionCriteria = this.data.infectionData().infectionCriterion().stream()
                 .map(InfectionCriteriaData::createCriteria)
@@ -89,59 +84,31 @@ public class Disease implements Identifiable {
         return this.infectionCriteria;
     }
 
-    public void cure(OnlinePlayer player, boolean save) {
-        player.getPlayer().sendMessage(this.data.cureMessage());
-        player.removeDisease(this);
-        for (Action action : getActionList()) {
-            action.remove(player.getPlayer());
-        }
-        if (save) {
-           this.userManager.savePlayer(player.getPlayer());
-        }
-    }
-
-    public void cure(OnlinePlayer player) {
-        cure(player, true);
-    }
-
-    public void rollInfectionSpread(@Nonnull DiseaseManager diseaseManager, @Nonnull OnlinePlayer player) {
-        if (diseaseManager.getDisabledWorlds().contains(player.getPlayer().getWorld().getName())) {
+    public void tryTransmissionInfection(@Nonnull DiseaseManager diseaseManager, @Nonnull OnlinePlayer player) {
+        if (diseaseManager.isDisabledRegion(player.getPlayer().getLocation())
+                || player.getPlayer().hasPermission(Configuration.CONFIGURATION.getString("exempt-perm"))
+                || player.isInfected(this)
+        ) {
             return;
         }
 
-        if (diseaseManager.isDisabledRegion(player.getPlayer().getLocation())) {
-            return;
-        }
-        if (player.getDiseases().containsKey(this.getId())) {
-            return;
-        }
-        if (player.getPlayer().hasPermission(Configuration.CONFIGURATION.getString("exempt-perm"))) {
-            return;
-        }
-        if (rollSpread()) {
-            infect(player);
+        if (rollTransmission()) {
+            player.addDisease(this);
         }
     }
 
-    public boolean infect(OnlinePlayer player) {
-        return infect(player, true);
-    }
-
-    public boolean infect(OnlinePlayer player, boolean save) {
-        if (player.getDiseases().containsKey(this.getId())) {
-            return false;
-        }
-        player.getPlayer().sendMessage(this.data.infectionMessage());
-        player.getDiseases().put(this.data.id(), this);
+    public void applyEffects(@Nonnull Player player) {
+        player.sendMessage(this.data.infectionMessage());
         for (Action action : getActionList()) {
             if (action.getInterval() != -1) continue;
-            action.apply(player.getPlayer());
+            action.apply(player);
         }
-        player.getPlayerData().addDisease(this.data.id());
-        if (save) {
-            this.userManager.savePlayer(player.getPlayer());
+    }
+
+    public void removeEffects(@Nonnull Player player) {
+        for (Action action : getActionList()) {
+            action.remove(player);
         }
-        return true;
     }
 
     public void tick(OnlinePlayer player, int i) {
@@ -151,16 +118,16 @@ public class Disease implements Identifiable {
         }
     }
 
-    public double getSpreadChance() {
-        TransmissionData spreadData = this.data.transmissionData();
-        if (spreadData == null) {
-            return 0;
+    public double getTransmissionChance() {
+        TransmissionData transmissionChance = this.data.transmissionData();
+        if (transmissionChance == null) {
+            return 0D;
         }
-        return spreadData.infectionRatePercent();
+        return transmissionChance.infectionRatePercent() / 100D;
     }
 
-    public boolean rollSpread() {
-        return Utils.shouldRollPercent(getSpreadChance());
+    public boolean rollTransmission() {
+        return Utils.shouldRollPercent(getTransmissionChance());
     }
 
     public double getInfectionChance() {

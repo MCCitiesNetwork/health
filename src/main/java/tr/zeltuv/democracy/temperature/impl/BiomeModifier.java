@@ -17,8 +17,7 @@ import tr.zeltuv.democracy.temperature.ModifierEnum;
 import tr.zeltuv.democracy.temperature.TempModifier;
 import tr.zeltuv.democracy.temperature.UserBiomeData;
 
-public class BiomeModifier
-extends TempModifier {
+public class BiomeModifier extends TempModifier {
     private Map<Player, UserBiomeData> userBiomeDatas = new ConcurrentHashMap<>();
     private Map<Biome, Double> tempPerBiome = new ConcurrentHashMap<>();
     private Map<Biome, BiomeData> biomeDatas = new ConcurrentHashMap<>();

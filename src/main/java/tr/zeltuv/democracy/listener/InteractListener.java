@@ -26,10 +26,9 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import tr.zeltuv.democracy.disease.Treatment;
-import tr.zeltuv.democracy.manager.impl.UserManager;
+import tr.zeltuv.democracy.manager.impl.PlayerManager;
 import tr.zeltuv.democracy.player.OnlinePlayer;
 import tr.zeltuv.democracy.disease.Disease;
-import tr.zeltuv.democracy.manager.impl.DiseaseManager;
 import tr.zeltuv.democracy.utils.registry.GameModelRegistry;
 
 import javax.annotation.Nonnull;
@@ -37,11 +36,11 @@ import java.util.ArrayList;
 import java.util.Optional;
 
 public class InteractListener implements Listener {
-    private final UserManager userManager;
+    private final PlayerManager playerManager;
     private final GameModelRegistry<Treatment> treatmentRegistry;
 
-    public InteractListener(@Nonnull UserManager userManager, @Nonnull GameModelRegistry<Treatment> treatmentRegistry) {
-        this.userManager = userManager;
+    public InteractListener(@Nonnull PlayerManager playerManager, @Nonnull GameModelRegistry<Treatment> treatmentRegistry) {
+        this.playerManager = playerManager;
         this.treatmentRegistry = treatmentRegistry;
     }
 
@@ -69,7 +68,7 @@ public class InteractListener implements Listener {
         Treatment treatment = optionalTreatment.get();
         event.setCancelled(true);
         player.updateInventory();
-        OnlinePlayer onlinePlayer = this.userManager.getOnlinePlayer(player);
+        OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(player);
         ArrayList<Disease> diseasesToCure = new ArrayList<>();
         for (String curedDisease : treatment.curedDiseases()) {
             if (!onlinePlayer.getDiseases().containsKey(curedDisease)) continue;
@@ -79,7 +78,7 @@ public class InteractListener implements Listener {
             return;
         }
         for (Disease disease : diseasesToCure) {
-            disease.cure(onlinePlayer);
+            onlinePlayer.removeDisease(disease);
         }
         itemStack.setAmount(itemStack.getAmount() - 1);
         player.updateInventory();
@@ -109,7 +108,7 @@ public class InteractListener implements Listener {
         Treatment treatment = optionalTreatment.get();
         event.setCancelled(true);
         player.updateInventory();
-        OnlinePlayer targetPlayer = this.userManager.getOnlinePlayer(player);
+        OnlinePlayer targetPlayer = this.playerManager.getOnlinePlayer(player);
         ArrayList<Disease> diseasesToCure = new ArrayList<>();
         for (String curedDisease : treatment.curedDiseases()) {
             if (!targetPlayer.getDiseases().containsKey(curedDisease)) continue;
@@ -119,7 +118,7 @@ public class InteractListener implements Listener {
             return;
         }
         for (Disease disease : diseasesToCure) {
-            disease.cure(targetPlayer);
+            targetPlayer.removeDisease(disease);
         }
         itemStack.setAmount(itemStack.getAmount() - 1);
         player.updateInventory();

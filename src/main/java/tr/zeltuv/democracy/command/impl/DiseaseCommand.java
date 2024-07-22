@@ -24,24 +24,23 @@ import tr.zeltuv.democracy.disease.Treatment;
 import tr.zeltuv.democracy.disease.infection.InfectionCriteria;
 import tr.zeltuv.democracy.disease.model.DiseaseData;
 import tr.zeltuv.democracy.manager.impl.DiseaseManager;
-import tr.zeltuv.democracy.manager.impl.UserManager;
+import tr.zeltuv.democracy.manager.impl.PlayerManager;
 import tr.zeltuv.democracy.player.OnlinePlayer;
 import tr.zeltuv.democracy.utils.registry.GameModelRegistry;
 
 import javax.annotation.Nonnull;
 import java.text.NumberFormat;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.StringJoiner;
 
 public class DiseaseCommand implements ICommand {
 
-    private final UserManager userManager;
+    private final PlayerManager playerManager;
     private final DiseaseManager diseaseManager;
 
-    public DiseaseCommand(@Nonnull UserManager userManager, @Nonnull DiseaseManager diseaseManager) {
-        this.userManager = userManager;
+    public DiseaseCommand(@Nonnull PlayerManager playerManager, @Nonnull DiseaseManager diseaseManager) {
+        this.playerManager = playerManager;
         this.diseaseManager = diseaseManager;
     }
 
@@ -109,7 +108,7 @@ public class DiseaseCommand implements ICommand {
                             return;
                         }
                         String target = args[1];
-                        Optional<OnlinePlayer> targetUser = this.userManager.getOnlinePlayer(target);
+                        Optional<OnlinePlayer> targetUser = this.playerManager.getOnlinePlayer(target);
                         if (targetUser.isEmpty()) {
                             sender.sendMessage(Configuration.message("player-not-found", true));
                             return;
@@ -152,7 +151,7 @@ public class DiseaseCommand implements ICommand {
                             sender.sendMessage(Configuration.message("player-not-found", true));
                             return;
                         }
-                        Optional<OnlinePlayer> onlinePlayer = this.userManager.getOnlinePlayer(targetStr);
+                        Optional<OnlinePlayer> onlinePlayer = this.playerManager.getOnlinePlayer(targetStr);
                         if (onlinePlayer.isEmpty()) {
                             sender.sendMessage(Configuration.message("player-not-found", true));
                             return;
@@ -188,7 +187,7 @@ public class DiseaseCommand implements ICommand {
                             sender.sendMessage(Configuration.message("player-not-found", true));
                             return;
                         }
-                        Optional<OnlinePlayer> onlinePlayer = this.userManager.getOnlinePlayer(target);
+                        Optional<OnlinePlayer> onlinePlayer = this.playerManager.getOnlinePlayer(target);
                         if (onlinePlayer.isEmpty()) {
                             sender.sendMessage(Configuration.message("player-not-found", true));
                             return;
@@ -207,7 +206,7 @@ public class DiseaseCommand implements ICommand {
                         Component message = Configuration.message("infected-other", true)
                                 .replaceText(b -> b.matchLiteral("%target%").replacement(playerName));
                         sender.sendMessage(message);
-                        optional.get().infect(targetUser);
+                        targetUser.addDisease(optional.get());
                         return;
                     }
                     case "cure": {
@@ -220,7 +219,7 @@ public class DiseaseCommand implements ICommand {
                             sender.sendMessage(Configuration.message("player-not-found", true));
                             return;
                         }
-                        Optional<OnlinePlayer> onlinePlayer = this.userManager.getOnlinePlayer(target);
+                        Optional<OnlinePlayer> onlinePlayer = this.playerManager.getOnlinePlayer(target);
                         if (onlinePlayer.isEmpty()) {
                             sender.sendMessage(Configuration.message("player-not-found", true));
                             return;
@@ -232,7 +231,7 @@ public class DiseaseCommand implements ICommand {
                             Component message = Configuration.message("cured-other-all", true)
                                     .replaceText(b -> b.matchLiteral("%target%").replacement(playerName));
                             sender.sendMessage(message);
-                            targetUser.getDiseases().values().forEach(disease -> disease.cure(targetUser));
+                            targetUser.getDiseases().values().forEach(targetUser::removeDisease);
                             return;
                         }
                         Optional<Disease> optional = this.diseaseManager.diseaseRegistry().getFor(id);
@@ -252,7 +251,7 @@ public class DiseaseCommand implements ICommand {
                                 .replaceText(b -> b.matchLiteral("%disease_displayname%")
                                         .replacement(disease4.data().name()));
                         sender.sendMessage(message);
-                        disease4.cure(targetUser);
+                        targetUser.removeDisease(disease4);
                         return;
                     }
                     default:
@@ -271,7 +270,7 @@ public class DiseaseCommand implements ICommand {
         Component description = data.description();
         Component symptoms = data.symptomsMessage();
         String contagious = disease.isContagious() ? "Yes" : "No";
-        String spreadChance = NumberFormat.getPercentInstance().format(disease.getSpreadChance());
+        String spreadChance = NumberFormat.getPercentInstance().format(disease.getTransmissionChance());
         String infectionChance = NumberFormat.getPercentInstance().format(disease.getInfectionChance());
         TextComponent.Builder methodBuilder = Component.text();
         for (InfectionCriteria criteria : disease.infectionCriteria()) {

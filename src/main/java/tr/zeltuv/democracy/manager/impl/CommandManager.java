@@ -6,7 +6,6 @@
  */
 package tr.zeltuv.democracy.manager.impl;
 
-import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 import tr.zeltuv.democracy.DiseasePlugin;
 import tr.zeltuv.democracy.command.ICommand;
@@ -21,25 +20,25 @@ import javax.annotation.Nonnull;
 public class CommandManager implements IManager {
 
     private final JavaPlugin plugin;
-    private final UserManager userManager;
+    private final PlayerManager playerManager;
     private final DiseaseManager diseaseManager;
 
     public CommandManager(
             @Nonnull JavaPlugin plugin,
-            @Nonnull UserManager userManager,
+            @Nonnull PlayerManager playerManager,
             @Nonnull DiseaseManager diseaseManager
     ) {
         this.plugin = plugin;
-        this.userManager = userManager;
+        this.playerManager = playerManager;
         this.diseaseManager = diseaseManager;
     }
 
     @Override
     public void load(DiseasePlugin plugin) {
         ICommand[] commands = new ICommand[]{
-                new DiseaseCommand(this.userManager, this.diseaseManager),
-                new HealthCommand(this.userManager),
-                new TempCommand(this.userManager)
+                new DiseaseCommand(this.playerManager, this.diseaseManager),
+                new HealthCommand(this.playerManager),
+                new TempCommand(this.playerManager)
         };
         ;
         for (ICommand command : commands) {
