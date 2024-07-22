@@ -52,7 +52,6 @@ public class DummyData {
                 Component.text("dummy description", NamedTextColor.GRAY),
                 Component.text("dummy cure", NamedTextColor.GREEN),
                 Component.text("dummy infection", NamedTextColor.RED),
-                Component.text("dummy symptoms", NamedTextColor.AQUA),
                 generateInfectionData(),
                 generateTransmissionData(),
                 List.of("dummy-symptom")

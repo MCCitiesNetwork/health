@@ -13,7 +13,7 @@ import java.util.List;
 @ConfigSerializable
 public record SymptomData(
         @Setting @Required @Nonnull String id,
-        @Setting @Required @Nonnull Component symptomsMessage,
+        @Setting @Required @Nonnull Component symptomMessage,
         @Setting @Nonnull List<Action> actions,
         @Setting @Nonnull List<SoundData> sounds
 ) {

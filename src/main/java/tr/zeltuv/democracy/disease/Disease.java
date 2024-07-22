@@ -153,10 +153,6 @@ public class Disease implements Identifiable {
         return this.data.description();
     }
 
-    public Component getSymptomsMessage() {
-        return this.data.symptomsMessage();
-    }
-
     public boolean isContagious() {
         return this.data.transmissionData() != null;
     }
@@ -169,6 +165,11 @@ public class Disease implements Identifiable {
     @Nonnull
     public List<Action> getActionList() {
         return this.actions;
+    }
+
+    @Nonnull
+    public List<Symptom> symptoms() {
+        return this.symptoms;
     }
 }
 

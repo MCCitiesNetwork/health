@@ -23,8 +23,6 @@ public record DiseaseData(
         @Setting @Required @Nonnull
         Component infectionMessage,
         @Setting @Required @Nonnull
-        Component symptomsMessage,
-        @Setting @Required @Nonnull
         InfectionData infectionData,
         @Setting @Nullable
         TransmissionData transmissionData,
@@ -38,7 +36,6 @@ public record DiseaseData(
             @Nonnull Component description,
             @Nonnull Component cureMessage,
             @Nonnull Component infectionMessage,
-            @Nonnull Component symptomsMessage,
             @Nonnull InfectionData infectionData,
             @Nullable TransmissionData transmissionData,
             @Nonnull List<String> symptoms
@@ -48,7 +45,6 @@ public record DiseaseData(
         this.description = description;
         this.cureMessage = cureMessage;
         this.infectionMessage = infectionMessage;
-        this.symptomsMessage = symptomsMessage;
         this.infectionData = infectionData;
         this.transmissionData = transmissionData;
         this.symptoms = List.copyOf(symptoms);
