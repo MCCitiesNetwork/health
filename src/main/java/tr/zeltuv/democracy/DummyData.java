@@ -106,7 +106,8 @@ public class DummyData {
     @Nonnull
     public static ItemTreatmentData generateItemTreatmentData() {
         return new ItemTreatmentData(
-                "pill-cure",
+                "item-treatment",
+                Component.text("item treatment"),
                 "democracyhealth:item-cure",
                 List.of("disease-1", "disease-2"),
                 generateSideEffectData());
