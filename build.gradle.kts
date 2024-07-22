@@ -66,10 +66,10 @@ tasks {
 
         val packageName = "tr.zeltuv.democracy.libraries."
 
-        relocate("de.tr7zw", packageName + "nbtapi")
         relocate("org.spongepowered", packageName + "spongepowered")
         relocate("org.yaml", packageName + "yaml")
-        relocate("io.leangen", packageName + "leangen")
+        relocate("io.leangen.geantyref", packageName + "geantyref")
+        relocate("org.incendo.cloud", packageName + "cloud")
     }
 
     withType(JavaCompile::class).configureEach {
