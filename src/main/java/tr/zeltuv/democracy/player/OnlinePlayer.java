@@ -22,7 +22,8 @@ import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.disease.Disease;
 import tr.zeltuv.democracy.manager.impl.DiseaseManager;
 import tr.zeltuv.democracy.manager.impl.PlayerManager;
-import tr.zeltuv.democracy.temperature.ModifierEnum;
+import tr.zeltuv.democracy.temperature.TempModifier;
+import tr.zeltuv.democracy.temperature.TemperatureModifiers;
 import tr.zeltuv.democracy.utils.Utils;
 import tr.zeltuv.democracy.utils.model.SoundData;
 import tr.zeltuv.democracy.utils.registry.GameModelRegistry;
@@ -33,6 +34,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -49,8 +51,7 @@ public class OnlinePlayer {
 
     private final Player player;
 
-    private final List<ModifierEnum> tempModifiers = new CopyOnWriteArrayList<>();
-    private final Map<String, Disease> diseases = new ConcurrentHashMap<>();
+    private final Map<String, Disease> diseases = new HashMap<>();
     private final KeyValueStore keyValueStore = new KeyValueStore();
     private final PlayerData playerData;
 
@@ -68,7 +69,6 @@ public class OnlinePlayer {
         this.player = player;
         this.playerData = playerData;
         this.temperature = this.getDefaultTemp();
-        this.tempModifiers.addAll(Arrays.asList(ModifierEnum.values()));
         GameModelRegistry<Disease> diseaseRegistry = diseaseManager.diseaseRegistry();
         var diseaseMap = playerData.diseases()
                 .stream()
@@ -151,8 +151,8 @@ public class OnlinePlayer {
 
     private void updateTemperature() {
         double temp = this.playerManager.getDefaultTemp();
-        for (ModifierEnum tempModifier : this.tempModifiers) {
-            temp += tempModifier.getModifier().getValue(this.player);
+        for (TempModifier tempModifier : TemperatureModifiers.modifiers()) {
+            temp += tempModifier.getValue(this);
         }
         this.temperature = temp;
     }
@@ -173,10 +173,6 @@ public class OnlinePlayer {
 
     public double getTemperature() {
         return this.temperature;
-    }
-
-    public List<ModifierEnum> getTempModifiers() {
-        return this.tempModifiers;
     }
 
     public void applyTransientEffects() {

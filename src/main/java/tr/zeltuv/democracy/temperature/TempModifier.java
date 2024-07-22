@@ -6,7 +6,7 @@
  */
 package tr.zeltuv.democracy.temperature;
 
-import org.bukkit.entity.Player;
+import tr.zeltuv.democracy.player.OnlinePlayer;
 
 public abstract class TempModifier {
     private String typeId;
@@ -15,7 +15,7 @@ public abstract class TempModifier {
         this.typeId = typeId;
     }
 
-    public abstract double getValue(Player var1);
+    public abstract double getValue(OnlinePlayer onlinePlayer);
 
     public String getTypeId() {
         return this.typeId;

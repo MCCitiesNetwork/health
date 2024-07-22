@@ -20,11 +20,9 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.plugin.Plugin;
-import tr.zeltuv.democracy.disease.Disease;
-import tr.zeltuv.democracy.disease.model.action.Action;
 import tr.zeltuv.democracy.manager.impl.PlayerManager;
 import tr.zeltuv.democracy.player.OnlinePlayer;
-import tr.zeltuv.democracy.temperature.ModifierEnum;
+import tr.zeltuv.democracy.temperature.TemperatureModifiers;
 import tr.zeltuv.democracy.temperature.impl.BiomeModifier;
 
 import javax.annotation.Nonnull;
@@ -53,8 +51,9 @@ public class PlayerListener implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         Player player = event.getPlayer();
-        BiomeModifier biomeModifier = (BiomeModifier)ModifierEnum.BIOME.getModifier();
-        biomeModifier.getUserBiomeDatas().remove(player);
+        BiomeModifier biomeModifier = TemperatureModifiers.BIOME_MODIFIER;
+        OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(player);
+        biomeModifier.resetBiomeData(onlinePlayer);
         this.playerManager.removeOnlinePlayer(player, true);
     }
 }

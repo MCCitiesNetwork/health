@@ -6,6 +6,7 @@ import javax.annotation.Nonnull;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Supplier;
 
 public class KeyValueStore {
 
@@ -19,6 +20,12 @@ public class KeyValueStore {
         }
         Values<T> values = (Values<T>) rawValues;
         return values.value(key.key());
+    }
+
+    @SuppressWarnings("unchecked")
+    public <T> T getOrCreate(@Nonnull TypedKey<T> key, @Nonnull Supplier<T> supplier) {
+        Values<T> values = (Values<T>) this.typeStore.computeIfAbsent(key.type(), Values::new);
+        return values.getOrDefault(key.key(), supplier);
     }
 
     @SuppressWarnings("unchecked")
@@ -62,6 +69,11 @@ public class KeyValueStore {
 
         public void clear() {
             this.valueStore.clear();
+        }
+
+        @Nonnull
+        public T getOrDefault(@Nonnull Key key, @Nonnull Supplier<T> value) {
+            return this.type.cast(this.valueStore.computeIfAbsent(key, unused -> value.get()));
         }
     }
 
