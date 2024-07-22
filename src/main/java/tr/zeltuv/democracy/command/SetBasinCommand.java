@@ -6,18 +6,14 @@ import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-import org.checkerframework.checker.nullness.qual.NonNull;
 import org.incendo.cloud.Command;
-import org.incendo.cloud.bean.CommandBean;
-import org.incendo.cloud.bean.CommandProperties;
 import org.incendo.cloud.bukkit.BukkitCommandContextKeys;
 import org.incendo.cloud.context.CommandContext;
 import tr.zeltuv.democracy.basin.WashBasinController;
-import tr.zeltuv.democracy.database.BlockDatabaseAdapter;
 
 import javax.annotation.Nonnull;
 
-public class SetBasinCommand<C> extends CommandBean<C> {
+public class SetBasinCommand<C> implements CloudCommand<C> {
 
     private final WashBasinController washBasinController;
 
@@ -26,12 +22,7 @@ public class SetBasinCommand<C> extends CommandBean<C> {
     }
 
     @Override
-    protected @NonNull CommandProperties properties() {
-        return CommandProperties.of("setbasin");
-    }
-
-    @Override
-    protected Command.Builder<C> configure(Command.Builder<C> builder) {
+    public Command.Builder<C> configure(Command.Builder<C> builder) {
         return builder.literal("setbasin")
                 .permission("democracyhealth.admin.cure")
                 .handler(this::handleCommand);

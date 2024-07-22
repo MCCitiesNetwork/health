@@ -16,7 +16,7 @@ import tr.zeltuv.democracy.player.OnlinePlayer;
 
 import javax.annotation.Nonnull;
 
-public class SymptomsCommand<C> extends CommandBean<C> {
+public class SymptomsCommand<C> implements CloudCommand<C> {
 
     private static final CloudKey<Player> KEY_PLAYER = CloudKey.of("player", Player.class);
 
@@ -27,12 +27,7 @@ public class SymptomsCommand<C> extends CommandBean<C> {
     }
 
     @Override
-    protected @NonNull CommandProperties properties() {
-        return CommandProperties.of("symptoms");
-    }
-
-    @Override
-    protected Command.Builder<C> configure(Command.Builder<C> builder) {
+    public Command.Builder<C> configure(Command.Builder<C> builder) {
         return builder.literal("symptoms")
                 .permission("democracyhealth.user.symptoms")
                 .required(KEY_PLAYER, PlayerParser.playerParser())

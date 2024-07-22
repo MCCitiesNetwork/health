@@ -13,7 +13,7 @@ import tr.zeltuv.democracy.utils.registry.GameModelRegistry;
 
 import javax.annotation.Nonnull;
 
-public class ListDiseasesCommand<C> extends CommandBean<C> {
+public class ListDiseasesCommand<C> implements CloudCommand<C> {
 
     private final GameModelRegistry<Disease> diseaseRegistry;
 
@@ -22,12 +22,7 @@ public class ListDiseasesCommand<C> extends CommandBean<C> {
     }
 
     @Override
-    protected @NonNull CommandProperties properties() {
-        return CommandProperties.of("list diseases");
-    }
-
-    @Override
-    protected Command.Builder<C> configure(Command.Builder<C> builder) {
+    public Command.Builder<C> configure(Command.Builder<C> builder) {
         return builder.literal("list")
                 .literal("diseases")
                 .permission("democracyhealth.user.list.diseases")
