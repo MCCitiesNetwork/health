@@ -145,11 +145,11 @@ public class Disease implements Identifiable {
         return this.data;
     }
 
-    public Component getDisplayName() {
+    public Component displayName() {
         return this.data.name();
     }
 
-    public Component getDescription() {
+    public Component description() {
         return this.data.description();
     }
 

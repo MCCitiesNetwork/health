@@ -1,6 +1,7 @@
 package tr.zeltuv.democracy.disease;
 
 import dev.lone.itemsadder.api.CustomStack;
+import net.kyori.adventure.text.Component;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import tr.zeltuv.democracy.disease.model.ItemTreatmentData;
@@ -37,5 +38,11 @@ public class ItemTreatment implements Treatment {
     @NotNull
     public ItemStack itemStack() {
         return CustomStack.getInstance(this.data.itemsadderId()).getItemStack();
+    }
+
+    @NotNull
+    @Override
+    public Component displayName() {
+        return this.data.name();
     }
 }

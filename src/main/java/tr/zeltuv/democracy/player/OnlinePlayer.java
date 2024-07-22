@@ -15,21 +15,20 @@
 package tr.zeltuv.democracy.player;
 
 import net.kyori.adventure.text.Component;
-import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.util.Vector;
 import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.disease.Disease;
+import tr.zeltuv.democracy.disease.Symptom;
 import tr.zeltuv.democracy.manager.impl.DiseaseManager;
 import tr.zeltuv.democracy.manager.impl.PlayerManager;
 import tr.zeltuv.democracy.temperature.TempModifier;
 import tr.zeltuv.democracy.temperature.TemperatureModifiers;
+import tr.zeltuv.democracy.utils.TaskContainer;
 import tr.zeltuv.democracy.utils.Utils;
-import tr.zeltuv.democracy.utils.model.SoundData;
 import tr.zeltuv.democracy.utils.registry.GameModelRegistry;
 import tr.zeltuv.democracy.utils.store.KeyValueStore;
-import tr.zeltuv.democracy.utils.TaskContainer;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
@@ -164,7 +163,7 @@ public class OnlinePlayer {
 
     public List<String> getHealthCheckMessage() {
         StringJoiner stringJoiner = new StringJoiner(", ");
-        this.diseases.forEach((s, disease) -> stringJoiner.add(disease.getDisplayName() + " (" + s + ")"));
+        this.diseases.forEach((s, disease) -> stringJoiner.add(disease.displayName() + " (" + s + ")"));
         ArrayList<String> strings = new ArrayList<>();
         for (String s2 : Configuration.MESSAGES.getStringList("health-stat", true)) {
             strings.add(s2.replace("%player%", this.player.getName()).replace("%temperature%", Utils.format(this.temperature)).replace("%diseases%", this.diseases.isEmpty() ? "None" : stringJoiner.toString()));
@@ -214,8 +213,18 @@ public class OnlinePlayer {
         return this.diseases.containsKey(disease.getId());
     }
 
+    @Nonnull
     public Map<String, Disease> getDiseases() {
         return Collections.unmodifiableMap(this.diseases);
+    }
+
+    @Nonnull
+    public List<Symptom> flattenSymptoms() {
+        List<Symptom> symptoms = new ArrayList<>();
+        for (Disease disease : this.diseases.values()) {
+            symptoms.addAll(disease.symptoms());
+        }
+        return symptoms;
     }
 }
 
