@@ -16,45 +16,45 @@
 package tr.zeltuv.democracy.listener;
 
 import dev.lone.itemsadder.api.CustomStack;
-import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import tr.zeltuv.democracy.disease.Treatment;
+import tr.zeltuv.democracy.disease.TreatmentUtil;
 import tr.zeltuv.democracy.manager.impl.PlayerManager;
 import tr.zeltuv.democracy.player.OnlinePlayer;
-import tr.zeltuv.democracy.disease.Disease;
 import tr.zeltuv.democracy.utils.registry.GameModelRegistry;
 
 import javax.annotation.Nonnull;
-import java.util.ArrayList;
 import java.util.Optional;
 
 public class InteractListener implements Listener {
     private final PlayerManager playerManager;
     private final GameModelRegistry<Treatment> treatmentRegistry;
+    private final TreatmentUtil treatmentUtil;
 
-    public InteractListener(@Nonnull PlayerManager playerManager, @Nonnull GameModelRegistry<Treatment> treatmentRegistry) {
+    public InteractListener(
+            @Nonnull PlayerManager playerManager,
+            @Nonnull GameModelRegistry<Treatment> treatmentRegistry,
+            @Nonnull TreatmentUtil treatmentUtil
+    ) {
         this.playerManager = playerManager;
         this.treatmentRegistry = treatmentRegistry;
+        this.treatmentUtil = treatmentUtil;
     }
 
     @EventHandler
     public void onInteract(PlayerInteractEvent event) {
+        if (event.getHand() != EquipmentSlot.HAND || !event.getAction().isLeftClick()) {
+            return;
+        }
         Player player = event.getPlayer();
-        if (event.getHand() != EquipmentSlot.HAND) {
-            return;
-        }
-        if (event.getAction() != Action.LEFT_CLICK_AIR && event.getAction() != Action.LEFT_CLICK_BLOCK) {
-            return;
-        }
         ItemStack itemStack = player.getInventory().getItemInMainHand();
-        if (itemStack.getType() == Material.AIR) {
+        if (itemStack.getType().isAir()) {
             return;
         }
         CustomStack customStack = CustomStack.byItemStack(itemStack);
@@ -66,35 +66,22 @@ public class InteractListener implements Listener {
             return;
         }
         Treatment treatment = optionalTreatment.get();
-        event.setCancelled(true);
-        player.updateInventory();
         OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(player);
-        ArrayList<Disease> diseasesToCure = new ArrayList<>();
-        for (String curedDisease : treatment.curedDiseases()) {
-            if (!onlinePlayer.getDiseases().containsKey(curedDisease)) continue;
-            diseasesToCure.add(onlinePlayer.getDiseases().get(curedDisease));
-        }
-        if (diseasesToCure.isEmpty()) {
-            return;
-        }
-        for (Disease disease : diseasesToCure) {
-            onlinePlayer.removeDisease(disease);
-        }
+        // FIXME self treatment?
+        this.treatmentUtil.applyTreatment(onlinePlayer, onlinePlayer, treatment);
         itemStack.setAmount(itemStack.getAmount() - 1);
         player.updateInventory();
+        event.setCancelled(true);
     }
 
     @EventHandler
     public void onEntityInteract(PlayerInteractEntityEvent event) {
+        if (event.getHand() != EquipmentSlot.HAND || !(event.getRightClicked() instanceof Player target)) {
+            return;
+        }
         Player player = event.getPlayer();
-        if (event.getHand() != EquipmentSlot.HAND) {
-            return;
-        }
-        if (!(event.getRightClicked() instanceof Player target)) {
-            return;
-        }
         ItemStack itemStack = player.getInventory().getItemInMainHand();
-        if (itemStack.getType() == Material.AIR) {
+        if (itemStack.getType().isAir()) {
             return;
         }
         CustomStack customStack = CustomStack.byItemStack(itemStack);
@@ -105,23 +92,14 @@ public class InteractListener implements Listener {
         if (optionalTreatment.isEmpty()) {
             return;
         }
+        OnlinePlayer applicator = this.playerManager.getOnlinePlayer(player);
+        OnlinePlayer targetPlayer = this.playerManager.getOnlinePlayer(target);
         Treatment treatment = optionalTreatment.get();
-        event.setCancelled(true);
-        player.updateInventory();
-        OnlinePlayer targetPlayer = this.playerManager.getOnlinePlayer(player);
-        ArrayList<Disease> diseasesToCure = new ArrayList<>();
-        for (String curedDisease : treatment.curedDiseases()) {
-            if (!targetPlayer.getDiseases().containsKey(curedDisease)) continue;
-            diseasesToCure.add(targetPlayer.getDiseases().get(curedDisease));
-        }
-        if (diseasesToCure.isEmpty()) {
-            return;
-        }
-        for (Disease disease : diseasesToCure) {
-            targetPlayer.removeDisease(disease);
-        }
+        this.treatmentUtil.applyTreatment(applicator, targetPlayer, treatment);
+
         itemStack.setAmount(itemStack.getAmount() - 1);
         player.updateInventory();
+        event.setCancelled(true);
     }
 }
 

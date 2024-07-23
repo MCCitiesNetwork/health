@@ -1,6 +1,8 @@
 package tr.zeltuv.democracy.utils.model;
 
 import org.spongepowered.configurate.serialize.TypeSerializerCollection;
+import tr.zeltuv.democracy.disease.model.SideEffectData;
+import tr.zeltuv.democracy.disease.model.SideEffectDataSerializer;
 import tr.zeltuv.democracy.disease.model.action.Action;
 import tr.zeltuv.democracy.disease.model.action.serializer.ActionSerializer;
 import tr.zeltuv.democracy.disease.model.infection.InfectionCriteriaData;
@@ -18,6 +20,7 @@ public class Serializers {
                 .register(ComponentSerializer.MINI_MESSAGE)
                 .registerExact(new ComparisonOperatorSerializer())
                 .registerExact(new PotionEffectTypeSerializer())
+                .registerExact(SideEffectData.class, new SideEffectDataSerializer())
 
                 // Actions
                 .registerExact(Action.class, ActionSerializer.createDefault())

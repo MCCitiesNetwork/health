@@ -37,11 +37,13 @@ import org.bukkit.util.Vector;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
 import tr.zeltuv.democracy.DiseasePlugin;
+import tr.zeltuv.democracy.Settings;
 import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.disease.Disease;
 import tr.zeltuv.democracy.disease.ItemTreatment;
 import tr.zeltuv.democracy.disease.Symptom;
 import tr.zeltuv.democracy.disease.Treatment;
+import tr.zeltuv.democracy.disease.TreatmentUtil;
 import tr.zeltuv.democracy.disease.model.DiseaseData;
 import tr.zeltuv.democracy.disease.model.ItemTreatmentData;
 import tr.zeltuv.democracy.disease.model.SymptomData;
@@ -74,6 +76,7 @@ public class DiseaseManager implements IManager {
     private final GameModelRegistry<Treatment> treatmentRegistry;
     private final GameModelRegistry<Disease> diseaseRegistry;
     private final GameModelRegistry<Symptom> symptomRegistry;
+    private final TreatmentUtil treatmentUtil;
 
     private final Map<String, List<String>> disabledRegions = new HashMap<>();
     private final List<String> disabledWorlds = new ArrayList<>();
@@ -81,12 +84,23 @@ public class DiseaseManager implements IManager {
 
     private final Path dataFolder;
 
-    public DiseaseManager(@Nonnull File dataFolder, @Nonnull PlayerManager playerManager) {
+    public DiseaseManager(
+            @Nonnull Logger logger,
+            @Nonnull File dataFolder,
+            @Nonnull PlayerManager playerManager,
+            @Nonnull Settings settings
+    ) {
         this.dataFolder = dataFolder.toPath();
         this.playerManager = playerManager;
         this.treatmentRegistry = new SimpleRegistry<>("democracyhealth:treatments");
         this.diseaseRegistry = new SimpleRegistry<>("democracyhealth:diseases");
         this.symptomRegistry = new SimpleRegistry<>("democracyhealth:symptoms");
+        this.treatmentUtil = new TreatmentUtil(this.symptomRegistry,
+                this.diseaseRegistry,
+                logger,
+                settings.generalInfectionDiseaseId(),
+                settings.washBasinEffectiveDuration()
+        );
 
     }
 
@@ -102,7 +116,7 @@ public class DiseaseManager implements IManager {
         pluginManager.registerEvents(new ConsumeListener(this.playerManager), plugin);
         pluginManager.registerEvents(new DamageListener(this.playerManager), plugin);
         pluginManager.registerEvents(new HoldListener(this.treatmentRegistry), plugin);
-        pluginManager.registerEvents(new InteractListener(this.playerManager, this.treatmentRegistry), plugin);
+        pluginManager.registerEvents(new InteractListener(this.playerManager, this.treatmentRegistry, this.treatmentUtil), plugin);
         pluginManager.registerEvents(new TickListener(playerManager, this.diseaseRegistry), plugin);
     }
 
@@ -271,6 +285,11 @@ public class DiseaseManager implements IManager {
     @Nonnull
     public GameModelRegistry<Symptom> symptomRegistry() {
         return this.symptomRegistry;
+    }
+
+    @Nonnull
+    public TreatmentUtil treatmentUtil() {
+        return this.treatmentUtil;
     }
 }
 

@@ -13,7 +13,7 @@ public record ItemTreatmentData(
         @Setting @Required @Nonnull String id,
         @Setting @Required @Nonnull Component name,
         @Setting("itemsadder-id") @Required @Nonnull String itemsadderId,
-        @Setting @Required @Nonnull List<String> cureableDiseases,
+        @Setting @Required @Nonnull List<String> curableDiseases,
         @Setting @Required @Nonnull List<SideEffectData> sideEffects
 ) {
 }

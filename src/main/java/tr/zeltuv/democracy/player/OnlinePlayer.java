@@ -204,9 +204,15 @@ public class OnlinePlayer {
     }
 
     public void removeDisease(@Nonnull Disease disease) {
-        this.diseases.remove(disease.getId());
-        this.playerData.removeDisease(disease.getId());
-        disease.removeEffects(this);
+        removeDisease(disease.id());
+    }
+
+    public void removeDisease(@Nonnull String id) {
+        Disease removed = this.diseases.remove(id);
+        this.playerData.removeDisease(id);
+        if (removed != null) {
+            removed.removeEffects(this);
+        }
     }
 
     public void removeAllDiseases() {

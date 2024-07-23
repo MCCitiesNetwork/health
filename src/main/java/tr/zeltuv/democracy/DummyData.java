@@ -116,8 +116,8 @@ public class DummyData {
     @Nonnull
     public static List<SideEffectData> generateSideEffectData() {
         return List.of(
-                new SideEffectData("dummy-symptom", 1.0, 2.5, SideEffectCause.MISDIAGNOSIS),
-                new SideEffectData("dummy-symptom", 1.0, 2.5, SideEffectCause.UNAVOIDABLE)
+                new SideEffectData("dummy-symptom", 1, 2.5, SideEffectCause.MISDIAGNOSIS),
+                new SideEffectData("dummy-symptom", 1, 2.5, SideEffectCause.UNAVOIDABLE)
         );
     }
 

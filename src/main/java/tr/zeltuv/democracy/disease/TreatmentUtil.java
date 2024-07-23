@@ -1,0 +1,103 @@
+package tr.zeltuv.democracy.disease;
+
+import tr.zeltuv.democracy.basin.WashBasinController;
+import tr.zeltuv.democracy.disease.model.SideEffectCause;
+import tr.zeltuv.democracy.disease.model.SideEffectData;
+import tr.zeltuv.democracy.player.OnlinePlayer;
+import tr.zeltuv.democracy.utils.Utils;
+import tr.zeltuv.democracy.utils.registry.GameModelRegistry;
+import tr.zeltuv.democracy.utils.store.KeyValueStore;
+
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import java.time.Instant;
+import java.util.Collection;
+import java.util.Optional;
+import java.util.logging.Logger;
+
+public class TreatmentUtil {
+
+    private final GameModelRegistry<Symptom> symptomRegistry;
+    private final GameModelRegistry<Disease> diseaseRegistry;
+
+    private final Logger logger;
+    private final String generalInfection;
+    private final int washBasinEffectiveSeconds;
+
+    public TreatmentUtil(
+            @Nonnull GameModelRegistry<Symptom> symptomRegistry,
+            @Nonnull GameModelRegistry<Disease> diseaseRegistry,
+            @Nonnull Logger logger,
+            @Nullable String generalInfection,
+            int washBasinEffectiveSeconds
+    ) {
+        this.symptomRegistry = symptomRegistry;
+        this.diseaseRegistry = diseaseRegistry;
+        this.logger = logger;
+        this.generalInfection = generalInfection;
+        this.washBasinEffectiveSeconds = washBasinEffectiveSeconds;
+    }
+
+    public void applyTreatment(@Nonnull OnlinePlayer applicator,
+                               @Nonnull OnlinePlayer target,
+                               @Nonnull Treatment treatment) {
+        applyTreatment(target, treatment);
+        tryApplyGeneralInfection(applicator, target);
+    }
+
+    public void applyTreatment(@Nonnull OnlinePlayer target, @Nonnull Treatment treatment) {
+        for (String curedDisease : treatment.curedDiseases()) {
+            target.removeDisease(curedDisease);
+        }
+        applySideEffects(target, treatment);
+    }
+
+    public void applySideEffects(@Nonnull OnlinePlayer target, @Nonnull Treatment treatment) {
+        Collection<SideEffectData> sideEffects = treatment.sideEffects();
+        for (SideEffectData sideEffectData : sideEffects) {
+            boolean shouldApply;
+            if (sideEffectData.cause() == SideEffectCause.UNAVOIDABLE) {
+                shouldApply = true;
+            } else {
+                shouldApply = Utils.shouldRollPercent(sideEffectData.chancePercent());
+            }
+            if (!shouldApply) {
+                return;
+            }
+            String symptomId = sideEffectData.symptomId();
+            Optional<Symptom> optionalSymptom = this.symptomRegistry.getFor(symptomId);
+            if (optionalSymptom.isEmpty()) {
+                this.logger.warning(() -> "Could not apply side effect symptom! Missing symptom with id: " + symptomId);
+                continue;
+            }
+            Symptom symptom = optionalSymptom.get();
+            symptom.applyEffects(target);
+        }
+    }
+
+    private void tryApplyGeneralInfection(
+            @Nonnull OnlinePlayer applicator,
+            @Nonnull OnlinePlayer target
+    ) {
+        if (this.generalInfection == null) {
+            return;
+        }
+        Optional<Disease> optionalDisease = this.diseaseRegistry.getFor(this.generalInfection);
+        if (optionalDisease.isEmpty()) {
+            this.logger.warning(() -> "Failed to apply general infection! Missing disease with id: " + this.generalInfection);
+            return;
+        }
+        Disease disease = optionalDisease.get();
+        KeyValueStore valueStore = applicator.keyValueStore();
+        Optional<Instant> optionalWashBasinInteraction = valueStore.value(WashBasinController.WASH_BASIN_LAST_INTERACTION);
+        if (optionalWashBasinInteraction.isEmpty()) {
+            return;
+        }
+        Instant instant = optionalWashBasinInteraction.get();
+        if (Instant.now().isAfter(instant.plusSeconds(this.washBasinEffectiveSeconds))) {
+            return;
+        }
+        target.addDisease(disease);
+    }
+
+}

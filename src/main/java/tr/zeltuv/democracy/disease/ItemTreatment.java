@@ -5,8 +5,10 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import tr.zeltuv.democracy.disease.model.ItemTreatmentData;
+import tr.zeltuv.democracy.disease.model.SideEffectData;
 
 import javax.annotation.Nonnull;
+import java.util.Collection;
 import java.util.Set;
 
 public class ItemTreatment implements Treatment {
@@ -16,7 +18,7 @@ public class ItemTreatment implements Treatment {
 
     public ItemTreatment(@Nonnull ItemTreatmentData data) {
         this.data = data;
-        this.curedDiseases = Set.copyOf(this.data.cureableDiseases());
+        this.curedDiseases = Set.copyOf(this.data.curableDiseases());
     }
 
     public ItemTreatmentData data() {
@@ -33,6 +35,12 @@ public class ItemTreatment implements Treatment {
     @Override
     public Set<String> curedDiseases() {
         return this.curedDiseases;
+    }
+
+    @NotNull
+    @Override
+    public Collection<SideEffectData> sideEffects() {
+        return this.data.sideEffects();
     }
 
     @NotNull
