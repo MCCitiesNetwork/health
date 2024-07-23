@@ -1,7 +1,7 @@
 plugins {
     java
     id("io.github.goooler.shadow") version "8.1.8"
-    id("xyz.jpenilla.run-paper") version "2.2.3"
+    id("xyz.jpenilla.run-paper") version "2.3.0"
 }
 
 group = "tr.zeltuv"
@@ -56,16 +56,9 @@ dependencies {
 }
 
 tasks {
-    assemble {
-        dependsOn(shadowJar)
-    }
 
     shadowJar {
-        archiveClassifier.set("")
-        archiveVersion.set("")
-
         val packageName = "tr.zeltuv.democracy.libraries."
-
         relocate("org.spongepowered", packageName + "spongepowered")
         relocate("org.yaml", packageName + "yaml")
         relocate("io.leangen.geantyref", packageName + "geantyref")

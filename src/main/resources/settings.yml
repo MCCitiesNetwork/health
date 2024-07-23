@@ -6,3 +6,8 @@ database-settings:
   initialize-schema: true
 
 save-period-seconds: 600
+
+# uncomment this field to enable general infections
+# general-infection-disease-id: ''
+
+wash-basin-effective-duration: 30

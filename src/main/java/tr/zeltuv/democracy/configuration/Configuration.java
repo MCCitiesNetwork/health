@@ -38,13 +38,13 @@ public enum Configuration {
         return this.config;
     }
 
-    public void initializeConfiguration() {
-        this.file = new File(DiseasePlugin.get().getDataFolder(), this.fileName + ".yml");
+    public void initializeConfiguration(DiseasePlugin plugin) {
+        this.file = new File(plugin.getDataFolder(), this.fileName + ".yml");
         if (!this.file.exists()) {
-            DiseasePlugin.get().saveResource(this.fileName + ".yml", false);
+            plugin.saveResource(this.fileName + ".yml", false);
         }
         this.config = YamlConfiguration.loadConfiguration(this.file);
-        DiseasePlugin.log(this.fileName + ".yml loaded successfully !");
+        plugin.getLogger().info(this.fileName + ".yml loaded successfully !");
     }
 
     public void saveConfig() {

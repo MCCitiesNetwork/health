@@ -19,7 +19,7 @@ public class MariaBlockDatabaseSchema extends MariaSchema implements BlockDataba
                 block_pos_world BINARY(16) NOT NULL,
                 block_pos_x INTEGER NOT NULL,
                 block_pos_y INTEGER NOT NULL,
-                block_pos_z INTEGER NOT NULL,
+                block_pos_z INTEGER NOT NULL
                 );
             """;
 

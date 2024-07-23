@@ -42,27 +42,26 @@ import java.io.File;
 import java.io.IOException;
 import java.io.Reader;
 import java.nio.file.Files;
-import java.util.logging.Logger;
+import java.sql.SQLException;
+import java.util.List;
 
 public class DiseasePlugin extends JavaPlugin {
 
-    private static DiseasePlugin instance;
-    private static Logger logger;
+    private final ExecutorUtil executorUtil = new ExecutorUtil(this);
 
     private Settings settings;
     private BlockDatabaseAdapter blockDatabaseAdapter;
     private PlayerDatabaseAdapter playerDatabaseAdapter;
     private PlayerManager playerManager;
-    private ExecutorUtil executorUtil = new ExecutorUtil(this);
     private PlayerFactory playerFactory;
 
-    private final ConfigurationManager configurationManager = new ConfigurationManager();
+    private ConfigurationManager configurationManager;
     private CommandManager commandManager;
     private DiseaseManager diseaseManager;
     private PlaceholderManager placeholderManager;
     private WashBasinManager washBasinManager;
 
-    private IManager[] managers;
+    private List<IManager> managers;
 
     @Override
     public void onLoad() {
@@ -76,30 +75,46 @@ public class DiseasePlugin extends JavaPlugin {
         }
         this.blockDatabaseAdapter = new BlockDatabaseAdapter(this.settings.databaseSettings());
         this.playerDatabaseAdapter = new PlayerDatabaseAdapter(this.settings.databaseSettings());
+        try {
+            this.blockDatabaseAdapter.init();
+            this.playerDatabaseAdapter.init();
+        } catch (SQLException ex) {
+            getLogger().severe("Failed to load databases!");
+            ex.printStackTrace();
+            getServer().getPluginManager().disablePlugin(this);
+        }
     }
 
     private void loadManagers() {
+        this.configurationManager = new ConfigurationManager();
+        this.configurationManager.load(this);
+
         this.playerManager = new PlayerManager(this, this.executorUtil, this.playerFactory, this.playerDatabaseAdapter, this.settings);
+        this.playerManager.load(this);
+
         this.diseaseManager = new DiseaseManager(getLogger(), getDataFolder(), this.playerManager, this.settings);
-        this.commandManager = new CommandManager(this.playerManager, this.diseaseManager, this.washBasinManager);
-        this.placeholderManager = new PlaceholderManager(this.playerManager);
+        this.diseaseManager.load(this);
+
         this.washBasinManager = new WashBasinManager(this.blockDatabaseAdapter, this.playerManager);
-        this.managers = new IManager[]{
+        this.washBasinManager.load(this);
+
+        this.placeholderManager = new PlaceholderManager(this.playerManager);
+        this.placeholderManager.load(this);
+
+        this.commandManager = new CommandManager(this.playerManager, this.diseaseManager, this.washBasinManager);
+        this.commandManager.load(this);
+
+        this.managers = List.of(
                 this.configurationManager,
                 this.playerManager,
                 this.diseaseManager,
                 this.commandManager,
                 this.placeholderManager,
-                this.washBasinManager
-        };
-        for (IManager manager : this.managers) {
-            manager.load(this);
-        }
+                this.washBasinManager);
     }
 
     @Override
     public void onEnable() {
-        instance = this;
         this.playerFactory = new SimplePlayerFactory(this, this.diseaseManager, this.playerManager);
         loadManagers();
         saveDummyData();
@@ -109,8 +124,10 @@ public class DiseasePlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        for (IManager manager : this.managers) {
-            manager.unload();
+        if (this.managers != null) {
+            for (IManager manager : this.managers) {
+                manager.unload();
+            }
         }
     }
 
@@ -190,19 +207,6 @@ public class DiseasePlugin extends JavaPlugin {
     private Settings loadSettings() throws IOException {
         ConfigurationNode settingsRoot = copyDefaultsYaml("settings");
         return settingsRoot.get(Settings.class);
-    }
-
-    @Deprecated(forRemoval = true)
-    public static void log(String msg) {
-        if (logger == null) {
-            logger = DiseasePlugin.get().getLogger();
-        }
-        logger.info(msg);
-    }
-
-    @Deprecated(forRemoval = true)
-    public static DiseasePlugin get() {
-        return instance;
     }
 }
 

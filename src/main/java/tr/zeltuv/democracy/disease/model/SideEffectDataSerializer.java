@@ -55,10 +55,10 @@ public class SideEffectDataSerializer implements TypeSerializer<SideEffectData> 
         }
         node.removeChild(KEY_CHANCE_PERCENT);
         node.node(KEY_SYMPTOM_ID).set(String.class, obj.symptomId());
-        node.node(KEY_DURATION).set(int.class, obj.duration());
+        node.node(KEY_DURATION).set(Integer.class, obj.duration());
         node.node(KEY_CAUSE).set(SideEffectCause.class, obj.cause());
         if (obj.cause() == SideEffectCause.MISDIAGNOSIS) {
-            node.node(KEY_CHANCE_PERCENT).set(double.class, obj.chancePercent());
+            node.node(KEY_CHANCE_PERCENT).set(Double.class, obj.chancePercent());
         }
     }
 }

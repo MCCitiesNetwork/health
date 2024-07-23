@@ -47,12 +47,16 @@ public class MariaPlayerDatabaseSchema extends MariaSchema implements PlayerData
             CREATE TABLE PLAYER (
                 player_uuid BINARY(16) NOT NULL,
                 disease_id VARCHAR(255) NOT NULL
+            );
             """;
 
     private static final String CREATE_PLAYER_CONSTRAINTS = """
-            ALTER TABLE PLAYER ADD CONSTRAINT player_pk PRIMARY KEY (player_uuid);
-            ALTER TABLE PLAYER ADD CONSTRAINT unique_player_disease UNIQUE(player_uuid, disease_id);
-            ALTER TABLE PLAYER ADD CONSTRAINT disease_player_fk FOREIGN KEY(disease_id) REFERENCES DISEASE(disease_id);
+            ALTER TABLE PLAYER
+            ADD (
+                CONSTRAINT player_pk PRIMARY KEY (player_uuid),
+                CONSTRAINT unique_player_disease UNIQUE(player_uuid, disease_id),
+                CONSTRAINT disease_player_fk FOREIGN KEY(disease_id) REFERENCES DISEASE(disease_id)
+            );
             """;
 
     private static final String SELECT_PLAYER = """

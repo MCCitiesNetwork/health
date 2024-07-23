@@ -189,7 +189,7 @@ public class DiseaseManager implements IManager {
             return;
         }
         try (Stream<Path> stream = Files.walk(dirPath, 1)) {
-            stream.forEach(path -> {
+            stream.filter(Files::isRegularFile).forEach(path -> {
                 var loader = YamlConfigurationLoader.builder()
                         .source(() -> Files.newBufferedReader(path))
                         .defaultOptions(options -> options.serializers(Serializers.createDefaults()))
@@ -219,7 +219,7 @@ public class DiseaseManager implements IManager {
             return;
         }
         try (Stream<Path> stream = Files.walk(dirPath, 1)) {
-            stream.forEach(path -> {
+            stream.filter(Files::isRegularFile).forEach(path -> {
                 var loader = YamlConfigurationLoader.builder()
                         .source(() -> Files.newBufferedReader(path))
                         .defaultOptions(options -> options.serializers(Serializers.createDefaults()))
@@ -249,7 +249,7 @@ public class DiseaseManager implements IManager {
             return;
         }
         try (Stream<Path> stream = Files.walk(dirPath, 1)) {
-            stream.forEach(path -> {
+            stream.filter(Files::isRegularFile).forEach(path -> {
                 var loader = YamlConfigurationLoader.builder()
                         .source(() -> Files.newBufferedReader(path))
                         .defaultOptions(options -> options.serializers(Serializers.createDefaults()))
