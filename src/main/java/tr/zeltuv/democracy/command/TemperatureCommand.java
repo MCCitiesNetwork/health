@@ -3,14 +3,12 @@ package tr.zeltuv.democracy.command;
 import net.kyori.adventure.text.Component;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-import org.checkerframework.checker.nullness.qual.NonNull;
 import org.incendo.cloud.Command;
-import org.incendo.cloud.bean.CommandBean;
-import org.incendo.cloud.bean.CommandProperties;
 import org.incendo.cloud.bukkit.BukkitCommandContextKeys;
 import org.incendo.cloud.bukkit.parser.PlayerParser;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.key.CloudKey;
+import tr.zeltuv.democracy.command.util.CommandUtil;
 import tr.zeltuv.democracy.manager.impl.PlayerManager;
 import tr.zeltuv.democracy.player.OnlinePlayer;
 

@@ -1,5 +1,7 @@
 package tr.zeltuv.democracy.utils.registry;
 
+import org.jetbrains.annotations.NotNull;
+
 import javax.annotation.Nonnull;
 import java.util.Collection;
 import java.util.Collections;
@@ -16,6 +18,12 @@ public class SimpleRegistry<T extends Identifiable> implements GameModelRegistry
 
     public SimpleRegistry(@Nonnull String registryName) {
         this.registryName = registryName;
+    }
+
+    @NotNull
+    @Override
+    public String name() {
+        return this.registryName;
     }
 
     @Override

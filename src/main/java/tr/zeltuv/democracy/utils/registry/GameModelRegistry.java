@@ -6,6 +6,9 @@ import java.util.Optional;
 import java.util.Set;
 
 public interface GameModelRegistry<T extends Identifiable> {
+
+    @Nonnull String name();
+
     void register(@Nonnull T item);
 
     @Nonnull

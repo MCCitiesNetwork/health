@@ -209,6 +209,13 @@ public class OnlinePlayer {
         disease.removeEffects(this);
     }
 
+    public void removeAllDiseases() {
+        for (Disease disease : this.diseases.values()) {
+            disease.removeEffects(this);
+        }
+        this.diseases.clear();
+    }
+
     public boolean isInfected(@Nonnull Disease disease) {
         return this.diseases.containsKey(disease.getId());
     }

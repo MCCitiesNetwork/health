@@ -18,6 +18,7 @@ import tr.zeltuv.democracy.command.ListTreatmentsCommand;
 import tr.zeltuv.democracy.command.SetBasinCommand;
 import tr.zeltuv.democracy.command.SymptomsCommand;
 import tr.zeltuv.democracy.command.TemperatureCommand;
+import tr.zeltuv.democracy.command.TreatCommand;
 import tr.zeltuv.democracy.manager.IManager;
 
 import javax.annotation.Nonnull;
@@ -38,7 +39,8 @@ public class CommandManager implements IManager {
                 new ListTreatmentsCommand<>(diseaseManager.treatmentRegistry()),
                 new SetBasinCommand<>(washBasinManager.washBasinController()),
                 new SymptomsCommand<>(playerManager),
-                new TemperatureCommand<>(playerManager)
+                new TemperatureCommand<>(playerManager),
+                new TreatCommand<>(playerManager, diseaseManager.diseaseRegistry())
         );
     }
 

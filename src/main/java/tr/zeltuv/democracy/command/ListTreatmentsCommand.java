@@ -2,12 +2,10 @@ package tr.zeltuv.democracy.command;
 
 import net.kyori.adventure.text.Component;
 import org.bukkit.command.CommandSender;
-import org.checkerframework.checker.nullness.qual.NonNull;
 import org.incendo.cloud.Command;
-import org.incendo.cloud.bean.CommandBean;
-import org.incendo.cloud.bean.CommandProperties;
 import org.incendo.cloud.bukkit.BukkitCommandContextKeys;
 import org.incendo.cloud.context.CommandContext;
+import tr.zeltuv.democracy.command.util.CommandUtil;
 import tr.zeltuv.democracy.disease.Treatment;
 import tr.zeltuv.democracy.utils.registry.GameModelRegistry;
 

@@ -1,4 +1,4 @@
-package tr.zeltuv.democracy.command;
+package tr.zeltuv.democracy.command.util;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
