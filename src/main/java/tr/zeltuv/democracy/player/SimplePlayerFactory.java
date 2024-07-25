@@ -4,6 +4,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
 import tr.zeltuv.democracy.disease.infection.DamageInfectionCriteria;
+import tr.zeltuv.democracy.localization.MessageContainer;
 import tr.zeltuv.democracy.manager.impl.DiseaseManager;
 import tr.zeltuv.democracy.manager.impl.PlayerManager;
 import tr.zeltuv.democracy.utils.DamageCache;
@@ -17,15 +18,18 @@ public class SimplePlayerFactory implements PlayerFactory {
     private final Plugin plugin;
     private final DiseaseManager diseaseManager;
     private final PlayerManager playerManager;
+    private final MessageContainer messageContainer;
 
 
     public SimplePlayerFactory(
             @Nonnull Plugin plugin,
             @Nonnull DiseaseManager diseaseManager,
-            @Nonnull PlayerManager playerManager) {
+            @Nonnull PlayerManager playerManager,
+            @Nonnull MessageContainer messageContainer) {
         this.plugin = plugin;
         this.diseaseManager = diseaseManager;
         this.playerManager = playerManager;
+        this.messageContainer = messageContainer;
     }
 
     @NotNull
@@ -36,7 +40,14 @@ public class SimplePlayerFactory implements PlayerFactory {
         if (player == null) {
             throw new IllegalArgumentException("Player is not online: " + playerUuid);
         }
-        OnlinePlayer onlinePlayer = new OnlinePlayer(this.plugin, this.diseaseManager, this.playerManager, player, playerData);
+        OnlinePlayer onlinePlayer = new OnlinePlayer(
+                this.plugin,
+                this.diseaseManager,
+                this.playerManager,
+                this.messageContainer,
+                player,
+                playerData
+        );
         initPlayer(onlinePlayer);
         return onlinePlayer;
     }

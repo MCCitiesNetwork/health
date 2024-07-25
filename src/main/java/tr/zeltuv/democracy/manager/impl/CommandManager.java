@@ -12,6 +12,9 @@ import org.incendo.cloud.execution.ExecutionCoordinator;
 import org.incendo.cloud.paper.LegacyPaperCommandManager;
 import tr.zeltuv.democracy.DiseasePlugin;
 import tr.zeltuv.democracy.command.CloudCommand;
+import tr.zeltuv.democracy.command.InfoDiseaseCommand;
+import tr.zeltuv.democracy.command.InfoSymptomCommand;
+import tr.zeltuv.democracy.command.InfoTreatmentCommand;
 import tr.zeltuv.democracy.command.ListDiseasesCommand;
 import tr.zeltuv.democracy.command.ListSymptomsCommand;
 import tr.zeltuv.democracy.command.ListTreatmentsCommand;
@@ -35,14 +38,20 @@ public class CommandManager implements IManager {
             @Nonnull WashBasinManager washBasinManager,
             @Nonnull MessageContainer messageContainer
             ) {
+        var diseaseRegistry = diseaseManager.diseaseRegistry();
+        var symptomRegistry = diseaseManager.symptomRegistry();
+        var treatmentRegistry = diseaseManager.treatmentRegistry();
         this.commands = List.of(
-                new ListDiseasesCommand<>(diseaseManager.diseaseRegistry(), messageContainer),
-                new ListSymptomsCommand<>(diseaseManager.symptomRegistry(), messageContainer),
-                new ListTreatmentsCommand<>(diseaseManager.treatmentRegistry(), messageContainer),
+                new InfoDiseaseCommand<>(diseaseRegistry, messageContainer),
+                new InfoSymptomCommand<>(symptomRegistry, messageContainer),
+                new InfoTreatmentCommand<>(treatmentRegistry, diseaseRegistry, messageContainer),
+                new ListDiseasesCommand<>(diseaseRegistry, messageContainer),
+                new ListSymptomsCommand<>(symptomRegistry, messageContainer),
+                new ListTreatmentsCommand<>(treatmentRegistry, diseaseRegistry, messageContainer),
                 new SetBasinCommand<>(washBasinManager.washBasinController(), messageContainer),
                 new SymptomsCommand<>(messageContainer, playerManager),
                 new TemperatureCommand<>(playerManager, messageContainer),
-                new TreatCommand<>(playerManager, diseaseManager.diseaseRegistry(), messageContainer)
+                new TreatCommand<>(playerManager, diseaseRegistry, messageContainer)
         );
     }
 
