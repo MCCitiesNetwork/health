@@ -3,6 +3,7 @@ package tr.zeltuv.democracy.disease.infection;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextReplacementConfig;
 import org.jetbrains.annotations.NotNull;
+import tr.zeltuv.democracy.localization.MessageContainer;
 import tr.zeltuv.democracy.player.OnlinePlayer;
 import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.disease.model.infection.TemperatureData;
@@ -49,7 +50,7 @@ public class TemperatureInfectionCriteria implements InfectionCriteria {
 
     @NotNull
     @Override
-    public Component buildInfectionMessage() {
-        return Configuration.message("temperature-method-info", false).replaceText(this.replacements);
+    public Component buildInfectionMessage(@Nonnull MessageContainer messageContainer) {
+        return messageContainer.messageFor("temperature-method-info").replaceText(this.replacements);
     }
 }

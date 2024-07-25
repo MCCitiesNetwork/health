@@ -7,6 +7,7 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
+import tr.zeltuv.democracy.localization.MessageContainer;
 import tr.zeltuv.democracy.player.OnlinePlayer;
 import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.disease.model.infection.EntityProximityData;
@@ -62,7 +63,7 @@ public class EntityProximityCriteria implements InfectionCriteria {
 
     @Nonnull
     @Override
-    public Component buildInfectionMessage() {
-        return Configuration.message("proximity-method-info", false).replaceText(this.infoReplacements);
+    public Component buildInfectionMessage(@Nonnull MessageContainer messageContainer) {
+        return messageContainer.messageFor("proximity-method-info").replaceText(this.infoReplacements);
     }
 }

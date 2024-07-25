@@ -7,8 +7,8 @@ import org.bukkit.World;
 import org.bukkit.block.Biome;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
+import tr.zeltuv.democracy.localization.MessageContainer;
 import tr.zeltuv.democracy.player.OnlinePlayer;
-import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.disease.model.infection.BiomeData;
 import tr.zeltuv.democracy.utils.Utils;
 
@@ -49,7 +49,7 @@ public class BiomeInfectionCriteria implements InfectionCriteria {
 
     @NotNull
     @Override
-    public Component buildInfectionMessage() {
-        return  Configuration.message("biome-method-info", false).replaceText(this.replacements);
+    public Component buildInfectionMessage(@Nonnull MessageContainer messageContainer) {
+        return messageContainer.messageFor("biome-method-info").replaceText(this.replacements);
     }
 }

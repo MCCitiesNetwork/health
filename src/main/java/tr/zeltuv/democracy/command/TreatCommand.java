@@ -1,18 +1,24 @@
 package tr.zeltuv.democracy.command;
 
+import net.kyori.adventure.text.Component;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.incendo.cloud.Command;
+import org.incendo.cloud.bukkit.BukkitCommandContextKeys;
 import org.incendo.cloud.bukkit.parser.PlayerParser;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.key.CloudKey;
 import org.incendo.cloud.parser.flag.CommandFlag;
+import tr.zeltuv.democracy.command.util.CommandUtil;
 import tr.zeltuv.democracy.command.util.RegistryParser;
 import tr.zeltuv.democracy.disease.Disease;
+import tr.zeltuv.democracy.localization.MessageContainer;
 import tr.zeltuv.democracy.manager.impl.PlayerManager;
 import tr.zeltuv.democracy.player.OnlinePlayer;
 import tr.zeltuv.democracy.utils.registry.GameModelRegistry;
 
 import javax.annotation.Nonnull;
+import java.util.ArrayList;
 import java.util.Collection;
 
 public class TreatCommand<C> implements CloudCommand<C> {
@@ -21,9 +27,15 @@ public class TreatCommand<C> implements CloudCommand<C> {
 
     private final CommandFlag<Disease> diseaseFlag;
     private final PlayerManager playerManager;
+    private final MessageContainer messageContainer;
 
-    public TreatCommand(@Nonnull PlayerManager playerManager, @Nonnull GameModelRegistry<Disease> diseaseRegistry) {
+    public TreatCommand(
+            @Nonnull PlayerManager playerManager,
+            @Nonnull GameModelRegistry<Disease> diseaseRegistry,
+            @Nonnull MessageContainer messageContainer
+    ) {
         this.playerManager = playerManager;
+        this.messageContainer = messageContainer;
         this.diseaseFlag = CommandFlag.builder("disease")
                 .withAliases("d")
                 .asRepeatable()
@@ -45,16 +57,21 @@ public class TreatCommand<C> implements CloudCommand<C> {
         if (onlinePlayer == null) {
             return;
         }
+        CommandSender sender = context.get(BukkitCommandContextKeys.BUKKIT_COMMAND_SENDER);
         if (!context.flags().contains(this.diseaseFlag)) {
             // cure all
+            Collection<Disease> diseases = onlinePlayer.getDiseases().values();
             onlinePlayer.removeAllDiseases();
-            // FIXME add message?
+            sender.sendMessage(CommandUtil.getCureMessage(this.messageContainer, onlinePlayer, diseases));
             return;
         }
         Collection<Disease> toCure = context.flags().getAll(this.diseaseFlag);
+        Collection<Disease> actuallyCured = new ArrayList<>(toCure);
         for (Disease disease : toCure) {
-            onlinePlayer.removeDisease(disease);
-            // FIXME add message?
+            if (onlinePlayer.removeDisease(disease)) {
+                actuallyCured.add(disease);
+            }
         }
+        sender.sendMessage(CommandUtil.getCureMessage(this.messageContainer, onlinePlayer, actuallyCured));
     }
 }

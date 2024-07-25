@@ -9,6 +9,7 @@ import org.incendo.cloud.bukkit.parser.PlayerParser;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.key.CloudKey;
 import tr.zeltuv.democracy.command.util.CommandUtil;
+import tr.zeltuv.democracy.localization.MessageContainer;
 import tr.zeltuv.democracy.manager.impl.PlayerManager;
 import tr.zeltuv.democracy.player.OnlinePlayer;
 
@@ -18,10 +19,12 @@ public class SymptomsCommand<C> implements CloudCommand<C> {
 
     private static final CloudKey<Player> KEY_PLAYER = CloudKey.of("player", Player.class);
 
+    private final MessageContainer messageContainer;
     private final PlayerManager playerManager;
 
-    public SymptomsCommand(@Nonnull PlayerManager playerManager) {
+    public SymptomsCommand(@Nonnull MessageContainer messageContainer, @Nonnull PlayerManager playerManager) {
         this.playerManager = playerManager;
+        this.messageContainer = messageContainer;
     }
 
     @Override
@@ -39,7 +42,7 @@ public class SymptomsCommand<C> implements CloudCommand<C> {
             return;
         }
         Component symptomsHeader = Component.text("messages.symptoms-header");
-        Component symptomsList = CommandUtil.buildSymptomListMessage(onlinePlayer.flattenSymptoms());
+        Component symptomsList = CommandUtil.buildSymptomInfoListMessage(this.messageContainer, onlinePlayer.flattenSymptoms());
         sender.sendMessage(symptomsHeader.append(symptomsList));
     }
 }

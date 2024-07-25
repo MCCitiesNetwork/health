@@ -5,24 +5,39 @@ import org.bukkit.command.CommandSender;
 import org.incendo.cloud.Command;
 import org.incendo.cloud.bukkit.BukkitCommandContextKeys;
 import org.incendo.cloud.context.CommandContext;
+import org.incendo.cloud.parser.flag.CommandFlag;
 import tr.zeltuv.democracy.command.util.CommandUtil;
+import tr.zeltuv.democracy.disease.Disease;
 import tr.zeltuv.democracy.disease.Treatment;
+import tr.zeltuv.democracy.localization.MessageContainer;
 import tr.zeltuv.democracy.utils.registry.GameModelRegistry;
 
 import javax.annotation.Nonnull;
 
 public class ListTreatmentsCommand<C> implements CloudCommand<C> {
 
-    private final GameModelRegistry<Treatment> treatmentRegistry;
+    private static final CommandFlag<Void> DETAILED_FLAG = CommandFlag.builder("detailed")
+            .withAliases("detailed")
+            .build();
 
-    public ListTreatmentsCommand(@Nonnull GameModelRegistry<Treatment> treatmentRegistry) {
+    private final MessageContainer messageContainer;
+    private final GameModelRegistry<Treatment> treatmentRegistry;
+    private final GameModelRegistry<Disease> diseaseRegistry;
+
+    public ListTreatmentsCommand(
+            @Nonnull GameModelRegistry<Treatment> treatmentRegistry,
+            @Nonnull GameModelRegistry<Disease> diseaseRegistry,
+            @Nonnull MessageContainer messageContainer) {
         this.treatmentRegistry = treatmentRegistry;
+        this.diseaseRegistry = diseaseRegistry;
+        this.messageContainer = messageContainer;
     }
 
     @Override
     public Command.Builder<C> configure(Command.Builder<C> builder) {
         return builder.literal("list")
                 .literal("treatments")
+                .flag(DETAILED_FLAG)
                 .permission("democracyhealth.user.list.treatments")
                 .handler(this::handle);
     }
@@ -30,7 +45,15 @@ public class ListTreatmentsCommand<C> implements CloudCommand<C> {
     private void handle(@Nonnull CommandContext<C> context) {
         CommandSender sender = context.get(BukkitCommandContextKeys.BUKKIT_COMMAND_SENDER);
         Component treatmentHeader = Component.text("messages.treatment-list.header");
-        Component symptomsList = CommandUtil.buildTreatmentListMessage(this.treatmentRegistry.values());
-        sender.sendMessage(treatmentHeader.append(symptomsList));
+        Component treatmentList;
+        if (context.flags().isPresent(DETAILED_FLAG)) {
+            treatmentList = CommandUtil.buildTreatmentInfoListMessage(this.messageContainer,
+                    this.diseaseRegistry,
+                    this.treatmentRegistry.values());
+        } else {
+            treatmentList = CommandUtil.buildTreatmentListMessage(this.messageContainer,
+                    this.treatmentRegistry.values());
+        }
+        sender.sendMessage(treatmentHeader.append(treatmentList));
     }
 }

@@ -19,6 +19,7 @@ import tr.zeltuv.democracy.command.SetBasinCommand;
 import tr.zeltuv.democracy.command.SymptomsCommand;
 import tr.zeltuv.democracy.command.TemperatureCommand;
 import tr.zeltuv.democracy.command.TreatCommand;
+import tr.zeltuv.democracy.localization.MessageContainer;
 import tr.zeltuv.democracy.manager.IManager;
 
 import javax.annotation.Nonnull;
@@ -31,16 +32,17 @@ public class CommandManager implements IManager {
     public CommandManager(
             @Nonnull PlayerManager playerManager,
             @Nonnull DiseaseManager diseaseManager,
-            @Nonnull WashBasinManager washBasinManager
-    ) {
+            @Nonnull WashBasinManager washBasinManager,
+            @Nonnull MessageContainer messageContainer
+            ) {
         this.commands = List.of(
-                new ListDiseasesCommand<>(diseaseManager.diseaseRegistry()),
-                new ListSymptomsCommand<>(diseaseManager.symptomRegistry()),
-                new ListTreatmentsCommand<>(diseaseManager.treatmentRegistry()),
-                new SetBasinCommand<>(washBasinManager.washBasinController()),
-                new SymptomsCommand<>(playerManager),
-                new TemperatureCommand<>(playerManager),
-                new TreatCommand<>(playerManager, diseaseManager.diseaseRegistry())
+                new ListDiseasesCommand<>(diseaseManager.diseaseRegistry(), messageContainer),
+                new ListSymptomsCommand<>(diseaseManager.symptomRegistry(), messageContainer),
+                new ListTreatmentsCommand<>(diseaseManager.treatmentRegistry(), messageContainer),
+                new SetBasinCommand<>(washBasinManager.washBasinController(), messageContainer),
+                new SymptomsCommand<>(messageContainer, playerManager),
+                new TemperatureCommand<>(playerManager, messageContainer),
+                new TreatCommand<>(playerManager, diseaseManager.diseaseRegistry(), messageContainer)
         );
     }
 

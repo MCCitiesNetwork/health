@@ -5,6 +5,7 @@ import net.kyori.adventure.text.TextReplacementConfig;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
+import tr.zeltuv.democracy.localization.MessageContainer;
 import tr.zeltuv.democracy.player.OnlinePlayer;
 import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.disease.model.infection.ConsumptionData;
@@ -54,7 +55,7 @@ public class ConsumptionInfectionCriteria implements InfectionCriteria {
 
     @Nonnull
     @Override
-    public Component buildInfectionMessage() {
-        return Configuration.message("consume-method-info", false).replaceText(this.itemReplacements);
+    public Component buildInfectionMessage(@Nonnull MessageContainer messageContainer) {
+        return messageContainer.messageFor("consume-method-info").replaceText(this.itemReplacements);
     }
 }

@@ -33,7 +33,7 @@ public class ItemTreatment implements Treatment {
 
     @NotNull
     @Override
-    public Set<String> curedDiseases() {
+    public Set<String> curedDiseaseIds() {
         return this.curedDiseases;
     }
 

@@ -1,5 +1,6 @@
 package tr.zeltuv.democracy.disease;
 
+import net.kyori.adventure.text.Component;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -24,6 +25,11 @@ public class Symptom implements Identifiable {
     @Override
     public String id() {
         return this.data.id();
+    }
+
+    @Nonnull
+    public Component name() {
+        return this.data.name();
     }
 
     @Nonnull

@@ -10,15 +10,19 @@ import org.incendo.cloud.Command;
 import org.incendo.cloud.bukkit.BukkitCommandContextKeys;
 import org.incendo.cloud.context.CommandContext;
 import tr.zeltuv.democracy.basin.WashBasinController;
+import tr.zeltuv.democracy.localization.MessageContainer;
 
 import javax.annotation.Nonnull;
 
 public class SetBasinCommand<C> implements CloudCommand<C> {
 
+    private final MessageContainer messageContainer;
     private final WashBasinController washBasinController;
 
-    public SetBasinCommand(@Nonnull WashBasinController washBasinController) {
+    public SetBasinCommand(@Nonnull WashBasinController washBasinController,
+                           @Nonnull MessageContainer messageContainer) {
         this.washBasinController = washBasinController;
+        this.messageContainer = messageContainer;
     }
 
     @Override
@@ -31,19 +35,19 @@ public class SetBasinCommand<C> implements CloudCommand<C> {
     private void handleCommand(@Nonnull CommandContext<C> context) {
         CommandSender sender = context.get(BukkitCommandContextKeys.BUKKIT_COMMAND_SENDER);
         if (!(sender instanceof Player player)) {
-            sender.sendMessage(Component.text("command.player-only"));
+            sender.sendMessage(this.messageContainer.prefixedMessageFor("command.player-only"));
             return;
         }
         Block block = player.getTargetBlockExact(10, FluidCollisionMode.ALWAYS);
         if (block == null) {
-            player.sendMessage(Component.text("setbasin.not-cauldron"));
+            player.sendMessage(this.messageContainer.prefixedMessageFor("command.setbasin.not-cauldron"));
             return;
         }
         if (block.getType().equals(Material.CAULDRON) || block.getType().equals(Material.WATER_CAULDRON)) {
             this.washBasinController.addPositionAsync(block.getLocation());
-            player.sendMessage(Component.text("Wash basin added!"));
+            player.sendMessage(this.messageContainer.prefixedMessageFor("command.setbasin.basin-added"));
         } else {
-            player.sendMessage(Component.text("setbasin.not-cauldron"));
+            player.sendMessage(this.messageContainer.prefixedMessageFor("command.setbasin.not-cauldron"));
         }
     }
 }

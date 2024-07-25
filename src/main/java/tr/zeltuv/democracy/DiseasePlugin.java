@@ -24,6 +24,7 @@ import tr.zeltuv.democracy.disease.model.DiseaseData;
 import tr.zeltuv.democracy.disease.model.ItemTreatmentData;
 import tr.zeltuv.democracy.disease.model.SymptomData;
 import tr.zeltuv.democracy.listener.PlayerListener;
+import tr.zeltuv.democracy.localization.MessageContainer;
 import tr.zeltuv.democracy.manager.IManager;
 import tr.zeltuv.democracy.manager.impl.CommandManager;
 import tr.zeltuv.democracy.manager.impl.ConfigurationManager;
@@ -60,6 +61,7 @@ public class DiseasePlugin extends JavaPlugin {
     private DiseaseManager diseaseManager;
     private PlaceholderManager placeholderManager;
     private WashBasinManager washBasinManager;
+    private MessageContainer messageContainer;
 
     private List<IManager> managers;
 
@@ -68,6 +70,7 @@ public class DiseasePlugin extends JavaPlugin {
         try {
             initDataFolder();
             this.settings = loadSettings();
+            this.messageContainer = loadMessages();
         } catch (IOException ex) {
             ex.printStackTrace();
             getServer().getPluginManager().disablePlugin(this);
@@ -92,7 +95,7 @@ public class DiseasePlugin extends JavaPlugin {
         this.playerManager = new PlayerManager(this, this.executorUtil, this.playerFactory, this.playerDatabaseAdapter, this.settings);
         this.playerManager.load(this);
 
-        this.diseaseManager = new DiseaseManager(getLogger(), getDataFolder(), this.playerManager, this.settings);
+        this.diseaseManager = new DiseaseManager(getLogger(), getDataFolder(), this.playerManager, this.messageContainer, this.settings);
         this.diseaseManager.load(this);
 
         this.washBasinManager = new WashBasinManager(this.blockDatabaseAdapter, this.playerManager);
@@ -129,6 +132,14 @@ public class DiseasePlugin extends JavaPlugin {
                 manager.unload();
             }
         }
+    }
+
+    @Nonnull
+    private MessageContainer loadMessages() throws IOException {
+        MessageContainer container = new MessageContainer();
+        ConfigurationNode existing = copyDefaultsYaml("en");
+        container.load(existing);
+        return container;
     }
 
     private void loadDummyData() {

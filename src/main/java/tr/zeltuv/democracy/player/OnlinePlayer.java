@@ -21,6 +21,7 @@ import org.bukkit.util.Vector;
 import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.disease.Disease;
 import tr.zeltuv.democracy.disease.Symptom;
+import tr.zeltuv.democracy.localization.MessageContainer;
 import tr.zeltuv.democracy.manager.impl.DiseaseManager;
 import tr.zeltuv.democracy.manager.impl.PlayerManager;
 import tr.zeltuv.democracy.temperature.TempModifier;
@@ -38,7 +39,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.StringJoiner;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -46,6 +46,7 @@ public class OnlinePlayer {
 
     private final DiseaseManager diseaseManager;
     private final PlayerManager playerManager;
+    private final MessageContainer messageContainer;
 
     private final Player player;
 
@@ -54,7 +55,6 @@ public class OnlinePlayer {
     private final PlayerData playerData;
 
     private double temperature;
-    private int sicknessTick = 0;
 
     private final Plugin plugin;
     private final Map<Object, TaskContainer> taskContainers = new HashMap<>();
@@ -63,12 +63,14 @@ public class OnlinePlayer {
             @Nonnull Plugin plugin,
             @Nonnull DiseaseManager diseaseManager,
             @Nonnull PlayerManager playerManager,
+            @Nonnull MessageContainer messageContainer,
             @Nonnull Player player,
             @Nonnull PlayerData playerData
     ) {
         this.plugin = plugin;
         this.diseaseManager = diseaseManager;
         this.playerManager = playerManager;
+        this.messageContainer = messageContainer;
         this.player = player;
         this.playerData = playerData;
         this.temperature = this.getDefaultTemp();
@@ -96,7 +98,7 @@ public class OnlinePlayer {
         updateTemperature();
         transmitDiseasesToNearbyPlayers();
         if (Configuration.CONFIGURATION.getBoolean("toggle-temp-display")) {
-            Component component = Configuration.message("temperature-display", false)
+            Component component = this.messageContainer.messageFor("temperature-display")
                     .replaceText(b -> b.matchLiteral("%temp%").replacement(Utils.format(this.temperature)));
             this.player.sendActionBar(component);
         }
@@ -161,16 +163,6 @@ public class OnlinePlayer {
         this.temperature = temp;
     }
 
-    public List<String> getHealthCheckMessage() {
-        StringJoiner stringJoiner = new StringJoiner(", ");
-        this.diseases.forEach((s, disease) -> stringJoiner.add(disease.displayName() + " (" + s + ")"));
-        ArrayList<String> strings = new ArrayList<>();
-        for (String s2 : Configuration.MESSAGES.getStringList("health-stat", true)) {
-            strings.add(s2.replace("%player%", this.player.getName()).replace("%temperature%", Utils.format(this.temperature)).replace("%diseases%", this.diseases.isEmpty() ? "None" : stringJoiner.toString()));
-        }
-        return strings;
-    }
-
     public Player getPlayer() {
         return this.player;
     }
@@ -203,16 +195,16 @@ public class OnlinePlayer {
         disease.applyEffects(this);
     }
 
-    public void removeDisease(@Nonnull Disease disease) {
-        removeDisease(disease.id());
+    public boolean removeDisease(@Nonnull Disease disease) {
+        return removeDisease(disease.id()).isPresent();
     }
 
-    public void removeDisease(@Nonnull String id) {
-        Disease removed = this.diseases.remove(id);
+    @Nonnull
+    public Optional<Disease> removeDisease(@Nonnull String id) {
+        Optional<Disease> removed = Optional.ofNullable(this.diseases.remove(id));
         this.playerData.removeDisease(id);
-        if (removed != null) {
-            removed.removeEffects(this);
-        }
+        removed.ifPresent(disease -> disease.removeEffects(this));
+        return removed;
     }
 
     public void removeAllDiseases() {

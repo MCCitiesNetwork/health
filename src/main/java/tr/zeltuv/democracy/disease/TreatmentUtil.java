@@ -1,8 +1,10 @@
 package tr.zeltuv.democracy.disease;
 
 import tr.zeltuv.democracy.basin.WashBasinController;
+import tr.zeltuv.democracy.command.util.CommandUtil;
 import tr.zeltuv.democracy.disease.model.SideEffectCause;
 import tr.zeltuv.democracy.disease.model.SideEffectData;
+import tr.zeltuv.democracy.localization.MessageContainer;
 import tr.zeltuv.democracy.player.OnlinePlayer;
 import tr.zeltuv.democracy.utils.Utils;
 import tr.zeltuv.democracy.utils.registry.GameModelRegistry;
@@ -11,7 +13,9 @@ import tr.zeltuv.democracy.utils.store.KeyValueStore;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.logging.Logger;
 
@@ -21,18 +25,21 @@ public class TreatmentUtil {
     private final GameModelRegistry<Disease> diseaseRegistry;
 
     private final Logger logger;
+    private final MessageContainer messageContainer;
     private final String generalInfection;
     private final int washBasinEffectiveSeconds;
 
     public TreatmentUtil(
             @Nonnull GameModelRegistry<Symptom> symptomRegistry,
             @Nonnull GameModelRegistry<Disease> diseaseRegistry,
+            @Nonnull MessageContainer messageContainer,
             @Nonnull Logger logger,
             @Nullable String generalInfection,
             int washBasinEffectiveSeconds
     ) {
         this.symptomRegistry = symptomRegistry;
         this.diseaseRegistry = diseaseRegistry;
+        this.messageContainer = messageContainer;
         this.logger = logger;
         this.generalInfection = generalInfection;
         this.washBasinEffectiveSeconds = washBasinEffectiveSeconds;
@@ -46,9 +53,11 @@ public class TreatmentUtil {
     }
 
     public void applyTreatment(@Nonnull OnlinePlayer target, @Nonnull Treatment treatment) {
-        for (String curedDisease : treatment.curedDiseases()) {
-            target.removeDisease(curedDisease);
+        List<Disease> cured = new ArrayList<>();
+        for (String curedDisease : treatment.curedDiseaseIds()) {
+            target.removeDisease(curedDisease).ifPresent(cured::add);
         }
+        CommandUtil.getCureMessage(this.messageContainer, target, cured);
         applySideEffects(target, treatment);
     }
 

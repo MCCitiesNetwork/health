@@ -52,6 +52,7 @@ import tr.zeltuv.democracy.listener.DamageListener;
 import tr.zeltuv.democracy.listener.HoldListener;
 import tr.zeltuv.democracy.listener.InteractListener;
 import tr.zeltuv.democracy.listener.TickListener;
+import tr.zeltuv.democracy.localization.MessageContainer;
 import tr.zeltuv.democracy.manager.IManager;
 import tr.zeltuv.democracy.utils.model.Serializers;
 import tr.zeltuv.democracy.utils.registry.GameModelRegistry;
@@ -77,6 +78,7 @@ public class DiseaseManager implements IManager {
     private final GameModelRegistry<Disease> diseaseRegistry;
     private final GameModelRegistry<Symptom> symptomRegistry;
     private final TreatmentUtil treatmentUtil;
+    private final MessageContainer messageContainer;
 
     private final Map<String, List<String>> disabledRegions = new HashMap<>();
     private final List<String> disabledWorlds = new ArrayList<>();
@@ -88,15 +90,18 @@ public class DiseaseManager implements IManager {
             @Nonnull Logger logger,
             @Nonnull File dataFolder,
             @Nonnull PlayerManager playerManager,
+            @Nonnull MessageContainer messageContainer,
             @Nonnull Settings settings
     ) {
         this.dataFolder = dataFolder.toPath();
         this.playerManager = playerManager;
+        this.messageContainer = messageContainer;
         this.treatmentRegistry = new SimpleRegistry<>("democracyhealth:treatments");
         this.diseaseRegistry = new SimpleRegistry<>("democracyhealth:diseases");
         this.symptomRegistry = new SimpleRegistry<>("democracyhealth:symptoms");
         this.treatmentUtil = new TreatmentUtil(this.symptomRegistry,
                 this.diseaseRegistry,
+                this.messageContainer,
                 logger,
                 settings.generalInfectionDiseaseId(),
                 settings.washBasinEffectiveDuration()
@@ -115,7 +120,7 @@ public class DiseaseManager implements IManager {
         PluginManager pluginManager = plugin.getServer().getPluginManager();
         pluginManager.registerEvents(new ConsumeListener(this.playerManager), plugin);
         pluginManager.registerEvents(new DamageListener(this.playerManager), plugin);
-        pluginManager.registerEvents(new HoldListener(this.treatmentRegistry), plugin);
+        pluginManager.registerEvents(new HoldListener(this.treatmentRegistry, this.messageContainer), plugin);
         pluginManager.registerEvents(new InteractListener(this.playerManager, this.treatmentRegistry, this.treatmentUtil), plugin);
         pluginManager.registerEvents(new TickListener(playerManager, this.diseaseRegistry), plugin);
     }

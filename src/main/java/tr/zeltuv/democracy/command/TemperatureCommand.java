@@ -9,6 +9,7 @@ import org.incendo.cloud.bukkit.parser.PlayerParser;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.key.CloudKey;
 import tr.zeltuv.democracy.command.util.CommandUtil;
+import tr.zeltuv.democracy.localization.MessageContainer;
 import tr.zeltuv.democracy.manager.impl.PlayerManager;
 import tr.zeltuv.democracy.player.OnlinePlayer;
 
@@ -19,9 +20,11 @@ public class TemperatureCommand<C> implements CloudCommand<C> {
     private static final CloudKey<Player> KEY_PLAYER = CloudKey.of("player", Player.class);
 
     private final PlayerManager playerManager;
+    private final MessageContainer messageContainer;
 
-    public TemperatureCommand(@Nonnull PlayerManager playerManager) {
+    public TemperatureCommand(@Nonnull PlayerManager playerManager, @Nonnull MessageContainer messageContainer) {
         this.playerManager = playerManager;
+        this.messageContainer = messageContainer;
     }
 
     @Override
@@ -40,8 +43,10 @@ public class TemperatureCommand<C> implements CloudCommand<C> {
         }
         String temperature = CommandUtil.formatTemperature(onlinePlayer.getTemperature());
         Component symptomsHeader = Component.text("messages.symptoms-header");
-        Component symptomsList = CommandUtil.buildSymptomListMessage(onlinePlayer.flattenSymptoms());
-        Component temperatureMsg = Component.text("messages.temperature")
+        Component symptomsList = CommandUtil.buildSymptomInfoListMessage(this.messageContainer,
+                onlinePlayer.flattenSymptoms());
+        sender.sendMessage(symptomsHeader.append(symptomsList));
+        Component temperatureMsg = Component.text("messages.temperature-display")
                 .replaceText(builder -> builder.matchLiteral("%temp%").replacement(temperature));
         Component message = symptomsHeader.append(symptomsList).append(temperatureMsg);
         sender.sendMessage(message);

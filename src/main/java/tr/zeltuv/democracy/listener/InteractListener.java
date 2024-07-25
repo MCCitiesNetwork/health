@@ -67,7 +67,6 @@ public class InteractListener implements Listener {
         }
         Treatment treatment = optionalTreatment.get();
         OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(player);
-        // FIXME self treatment?
         this.treatmentUtil.applyTreatment(onlinePlayer, onlinePlayer, treatment);
         itemStack.setAmount(itemStack.getAmount() - 1);
         player.updateInventory();

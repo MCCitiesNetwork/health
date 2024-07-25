@@ -60,7 +60,11 @@ public class DummyData {
 
     @Nonnull
     public static SymptomData generateSymptomData() {
-        return new SymptomData("dummy-symptom", Component.text("dummy-message"), generateActions(), generateSounds());
+        return new SymptomData("dummy-symptom",
+                Component.text("Dummy Symptom"),
+                Component.text("dummy-message"),
+                generateActions(),
+                generateSounds());
     }
 
     @Nonnull

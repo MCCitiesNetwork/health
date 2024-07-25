@@ -4,6 +4,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextReplacementConfig;
 import org.bukkit.entity.EntityType;
 import org.jetbrains.annotations.NotNull;
+import tr.zeltuv.democracy.localization.MessageContainer;
 import tr.zeltuv.democracy.player.OnlinePlayer;
 import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.disease.model.infection.MobDamageData;
@@ -55,7 +56,7 @@ public class MobDamageInfectionCriteria implements InfectionCriteria {
 
     @Nonnull
     @Override
-    public Component buildInfectionMessage() {
-        return Configuration.message("mobdamage-method-info", false).replaceText(this.replacements);
+    public Component buildInfectionMessage(@Nonnull MessageContainer messageContainer) {
+        return messageContainer.messageFor("mobdamage-method-info").replaceText(this.replacements);
     }
 }
