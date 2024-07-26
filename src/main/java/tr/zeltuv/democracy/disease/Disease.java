@@ -3,67 +3,55 @@
  */
 package tr.zeltuv.democracy.disease;
 
+import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
-import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.disease.infection.InfectionCriteria;
-import tr.zeltuv.democracy.disease.model.DiseaseData;
+import tr.zeltuv.democracy.disease.model.DiseaseModelData;
 import tr.zeltuv.democracy.disease.model.TransmissionData;
-import tr.zeltuv.democracy.disease.model.action.Action;
 import tr.zeltuv.democracy.disease.model.infection.InfectionCriteriaData;
 import tr.zeltuv.democracy.manager.impl.DiseaseManager;
 import tr.zeltuv.democracy.player.OnlinePlayer;
 import tr.zeltuv.democracy.utils.Utils;
-import tr.zeltuv.democracy.utils.model.SoundData;
 import tr.zeltuv.democracy.utils.registry.GameModelRegistry;
 import tr.zeltuv.democracy.utils.registry.Identifiable;
-import tr.zeltuv.democracy.utils.TaskContainer;
+import tr.zeltuv.democracy.utils.store.KeyValueStore;
+import tr.zeltuv.democracy.utils.store.TypedKey;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 public class Disease implements Identifiable {
 
-    private final DiseaseData data;
-    private final List<InfectionCriteria> infectionCriteria;
-    private final List<Symptom> symptoms;
-    private final List<Action> actions;
-    private final List<SoundData> sounds;
+    private static final TypedKey<KeyValueStore> KEY_DISEASE_PROFILE_STORE =
+            new TypedKey<>(KeyValueStore.class, Key.key("democracyhealth:disease-profile"));
 
-    public Disease(@Nonnull GameModelRegistry<Symptom> symptomsRegistry, @Nonnull DiseaseData data) {
+    private final DiseaseModelData data;
+    private final List<InfectionCriteria> infectionCriteria;
+    private final List<DiseaseSymptomData> symptoms;
+    private final List<Symptom> flattenedSymptoms;
+    private final TypedKey<DiseaseProfile> profileKey;
+
+    public Disease(@Nonnull GameModelRegistry<Symptom> symptomsRegistry, @Nonnull DiseaseModelData data) {
         this.data = data;
+        this.profileKey = new TypedKey<>(DiseaseProfile.class, Key.key(data.id()));
         this.infectionCriteria = this.data.infectionData().infectionCriterion().stream()
                 .map(InfectionCriteriaData::createCriteria)
                 .toList();
         this.symptoms = this.data.symptoms().stream()
-                .map(symptomsRegistry::getFor)
-                .filter(Optional::isPresent)
-                .map(Optional::get)
+                .map(symptomData -> {
+                    Optional<Symptom> optionalSymptom = symptomsRegistry.getFor(symptomData.id());
+                    return optionalSymptom.map(symptom -> new DiseaseSymptomData(symptom, symptomData)).orElse(null);
+                })
+                .filter(Objects::nonNull)
                 .toList();
-        this.actions = flattenActions(this.symptoms);
-        this.sounds = flattenSounds(this.symptoms);
-    }
-
-    @Nonnull
-    private static List<Action> flattenActions(@Nonnull List<Symptom> symptoms) {
-        List<Action> list = new ArrayList<>();
-        for (Symptom symptom : symptoms) {
-            list.addAll(symptom.data().actions());
-        }
-        return list;
-    }
-
-    @Nonnull
-    private static List<SoundData> flattenSounds(@Nonnull List<Symptom> symptoms) {
-        List<SoundData> list = new ArrayList<>();
-        for (Symptom symptom : symptoms) {
-            list.addAll(symptom.data().sounds());
-        }
-        return list;
+        this.flattenedSymptoms = this.symptoms.stream().map(DiseaseSymptomData::symptom).toList();
     }
 
 
@@ -99,26 +87,50 @@ public class Disease implements Identifiable {
         }
     }
 
+    public void applyTo(@Nonnull OnlinePlayer onlinePlayer) {
+        KeyValueStore valueStore = onlinePlayer.keyValueStore()
+                .getOrCreate(KEY_DISEASE_PROFILE_STORE, KeyValueStore::new);
+        List<Symptom> appliedSymptoms = new ArrayList<>();
+        for (DiseaseSymptomData diseaseSymptomData : this.symptoms) {
+            if (Utils.shouldRollPercent(diseaseSymptomData.symptomData().chancePercent())) {
+                appliedSymptoms.add(diseaseSymptomData.symptom());
+            }
+        }
+        DiseaseProfile diseaseProfile = new DiseaseProfile(appliedSymptoms);
+        valueStore.value(this.profileKey, diseaseProfile);
+    }
+
+    public void removeFrom(@Nonnull OnlinePlayer onlinePlayer) {
+        Optional<DiseaseProfile> optionalProfile = onlinePlayer.keyValueStore().value(KEY_DISEASE_PROFILE_STORE)
+                .flatMap(store -> store.value(this.profileKey));
+        if (optionalProfile.isEmpty()) {
+            return;
+        }
+        DiseaseProfile profile = optionalProfile.get();
+        profile.symptoms().forEach(symptom -> symptom.removeEffects(onlinePlayer));
+        onlinePlayer.keyValueStore().value(KEY_DISEASE_PROFILE_STORE).ifPresent(store -> store.remove(this.profileKey));
+    }
+
     public void applyEffects(@Nonnull OnlinePlayer onlinePlayer) {
         Player player = onlinePlayer.getPlayer();
         player.sendMessage(this.data.infectionMessage());
-        TaskContainer taskContainer = onlinePlayer.getTaskContainer(this);
-        for (Action action : getActionList()) {
-            taskContainer.scheduleTask(() -> action.apply(player), action.getInterval());
+        Optional<DiseaseProfile> optionalProfile = onlinePlayer.keyValueStore().value(KEY_DISEASE_PROFILE_STORE)
+                .flatMap(store -> store.value(this.profileKey));
+        if (optionalProfile.isEmpty()) {
+            return;
         }
-        for (SoundData sound : getSickSounds()) {
-            int interval = sound.intervalTicks();
-            World world = player.getWorld();
-            taskContainer.scheduleTask(() -> world.playSound(player.getLocation(), sound.sound(), sound.yaw(), sound.pitch()), interval);
-        }
+        DiseaseProfile profile = optionalProfile.get();
+        profile.symptoms().forEach(symptom -> symptom.applyEffects(onlinePlayer));
     }
 
     public void removeEffects(@Nonnull OnlinePlayer onlinePlayer) {
-        Player player = onlinePlayer.getPlayer();
-        onlinePlayer.shutdownTasks(this);
-        for (Action action : getActionList()) {
-            action.remove(player);
+        Optional<DiseaseProfile> optional = onlinePlayer.keyValueStore().value(KEY_DISEASE_PROFILE_STORE)
+                .flatMap(store -> store.value(this.profileKey));
+        if (optional.isEmpty()) {
+            return;
         }
+        DiseaseProfile profile = optional.get();
+        profile.symptoms().forEach(symptom -> symptom.removeEffects(onlinePlayer));
     }
 
     public double getTransmissionChance() {
@@ -141,7 +153,7 @@ public class Disease implements Identifiable {
         return this.data.id();
     }
 
-    public DiseaseData data() {
+    public DiseaseModelData data() {
         return this.data;
     }
 
@@ -158,18 +170,19 @@ public class Disease implements Identifiable {
     }
 
     @Nonnull
-    public List<SoundData> getSickSounds() {
-        return this.sounds;
-    }
-
-    @Nonnull
-    public List<Action> getActionList() {
-        return this.actions;
-    }
-
-    @Nonnull
     public List<Symptom> symptoms() {
-        return this.symptoms;
+        return this.flattenedSymptoms;
+    }
+
+    @Nonnull
+    public List<Symptom> activeSymptoms(@Nonnull OnlinePlayer onlinePlayer) {
+        Optional<DiseaseProfile> optionalProfile = onlinePlayer.keyValueStore().value(KEY_DISEASE_PROFILE_STORE)
+                .flatMap(store -> store.value(this.profileKey));
+        if (optionalProfile.isEmpty()) {
+            return Collections.emptyList();
+        }
+        DiseaseProfile profile = optionalProfile.get();
+        return profile.symptoms();
     }
 }
 

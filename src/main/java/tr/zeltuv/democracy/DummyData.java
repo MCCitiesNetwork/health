@@ -9,11 +9,12 @@ import org.bukkit.entity.EntityType;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffectType;
-import tr.zeltuv.democracy.disease.model.DiseaseData;
-import tr.zeltuv.democracy.disease.model.ItemTreatmentData;
+import tr.zeltuv.democracy.disease.model.DiseaseModelData;
+import tr.zeltuv.democracy.disease.model.ItemTreatmentModelData;
 import tr.zeltuv.democracy.disease.model.SideEffectCause;
 import tr.zeltuv.democracy.disease.model.SideEffectData;
 import tr.zeltuv.democracy.disease.model.SymptomData;
+import tr.zeltuv.democracy.disease.model.SymptomModelData;
 import tr.zeltuv.democracy.disease.model.TransmissionData;
 import tr.zeltuv.democracy.disease.model.action.Action;
 import tr.zeltuv.democracy.disease.model.action.CommandAction;
@@ -45,8 +46,8 @@ public class DummyData {
     }
 
     @Nonnull
-    public static DiseaseData generateDiseaseData() {
-        return new DiseaseData(
+    public static DiseaseModelData generateDiseaseData() {
+        return new DiseaseModelData(
                 "dummy",
                 Component.text("dummy", NamedTextColor.WHITE),
                 Component.text("dummy description", NamedTextColor.GRAY),
@@ -54,13 +55,13 @@ public class DummyData {
                 Component.text("dummy infection", NamedTextColor.RED),
                 generateInfectionData(),
                 generateTransmissionData(),
-                List.of("dummy-symptom")
+                List.of(new SymptomData("dummy-symptom", 2.5))
         );
     }
 
     @Nonnull
-    public static SymptomData generateSymptomData() {
-        return new SymptomData("dummy-symptom",
+    public static SymptomModelData generateSymptomData() {
+        return new SymptomModelData("dummy-symptom",
                 Component.text("Dummy Symptom"),
                 Component.text("dummy-message"),
                 generateActions(),
@@ -97,7 +98,7 @@ public class DummyData {
         ConsumptionData consumptionData = new ConsumptionData(Set.of(Material.CHICKEN, Material.RABBIT));
         DamageData damageData = new DamageData(Map.of(EntityDamageEvent.DamageCause.FIRE, 3D));
         EntityProximityData proximityData = new EntityProximityData(Map.of(EntityType.ZOMBIE, 7));
-        MobDamageData mobDamageData = new MobDamageData(EntityType.MAGMA_CUBE, 4D);
+        MobDamageData mobDamageData = new MobDamageData(Set.of(EntityType.MAGMA_CUBE), 4D);
         TemperatureData temperatureData = new TemperatureData(38, ComparisonOperator.GREATER_THAN_OR_EQUAL);
         return List.of(biomeData, consumptionData, damageData, proximityData, mobDamageData, temperatureData);
     }
@@ -108,8 +109,8 @@ public class DummyData {
     }
 
     @Nonnull
-    public static ItemTreatmentData generateItemTreatmentData() {
-        return new ItemTreatmentData(
+    public static ItemTreatmentModelData generateItemTreatmentData() {
+        return new ItemTreatmentModelData(
                 "item-treatment",
                 Component.text("item treatment"),
                 "democracyhealth:item-cure",

@@ -1,12 +1,13 @@
 package tr.zeltuv.democracy.disease.infection;
 
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.TextReplacementConfig;
 import org.bukkit.entity.EntityType;
 import org.jetbrains.annotations.NotNull;
+import tr.zeltuv.democracy.command.util.CommandUtil;
 import tr.zeltuv.democracy.localization.MessageContainer;
 import tr.zeltuv.democracy.player.OnlinePlayer;
-import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.disease.model.infection.MobDamageData;
 import tr.zeltuv.democracy.listener.EntityDamageIncident;
 import tr.zeltuv.democracy.utils.Keys;
@@ -15,8 +16,10 @@ import tr.zeltuv.democracy.utils.store.KeyValueStore;
 import tr.zeltuv.democracy.utils.store.TypedKey;
 
 import javax.annotation.Nonnull;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
 
 public class MobDamageInfectionCriteria implements InfectionCriteria {
 
@@ -32,10 +35,14 @@ public class MobDamageInfectionCriteria implements InfectionCriteria {
     }
 
     private static TextReplacementConfig replacementsFor(@Nonnull MobDamageData data) {
-        String entityName = data.entityType().name().replace("_", " ").toLowerCase(Locale.ENGLISH);
+        List<TextComponent> entityNames = data.entityTypes().stream().map(EntityType::name)
+                .map(name -> name.replace("_", " ").toLowerCase(Locale.ENGLISH))
+                .map(Utils::toTitleCase)
+                .map(Component::text)
+                .toList();
         return TextReplacementConfig.builder()
                 .matchLiteral("%entity%")
-                .replacement(Utils.toTitleCase(entityName))
+                .replacement(CommandUtil.toCommaSeparated(entityNames))
                 .build();
     }
 
@@ -47,8 +54,7 @@ public class MobDamageInfectionCriteria implements InfectionCriteria {
             return false;
         }
         EntityDamageIncident incident = optional.get();
-        EntityType entityType = this.data.entityType();
-        if (entityType != incident.source().getType()) {
+        if (!this.data.entityTypes().contains(incident.source().getType())) {
             return false;
         }
         return incident.damage() >= this.data.damageMinThreshold();

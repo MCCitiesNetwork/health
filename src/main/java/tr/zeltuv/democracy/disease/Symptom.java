@@ -4,7 +4,7 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
-import tr.zeltuv.democracy.disease.model.SymptomData;
+import tr.zeltuv.democracy.disease.model.SymptomModelData;
 import tr.zeltuv.democracy.disease.model.action.Action;
 import tr.zeltuv.democracy.player.OnlinePlayer;
 import tr.zeltuv.democracy.utils.TaskContainer;
@@ -15,10 +15,10 @@ import javax.annotation.Nonnull;
 
 public class Symptom implements Identifiable {
 
-    private final SymptomData data;
+    private final SymptomModelData data;
 
-    public Symptom(@Nonnull SymptomData symptomData) {
-        this.data = symptomData;
+    public Symptom(@Nonnull SymptomModelData symptomModelData) {
+        this.data = symptomModelData;
     }
 
     @NotNull
@@ -33,7 +33,7 @@ public class Symptom implements Identifiable {
     }
 
     @Nonnull
-    public SymptomData data() {
+    public SymptomModelData data() {
         return this.data;
     }
 

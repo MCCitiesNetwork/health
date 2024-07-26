@@ -6,7 +6,7 @@ import tr.zeltuv.democracy.disease.Disease;
 import tr.zeltuv.democracy.disease.Symptom;
 import tr.zeltuv.democracy.disease.Treatment;
 import tr.zeltuv.democracy.disease.infection.InfectionCriteria;
-import tr.zeltuv.democracy.disease.model.DiseaseData;
+import tr.zeltuv.democracy.disease.model.DiseaseModelData;
 import tr.zeltuv.democracy.localization.MessageContainer;
 import tr.zeltuv.democracy.player.OnlinePlayer;
 import tr.zeltuv.democracy.utils.registry.GameModelRegistry;
@@ -103,7 +103,7 @@ public class CommandUtil {
     @Nonnull
     public static Component buildDiseaseInfoMessage(@Nonnull MessageContainer messageContainer,
                                                     @Nonnull Disease disease) {
-        DiseaseData data = disease.data();
+        DiseaseModelData data = disease.data();
         String id = data.id();
         Component displayName = data.name();
         Component description = data.description();
@@ -179,10 +179,10 @@ public class CommandUtil {
         return TEMPERATURE_FORMAT.format(temp);
     }
 
-    public static Component toCommaSeparated(@Nonnull Collection<Component> components) {
+    public static Component toCommaSeparated(@Nonnull Collection<? extends Component> components) {
         TextComponent.Builder builder = Component.text();
         Component delimiter = Component.text(", ");
-        Iterator<Component> iterator = components.iterator();
+        Iterator<? extends Component> iterator = components.iterator();
         while (iterator.hasNext()) {
             builder.append(iterator.next());
             if (iterator.hasNext()) {

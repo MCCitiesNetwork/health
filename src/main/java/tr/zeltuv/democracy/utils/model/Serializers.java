@@ -1,5 +1,6 @@
 package tr.zeltuv.democracy.utils.model;
 
+import net.kyori.adventure.text.Component;
 import org.spongepowered.configurate.serialize.TypeSerializerCollection;
 import tr.zeltuv.democracy.disease.model.SideEffectData;
 import tr.zeltuv.democracy.disease.model.SideEffectDataSerializer;
@@ -17,7 +18,7 @@ public class Serializers {
     public static TypeSerializerCollection createDefaults() {
         return TypeSerializerCollection.defaults().childBuilder()
                 // POJOs
-                .register(ComponentSerializer.MINI_MESSAGE)
+                .register(Component.class, ComponentSerializer.MINI_MESSAGE)
                 .registerExact(new ComparisonOperatorSerializer())
                 .registerExact(new PotionEffectTypeSerializer())
                 .registerExact(SideEffectData.class, new SideEffectDataSerializer())

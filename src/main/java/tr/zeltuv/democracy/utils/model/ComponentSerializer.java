@@ -3,15 +3,16 @@ package tr.zeltuv.democracy.utils.model;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
-import org.spongepowered.configurate.serialize.ScalarSerializer;
+import org.checkerframework.checker.nullness.qual.Nullable;
+import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.serialize.SerializationException;
+import org.spongepowered.configurate.serialize.TypeSerializer;
 
 import javax.annotation.Nonnull;
 import java.lang.reflect.Type;
 import java.util.function.Function;
-import java.util.function.Predicate;
 
-public class ComponentSerializer extends ScalarSerializer<Component> {
+public class ComponentSerializer implements TypeSerializer<Component> {
 
     public static final ComponentSerializer MINI_MESSAGE = new ComponentSerializer(MiniMessage.miniMessage()::deserialize,
             MiniMessage.miniMessage()::serialize);
@@ -27,29 +28,34 @@ public class ComponentSerializer extends ScalarSerializer<Component> {
             @Nonnull Function<String, Component> deserializer,
             @Nonnull Function<Component, String> serializer
     ) {
-        super(Component.class);
         this.deserializer = deserializer;
         this.serializer = serializer;
     }
 
     @Override
-    public Component deserialize(Type type, Object obj) throws SerializationException {
-        if (obj == null) {
+    public Component deserialize(Type type, ConfigurationNode node) throws SerializationException {
+        if (node.isNull()) {
             return null;
         }
-        if (obj instanceof String s) {
-            try {
-                return this.deserializer.apply(s);
-            } catch (Exception ex) {
-                throw new SerializationException(ex);
-            }
+        String s = node.getString();
+        if (s == null) {
+            return null;
         }
-        throw new SerializationException("Cannot deserialize type: " + obj.getClass());
+        try {
+            return this.deserializer.apply(s);
+        } catch (Exception ex) {
+            throw new SerializationException(ex);
+        }
     }
 
     @Override
-    protected Object serialize(Component item, Predicate<Class<?>> typeSupported) {
-        return this.serializer.apply(item);
+    public void serialize(Type type, @Nullable Component obj, ConfigurationNode node) throws SerializationException {
+        if (obj == null) {
+            node.set(String.class, null);
+            return;
+        }
+        String item = this.serializer.apply(obj);
+        node.set(String.class, item);
     }
 
 }

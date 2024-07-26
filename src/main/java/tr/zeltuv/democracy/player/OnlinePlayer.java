@@ -192,7 +192,7 @@ public class OnlinePlayer {
             return;
         }
         this.diseases.put(disease.id(), disease);
-        disease.applyEffects(this);
+        disease.applyTo(this);
     }
 
     public boolean removeDisease(@Nonnull Disease disease) {
@@ -203,7 +203,7 @@ public class OnlinePlayer {
     public Optional<Disease> removeDisease(@Nonnull String id) {
         Optional<Disease> removed = Optional.ofNullable(this.diseases.remove(id));
         this.playerData.removeDisease(id);
-        removed.ifPresent(disease -> disease.removeEffects(this));
+        removed.ifPresent(disease -> disease.removeFrom(this));
         return removed;
     }
 
@@ -227,7 +227,7 @@ public class OnlinePlayer {
     public List<Symptom> flattenSymptoms() {
         List<Symptom> symptoms = new ArrayList<>();
         for (Disease disease : this.diseases.values()) {
-            symptoms.addAll(disease.symptoms());
+            symptoms.addAll(disease.activeSymptoms(this));
         }
         return symptoms;
     }

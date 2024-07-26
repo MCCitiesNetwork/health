@@ -44,9 +44,9 @@ import tr.zeltuv.democracy.disease.ItemTreatment;
 import tr.zeltuv.democracy.disease.Symptom;
 import tr.zeltuv.democracy.disease.Treatment;
 import tr.zeltuv.democracy.disease.TreatmentUtil;
-import tr.zeltuv.democracy.disease.model.DiseaseData;
-import tr.zeltuv.democracy.disease.model.ItemTreatmentData;
-import tr.zeltuv.democracy.disease.model.SymptomData;
+import tr.zeltuv.democracy.disease.model.DiseaseModelData;
+import tr.zeltuv.democracy.disease.model.ItemTreatmentModelData;
+import tr.zeltuv.democracy.disease.model.SymptomModelData;
 import tr.zeltuv.democracy.listener.ConsumeListener;
 import tr.zeltuv.democracy.listener.DamageListener;
 import tr.zeltuv.democracy.listener.HoldListener;
@@ -201,12 +201,12 @@ public class DiseaseManager implements IManager {
                         .build();
                 try {
                     ConfigurationNode root = loader.load();
-                    ItemTreatmentData itemTreatmentData = root.get(ItemTreatmentData.class);
-                    if (itemTreatmentData == null) {
+                    ItemTreatmentModelData itemTreatmentModelData = root.get(ItemTreatmentModelData.class);
+                    if (itemTreatmentModelData == null) {
                         logger.warning("Item treatment data is null: " + path.getFileName());
                         return;
                     }
-                    ItemTreatment itemTreatment = new ItemTreatment(itemTreatmentData);
+                    ItemTreatment itemTreatment = new ItemTreatment(itemTreatmentModelData);
                     this.treatmentRegistry.register(itemTreatment);
                 } catch (IOException ex) {
                     logger.warning("Failed to load treatment: " + path.getFileName());
@@ -231,12 +231,12 @@ public class DiseaseManager implements IManager {
                         .build();
                 try {
                     ConfigurationNode root = loader.load();
-                    SymptomData symptomData = root.get(SymptomData.class);
-                    if (symptomData == null) {
+                    SymptomModelData symptomModelData = root.get(SymptomModelData.class);
+                    if (symptomModelData == null) {
                         logger.warning("Symptom data is null: " + path.getFileName());
                         return;
                     }
-                    Symptom symptom = new Symptom(symptomData);
+                    Symptom symptom = new Symptom(symptomModelData);
                     this.symptomRegistry.register(symptom);
                 } catch (IOException ex) {
                     logger.warning("Failed to load symptom: " + path.getFileName());
@@ -261,12 +261,12 @@ public class DiseaseManager implements IManager {
                         .build();
                 try {
                     ConfigurationNode root = loader.load();
-                    DiseaseData diseaseData = root.get(DiseaseData.class);
-                    if (diseaseData == null) {
+                    DiseaseModelData diseaseModelData = root.get(DiseaseModelData.class);
+                    if (diseaseModelData == null) {
                         logger.warning("Disease data is null: " + path.getFileName());
                         return;
                     }
-                    Disease disease = new Disease(this.symptomRegistry, diseaseData);
+                    Disease disease = new Disease(this.symptomRegistry, diseaseModelData);
                     this.diseaseRegistry.register(disease);
                 } catch (IOException ex) {
                     logger.warning("Failed to load disease: " + path.getFileName());

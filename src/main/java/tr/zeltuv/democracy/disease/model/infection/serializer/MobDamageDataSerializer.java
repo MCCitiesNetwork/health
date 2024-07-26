@@ -9,27 +9,30 @@ import tr.zeltuv.democracy.disease.infection.DefaultInfectionCriteria;
 import tr.zeltuv.democracy.disease.model.infection.MobDamageData;
 
 import java.lang.reflect.Type;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
 
 public class MobDamageDataSerializer implements TypeSerializer<MobDamageData> {
 
-    private static final String KEY_ENTITY_TYPE = "entity-type";
+    private static final String KEY_ENTITIES = "entities";
     private static final String KEY_DAMAGE = "damage-threshold";
 
 
     @Override
     public MobDamageData deserialize(Type type, ConfigurationNode node) throws SerializationException {
         InfectionCriteriaDataSerializer.ensureCriteriaType(DefaultInfectionCriteria.MOB_DAMAGE, node);
-        EntityType entityType = node.node(KEY_ENTITY_TYPE).get(EntityType.class);
+        List<EntityType> entityTypes = node.node(KEY_ENTITIES).getList(EntityType.class);
         double damage = node.node(KEY_DAMAGE).getDouble(-1);
-        if (entityType == null) {
-            throw new SerializationException("Missing entity type");
+        if (entityTypes == null || entityTypes.isEmpty()) {
+            throw new SerializationException("Missing entities");
         }
         if (damage == -1) {
             throw new SerializationException("Missing damage");
         } else if (damage <= 0) {
             throw new SerializationException("Invalid damage: " + damage);
         }
-        return new MobDamageData(entityType, damage);
+        return new MobDamageData(Set.copyOf(entityTypes), damage);
     }
 
     @Override
@@ -38,11 +41,11 @@ public class MobDamageDataSerializer implements TypeSerializer<MobDamageData> {
         if (obj == null) {
             InfectionCriteriaDataSerializer.clear(node);
             node.removeChild(KEY_DAMAGE);
-            node.removeChild(KEY_ENTITY_TYPE);
+            node.removeChild(KEY_ENTITIES);
             return;
         }
         InfectionCriteriaDataSerializer.serialize(DefaultInfectionCriteria.MOB_DAMAGE, node);
         node.node(KEY_DAMAGE).set(obj.damageMinThreshold());
-        node.node(KEY_ENTITY_TYPE).set(obj.entityType());
+        node.node(KEY_ENTITIES).setList(EntityType.class, new ArrayList<>(obj.entityTypes()));
     }
 }

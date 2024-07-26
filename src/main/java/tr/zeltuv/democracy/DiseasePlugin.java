@@ -20,9 +20,9 @@ import org.spongepowered.configurate.yaml.NodeStyle;
 import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
 import tr.zeltuv.democracy.database.BlockDatabaseAdapter;
 import tr.zeltuv.democracy.database.PlayerDatabaseAdapter;
-import tr.zeltuv.democracy.disease.model.DiseaseData;
-import tr.zeltuv.democracy.disease.model.ItemTreatmentData;
-import tr.zeltuv.democracy.disease.model.SymptomData;
+import tr.zeltuv.democracy.disease.model.DiseaseModelData;
+import tr.zeltuv.democracy.disease.model.ItemTreatmentModelData;
+import tr.zeltuv.democracy.disease.model.SymptomModelData;
 import tr.zeltuv.democracy.listener.PlayerListener;
 import tr.zeltuv.democracy.localization.MessageContainer;
 import tr.zeltuv.democracy.manager.IManager;
@@ -157,7 +157,9 @@ public class DiseasePlugin extends JavaPlugin {
                     .nodeStyle(NodeStyle.BLOCK)
                     .build();
             ConfigurationNode node = loader.load();
-            DiseaseData diseaseData = node.get(DiseaseData.class);
+            DiseaseModelData exampleDisease = node.node("example-disease").get(DiseaseModelData.class);
+            ItemTreatmentModelData exampleTreatment = node.node("example-treatment").get(ItemTreatmentModelData.class);
+            SymptomModelData exampleSymptom = node.node("example-symptom").get(SymptomModelData.class);
         } catch (IOException ex) {
             getLogger().warning("Failed to load dummy data");
             ex.printStackTrace();
@@ -165,9 +167,9 @@ public class DiseasePlugin extends JavaPlugin {
     }
 
     private void saveDummyData() {
-        DiseaseData diseaseData = DummyData.generateDiseaseData();
-        ItemTreatmentData itemTreatmentData = DummyData.generateItemTreatmentData();
-        SymptomData symptomData = DummyData.generateSymptomData();
+        DiseaseModelData diseaseModelData = DummyData.generateDiseaseData();
+        ItemTreatmentModelData itemTreatmentModelData = DummyData.generateItemTreatmentData();
+        SymptomModelData symptomModelData = DummyData.generateSymptomData();
         File file = new File(getDataFolder(), "dummy-data.yml");
         try {
             var loader = YamlConfigurationLoader.builder().file(file)
@@ -177,9 +179,9 @@ public class DiseasePlugin extends JavaPlugin {
                     .build();
 
             ConfigurationNode node = loader.createNode();
-            node.node("dummy-disease").set(diseaseData);
-            node.node("dummy-symptom").set(symptomData);
-            node.node("dummy-item-treatment").set(itemTreatmentData);
+            node.node("dummy-disease").set(diseaseModelData);
+            node.node("dummy-symptom").set(symptomModelData);
+            node.node("dummy-item-treatment").set(itemTreatmentModelData);
             loader.save(node);
         } catch (IOException ex) {
             getLogger().warning("Failed to write dummy data!");

@@ -2,19 +2,22 @@ package tr.zeltuv.democracy.disease.model.infection;
 
 import org.bukkit.entity.EntityType;
 import org.jetbrains.annotations.NotNull;
-import org.spongepowered.configurate.objectmapping.ConfigSerializable;
-import org.spongepowered.configurate.objectmapping.meta.Required;
-import org.spongepowered.configurate.objectmapping.meta.Setting;
 import tr.zeltuv.democracy.disease.infection.DefaultInfectionCriteria;
 import tr.zeltuv.democracy.disease.infection.MobDamageInfectionCriteria;
 
 import javax.annotation.Nonnull;
+import java.util.Set;
 
-@ConfigSerializable
+
 public record MobDamageData(
-        @Setting @Required @Nonnull EntityType entityType,
-        @Setting @Required double damageMinThreshold
+        @Nonnull Set<EntityType> entityTypes,
+        double damageMinThreshold
 ) implements InfectionCriteriaData {
+
+    public MobDamageData(@Nonnull Set<EntityType> entityTypes, double damageMinThreshold) {
+        this.entityTypes = Set.copyOf(entityTypes);
+        this.damageMinThreshold = damageMinThreshold;
+    }
 
     @NotNull
     @Override

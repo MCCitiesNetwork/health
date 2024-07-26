@@ -4,7 +4,7 @@ import dev.lone.itemsadder.api.CustomStack;
 import net.kyori.adventure.text.Component;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
-import tr.zeltuv.democracy.disease.model.ItemTreatmentData;
+import tr.zeltuv.democracy.disease.model.ItemTreatmentModelData;
 import tr.zeltuv.democracy.disease.model.SideEffectData;
 
 import javax.annotation.Nonnull;
@@ -13,15 +13,15 @@ import java.util.Set;
 
 public class ItemTreatment implements Treatment {
 
-    private final ItemTreatmentData data;
+    private final ItemTreatmentModelData data;
     private final Set<String> curedDiseases;
 
-    public ItemTreatment(@Nonnull ItemTreatmentData data) {
+    public ItemTreatment(@Nonnull ItemTreatmentModelData data) {
         this.data = data;
         this.curedDiseases = Set.copyOf(this.data.curableDiseases());
     }
 
-    public ItemTreatmentData data() {
+    public ItemTreatmentModelData data() {
         return this.data;
     }
 

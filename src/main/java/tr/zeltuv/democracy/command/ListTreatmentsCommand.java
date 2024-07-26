@@ -17,7 +17,7 @@ import javax.annotation.Nonnull;
 public class ListTreatmentsCommand<C> implements CloudCommand<C> {
 
     private static final CommandFlag<Void> DETAILED_FLAG = CommandFlag.builder("detailed")
-            .withAliases("detailed")
+            .withAliases("d")
             .build();
 
     private final MessageContainer messageContainer;

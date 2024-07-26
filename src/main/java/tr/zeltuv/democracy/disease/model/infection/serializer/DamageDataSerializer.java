@@ -10,14 +10,14 @@ import tr.zeltuv.democracy.disease.infection.DefaultInfectionCriteria;
 import tr.zeltuv.democracy.disease.model.infection.DamageData;
 
 import java.lang.reflect.Type;
+import java.util.EnumMap;
 import java.util.Map;
 
 public class DamageDataSerializer implements TypeSerializer<DamageData> {
 
     private static final TypeToken<Map<EntityDamageEvent.DamageCause, Double>> TYPE_DAMAGE_CAUSES = new TypeToken<>() {
     };
-    private static final String KEY_DAMAGE_CAUSES = "damage-threshold";
-
+    private static final String KEY_DAMAGE_CAUSES = "damage-thresholds";
 
     @Override
     public DamageData deserialize(Type type, ConfigurationNode node) throws SerializationException {

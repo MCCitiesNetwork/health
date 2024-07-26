@@ -18,7 +18,7 @@ import javax.annotation.Nonnull;
 public class InfoDiseaseCommand<C> implements CloudCommand<C> {
 
     private static final CommandFlag<Void> DETAILED_FLAG = CommandFlag.builder("detailed")
-            .withAliases("detailed")
+            .withAliases("d")
             .build();
 
     private static final CloudKey<Disease> DISEASE_KEY = CloudKey.of("disease", Disease.class);

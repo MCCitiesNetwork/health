@@ -23,6 +23,7 @@ public enum DefaultInfectionCriteria implements InfectionCriteriaType {
         this.key = Keys.create(value);
     }
 
+    @Nonnull
     @Override
     public Key key() {
         return this.key;
