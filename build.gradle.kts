@@ -32,7 +32,7 @@ java {
 dependencies {
 
     // Minecraft Platform
-    compileOnly("io.papermc.paper:paper-api:1.20.4-R0.1-SNAPSHOT")
+    compileOnly("io.papermc.paper:paper-api:1.21-R0.1-SNAPSHOT")
 
     // Externals APIs
     compileOnly("net.milkbowl.vault:VaultAPI:1.7")
@@ -48,7 +48,8 @@ dependencies {
 
     // Other dependencies
     implementation("org.spongepowered:configurate-yaml:4.1.2")
-    implementation("org.incendo:cloud-paper:2.0.0-beta.8")
+    implementation("org.incendo:cloud-paper:2.0.0-beta.9")
+    implementation("org.incendo:cloud-minecraft-extras:2.0.0-beta.8")
 
     testImplementation("org.junit.jupiter:junit-jupiter-api:5.8.2")
     testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:5.8.2")

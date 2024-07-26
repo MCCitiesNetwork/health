@@ -1,10 +1,9 @@
 package tr.zeltuv.democracy.command;
 
-import net.kyori.adventure.text.Component;
+import io.papermc.paper.command.brigadier.CommandSourceStack;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.incendo.cloud.Command;
-import org.incendo.cloud.bukkit.BukkitCommandContextKeys;
 import org.incendo.cloud.bukkit.parser.PlayerParser;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.key.CloudKey;
@@ -21,7 +20,7 @@ import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.Collection;
 
-public class TreatCommand<C> implements CloudCommand<C> {
+public class TreatCommand<C extends CommandSourceStack> implements CloudCommand<C> {
 
     private static final CloudKey<Player> KEY_PLAYER = CloudKey.of("player", Player.class);
 
@@ -45,7 +44,7 @@ public class TreatCommand<C> implements CloudCommand<C> {
 
     @Override
     public Command.Builder<C> configure(Command.Builder<C> builder) {
-        return builder.literal("temperature")
+        return builder.literal("treat")
                 .permission("democracyhealth.admin.treat")
                 .required(KEY_PLAYER, PlayerParser.playerParser())
                 .flag(this.diseaseFlag)
@@ -57,7 +56,7 @@ public class TreatCommand<C> implements CloudCommand<C> {
         if (onlinePlayer == null) {
             return;
         }
-        CommandSender sender = context.get(BukkitCommandContextKeys.BUKKIT_COMMAND_SENDER);
+        CommandSender sender = context.sender().getSender();
         if (!context.flags().contains(this.diseaseFlag)) {
             // cure all
             Collection<Disease> diseases = onlinePlayer.getDiseases().values();

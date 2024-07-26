@@ -15,6 +15,7 @@ import tr.zeltuv.democracy.Settings;
 import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.database.PlayerDatabaseAdapter;
 import tr.zeltuv.democracy.manager.IManager;
+import tr.zeltuv.democracy.player.NoOpPlayerFactory;
 import tr.zeltuv.democracy.player.OnlinePlayer;
 import tr.zeltuv.democracy.player.PlayerData;
 import tr.zeltuv.democracy.player.PlayerFactory;
@@ -26,6 +27,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -35,7 +37,7 @@ public class PlayerManager implements IManager {
 
     private final long saveIntervalTicks;
     private final Plugin plugin;
-    private final PlayerFactory playerFactory;
+    private PlayerFactory playerFactory;
     private final ExecutorUtil executorUtil;
     private final PlayerDatabaseAdapter databaseAdapter;
     private final Map<UUID, OnlinePlayer> users = new ConcurrentHashMap<>();
@@ -46,15 +48,18 @@ public class PlayerManager implements IManager {
     public PlayerManager(
             @Nonnull Plugin plugin,
             @Nonnull ExecutorUtil executorUtil,
-            @Nonnull PlayerFactory playerFactory,
             @Nonnull PlayerDatabaseAdapter databaseAdapter,
             @Nonnull Settings settings
     ) {
         this.plugin = plugin;
         this.executorUtil = executorUtil;
-        this.playerFactory = playerFactory;
+        this.playerFactory = new NoOpPlayerFactory();
         this.databaseAdapter = databaseAdapter;
         this.saveIntervalTicks = settings.savePeriodTicks();
+    }
+
+    public void setPlayerFactory(@Nonnull PlayerFactory playerFactory) {
+        this.playerFactory = Objects.requireNonNull(playerFactory);
     }
 
     @Override

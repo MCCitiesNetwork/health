@@ -54,7 +54,6 @@ public class DiseasePlugin extends JavaPlugin {
     private BlockDatabaseAdapter blockDatabaseAdapter;
     private PlayerDatabaseAdapter playerDatabaseAdapter;
     private PlayerManager playerManager;
-    private PlayerFactory playerFactory;
 
     private ConfigurationManager configurationManager;
     private CommandManager commandManager;
@@ -92,7 +91,7 @@ public class DiseasePlugin extends JavaPlugin {
         this.configurationManager = new ConfigurationManager();
         this.configurationManager.load(this);
 
-        this.playerManager = new PlayerManager(this, this.executorUtil, this.playerFactory, this.playerDatabaseAdapter, this.settings);
+        this.playerManager = new PlayerManager(this, this.executorUtil, this.playerDatabaseAdapter, this.settings);
         this.playerManager.load(this);
 
         this.diseaseManager = new DiseaseManager(getLogger(), getDataFolder(), this.playerManager, this.messageContainer, this.settings);
@@ -121,11 +120,12 @@ public class DiseasePlugin extends JavaPlugin {
 
     @Override
     public void onEnable() {
-        this.playerFactory = new SimplePlayerFactory(this,
+        loadManagers();
+        PlayerFactory playerFactory = new SimplePlayerFactory(this,
                 this.diseaseManager,
                 this.playerManager,
                 this.messageContainer);
-        loadManagers();
+        this.playerManager.setPlayerFactory(playerFactory);
         saveDummyData();
         loadDummyData();
         new PlayerListener(this, this.playerManager);

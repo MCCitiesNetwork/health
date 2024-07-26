@@ -11,6 +11,7 @@ import tr.zeltuv.democracy.utils.DamageCache;
 import tr.zeltuv.democracy.utils.store.KeyValueStore;
 
 import javax.annotation.Nonnull;
+import java.util.Objects;
 import java.util.UUID;
 
 public class SimplePlayerFactory implements PlayerFactory {
@@ -26,10 +27,10 @@ public class SimplePlayerFactory implements PlayerFactory {
             @Nonnull DiseaseManager diseaseManager,
             @Nonnull PlayerManager playerManager,
             @Nonnull MessageContainer messageContainer) {
-        this.plugin = plugin;
-        this.diseaseManager = diseaseManager;
-        this.playerManager = playerManager;
-        this.messageContainer = messageContainer;
+        this.plugin = Objects.requireNonNull(plugin);
+        this.diseaseManager = Objects.requireNonNull(diseaseManager);
+        this.playerManager = Objects.requireNonNull(playerManager);
+        this.messageContainer = Objects.requireNonNull(messageContainer);
     }
 
     @NotNull

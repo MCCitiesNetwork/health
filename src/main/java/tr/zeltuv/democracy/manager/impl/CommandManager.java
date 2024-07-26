@@ -6,10 +6,17 @@
  */
 package tr.zeltuv.democracy.manager.impl;
 
+import io.papermc.paper.command.brigadier.CommandSourceStack;
 import org.bukkit.command.CommandSender;
 import org.incendo.cloud.Command;
+import org.incendo.cloud.bukkit.CloudBukkitCapabilities;
+import org.incendo.cloud.component.DefaultValue;
 import org.incendo.cloud.execution.ExecutionCoordinator;
+import org.incendo.cloud.minecraft.extras.AudienceProvider;
+import org.incendo.cloud.minecraft.extras.MinecraftHelp;
 import org.incendo.cloud.paper.LegacyPaperCommandManager;
+import org.incendo.cloud.paper.PaperCommandManager;
+import org.incendo.cloud.parser.standard.StringParser;
 import tr.zeltuv.democracy.DiseasePlugin;
 import tr.zeltuv.democracy.command.CloudCommand;
 import tr.zeltuv.democracy.command.InfoDiseaseCommand;
@@ -30,7 +37,7 @@ import java.util.List;
 
 public class CommandManager implements IManager {
 
-    private final List<CloudCommand<CommandSender>> commands;
+    private final List<CloudCommand<CommandSourceStack>> commands;
 
     public CommandManager(
             @Nonnull PlayerManager playerManager,
@@ -57,11 +64,29 @@ public class CommandManager implements IManager {
 
     @Override
     public void load(DiseasePlugin plugin) {
-        var commandManager = LegacyPaperCommandManager.createNative(plugin, ExecutionCoordinator.simpleCoordinator());
-        Command.Builder<CommandSender> builder = commandManager.commandBuilder("demcracyhealth", "health", "dh");
-        for (CloudCommand<CommandSender> command : commands) {
-            commandManager.command(command.configure(builder));
+        var commandManager = PaperCommandManager.builder()
+                .executionCoordinator(ExecutionCoordinator.simpleCoordinator())
+                .buildOnEnable(plugin);
+
+        Command.Builder<CommandSourceStack> builder = commandManager.commandBuilder("demcracyhealth", "health", "dh");
+        for (CloudCommand<CommandSourceStack> command : this.commands) {
+            var configuredBuilder = command.configure(builder);
+            commandManager.command(configuredBuilder);
         }
+        MinecraftHelp<CommandSourceStack> minecraftHelp = MinecraftHelp.<CommandSourceStack>builder()
+                .commandManager(commandManager)
+                .audienceProvider(CommandSourceStack::getSender)
+                .commandPrefix("/help")
+                .build();
+
+        var helpCommand = builder.literal("help")
+                .optional("query", StringParser.greedyStringParser(), DefaultValue.constant(""))
+                .handler(ctx -> minecraftHelp.queryCommands(ctx.get("query"), ctx.sender()))
+                .build();
+        commandManager.command(helpCommand);
+
+        int numCommands = commandManager.commands().size();
+        plugin.getLogger().info("Registered " + numCommands + " commands!");
     }
 
     @Override

@@ -1,12 +1,14 @@
 package tr.zeltuv.democracy.command;
 
+import io.papermc.paper.command.brigadier.CommandSourceStack;
 import net.kyori.adventure.text.Component;
+import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.incendo.cloud.Command;
-import org.incendo.cloud.bukkit.BukkitCommandContextKeys;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.key.CloudKey;
 import org.incendo.cloud.parser.flag.CommandFlag;
+import tr.zeltuv.democracy.DiseasePlugin;
 import tr.zeltuv.democracy.command.util.CommandUtil;
 import tr.zeltuv.democracy.command.util.RegistryParser;
 import tr.zeltuv.democracy.disease.Disease;
@@ -15,7 +17,7 @@ import tr.zeltuv.democracy.utils.registry.GameModelRegistry;
 
 import javax.annotation.Nonnull;
 
-public class InfoDiseaseCommand<C> implements CloudCommand<C> {
+public class InfoDiseaseCommand<C extends CommandSourceStack> implements CloudCommand<C> {
 
     private static final CommandFlag<Void> DETAILED_FLAG = CommandFlag.builder("detailed")
             .withAliases("d")
@@ -35,7 +37,7 @@ public class InfoDiseaseCommand<C> implements CloudCommand<C> {
     @Override
     public Command.Builder<C> configure(Command.Builder<C> builder) {
         return builder.literal("info")
-                .literal("diseases")
+                .literal("disease")
                 .required(DISEASE_KEY, RegistryParser.registryParser(Disease.class, this.diseaseRegistry))
                 .flag(DETAILED_FLAG)
                 .permission("democracyhealth.user.list.diseases")
@@ -43,7 +45,7 @@ public class InfoDiseaseCommand<C> implements CloudCommand<C> {
     }
 
     private void handle(@Nonnull CommandContext<C> context) {
-        CommandSender sender = context.get(BukkitCommandContextKeys.BUKKIT_COMMAND_SENDER);
+        CommandSender sender = context.sender().getSender();
         Component message;
         Disease disease = context.get(DISEASE_KEY);
         if (context.flags().isPresent(DETAILED_FLAG)) {

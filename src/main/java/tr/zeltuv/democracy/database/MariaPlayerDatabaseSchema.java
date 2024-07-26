@@ -183,8 +183,8 @@ public class MariaPlayerDatabaseSchema extends MariaSchema implements PlayerData
                     insertStatement.setString(2, diseaseId);
                     insertStatement.addBatch();
                 }
+                insertStatement.executeBatch();
             }
-            insertStatement.executeBatch();
         }
     }
 

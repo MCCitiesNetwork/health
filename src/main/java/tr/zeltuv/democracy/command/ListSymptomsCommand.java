@@ -1,9 +1,9 @@
 package tr.zeltuv.democracy.command;
 
+import io.papermc.paper.command.brigadier.CommandSourceStack;
 import net.kyori.adventure.text.Component;
 import org.bukkit.command.CommandSender;
 import org.incendo.cloud.Command;
-import org.incendo.cloud.bukkit.BukkitCommandContextKeys;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.parser.flag.CommandFlag;
 import tr.zeltuv.democracy.command.util.CommandUtil;
@@ -13,7 +13,7 @@ import tr.zeltuv.democracy.utils.registry.GameModelRegistry;
 
 import javax.annotation.Nonnull;
 
-public class ListSymptomsCommand<C> implements CloudCommand<C> {
+public class ListSymptomsCommand<C extends CommandSourceStack> implements CloudCommand<C> {
 
     private static final CommandFlag<Void> DETAILED_FLAG = CommandFlag.builder("detailed")
             .withAliases("d")
@@ -38,7 +38,7 @@ public class ListSymptomsCommand<C> implements CloudCommand<C> {
     }
 
     private void handle(@Nonnull CommandContext<C> context) {
-        CommandSender sender = context.get(BukkitCommandContextKeys.BUKKIT_COMMAND_SENDER);
+        CommandSender sender = context.sender().getSender();
         Component symptomHeader = this.messageContainer.messageFor("messages.symptom-list.header");
         Component symptomsList;
         if (context.flags().isPresent(DETAILED_FLAG)) {

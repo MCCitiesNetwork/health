@@ -1,20 +1,19 @@
 package tr.zeltuv.democracy.command;
 
-import net.kyori.adventure.text.Component;
+import io.papermc.paper.command.brigadier.CommandSourceStack;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.incendo.cloud.Command;
-import org.incendo.cloud.bukkit.BukkitCommandContextKeys;
 import org.incendo.cloud.context.CommandContext;
 import tr.zeltuv.democracy.basin.WashBasinController;
 import tr.zeltuv.democracy.localization.MessageContainer;
 
 import javax.annotation.Nonnull;
 
-public class SetBasinCommand<C> implements CloudCommand<C> {
+public class SetBasinCommand<C extends CommandSourceStack> implements CloudCommand<C> {
 
     private final MessageContainer messageContainer;
     private final WashBasinController washBasinController;
@@ -28,12 +27,12 @@ public class SetBasinCommand<C> implements CloudCommand<C> {
     @Override
     public Command.Builder<C> configure(Command.Builder<C> builder) {
         return builder.literal("setbasin")
-                .permission("democracyhealth.admin.cure")
+                .permission("democracyhealth.admin.setbasin")
                 .handler(this::handleCommand);
     }
 
     private void handleCommand(@Nonnull CommandContext<C> context) {
-        CommandSender sender = context.get(BukkitCommandContextKeys.BUKKIT_COMMAND_SENDER);
+        CommandSender sender = context.sender().getSender();
         if (!(sender instanceof Player player)) {
             sender.sendMessage(this.messageContainer.prefixedMessageFor("command.player-only"));
             return;

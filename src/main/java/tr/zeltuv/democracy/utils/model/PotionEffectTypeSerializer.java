@@ -24,7 +24,7 @@ public class PotionEffectTypeSerializer extends ScalarSerializer<PotionEffectTyp
         }
 
         if (!(obj instanceof @KeyPattern String string)) {
-            throw new SerializationException("Unsupport type! Expected String, got: " + obj.getClass().getName());
+            throw new SerializationException("Unsupported type! Expected String, got: " + obj.getClass().getName());
         }
         if (!Key.parseable(string)) {
             throw new SerializationException("Invalid key: " + string);

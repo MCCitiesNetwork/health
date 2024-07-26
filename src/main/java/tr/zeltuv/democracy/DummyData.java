@@ -3,6 +3,8 @@ package tr.zeltuv.democracy;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Registry;
 import org.bukkit.Sound;
 import org.bukkit.block.Biome;
 import org.bukkit.entity.EntityType;
@@ -105,7 +107,7 @@ public class DummyData {
 
     @Nonnull
     public static PotionData generatePotionData() {
-        return new PotionData(PotionEffectType.CONFUSION, 4, 5, true);
+        return new PotionData(Registry.POTION_EFFECT_TYPE.get(NamespacedKey.minecraft("nausea")), 4, 5, true);
     }
 
     @Nonnull

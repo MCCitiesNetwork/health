@@ -8,7 +8,10 @@
 package tr.zeltuv.democracy.temperature.impl;
 
 import net.kyori.adventure.key.Key;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Registry;
 import org.bukkit.block.Biome;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.player.OnlinePlayer;
@@ -38,13 +41,15 @@ public class BiomeModifier extends TempModifier {
             Biome biome = Biome.valueOf(key.toUpperCase());
             this.tempPerBiome.put(biome, temp);
         }
-        for (String key : Configuration.CONFIGURATION.getFileConfiguration()
-                .getConfigurationSection("markedTime-biome-modifier")
-                .getKeys(false)) {
-            temp = Configuration.CONFIGURATION.getDouble("markedTime-biome-modifier." + key + ".temperature");
-            int time = Configuration.CONFIGURATION.getInt("markedTime-biome-modifier." + key + ".markedTime");
-            Biome biome = Biome.valueOf(key.toUpperCase());
-            this.biomeDatas.put(biome, new BiomeData(time, temp));
+        ConfigurationSection markedTimeSection = Configuration.CONFIGURATION.getFileConfiguration()
+                .getConfigurationSection("markedTime-biome-modifier");
+        if (markedTimeSection != null) {
+            for (String key : markedTimeSection.getKeys(false)) {
+                temp = Configuration.CONFIGURATION.getDouble("markedTime-biome-modifier." + key + ".temperature");
+                int time = Configuration.CONFIGURATION.getInt("markedTime-biome-modifier." + key + ".markedTime");
+                Biome biome = Biome.valueOf(key.toUpperCase());
+                this.biomeDatas.put(biome, new BiomeData(time, temp));
+            }
         }
     }
 
