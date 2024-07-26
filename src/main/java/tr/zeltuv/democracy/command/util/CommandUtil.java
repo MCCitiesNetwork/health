@@ -84,7 +84,7 @@ public class CommandUtil {
 
     @Nonnull
     public static Component buildDiseaseMessage(@Nonnull MessageContainer messageContainer, @Nonnull Disease disease) {
-        Component message = messageContainer.messageFor("disease-list.element");
+        Component message = messageContainer.messageFor("messages.disease-list.element");
         return message.replaceText(builder -> builder.matchLiteral("%id%").replacement(disease.id()))
                 .replaceText(builder -> builder.matchLiteral("%name%").replacement(disease.displayName()));
     }
@@ -110,17 +110,19 @@ public class CommandUtil {
         String contagious = disease.isContagious() ? "Yes" : "No";
         String spreadChance = NumberFormat.getPercentInstance().format(disease.getTransmissionChance());
         String infectionChance = NumberFormat.getPercentInstance().format(disease.getInfectionChance());
-        Component symptoms = buildSymptomInfoListMessage(messageContainer, disease.symptoms());
-        Component infectionMethod = buildInfectionMethodMessage(messageContainer, disease);
+        Component symptoms = Component.newline().append(buildSymptomInfoListMessage(messageContainer, disease.symptoms()));
+        Component infectionMethod = buildInfectionMethodListMessage(messageContainer, disease);
         Component infoMessage = messageContainer.messageFor("messages.disease-info");
         return infoMessage.replaceText(b -> b.matchLiteral("%name%").replacement(displayName))
                 .replaceText(b -> b.matchLiteral("%id%").replacement(id))
                 .replaceText(b -> b.matchLiteral("%description%").replacement(description))
                 .replaceText(b -> b.matchLiteral("%symptoms%").replacement(symptoms))
-                .replaceText(b -> b.matchLiteral("%infection_method%").replacement(infectionMethod))
                 .replaceText(b -> b.matchLiteral("%disease_contagious%").replacement(contagious))
                 .replaceText(b -> b.matchLiteral("%infection_chance%").replacement(infectionChance))
-                .replaceText(b -> b.matchLiteral("%transmission_chance%").replacement(spreadChance));
+                .replaceText(b -> b.matchLiteral("%transmission_chance%").replacement(spreadChance))
+                .appendNewline()
+                .append(messageContainer.messageFor("messages.infection-method-list.header"))
+                .append(infectionMethod);
     }
 
     @Nonnull
@@ -162,14 +164,20 @@ public class CommandUtil {
     }
 
     @Nonnull
-    private static Component buildInfectionMethodMessage(@Nonnull MessageContainer messageContainer,
-                                                         @Nonnull Disease disease) {
+    private static Component buildInfectionMethodListMessage(@Nonnull MessageContainer messageContainer,
+                                                             @Nonnull Disease disease) {
         TextComponent.Builder messageBuilder = Component.text();
-        for (InfectionCriteria criteria : disease.infectionCriteria()) {
+        Iterator<InfectionCriteria> iterator = disease.infectionCriteria().iterator();
+        while (iterator.hasNext()) {
+            InfectionCriteria criteria = iterator.next();
             Component infectionMessage = criteria.buildInfectionMessage(messageContainer);
-            Component line = messageContainer.messageFor("user.disease-info.criteria-ok message")
-                    .replaceText(builder -> builder.matchLiteral("%message%%").replacement(infectionMessage));
-            messageBuilder.append(line).appendNewline();
+            Component line = messageContainer.messageFor("messages.infection-method-list.element")
+                    .replaceText(builder -> builder.matchLiteral("%message%").replacement(infectionMessage));
+            messageBuilder.append(line);
+            if (iterator.hasNext())
+            {
+                messageBuilder.append(line);
+            }
         }
         return messageBuilder.build();
     }

@@ -33,17 +33,19 @@ messages:
     &eName&8: &7%name%
     &eDescription&8: &7%description%
     &eSymptoms &8: &7%symptoms%
-    &eInfection Chances &8: &7%disease_chance%
+    &eInfection Chances &8: &7%infection_chance%
     &eContagious &8: &7%disease_contagious%
-    &eContagious Chances &8: &7%transmission_chance%
-    &eInfection Method&8: &7%infection_method%
+    &eTransmission Chances &8: &7%transmission_chance%
   symptom-info: |
     &a%name%'s info &8>
     &eID&8: &7%id% 
     &eName&8: &7%name%
     &eMessage: &7%message%
+  infection-method-list:
+    header: "&eInfection Methods"
+    element: "&8- %message%"
 
-  list-diseases:
+  disease-list:
     header: "&a&lDisease List &8>"
     element: "&8- &7%id% : %name%"
   symptom-list:

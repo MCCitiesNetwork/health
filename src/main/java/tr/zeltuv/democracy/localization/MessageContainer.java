@@ -2,6 +2,7 @@ package tr.zeltuv.democracy.localization;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.spongepowered.configurate.ConfigurateException;
 import org.spongepowered.configurate.ConfigurationNode;
@@ -62,8 +63,9 @@ public class MessageContainer {
                           ConfigurationNode root,
                           Map<String, Component> temp) throws ConfigurateException {
         if (!root.empty()) {
-            Component component = root.get(Component.class);
-            if (component != null) {
+            String raw = root.getString();
+            if (raw != null) {
+                Component component = LegacyComponentSerializer.legacyAmpersand().deserialize(raw);
                 temp.put(path, component);
             }
         }
