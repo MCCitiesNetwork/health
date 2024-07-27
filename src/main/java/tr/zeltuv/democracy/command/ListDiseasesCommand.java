@@ -46,6 +46,6 @@ public class ListDiseasesCommand<C extends CommandSourceStack> implements CloudC
         } else {
             listMessage = CommandUtil.buildDiseaseListMessage(this.messageContainer, this.diseaseRegistry.values());
         }
-        sender.sendMessage(header.append(listMessage));
+        sender.sendMessage(header.appendNewline().append(listMessage));
     }
 }

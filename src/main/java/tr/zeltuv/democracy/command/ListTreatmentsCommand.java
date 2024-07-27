@@ -54,6 +54,6 @@ public class ListTreatmentsCommand<C extends CommandSourceStack> implements Clou
             treatmentList = CommandUtil.buildTreatmentListMessage(this.messageContainer,
                     this.treatmentRegistry.values());
         }
-        sender.sendMessage(treatmentHeader.append(treatmentList));
+        sender.sendMessage(treatmentHeader.appendNewline().append(treatmentList));
     }
 }

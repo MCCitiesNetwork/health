@@ -48,6 +48,6 @@ public class ListSymptomsCommand<C extends CommandSourceStack> implements CloudC
             symptomsList = CommandUtil.buildSymptomListMessage(this.messageContainer,
                     this.symptomRegistry.values());
         }
-        sender.sendMessage(symptomHeader.append(symptomsList));
+        sender.sendMessage(symptomHeader.appendNewline().append(symptomsList));
     }
 }

@@ -108,8 +108,8 @@ public class CommandUtil {
         Component displayName = data.name();
         Component description = data.description();
         String contagious = disease.isContagious() ? "Yes" : "No";
-        String spreadChance = NumberFormat.getPercentInstance().format(disease.getTransmissionChance());
-        String infectionChance = NumberFormat.getPercentInstance().format(disease.getInfectionChance());
+        String spreadChance = NumberFormat.getPercentInstance().format(disease.getTransmissionChance() / 100);
+        String infectionChance = NumberFormat.getPercentInstance().format(disease.getInfectionChance() / 100);
         Component symptoms = Component.newline().append(buildSymptomInfoListMessage(messageContainer, disease.symptoms()));
         Component infectionMethod = buildInfectionMethodListMessage(messageContainer, disease);
         Component infoMessage = messageContainer.messageFor("messages.disease-info");
