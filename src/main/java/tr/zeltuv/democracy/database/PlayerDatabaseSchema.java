@@ -1,6 +1,6 @@
 package tr.zeltuv.democracy.database;
 
-import tr.zeltuv.democracy.player.PlayerData;
+import tr.zeltuv.democracy.disease.Vaccine;
 import tr.zeltuv.democracy.disease.Disease;
 
 import javax.annotation.Nonnull;
@@ -12,6 +12,8 @@ import java.util.UUID;
 public interface PlayerDatabaseSchema extends DatabaseSchema {
 
     void updateDiseases(@Nonnull Connection connection, @Nonnull Collection<Disease> diseases) throws SQLException;
+
+    void updateVaccines(@Nonnull Connection connection, @Nonnull Collection<Vaccine> vaccines) throws SQLException;
 
     @Nonnull
     PlayerData getPlayerData(@Nonnull Connection connection, @Nonnull UUID playerUUID) throws SQLException;

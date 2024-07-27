@@ -19,8 +19,10 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.util.Vector;
 import tr.zeltuv.democracy.configuration.Configuration;
+import tr.zeltuv.democracy.database.PlayerData;
 import tr.zeltuv.democracy.disease.Disease;
 import tr.zeltuv.democracy.disease.Symptom;
+import tr.zeltuv.democracy.disease.Vaccine;
 import tr.zeltuv.democracy.localization.MessageContainer;
 import tr.zeltuv.democracy.manager.impl.DiseaseManager;
 import tr.zeltuv.democracy.manager.impl.PlayerManager;
@@ -51,6 +53,7 @@ public class OnlinePlayer {
     private final Player player;
 
     private final Map<String, Disease> diseases = new HashMap<>();
+    private final Map<String, Vaccine> vaccines = new HashMap<>();
     private final KeyValueStore keyValueStore = new KeyValueStore();
     private final PlayerData playerData;
 
@@ -95,6 +98,7 @@ public class OnlinePlayer {
     }
 
     public void tick() {
+        checkVaccinationStatus();
         updateTemperature();
         transmitDiseasesToNearbyPlayers();
         if (Configuration.CONFIGURATION.getBoolean("toggle-temp-display")) {
@@ -146,6 +150,24 @@ public class OnlinePlayer {
         }
     }
 
+    public boolean isVulnerableTo(@Nonnull Disease disease) {
+        for (Vaccine vaccine : this.vaccines.values()) {
+            if (vaccine.isProtected(disease)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public void checkVaccinationStatus() {
+        List<Vaccine> vaccineList = new ArrayList<>(this.vaccines.values());
+        for (Vaccine vaccine : vaccineList) {
+            if (vaccine.removeIfInvalid(this)) {
+                removeVaccine(vaccine);
+            }
+        }
+    }
+
     public void checkAndApplyDiseases() {
         Collection<Disease> allDiseases = this.diseaseManager.diseaseRegistry().values();
         for (Disease disease : allDiseases) {
@@ -192,7 +214,9 @@ public class OnlinePlayer {
             return;
         }
         this.diseases.put(disease.id(), disease);
-        disease.applyTo(this);
+        if (isVulnerableTo(disease)) {
+            disease.applyTo(this);
+        }
     }
 
     public boolean removeDisease(@Nonnull Disease disease) {
@@ -218,9 +242,29 @@ public class OnlinePlayer {
         return this.diseases.containsKey(disease.getId());
     }
 
+    public void addVaccine(@Nonnull Vaccine vaccine) {
+        this.vaccines.put(vaccine.id(), vaccine);
+        vaccine.applyTo(this);
+    }
+
+    public void removeVaccine(@Nonnull Vaccine vaccine) {
+        if (this.vaccines.remove(vaccine.id()) != null) {
+            vaccine.removeFrom(this);
+        }
+    }
+
+    public boolean isVaccinated(@Nonnull Vaccine vaccine) {
+        return this.vaccines.containsKey(vaccine.id());
+    }
+
     @Nonnull
     public Map<String, Disease> getDiseases() {
         return Collections.unmodifiableMap(this.diseases);
+    }
+
+    @Nonnull
+    public Map<String, Vaccine> getVaccines() {
+        return Collections.unmodifiableMap(this.vaccines);
     }
 
     @Nonnull

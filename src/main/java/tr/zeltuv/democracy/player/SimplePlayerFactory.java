@@ -3,6 +3,7 @@ package tr.zeltuv.democracy.player;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
+import tr.zeltuv.democracy.database.PlayerData;
 import tr.zeltuv.democracy.disease.infection.DamageInfectionCriteria;
 import tr.zeltuv.democracy.localization.MessageContainer;
 import tr.zeltuv.democracy.manager.impl.DiseaseManager;

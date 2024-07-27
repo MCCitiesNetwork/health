@@ -2,8 +2,8 @@ package tr.zeltuv.democracy.database;
 
 import com.zaxxer.hikari.HikariDataSource;
 import tr.zeltuv.democracy.DatabaseSettings;
-import tr.zeltuv.democracy.player.PlayerData;
 import tr.zeltuv.democracy.disease.Disease;
+import tr.zeltuv.democracy.disease.Vaccine;
 
 import javax.annotation.Nonnull;
 import java.io.Closeable;
@@ -31,6 +31,12 @@ public class PlayerDatabaseAdapter implements Closeable {
     @Override
     public void close() throws IOException {
         this.dataSource.close();
+    }
+
+    public void updateVaccines(@Nonnull Collection<Vaccine> vaccines) throws SQLException {
+        try (Connection connection = this.dataSource.getConnection()) {
+            this.schema.updateVaccines(connection, vaccines);
+        }
     }
 
     public void updateDiseases(@Nonnull Collection<Disease> diseases) throws SQLException {

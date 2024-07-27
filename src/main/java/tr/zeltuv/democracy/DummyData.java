@@ -9,8 +9,7 @@ import org.bukkit.Sound;
 import org.bukkit.block.Biome;
 import org.bukkit.entity.EntityType;
 import org.bukkit.event.entity.EntityDamageEvent;
-import org.bukkit.inventory.ItemStack;
-import org.bukkit.potion.PotionEffectType;
+import tr.zeltuv.democracy.disease.VaccineModelData;
 import tr.zeltuv.democracy.disease.model.DiseaseModelData;
 import tr.zeltuv.democracy.disease.model.ItemTreatmentModelData;
 import tr.zeltuv.democracy.disease.model.SideEffectCause;
@@ -32,12 +31,9 @@ import tr.zeltuv.democracy.disease.model.infection.MobDamageData;
 import tr.zeltuv.democracy.disease.model.infection.TemperatureData;
 import tr.zeltuv.democracy.utils.model.ComparisonOperator;
 import tr.zeltuv.democracy.utils.model.PotionData;
-import tr.zeltuv.democracy.utils.model.RecipeData;
-import tr.zeltuv.democracy.utils.model.SimpleItemStack;
 import tr.zeltuv.democracy.utils.model.SoundData;
 
 import javax.annotation.Nonnull;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -129,13 +125,15 @@ public class DummyData {
     }
 
     @Nonnull
-    public static RecipeData generateRecipeData() {
-        Map<Character, Material> characterMap = new HashMap<>();
-        characterMap.put('A', Material.STICK);
-        characterMap.put('B', Material.COBBLESTONE);
-        List<String> shape = List.of("A A A", "A B A", "A A A");
-        SimpleItemStack itemStack = SimpleItemStack.fromItemStack(new ItemStack(Material.CHICKEN));
-        return new RecipeData(characterMap, shape, itemStack);
+    public static VaccineModelData generateVaccineData() {
+        return new VaccineModelData(
+                "dummy-vaccine",
+                Component.text("Dummy Vaccine"),
+                "democracyhealth:dummy-vaccine",
+                List.of("dummy-disease"),
+                20,
+                1000
+        );
     }
 
 }

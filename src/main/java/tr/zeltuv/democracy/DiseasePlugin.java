@@ -20,6 +20,9 @@ import org.spongepowered.configurate.yaml.NodeStyle;
 import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
 import tr.zeltuv.democracy.database.BlockDatabaseAdapter;
 import tr.zeltuv.democracy.database.PlayerDatabaseAdapter;
+import tr.zeltuv.democracy.disease.Disease;
+import tr.zeltuv.democracy.disease.Vaccine;
+import tr.zeltuv.democracy.disease.VaccineModelData;
 import tr.zeltuv.democracy.disease.model.DiseaseModelData;
 import tr.zeltuv.democracy.disease.model.ItemTreatmentModelData;
 import tr.zeltuv.democracy.disease.model.SymptomModelData;
@@ -44,6 +47,7 @@ import java.io.IOException;
 import java.io.Reader;
 import java.nio.file.Files;
 import java.sql.SQLException;
+import java.util.Collection;
 import java.util.List;
 
 public class DiseasePlugin extends JavaPlugin {
@@ -118,9 +122,22 @@ public class DiseasePlugin extends JavaPlugin {
                 this.washBasinManager);
     }
 
+    private void updateDatabaseModel() {
+        Collection<Disease> diseases = this.diseaseManager.diseaseRegistry().values();
+        Collection<Vaccine> vaccines = this.diseaseManager.vaccineRegistry().values();
+        try {
+            this.playerDatabaseAdapter.updateDiseases(diseases);
+            this.playerDatabaseAdapter.updateVaccines(vaccines);
+        } catch (SQLException ex) {
+            getLogger().severe("Failed to update database to latest game model data!");
+            ex.printStackTrace();
+        }
+    }
+
     @Override
     public void onEnable() {
         loadManagers();
+        updateDatabaseModel();
         PlayerFactory playerFactory = new SimplePlayerFactory(this,
                 this.diseaseManager,
                 this.playerManager,
@@ -160,6 +177,7 @@ public class DiseasePlugin extends JavaPlugin {
             DiseaseModelData exampleDisease = node.node("example-disease").get(DiseaseModelData.class);
             ItemTreatmentModelData exampleTreatment = node.node("example-treatment").get(ItemTreatmentModelData.class);
             SymptomModelData exampleSymptom = node.node("example-symptom").get(SymptomModelData.class);
+            VaccineModelData exampleVaccine = node.node("example-vaccine").get(VaccineModelData.class);
         } catch (IOException ex) {
             getLogger().warning("Failed to load dummy data");
             ex.printStackTrace();
@@ -170,6 +188,7 @@ public class DiseasePlugin extends JavaPlugin {
         DiseaseModelData diseaseModelData = DummyData.generateDiseaseData();
         ItemTreatmentModelData itemTreatmentModelData = DummyData.generateItemTreatmentData();
         SymptomModelData symptomModelData = DummyData.generateSymptomData();
+        VaccineModelData vaccineModelData = DummyData.generateVaccineData();
         File file = new File(getDataFolder(), "dummy-data.yml");
         try {
             var loader = YamlConfigurationLoader.builder().file(file)
@@ -182,6 +201,7 @@ public class DiseasePlugin extends JavaPlugin {
             node.node("dummy-disease").set(diseaseModelData);
             node.node("dummy-symptom").set(symptomModelData);
             node.node("dummy-item-treatment").set(itemTreatmentModelData);
+            node.node("dummy-vaccine").set(vaccineModelData);
             loader.save(node);
         } catch (IOException ex) {
             getLogger().warning("Failed to write dummy data!");

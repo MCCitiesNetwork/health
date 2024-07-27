@@ -1,6 +1,7 @@
 package tr.zeltuv.democracy.player;
 
 import org.jetbrains.annotations.NotNull;
+import tr.zeltuv.democracy.database.PlayerData;
 
 public class NoOpPlayerFactory implements PlayerFactory {
 

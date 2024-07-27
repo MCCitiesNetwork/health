@@ -44,6 +44,8 @@ import tr.zeltuv.democracy.disease.ItemTreatment;
 import tr.zeltuv.democracy.disease.Symptom;
 import tr.zeltuv.democracy.disease.Treatment;
 import tr.zeltuv.democracy.disease.TreatmentUtil;
+import tr.zeltuv.democracy.disease.Vaccine;
+import tr.zeltuv.democracy.disease.VaccineModelData;
 import tr.zeltuv.democracy.disease.model.DiseaseModelData;
 import tr.zeltuv.democracy.disease.model.ItemTreatmentModelData;
 import tr.zeltuv.democracy.disease.model.SymptomModelData;
@@ -77,6 +79,7 @@ public class DiseaseManager implements IManager {
     private final GameModelRegistry<Treatment> treatmentRegistry;
     private final GameModelRegistry<Disease> diseaseRegistry;
     private final GameModelRegistry<Symptom> symptomRegistry;
+    private final GameModelRegistry<Vaccine> vaccineRegistry;
     private final TreatmentUtil treatmentUtil;
     private final MessageContainer messageContainer;
 
@@ -99,6 +102,7 @@ public class DiseaseManager implements IManager {
         this.treatmentRegistry = new SimpleRegistry<>("democracyhealth:treatments");
         this.diseaseRegistry = new SimpleRegistry<>("democracyhealth:diseases");
         this.symptomRegistry = new SimpleRegistry<>("democracyhealth:symptoms");
+        this.vaccineRegistry = new SimpleRegistry<>("democracyhealth:vaccines");
         this.treatmentUtil = new TreatmentUtil(this.symptomRegistry,
                 this.diseaseRegistry,
                 this.messageContainer,
@@ -178,11 +182,42 @@ public class DiseaseManager implements IManager {
         loadSymptoms(logger);
         loadDiseases(logger);
         loadTreatments(logger);
+        loadVaccines(logger);
 
         // Load legacy
         this.loadContagiousArea();
         this.loadDisableWorlds();
         this.loadDisableRegions();
+    }
+
+    private void loadVaccines(@Nonnull Logger logger) throws IOException {
+        Path dirPath = this.dataFolder.resolve("vaccines");
+        if (!Files.isDirectory(dirPath)) {
+            Files.createDirectory(dirPath);
+            logger.warning("No vaccines found!");
+            return;
+        }
+        try (Stream<Path> stream = Files.walk(dirPath, 1)) {
+            stream.filter(Files::isRegularFile).forEach(path -> {
+                var loader = YamlConfigurationLoader.builder()
+                        .source(() -> Files.newBufferedReader(path))
+                        .defaultOptions(options -> options.serializers(Serializers.createDefaults()))
+                        .build();
+                try {
+                    ConfigurationNode root = loader.load();
+                    VaccineModelData vaccineModelData = root.get(VaccineModelData.class);
+                    if (vaccineModelData == null) {
+                        logger.warning("Vaccine data is null: " + path.getFileName());
+                        return;
+                    }
+                    Vaccine vaccine = new Vaccine(this.diseaseRegistry, vaccineModelData);
+                    this.vaccineRegistry.register(vaccine);
+                } catch (IOException ex) {
+                    logger.warning("Failed to load vaccine: " + path.getFileName());
+                    ex.printStackTrace();
+                }
+            });
+        }
     }
 
 
@@ -290,6 +325,11 @@ public class DiseaseManager implements IManager {
     @Nonnull
     public GameModelRegistry<Symptom> symptomRegistry() {
         return this.symptomRegistry;
+    }
+
+    @Nonnull
+    public GameModelRegistry<Vaccine> vaccineRegistry() {
+        return this.vaccineRegistry;
     }
 
     @Nonnull

@@ -13,18 +13,18 @@ import org.bukkit.scheduler.BukkitTask;
 import tr.zeltuv.democracy.DiseasePlugin;
 import tr.zeltuv.democracy.Settings;
 import tr.zeltuv.democracy.configuration.Configuration;
+import tr.zeltuv.democracy.database.PlayerData;
 import tr.zeltuv.democracy.database.PlayerDatabaseAdapter;
 import tr.zeltuv.democracy.manager.IManager;
 import tr.zeltuv.democracy.player.NoOpPlayerFactory;
 import tr.zeltuv.democracy.player.OnlinePlayer;
-import tr.zeltuv.democracy.player.PlayerData;
 import tr.zeltuv.democracy.player.PlayerFactory;
 import tr.zeltuv.democracy.utils.ExecutorUtil;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -103,9 +103,11 @@ public class PlayerManager implements IManager {
             PlayerData copy = new PlayerData(onlinePlayer.getPlayerData());
             this.executorUtil.runAsync(() -> this.databaseAdapter.savePlayerData(copy))
                     .whenComplete((unused, exception) -> {
-                        this.plugin.getLogger()
-                                .severe(() -> "Failed to save player data for player: " + player.getName());
-                        exception.printStackTrace();
+                        if (exception != null) {
+                            this.plugin.getLogger()
+                                    .severe(() -> "Failed to save player data for player: " + player.getName());
+                            exception.printStackTrace();
+                        }
                     });
         } else {
             this.executorUtil.runAsync(() -> this.databaseAdapter.removePlayerData(player.getUniqueId()));
@@ -142,7 +144,9 @@ public class PlayerManager implements IManager {
 
     @Nonnull
     private OnlinePlayer createOnlinePlayer(@Nonnull UUID playerUuid) {
-        return this.playerFactory.createOnlinePlayer(new PlayerData(playerUuid, new ArrayList<>()));
+        return this.playerFactory.createOnlinePlayer(new PlayerData(playerUuid,
+                Collections.emptySet(),
+                Collections.emptySet()));
     }
 
     public CompletableFuture<OnlinePlayer> getOrLoadUser(@Nonnull UUID playerUuid, boolean forceLoad) {
