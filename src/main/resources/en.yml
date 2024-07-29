@@ -44,6 +44,13 @@ messages:
   infection-method-list:
     header: "&eInfection Methods"
     element: "&8- %message%"
+  vaccine-info: |
+    &a%name%'s info &8>
+    &eID&8: &7%id% 
+    &eName&8: &7%name%
+    &eProtection Rate: %protection_rate%
+    &eProtection Length: %protection_length%
+    &eProtected Diseases: %protected_diseases%
 
   disease-list:
     header: "&a&lDisease List &8>"
@@ -53,6 +60,9 @@ messages:
     element: "&8- &7%id% : %name%"
   treatment-list:
     header: "&a&lTreatment List &8>"
+    element: "&8- &7%id% : %name%"
+  vaccine-list:
+    header: "&a&lVaccine List &8>"
     element: "&8- &7%id% : %name%"
 
 health-stat:

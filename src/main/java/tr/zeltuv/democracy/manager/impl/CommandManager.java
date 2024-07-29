@@ -24,6 +24,7 @@ import tr.zeltuv.democracy.command.util.CommandUtil;
 import tr.zeltuv.democracy.disease.Disease;
 import tr.zeltuv.democracy.disease.Symptom;
 import tr.zeltuv.democracy.disease.Treatment;
+import tr.zeltuv.democracy.disease.Vaccine;
 import tr.zeltuv.democracy.localization.MessageContainer;
 import tr.zeltuv.democracy.manager.IManager;
 import tr.zeltuv.democracy.utils.CollectionBuilder;
@@ -52,10 +53,12 @@ public class CommandManager implements IManager {
         var diseaseRegistry = diseaseManager.diseaseRegistry();
         var symptomRegistry = diseaseManager.symptomRegistry();
         var treatmentRegistry = diseaseManager.treatmentRegistry();
+        var vaccineRegistry = diseaseManager.vaccineRegistry();
         this.commands = new CollectionBuilder<CloudCommand<CommandSourceStack>>()
                 .withAll(diseaseModelCommands(messageContainer, diseaseRegistry))
                 .withAll(symptomModelCommands(messageContainer, symptomRegistry))
                 .withAll(treatmentModelCommands(messageContainer, treatmentRegistry))
+                .withAll(vaccineModelCommands(messageContainer, vaccineRegistry))
                 .with(new SetBasinCommand<>(washBasinManager.washBasinController(), messageContainer))
                 .with(new SymptomsCommand<>(messageContainer, playerManager))
                 .with(new TemperatureCommand<>(playerManager, messageContainer))
@@ -148,6 +151,36 @@ public class CommandManager implements IManager {
                         registry,
                         messageContainer,
                         "messages.treatment-list.header",
+                        simpleProvider,
+                        detailedProvider
+                )
+        );
+    }
+
+    @Nonnull
+    private static List<CloudCommand<CommandSourceStack>> vaccineModelCommands(
+            @Nonnull MessageContainer messageContainer,
+            @Nonnull GameModelRegistry<Vaccine> registry
+    ) {
+        CommandUtil.MessageProvider<Vaccine> simpleProvider = CommandUtil::buildVaccineMessage;
+        CommandUtil.MessageProvider<Vaccine> detailedProvider = CommandUtil::buildDetailedVaccineMessage;
+        String permission = "democracyhealth.user.list.vaccines";
+        return List.of(
+                new InfoGameModelCommand<>(
+                        Vaccine.class,
+                        "vaccine",
+                        permission,
+                        registry,
+                        messageContainer,
+                        simpleProvider,
+                        detailedProvider
+                ),
+                new ListGameModelCommand<>(
+                        "vaccines",
+                        permission,
+                        registry,
+                        messageContainer,
+                        "messages.vaccine-list.header",
                         simpleProvider,
                         detailedProvider
                 )

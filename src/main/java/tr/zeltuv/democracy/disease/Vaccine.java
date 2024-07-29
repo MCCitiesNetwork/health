@@ -47,6 +47,11 @@ public class Vaccine implements Identifiable {
     }
 
     @Nonnull
+    public VaccineModelData data() {
+        return this.data;
+    }
+
+    @Nonnull
     public Set<Disease> protectedDiseases() {
         return this.protectedDiseases;
     }

@@ -7,10 +7,12 @@ import org.bukkit.command.CommandSender;
 import tr.zeltuv.democracy.disease.Disease;
 import tr.zeltuv.democracy.disease.Symptom;
 import tr.zeltuv.democracy.disease.Treatment;
+import tr.zeltuv.democracy.disease.Vaccine;
 import tr.zeltuv.democracy.disease.infection.InfectionCriteria;
 import tr.zeltuv.democracy.disease.model.DiseaseModelData;
 import tr.zeltuv.democracy.localization.MessageContainer;
 import tr.zeltuv.democracy.player.OnlinePlayer;
+import tr.zeltuv.democracy.utils.Utils;
 
 import javax.annotation.Nonnull;
 import java.text.DecimalFormat;
@@ -123,6 +125,26 @@ public class CommandUtil {
         return messageContainer.messageFor("messages.symptom-list.element")
                 .replaceText(builder -> builder.matchLiteral("%id%").replacement(symptom.id()))
                 .replaceText(builder -> builder.matchLiteral("%name%").replacement(symptom.name()));
+    }
+
+    public static Component buildVaccineMessage(@Nonnull MessageContainer messageContainer, @Nonnull Vaccine vaccine) {
+        return messageContainer.messageFor("messages.vaccine-list.element")
+                .replaceText(builder -> builder.matchLiteral("%id%").replacement(vaccine.id()))
+                .replaceText(builder -> builder.matchLiteral("%name%").replacement(vaccine.name()));
+    }
+
+    public static Component buildDetailedVaccineMessage(@Nonnull MessageContainer messageContainer,
+                                                        @Nonnull Vaccine vaccine) {
+        var diseaseNames = vaccine.protectedDiseases().stream().map(Disease::displayName).toList();
+        String protectionLength = Utils.formatDuration(vaccine.data().protectionLengthDuration());
+        Component protectedDiseases = toCommaSeparated(diseaseNames);
+        String protectionRate = NumberFormat.getPercentInstance().format(vaccine.data().protectionRatePercent() / 100);
+        return messageContainer.messageFor("messages.vaccine-info")
+                .replaceText(builder -> builder.matchLiteral("%id%").replacement(vaccine.id()))
+                .replaceText(builder -> builder.matchLiteral("%name%").replacement(vaccine.name()))
+                .replaceText(builder -> builder.matchLiteral("%protection_length%").replacement(protectionLength))
+                .replaceText(builder -> builder.matchLiteral("%protected_diseases%").replacement(protectedDiseases))
+                .replaceText(builder -> builder.matchLiteral("%protection_rate%").replacement(protectionRate));
     }
 
     @FunctionalInterface

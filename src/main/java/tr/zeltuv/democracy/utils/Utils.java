@@ -16,16 +16,14 @@ import org.bukkit.block.Block;
 
 import javax.annotation.Nonnull;
 import java.text.DecimalFormat;
+import java.time.Duration;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
 import java.util.StringJoiner;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Predicate;
-import java.util.stream.Collectors;
 
 public class Utils {
 
@@ -34,25 +32,8 @@ public class Utils {
     }
     private static final DecimalFormat DECIMAL_FORMAT = new DecimalFormat("#.##");
 
-    public static String diseasesToString(Collection<String> diseaseSet) {
-        StringJoiner stringJoiner = new StringJoiner(",");
-        diseaseSet.forEach(stringJoiner::add);
-        return stringJoiner.toString();
-    }
-
-    public static List<String> fromStringToDisease(String str) {
-        if (str.isBlank() || str.isEmpty()) {
-            return new ArrayList<>();
-        }
-        return Arrays.stream(str.split(",")).collect(Collectors.toList());
-    }
-
-    @Deprecated
-    public static double getRandomDouble(int min, int max, String pattern) {
-        double full = (int)Math.floor(Math.random() * (double)(max - min + 1) + (double)min);
-        double decimal = Math.random();
-        DecimalFormat decimalFormat = new DecimalFormat(pattern);
-        return Double.parseDouble(decimalFormat.format(full + decimal).replace(",", "."));
+    public static String formatDuration(@Nonnull Duration duration) {
+        return new TemporalDuration(duration).toString();
     }
 
     public static boolean shouldRollPercent(double chance) {
