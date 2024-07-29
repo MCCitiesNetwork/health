@@ -4,6 +4,7 @@ import io.papermc.paper.command.brigadier.CommandSourceStack;
 import org.incendo.cloud.Command;
 import org.incendo.cloud.CommandManager;
 import org.incendo.cloud.component.DefaultValue;
+import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.minecraft.extras.MinecraftHelp;
 import org.incendo.cloud.parser.standard.StringParser;
 import org.jetbrains.annotations.NotNull;
@@ -22,7 +23,7 @@ public class HelpCommand<C extends CommandSourceStack> implements CloudCommand<C
         MinecraftHelp<C> minecraftHelp = MinecraftHelp.<C>builder()
                 .commandManager(commandManager)
                 .audienceProvider(CommandSourceStack::getSender)
-                .commandPrefix("/help")
+                .commandPrefix("/democracyhealth")
                 .build();
         return new HelpCommand<>(minecraftHelp);
     }
@@ -32,6 +33,17 @@ public class HelpCommand<C extends CommandSourceStack> implements CloudCommand<C
     public Command.Builder<C> configure(@NotNull Command.Builder<C> builder) {
         return builder.literal("help")
                 .optional("query", StringParser.greedyStringParser(), DefaultValue.constant(""))
-                .handler(ctx -> this.minecraftHelp.queryCommands(ctx.get("query"), ctx.sender()));
+                .handler(this::handle);
+    }
+
+    private void handle(@Nonnull CommandContext<C> context) {
+        String rawQuery = context.get("query");
+        String query;
+        if (!rawQuery.isEmpty()) {
+            query = "democracyhealth " + rawQuery;
+        } else {
+            query = rawQuery;
+        }
+        this.minecraftHelp.queryCommands(query, context.sender());
     }
 }

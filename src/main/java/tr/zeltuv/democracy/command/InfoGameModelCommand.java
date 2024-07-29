@@ -19,7 +19,7 @@ import javax.annotation.Nonnull;
 public class InfoGameModelCommand<C extends CommandSourceStack, T extends Identifiable> implements CloudCommand<C> {
 
     private static final CommandFlag<Void> SIMPLE_FLAG = CommandFlag.builder("simple")
-            .withAliases("simple")
+            .withAliases("s")
             .build();
 
     private final String name;

@@ -194,7 +194,7 @@ public class CommandManager implements IManager {
 
     @Override
     public void load(Plugin plugin, Settings settings) {
-        Command.Builder<CommandSourceStack> builder = this.commandManager.commandBuilder("demcracyhealth",
+        Command.Builder<CommandSourceStack> builder = this.commandManager.commandBuilder("democracyhealth",
                 "health",
                 "dh");
         for (CloudCommand<CommandSourceStack> command : this.commands) {
