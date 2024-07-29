@@ -9,22 +9,23 @@
  */
 package tr.zeltuv.democracy.papi;
 
-import java.util.Iterator;
-
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import tr.zeltuv.democracy.manager.impl.PlayerManager;
-import tr.zeltuv.democracy.player.OnlinePlayer;
+import tr.zeltuv.democracy.command.util.CommandUtil;
 import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.disease.Disease;
+import tr.zeltuv.democracy.disease.Symptom;
+import tr.zeltuv.democracy.disease.Vaccine;
+import tr.zeltuv.democracy.manager.impl.PlayerManager;
+import tr.zeltuv.democracy.player.OnlinePlayer;
 import tr.zeltuv.democracy.utils.Utils;
 
 import javax.annotation.Nonnull;
+import java.util.Collection;
+import java.util.List;
 
 public class DiseasePlaceholder extends PlaceholderExpansion {
 
@@ -39,6 +40,11 @@ public class DiseasePlaceholder extends PlaceholderExpansion {
         return "DemocracyHealth";
     }
 
+    @Override
+    public @NotNull List<String> getPlaceholders() {
+        return List.of("temp", "temperature", "diseases", "symptoms", "vaccines");
+    }
+
     @NotNull
     public String getAuthor() {
         return "Zeltuv";
@@ -49,34 +55,44 @@ public class DiseasePlaceholder extends PlaceholderExpansion {
         return "3.0";
     }
 
+    @Override
     @Nullable
     public String onPlaceholderRequest(Player player, @NotNull String params) {
+        if (player == null) {
+            return null;
+        }
         OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(player);
         if (onlinePlayer == null) {
             return "Loading ...";
         }
-        switch (params.toLowerCase()) {
-            case "temp": {
-                return Utils.format(onlinePlayer.getTemperature());
-            }
-            case "diseases": {
-                TextComponent.Builder builder = Component.text();
-                Iterator<Disease> iterator = onlinePlayer.getDiseases().values().iterator();
-                if (!iterator.hasNext()) {
-                    return Configuration.CONFIGURATION.getString("placeholder-none", true);
+        return switch (params.toLowerCase()) {
+            case "temp", "temperature" -> Utils.format(onlinePlayer.getTemperature());
+            case "diseases" -> {
+                Collection<Disease> diseases = onlinePlayer.getDiseases().values();
+                if (diseases.isEmpty()) {
+                    yield Configuration.CONFIGURATION.getString("placeholder-none", true);
                 }
-                Component delimiter = Component.text(", ");
-                while (iterator.hasNext()) {
-                    Disease disease = iterator.next();
-                    builder.append(disease.data().name());
-                    if (iterator.hasNext()) {
-                        builder.append(delimiter).appendNewline();
-                    }
-                }
-                return LegacyComponentSerializer.legacySection().serialize(builder.build());
+                var diseaseNames = diseases.stream().map(Disease::displayName).toList();
+                yield LegacyComponentSerializer.legacySection().serialize(CommandUtil.toCommaSeparated(diseaseNames));
             }
-        }
-        return "Wrong Placeholder";
+            case "symptoms" -> {
+                Collection<Symptom> symptoms = onlinePlayer.flattenSymptoms();
+                if (symptoms.isEmpty()) {
+                    yield Configuration.CONFIGURATION.getString("placeholder-none", true);
+                }
+                var symptomNames = symptoms.stream().map(Symptom::name).toList();
+                yield LegacyComponentSerializer.legacySection().serialize(CommandUtil.toCommaSeparated(symptomNames));
+            }
+            case "vaccines" -> {
+                Collection<Vaccine> vaccines = onlinePlayer.getVaccines().values();
+                if (vaccines.isEmpty()) {
+                    yield Configuration.CONFIGURATION.getString("placeholder-none", true);
+                }
+                var vaccineNames = vaccines.stream().map(Vaccine::name).toList();
+                yield LegacyComponentSerializer.legacySection().serialize(CommandUtil.toCommaSeparated(vaccineNames));
+            }
+            default -> "Unknown placeholder: " + params.toLowerCase();
+        };
     }
 }
 
