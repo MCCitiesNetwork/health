@@ -7,30 +7,27 @@
 package tr.zeltuv.democracy.manager.impl;
 
 import io.papermc.paper.command.brigadier.CommandSourceStack;
-import org.bukkit.command.CommandSender;
+import org.bukkit.plugin.Plugin;
 import org.incendo.cloud.Command;
-import org.incendo.cloud.bukkit.CloudBukkitCapabilities;
-import org.incendo.cloud.component.DefaultValue;
 import org.incendo.cloud.execution.ExecutionCoordinator;
-import org.incendo.cloud.minecraft.extras.AudienceProvider;
-import org.incendo.cloud.minecraft.extras.MinecraftHelp;
-import org.incendo.cloud.paper.LegacyPaperCommandManager;
 import org.incendo.cloud.paper.PaperCommandManager;
-import org.incendo.cloud.parser.standard.StringParser;
 import tr.zeltuv.democracy.DiseasePlugin;
 import tr.zeltuv.democracy.command.CloudCommand;
-import tr.zeltuv.democracy.command.InfoDiseaseCommand;
-import tr.zeltuv.democracy.command.InfoSymptomCommand;
-import tr.zeltuv.democracy.command.InfoTreatmentCommand;
-import tr.zeltuv.democracy.command.ListDiseasesCommand;
-import tr.zeltuv.democracy.command.ListSymptomsCommand;
-import tr.zeltuv.democracy.command.ListTreatmentsCommand;
+import tr.zeltuv.democracy.command.HelpCommand;
+import tr.zeltuv.democracy.command.InfoGameModelCommand;
+import tr.zeltuv.democracy.command.ListGameModelCommand;
 import tr.zeltuv.democracy.command.SetBasinCommand;
 import tr.zeltuv.democracy.command.SymptomsCommand;
 import tr.zeltuv.democracy.command.TemperatureCommand;
 import tr.zeltuv.democracy.command.TreatCommand;
+import tr.zeltuv.democracy.command.util.CommandUtil;
+import tr.zeltuv.democracy.disease.Disease;
+import tr.zeltuv.democracy.disease.Symptom;
+import tr.zeltuv.democracy.disease.Treatment;
 import tr.zeltuv.democracy.localization.MessageContainer;
 import tr.zeltuv.democracy.manager.IManager;
+import tr.zeltuv.democracy.utils.CollectionBuilder;
+import tr.zeltuv.democracy.utils.registry.GameModelRegistry;
 
 import javax.annotation.Nonnull;
 import java.util.List;
@@ -39,58 +36,138 @@ public class CommandManager implements IManager {
 
     private final List<CloudCommand<CommandSourceStack>> commands;
 
+    private final PaperCommandManager<CommandSourceStack> commandManager;
+
     public CommandManager(
+            @Nonnull Plugin plugin,
             @Nonnull PlayerManager playerManager,
             @Nonnull DiseaseManager diseaseManager,
             @Nonnull WashBasinManager washBasinManager,
             @Nonnull MessageContainer messageContainer
             ) {
+        this.commandManager = PaperCommandManager.builder()
+                .executionCoordinator(ExecutionCoordinator.simpleCoordinator())
+                .buildOnEnable(plugin);
+
         var diseaseRegistry = diseaseManager.diseaseRegistry();
         var symptomRegistry = diseaseManager.symptomRegistry();
         var treatmentRegistry = diseaseManager.treatmentRegistry();
-        this.commands = List.of(
-                new InfoDiseaseCommand<>(diseaseRegistry, messageContainer),
-                new InfoSymptomCommand<>(symptomRegistry, messageContainer),
-                new InfoTreatmentCommand<>(treatmentRegistry, diseaseRegistry, messageContainer),
-                new ListDiseasesCommand<>(diseaseRegistry, messageContainer),
-                new ListSymptomsCommand<>(symptomRegistry, messageContainer),
-                new ListTreatmentsCommand<>(treatmentRegistry, diseaseRegistry, messageContainer),
-                new SetBasinCommand<>(washBasinManager.washBasinController(), messageContainer),
-                new SymptomsCommand<>(messageContainer, playerManager),
-                new TemperatureCommand<>(playerManager, messageContainer),
-                new TreatCommand<>(playerManager, diseaseRegistry, messageContainer)
+        this.commands = new CollectionBuilder<CloudCommand<CommandSourceStack>>()
+                .withAll(diseaseModelCommands(messageContainer, diseaseRegistry))
+                .withAll(symptomModelCommands(messageContainer, symptomRegistry))
+                .withAll(treatmentModelCommands(messageContainer, treatmentRegistry))
+                .with(new SetBasinCommand<>(washBasinManager.washBasinController(), messageContainer))
+                .with(new SymptomsCommand<>(messageContainer, playerManager))
+                .with(new TemperatureCommand<>(playerManager, messageContainer))
+                .with(new TreatCommand<>(playerManager, diseaseRegistry, messageContainer))
+                .with(HelpCommand.createSimple(this.commandManager))
+                .toList();
+    }
+
+    @Nonnull
+    private static List<CloudCommand<CommandSourceStack>> diseaseModelCommands(
+            @Nonnull MessageContainer messageContainer,
+            @Nonnull GameModelRegistry<Disease> registry
+    ) {
+        CommandUtil.MessageProvider<Disease> simpleProvider = CommandUtil::buildDiseaseMessage;
+        CommandUtil.MessageProvider<Disease> detailedProvider = CommandUtil::buildDetailedDiseaseMessage;
+        String permission = "democracyhealth.user.list.diseases";
+        return List.of(
+                new InfoGameModelCommand<>(
+                        Disease.class,
+                        "disease",
+                        permission,
+                        registry,
+                        messageContainer,
+                        simpleProvider,
+                        detailedProvider
+                ),
+                new ListGameModelCommand<>(
+                        "diseases",
+                        permission,
+                        registry,
+                        messageContainer,
+                        "messages.disease-list.header",
+                        simpleProvider,
+                        detailedProvider
+                )
+        );
+    }
+
+    @Nonnull
+    private static List<CloudCommand<CommandSourceStack>> symptomModelCommands(
+            @Nonnull MessageContainer messageContainer,
+            @Nonnull GameModelRegistry<Symptom> registry
+    ) {
+        CommandUtil.MessageProvider<Symptom> simpleProvider = CommandUtil::buildSymptomMessage;
+        CommandUtil.MessageProvider<Symptom> detailedProvider = CommandUtil::buildDetailedSymptomMessage;
+        String permission = "democracyhealth.user.list.symptoms";
+        return List.of(
+                new InfoGameModelCommand<>(
+                        Symptom.class,
+                        "symptom",
+                        permission,
+                        registry,
+                        messageContainer,
+                        simpleProvider,
+                        detailedProvider
+                ),
+                new ListGameModelCommand<>(
+                        "symptoms",
+                        permission,
+                        registry,
+                        messageContainer,
+                        "messages.symptom-list.header",
+                        simpleProvider,
+                        detailedProvider
+                )
+        );
+    }
+
+    @Nonnull
+    private static List<CloudCommand<CommandSourceStack>> treatmentModelCommands(
+            @Nonnull MessageContainer messageContainer,
+            @Nonnull GameModelRegistry<Treatment> registry
+    ) {
+        CommandUtil.MessageProvider<Treatment> simpleProvider = CommandUtil::buildTreatmentMessage;
+        CommandUtil.MessageProvider<Treatment> detailedProvider = CommandUtil::buildDetailedTreatmentMessage;
+        String permission = "democracyhealth.user.list.treatments";
+        return List.of(
+                new InfoGameModelCommand<>(
+                        Treatment.class,
+                        "treatment",
+                        permission,
+                        registry,
+                        messageContainer,
+                        simpleProvider,
+                        detailedProvider
+                ),
+                new ListGameModelCommand<>(
+                        "treatments",
+                        permission,
+                        registry,
+                        messageContainer,
+                        "messages.treatment-list.header",
+                        simpleProvider,
+                        detailedProvider
+                )
         );
     }
 
     @Override
     public void load(DiseasePlugin plugin) {
-        var commandManager = PaperCommandManager.builder()
-                .executionCoordinator(ExecutionCoordinator.simpleCoordinator())
-                .buildOnEnable(plugin);
-
-        Command.Builder<CommandSourceStack> builder = commandManager.commandBuilder("demcracyhealth", "health", "dh");
+        Command.Builder<CommandSourceStack> builder = this.commandManager.commandBuilder("demcracyhealth",
+                "health",
+                "dh");
         for (CloudCommand<CommandSourceStack> command : this.commands) {
             var configuredBuilder = command.configure(builder);
-            commandManager.command(configuredBuilder);
+            this.commandManager.command(configuredBuilder);
         }
-        MinecraftHelp<CommandSourceStack> minecraftHelp = MinecraftHelp.<CommandSourceStack>builder()
-                .commandManager(commandManager)
-                .audienceProvider(CommandSourceStack::getSender)
-                .commandPrefix("/help")
-                .build();
-
-        var helpCommand = builder.literal("help")
-                .optional("query", StringParser.greedyStringParser(), DefaultValue.constant(""))
-                .handler(ctx -> minecraftHelp.queryCommands(ctx.get("query"), ctx.sender()))
-                .build();
-        commandManager.command(helpCommand);
-
-        int numCommands = commandManager.commands().size();
-        plugin.getLogger().info("Registered " + numCommands + " commands!");
     }
 
     @Override
     public void unload() {
+        // commands won't change even if configuration changes
     }
 }
 

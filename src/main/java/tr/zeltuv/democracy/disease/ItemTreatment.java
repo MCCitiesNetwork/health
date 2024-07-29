@@ -6,19 +6,26 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import tr.zeltuv.democracy.disease.model.ItemTreatmentModelData;
 import tr.zeltuv.democracy.disease.model.SideEffectData;
+import tr.zeltuv.democracy.utils.registry.GameModelRegistry;
 
 import javax.annotation.Nonnull;
 import java.util.Collection;
+import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 public class ItemTreatment implements Treatment {
 
     private final ItemTreatmentModelData data;
-    private final Set<String> curedDiseases;
+    private final Set<Disease> curedDiseases;
 
-    public ItemTreatment(@Nonnull ItemTreatmentModelData data) {
+    public ItemTreatment(@Nonnull GameModelRegistry<Disease> diseaseRegistry, @Nonnull ItemTreatmentModelData data) {
         this.data = data;
-        this.curedDiseases = Set.copyOf(this.data.curableDiseases());
+        this.curedDiseases = data.curableDiseases().stream()
+                .map(diseaseRegistry::getFor)
+                .filter(Optional::isPresent)
+                .map(Optional::get)
+                .collect(Collectors.toUnmodifiableSet());
     }
 
     public ItemTreatmentModelData data() {
@@ -33,7 +40,7 @@ public class ItemTreatment implements Treatment {
 
     @NotNull
     @Override
-    public Set<String> curedDiseaseIds() {
+    public Set<Disease> curedDiseases() {
         return this.curedDiseases;
     }
 

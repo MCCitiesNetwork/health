@@ -1,7 +1,9 @@
 package tr.zeltuv.democracy.command.util;
 
+import io.papermc.paper.command.brigadier.CommandSourceStack;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
+import org.bukkit.command.CommandSender;
 import tr.zeltuv.democracy.disease.Disease;
 import tr.zeltuv.democracy.disease.Symptom;
 import tr.zeltuv.democracy.disease.Treatment;
@@ -9,7 +11,6 @@ import tr.zeltuv.democracy.disease.infection.InfectionCriteria;
 import tr.zeltuv.democracy.disease.model.DiseaseModelData;
 import tr.zeltuv.democracy.localization.MessageContainer;
 import tr.zeltuv.democracy.player.OnlinePlayer;
-import tr.zeltuv.democracy.utils.registry.GameModelRegistry;
 
 import javax.annotation.Nonnull;
 import java.text.DecimalFormat;
@@ -27,19 +28,34 @@ public class CommandUtil {
     }
 
     @Nonnull
-    public static Component buildTreatmentMessage(@Nonnull MessageContainer messageContainer,
-                                                  @Nonnull Treatment treatment) {
-        Component messsage = messageContainer.messageFor("messages.treatment-list.element");
-        return messsage
-                .replaceText(builder -> builder.matchLiteral("%id%").replacement(treatment.id()))
-                .replaceText(builder -> builder.matchLiteral("%name%").replacement(treatment.displayName()));
+    public static CommandSender getExecutor(@Nonnull CommandSourceStack sourceStack) {
+        if (sourceStack.getExecutor() != null) {
+            return sourceStack.getExecutor();
+        }
+        return sourceStack.getSender();
     }
 
     @Nonnull
-    public static Component buildTreatmentInfoMessage(@Nonnull MessageContainer messageContainer,
-                                                      @Nonnull GameModelRegistry<Disease> diseaseRegistry,
-                                                      @Nonnull Treatment treatment) {
-        Set<Disease> curedDiseases = treatment.curedDiseases(diseaseRegistry);
+    public static <T> Component buildListMessage(@Nonnull MessageContainer messageContainer,
+                                                 @Nonnull MessageProvider<T> messageProvider,
+                                                 @Nonnull Collection<T> elements) {
+        TextComponent.Builder builder = Component.text();
+        var iterator = elements.iterator();
+        while (iterator.hasNext()) {
+            T element = iterator.next();
+            Component message = messageProvider.buildMessage(messageContainer, element);
+            builder.append(message);
+            if (iterator.hasNext()) {
+                builder.appendNewline();
+            }
+        }
+        return builder.build();
+    }
+
+    @Nonnull
+    public static Component buildDetailedTreatmentMessage(@Nonnull MessageContainer messageContainer,
+                                                          @Nonnull Treatment treatment) {
+        Set<Disease> curedDiseases = treatment.curedDiseases();
         Component curedDiseasesMsg = toCommaSeparated(curedDiseases.stream().map(Disease::displayName).toList());
         Component messsage = messageContainer.messageFor("messages.treatment-info");
 
@@ -49,60 +65,17 @@ public class CommandUtil {
     }
 
     @Nonnull
-    public static Component buildTreatmentInfoListMessage(@Nonnull MessageContainer messageContainer,
-                                                          @Nonnull GameModelRegistry<Disease> diseaseRegistry,
-                                                          @Nonnull Collection<Treatment> treatments) {
-        TextComponent.Builder treatmentBuilder = Component.text();
-        for (Treatment treatment : treatments) {
-            Component formatted = buildTreatmentInfoMessage(messageContainer, diseaseRegistry, treatment);
-            treatmentBuilder.append(formatted).appendNewline();
-        }
-        return treatmentBuilder.build();
+    public static Component buildTreatmentMessage(@Nonnull MessageContainer messageContainer,
+                                                  @Nonnull Treatment treatment) {
+        Component messsage = messageContainer.messageFor("messages.treatment-list.element");
+        return messsage
+                .replaceText(builder -> builder.matchLiteral("%id%").replacement(treatment.id()))
+                .replaceText(builder -> builder.matchLiteral("%name%").replacement(treatment.displayName()));
     }
 
     @Nonnull
-    public static Component buildTreatmentListMessage(@Nonnull MessageContainer messageContainer,
-                                                      @Nonnull Collection<Treatment> treatments) {
-        TextComponent.Builder treatmentBuilder = Component.text();
-        for (Treatment treatment : treatments) {
-            Component formatted = buildTreatmentMessage(messageContainer, treatment);
-            treatmentBuilder.append(formatted).appendNewline();
-        }
-        return treatmentBuilder.build();
-    }
-
-    @Nonnull
-    public static Component buildDiseaseListMessage(@Nonnull MessageContainer messageContainer,
-                                                    @Nonnull Collection<Disease> diseases) {
-        TextComponent.Builder diseaseBuilder = Component.text();
-        for (Disease disease : diseases) {
-            Component formatted = buildDiseaseMessage(messageContainer, disease);
-            diseaseBuilder.append(formatted).appendNewline();
-        }
-        return diseaseBuilder.build();
-    }
-
-    @Nonnull
-    public static Component buildDiseaseMessage(@Nonnull MessageContainer messageContainer, @Nonnull Disease disease) {
-        Component message = messageContainer.messageFor("messages.disease-list.element");
-        return message.replaceText(builder -> builder.matchLiteral("%id%").replacement(disease.id()))
-                .replaceText(builder -> builder.matchLiteral("%name%").replacement(disease.displayName()));
-    }
-
-    @Nonnull
-    public static Component buildDiseaseInfoListMessage(@Nonnull MessageContainer messageContainer,
-                                                        @Nonnull Collection<Disease> diseases) {
-        TextComponent.Builder diseaseBuilder = Component.text();
-        for (Disease disease : diseases) {
-            Component messsage = buildDiseaseInfoMessage(messageContainer, disease);
-            diseaseBuilder.append(messsage).appendNewline();
-        }
-        return diseaseBuilder.build();
-    }
-
-    @Nonnull
-    public static Component buildDiseaseInfoMessage(@Nonnull MessageContainer messageContainer,
-                                                    @Nonnull Disease disease) {
+    public static Component buildDetailedDiseaseMessage(@Nonnull MessageContainer messageContainer,
+                                                        @Nonnull Disease disease) {
         DiseaseModelData data = disease.data();
         String id = data.id();
         Component displayName = data.name();
@@ -110,7 +83,10 @@ public class CommandUtil {
         String contagious = disease.isContagious() ? "Yes" : "No";
         String spreadChance = NumberFormat.getPercentInstance().format(disease.getTransmissionChance() / 100);
         String infectionChance = NumberFormat.getPercentInstance().format(disease.getInfectionChance() / 100);
-        Component symptoms = Component.newline().append(buildSymptomInfoListMessage(messageContainer, disease.symptoms()));
+        Component detailedSymptoms = buildListMessage(messageContainer,
+                CommandUtil::buildDetailedSymptomMessage,
+                disease.symptoms());
+        Component symptoms = Component.newline().append(detailedSymptoms);
         Component infectionMethod = buildInfectionMethodListMessage(messageContainer, disease);
         Component infoMessage = messageContainer.messageFor("messages.disease-info");
         return infoMessage.replaceText(b -> b.matchLiteral("%name%").replacement(displayName))
@@ -126,14 +102,15 @@ public class CommandUtil {
     }
 
     @Nonnull
-    public static Component buildSymptomMessage(@Nonnull MessageContainer messageContainer, @Nonnull Symptom symptom) {
-        return messageContainer.messageFor("messages.symptom-list.element")
-                .replaceText(builder -> builder.matchLiteral("%id%").replacement(symptom.id()))
-                .replaceText(builder -> builder.matchLiteral("%name%").replacement(symptom.name()));
+    public static Component buildDiseaseMessage(@Nonnull MessageContainer messageContainer, @Nonnull Disease disease) {
+        Component message = messageContainer.messageFor("messages.disease-list.element");
+        return message.replaceText(builder -> builder.matchLiteral("%id%").replacement(disease.id()))
+                .replaceText(builder -> builder.matchLiteral("%name%").replacement(disease.displayName()));
     }
 
     @Nonnull
-    public static Component buildSymptomInfoMessage(@Nonnull MessageContainer messageContainer, @Nonnull Symptom symptom) {
+    public static Component buildDetailedSymptomMessage(@Nonnull MessageContainer messageContainer,
+                                                        @Nonnull Symptom symptom) {
         Component symptomMessage = symptom.data().symptomMessage();
         return messageContainer.messageFor("messages.symptom-info")
                 .replaceText(builder -> builder.matchLiteral("%id%").replacement(symptom.id()))
@@ -142,25 +119,16 @@ public class CommandUtil {
     }
 
     @Nonnull
-    public static Component buildSymptomListMessage(@Nonnull MessageContainer messageContainer,
-                                                    @Nonnull Collection<Symptom> symptoms) {
-        TextComponent.Builder messageBuilder = Component.text();
-        for (Symptom symptom : symptoms) {
-            Component line = buildSymptomMessage(messageContainer, symptom);
-            messageBuilder.append(line).appendNewline();
-        }
-        return messageBuilder.build();
+    public static Component buildSymptomMessage(@Nonnull MessageContainer messageContainer, @Nonnull Symptom symptom) {
+        return messageContainer.messageFor("messages.symptom-list.element")
+                .replaceText(builder -> builder.matchLiteral("%id%").replacement(symptom.id()))
+                .replaceText(builder -> builder.matchLiteral("%name%").replacement(symptom.name()));
     }
 
-    @Nonnull
-    public static Component buildSymptomInfoListMessage(@Nonnull MessageContainer messageContainer,
-                                                        @Nonnull Collection<Symptom> symptoms) {
-        TextComponent.Builder messageBuilder = Component.text();
-        for (Symptom symptom : symptoms) {
-            Component line = buildSymptomInfoMessage(messageContainer, symptom);
-            messageBuilder.append(line).appendNewline();
-        }
-        return messageBuilder.build();
+    @FunctionalInterface
+    public interface MessageProvider<T> {
+        @Nonnull
+        Component buildMessage(@Nonnull MessageContainer messageContainer, @Nonnull T element);
     }
 
     @Nonnull

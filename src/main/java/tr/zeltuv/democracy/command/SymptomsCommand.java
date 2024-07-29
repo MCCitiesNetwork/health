@@ -42,7 +42,11 @@ public class SymptomsCommand<C extends CommandSourceStack> implements CloudComma
             return;
         }
         Component symptomsHeader = Component.text("messages.symptoms-header");
-        Component symptomsList = CommandUtil.buildSymptomInfoListMessage(this.messageContainer, onlinePlayer.flattenSymptoms());
+        Component symptomsList = CommandUtil.buildListMessage(
+                this.messageContainer,
+                CommandUtil::buildDetailedSymptomMessage,
+                onlinePlayer.flattenSymptoms()
+        );
         sender.sendMessage(symptomsHeader.append(symptomsList));
     }
 }

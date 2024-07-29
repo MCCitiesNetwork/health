@@ -241,7 +241,7 @@ public class DiseaseManager implements IManager {
                         logger.warning("Item treatment data is null: " + path.getFileName());
                         return;
                     }
-                    ItemTreatment itemTreatment = new ItemTreatment(itemTreatmentModelData);
+                    ItemTreatment itemTreatment = new ItemTreatment(this.diseaseRegistry, itemTreatmentModelData);
                     this.treatmentRegistry.register(itemTreatment);
                 } catch (IOException ex) {
                     logger.warning("Failed to load treatment: " + path.getFileName());

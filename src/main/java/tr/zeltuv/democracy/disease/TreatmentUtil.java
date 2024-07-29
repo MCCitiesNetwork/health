@@ -13,7 +13,6 @@ import tr.zeltuv.democracy.utils.store.KeyValueStore;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -53,10 +52,9 @@ public class TreatmentUtil {
     }
 
     public void applyTreatment(@Nonnull OnlinePlayer target, @Nonnull Treatment treatment) {
-        List<Disease> cured = new ArrayList<>();
-        for (String curedDisease : treatment.curedDiseaseIds()) {
-            target.removeDisease(curedDisease).ifPresent(cured::add);
-        }
+        List<Disease> cured = treatment.curedDiseases().stream()
+                .filter(target::removeDisease)
+                .toList();
         CommandUtil.getCureMessage(this.messageContainer, target, cured);
         applySideEffects(target, treatment);
     }
@@ -71,7 +69,7 @@ public class TreatmentUtil {
                 shouldApply = Utils.shouldRollPercent(sideEffectData.chancePercent());
             }
             if (!shouldApply) {
-                return;
+                continue;
             }
             String symptomId = sideEffectData.symptomId();
             Optional<Symptom> optionalSymptom = this.symptomRegistry.getFor(symptomId);

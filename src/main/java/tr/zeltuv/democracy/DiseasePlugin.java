@@ -107,10 +107,13 @@ public class DiseasePlugin extends JavaPlugin {
         this.placeholderManager = new PlaceholderManager(this.playerManager);
         this.placeholderManager.load(this);
 
-        this.commandManager = new CommandManager(this.playerManager,
+        this.commandManager = new CommandManager(
+                this,
+                this.playerManager,
                 this.diseaseManager,
                 this.washBasinManager,
-                this.messageContainer);
+                this.messageContainer
+        );
         this.commandManager.load(this);
 
         this.managers = List.of(

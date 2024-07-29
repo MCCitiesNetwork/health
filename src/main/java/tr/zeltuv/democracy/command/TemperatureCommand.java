@@ -43,8 +43,11 @@ public class TemperatureCommand<C extends CommandSourceStack> implements CloudCo
         }
         String temperature = CommandUtil.formatTemperature(onlinePlayer.getTemperature());
         Component symptomsHeader = Component.text("messages.symptoms-header");
-        Component symptomsList = CommandUtil.buildSymptomInfoListMessage(this.messageContainer,
-                onlinePlayer.flattenSymptoms());
+        Component symptomsList = CommandUtil.buildListMessage(
+                this.messageContainer,
+                CommandUtil::buildDetailedSymptomMessage,
+                onlinePlayer.flattenSymptoms()
+        );
         sender.sendMessage(symptomsHeader.append(symptomsList));
         Component temperatureMsg = Component.text("messages.temperature-display")
                 .replaceText(builder -> builder.matchLiteral("%temp%").replacement(temperature));
