@@ -1,7 +1,9 @@
 package tr.zeltuv.democracy.manager.impl;
 
+import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
-import tr.zeltuv.democracy.DiseasePlugin;
+import org.jetbrains.annotations.NotNull;
+import tr.zeltuv.democracy.Settings;
 import tr.zeltuv.democracy.basin.WashBasinController;
 import tr.zeltuv.democracy.database.BlockDatabaseAdapter;
 import tr.zeltuv.democracy.listener.WashBasinListener;
@@ -21,7 +23,7 @@ public class WashBasinManager implements IManager {
     }
 
     @Override
-    public void load(DiseasePlugin plugin) {
+    public void load(Plugin plugin, Settings settings) {
         this.controller = new WashBasinController(plugin, this.databaseAdapter);
         this.controller.loadFromDatabase();
         PluginManager pluginManager = plugin.getServer().getPluginManager();
@@ -30,7 +32,6 @@ public class WashBasinManager implements IManager {
 
     @Override
     public void unload() {
-
     }
 
     @Nonnull
@@ -39,5 +40,10 @@ public class WashBasinManager implements IManager {
             throw new IllegalStateException("WashBasinManager not yet loaded!");
         }
         return this.controller;
+    }
+
+    @Override
+    public void reload(@NotNull Plugin plugin, Settings settings) {
+        this.controller.reload();
     }
 }

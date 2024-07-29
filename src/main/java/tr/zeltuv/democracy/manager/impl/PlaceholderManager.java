@@ -3,7 +3,8 @@
  */
 package tr.zeltuv.democracy.manager.impl;
 
-import tr.zeltuv.democracy.DiseasePlugin;
+import org.bukkit.plugin.Plugin;
+import tr.zeltuv.democracy.Settings;
 import tr.zeltuv.democracy.manager.IManager;
 import tr.zeltuv.democracy.papi.DiseasePlaceholder;
 
@@ -18,7 +19,7 @@ public class PlaceholderManager implements IManager {
     }
 
     @Override
-    public void load(DiseasePlugin plugin) {
+    public void load(Plugin plugin, Settings settings) {
         if (plugin.getServer().getPluginManager().getPlugin("PlaceholderAPI") != null) {
             new DiseasePlaceholder(this.playerManager).register();
         }

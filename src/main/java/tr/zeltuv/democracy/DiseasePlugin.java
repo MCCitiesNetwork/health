@@ -15,6 +15,7 @@
 package tr.zeltuv.democracy;
 
 import org.bukkit.plugin.java.JavaPlugin;
+import org.spongepowered.configurate.ConfigurateException;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.yaml.NodeStyle;
 import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
@@ -49,6 +50,7 @@ import java.nio.file.Files;
 import java.sql.SQLException;
 import java.util.Collection;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 public class DiseasePlugin extends JavaPlugin {
 
@@ -68,6 +70,8 @@ public class DiseasePlugin extends JavaPlugin {
 
     private List<IManager> managers;
 
+    private CompletableFuture<Void> reloadTask;
+
     @Override
     public void onLoad() {
         try {
@@ -79,11 +83,11 @@ public class DiseasePlugin extends JavaPlugin {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
-        this.blockDatabaseAdapter = new BlockDatabaseAdapter(this.settings.databaseSettings());
-        this.playerDatabaseAdapter = new PlayerDatabaseAdapter(this.settings.databaseSettings());
+        this.blockDatabaseAdapter = new BlockDatabaseAdapter();
+        this.playerDatabaseAdapter = new PlayerDatabaseAdapter();
         try {
-            this.blockDatabaseAdapter.init();
-            this.playerDatabaseAdapter.init();
+            this.blockDatabaseAdapter.init(this.settings.databaseSettings());
+            this.playerDatabaseAdapter.init(this.settings.databaseSettings());
         } catch (SQLException ex) {
             getLogger().severe("Failed to load databases!");
             ex.printStackTrace();
@@ -93,28 +97,29 @@ public class DiseasePlugin extends JavaPlugin {
 
     private void loadManagers() {
         this.configurationManager = new ConfigurationManager();
-        this.configurationManager.load(this);
+        this.configurationManager.load(this, this.settings);
 
-        this.playerManager = new PlayerManager(this, this.executorUtil, this.playerDatabaseAdapter, this.settings);
-        this.playerManager.load(this);
+        this.playerManager = new PlayerManager(this, this.executorUtil, this.playerDatabaseAdapter);
+        this.playerManager.load(this, this.settings);
 
         this.diseaseManager = new DiseaseManager(getLogger(), getDataFolder(), this.playerManager, this.messageContainer, this.settings);
-        this.diseaseManager.load(this);
+        this.diseaseManager.load(this, this.settings);
 
         this.washBasinManager = new WashBasinManager(this.blockDatabaseAdapter, this.playerManager);
-        this.washBasinManager.load(this);
+        this.washBasinManager.load(this, this.settings);
 
         this.placeholderManager = new PlaceholderManager(this.playerManager);
-        this.placeholderManager.load(this);
+        this.placeholderManager.load(this, this.settings);
 
         this.commandManager = new CommandManager(
                 this,
+                this.executorUtil,
                 this.playerManager,
                 this.diseaseManager,
                 this.washBasinManager,
                 this.messageContainer
         );
-        this.commandManager.load(this);
+        this.commandManager.load(this, this.settings);
 
         this.managers = List.of(
                 this.configurationManager,
@@ -159,6 +164,53 @@ public class DiseasePlugin extends JavaPlugin {
             }
         }
     }
+
+    private void reload(@Nonnull PluginState state) {
+        this.settings = state.settings();
+        this.messageContainer.clear();
+        try {
+            this.messageContainer.load(state.messagesRoot());
+        } catch (ConfigurateException ex) {
+            getLogger().severe("Failed to reload messages!");
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
+        try {
+            this.blockDatabaseAdapter.reload(this.settings.databaseSettings());
+            this.playerDatabaseAdapter.reload(this.settings.databaseSettings());
+        } catch (SQLException ex) {
+            getLogger().severe("Failed to reload database connections");
+            ex.printStackTrace();
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
+        this.configurationManager.reload(this, settings);
+        this.diseaseManager.reload(this, settings);
+        this.executorUtil.runAsync(this::updateDatabaseModel);
+        this.playerManager.reload(this, settings);
+        this.commandManager.reload(this, settings);
+        this.washBasinManager.reload(this, settings);
+        this.reloadTask = null;
+        getLogger().info("Reload complete!");
+    }
+
+    @Nonnull
+    public synchronized CompletableFuture<Void> reload() {
+        if (this.reloadTask != null && !this.reloadTask.isDone()) {
+            return this.reloadTask;
+        }
+        getLogger().info("Reloading DemocracyHealth");
+        CompletableFuture<PluginState> futureSettings = this.executorUtil.runAsync(this::loadState);
+        this.reloadTask = futureSettings.thenAccept(instance -> this.executorUtil.runSync(() -> reload(instance)));
+        return this.reloadTask;
+    }
+
+    private PluginState loadState() throws IOException {
+        Settings settingsInstance = loadSettings();
+        ConfigurationNode messageRoot = copyDefaultsYaml("en");
+        return new PluginState(settingsInstance, messageRoot);
+    }
+
 
     @Nonnull
     private MessageContainer loadMessages() throws IOException {

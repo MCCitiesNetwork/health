@@ -47,6 +47,10 @@ public class MessageContainer {
         this.messages.put(key, message);
     }
 
+    public void clear() {
+        this.messages.clear();
+    }
+
     public void load(@Nonnull ConfigurationNode root) throws ConfigurateException {
         Map<String, Component> temp = new HashMap<>();
         loadInto("", root, temp);

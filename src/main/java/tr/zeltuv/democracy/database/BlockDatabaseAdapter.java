@@ -5,7 +5,6 @@ import tr.zeltuv.democracy.DatabaseSettings;
 
 import javax.annotation.Nonnull;
 import java.io.Closeable;
-import java.io.IOException;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.Collection;
@@ -14,22 +13,21 @@ import java.util.UUID;
 
 public class BlockDatabaseAdapter implements Closeable {
 
-    private final DatabaseSettings databaseSettings;
-    private final BlockDatabaseSchema schema;
+    private final BlockDatabaseSchema schema = new MariaBlockDatabaseSchema();
     private HikariDataSource dataSource;
 
-    public BlockDatabaseAdapter(@Nonnull DatabaseSettings databaseSettings) {
-        this.databaseSettings = databaseSettings;
-        this.schema = new MariaBlockDatabaseSchema();
-    }
-
-    public void init() throws SQLException {
-        this.dataSource = DatabaseAdapterUtil.initDataSource(this.databaseSettings, this.schema);
+    public void init(@Nonnull DatabaseSettings databaseSettings) throws SQLException {
+        this.dataSource = DatabaseAdapterUtil.initDataSource(databaseSettings, this.schema);
     }
 
     @Override
-    public void close() throws IOException {
+    public void close() {
         this.dataSource.close();
+    }
+
+    public void reload(@Nonnull DatabaseSettings settings) throws SQLException {
+        close();
+        init(settings);
     }
 
     @Nonnull

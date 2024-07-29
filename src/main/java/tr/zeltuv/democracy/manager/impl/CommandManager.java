@@ -12,10 +12,12 @@ import org.incendo.cloud.Command;
 import org.incendo.cloud.execution.ExecutionCoordinator;
 import org.incendo.cloud.paper.PaperCommandManager;
 import tr.zeltuv.democracy.DiseasePlugin;
+import tr.zeltuv.democracy.Settings;
 import tr.zeltuv.democracy.command.CloudCommand;
 import tr.zeltuv.democracy.command.HelpCommand;
 import tr.zeltuv.democracy.command.InfoGameModelCommand;
 import tr.zeltuv.democracy.command.ListGameModelCommand;
+import tr.zeltuv.democracy.command.ReloadCommand;
 import tr.zeltuv.democracy.command.SetBasinCommand;
 import tr.zeltuv.democracy.command.SymptomsCommand;
 import tr.zeltuv.democracy.command.TemperatureCommand;
@@ -28,6 +30,7 @@ import tr.zeltuv.democracy.disease.Vaccine;
 import tr.zeltuv.democracy.localization.MessageContainer;
 import tr.zeltuv.democracy.manager.IManager;
 import tr.zeltuv.democracy.utils.CollectionBuilder;
+import tr.zeltuv.democracy.utils.ExecutorUtil;
 import tr.zeltuv.democracy.utils.registry.GameModelRegistry;
 
 import javax.annotation.Nonnull;
@@ -40,7 +43,8 @@ public class CommandManager implements IManager {
     private final PaperCommandManager<CommandSourceStack> commandManager;
 
     public CommandManager(
-            @Nonnull Plugin plugin,
+            @Nonnull DiseasePlugin plugin,
+            @Nonnull ExecutorUtil executorUtil,
             @Nonnull PlayerManager playerManager,
             @Nonnull DiseaseManager diseaseManager,
             @Nonnull WashBasinManager washBasinManager,
@@ -64,6 +68,7 @@ public class CommandManager implements IManager {
                 .with(new TemperatureCommand<>(playerManager, messageContainer))
                 .with(new TreatCommand<>(playerManager, diseaseRegistry, messageContainer))
                 .with(HelpCommand.createSimple(this.commandManager))
+                .with(new ReloadCommand<>(messageContainer, executorUtil, plugin))
                 .toList();
     }
 
@@ -188,7 +193,7 @@ public class CommandManager implements IManager {
     }
 
     @Override
-    public void load(DiseasePlugin plugin) {
+    public void load(Plugin plugin, Settings settings) {
         Command.Builder<CommandSourceStack> builder = this.commandManager.commandBuilder("demcracyhealth",
                 "health",
                 "dh");

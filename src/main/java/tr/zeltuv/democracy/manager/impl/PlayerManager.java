@@ -10,7 +10,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitScheduler;
 import org.bukkit.scheduler.BukkitTask;
-import tr.zeltuv.democracy.DiseasePlugin;
+import org.jetbrains.annotations.NotNull;
 import tr.zeltuv.democracy.Settings;
 import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.database.PlayerData;
@@ -23,6 +23,7 @@ import tr.zeltuv.democracy.utils.ExecutorUtil;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.sql.SQLException;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -35,7 +36,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class PlayerManager implements IManager {
 
-    private final long saveIntervalTicks;
+    private long saveIntervalTicks;
     private final Plugin plugin;
     private PlayerFactory playerFactory;
     private final ExecutorUtil executorUtil;
@@ -48,14 +49,12 @@ public class PlayerManager implements IManager {
     public PlayerManager(
             @Nonnull Plugin plugin,
             @Nonnull ExecutorUtil executorUtil,
-            @Nonnull PlayerDatabaseAdapter databaseAdapter,
-            @Nonnull Settings settings
+            @Nonnull PlayerDatabaseAdapter databaseAdapter
     ) {
         this.plugin = plugin;
         this.executorUtil = executorUtil;
         this.playerFactory = new NoOpPlayerFactory();
         this.databaseAdapter = databaseAdapter;
-        this.saveIntervalTicks = settings.savePeriodTicks();
     }
 
     public void setPlayerFactory(@Nonnull PlayerFactory playerFactory) {
@@ -63,7 +62,8 @@ public class PlayerManager implements IManager {
     }
 
     @Override
-    public void load(DiseasePlugin plugin) {
+    public void load(Plugin plugin, Settings settings) {
+        this.saveIntervalTicks = settings.savePeriodTicks();
         this.loadConfig();
         if (this.updateTask == null) {
             this.updateTask = new PlayerUpdateTask(this).scheduleTask(plugin);
@@ -85,8 +85,27 @@ public class PlayerManager implements IManager {
         this.executorUtil.runAsync(() -> this.databaseAdapter.savePlayerData(copy));
     }
 
+    private void blockSaveAllPlayers() {
+        var playerData = this.users.values().stream().map(OnlinePlayer::getPlayerData).toList();
+        try {
+            this.databaseAdapter.savePlayerData(playerData);
+        } catch (SQLException ex) {
+            this.plugin.getLogger().severe("Failed to save player data!");
+            ex.printStackTrace();
+        }
+    }
+
     public void loadConfig() {
         this.defaultTemp = Configuration.CONFIGURATION.getDouble("default-temp");
+    }
+
+    @Override
+    public void reload(@NotNull Plugin plugin, Settings settings) {
+        this.saveIntervalTicks = settings.savePeriodTicks();
+        loadConfig();
+        saveAllPlayers();
+        // Reload all online player objects
+        this.users.values().forEach(OnlinePlayer::reload);
     }
 
     @Override
@@ -94,6 +113,7 @@ public class PlayerManager implements IManager {
         if (this.updateTask != null) {
             this.updateTask.cancel();
             this.updateTask = null;
+            blockSaveAllPlayers();
         }
     }
 

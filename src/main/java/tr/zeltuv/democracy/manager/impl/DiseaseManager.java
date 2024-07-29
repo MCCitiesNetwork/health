@@ -32,11 +32,12 @@ import com.sk89q.worldguard.protection.regions.RegionContainer;
 import com.sk89q.worldguard.protection.regions.RegionQuery;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.util.Vector;
+import org.jetbrains.annotations.NotNull;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
-import tr.zeltuv.democracy.DiseasePlugin;
 import tr.zeltuv.democracy.Settings;
 import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.disease.Disease;
@@ -58,6 +59,7 @@ import tr.zeltuv.democracy.localization.MessageContainer;
 import tr.zeltuv.democracy.manager.IManager;
 import tr.zeltuv.democracy.utils.model.Serializers;
 import tr.zeltuv.democracy.utils.registry.GameModelRegistry;
+import tr.zeltuv.democracy.utils.registry.Identifiable;
 import tr.zeltuv.democracy.utils.registry.SimpleRegistry;
 
 import javax.annotation.Nonnull;
@@ -70,6 +72,8 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.function.Function;
 import java.util.logging.Logger;
 import java.util.stream.Stream;
 
@@ -114,7 +118,7 @@ public class DiseaseManager implements IManager {
     }
 
     @Override
-    public void load(DiseasePlugin plugin) {
+    public void load(Plugin plugin, Settings settings) {
         try {
             loadData(plugin.getLogger());
         } catch (IOException ex) {
@@ -126,11 +130,31 @@ public class DiseaseManager implements IManager {
         pluginManager.registerEvents(new DamageListener(this.playerManager), plugin);
         pluginManager.registerEvents(new HoldListener(this.treatmentRegistry, this.messageContainer), plugin);
         pluginManager.registerEvents(new InteractListener(this.playerManager, this.treatmentRegistry, this.treatmentUtil), plugin);
-        pluginManager.registerEvents(new TickListener(playerManager, this.diseaseRegistry), plugin);
+        pluginManager.registerEvents(new TickListener(this.playerManager, this.diseaseRegistry), plugin);
     }
 
     @Override
     public void unload() {
+    }
+
+    @Override
+    public void reload(@NotNull Plugin plugin, Settings settings) {
+        clearData();
+        try {
+            loadData(plugin.getLogger());
+        } catch (IOException ex) {
+            plugin.getLogger().severe("Disease manager failed to load data!");
+            ex.printStackTrace();
+        }
+    }
+
+    private void clearData() {
+        this.diseaseRegistry.clear();
+        this.symptomRegistry.clear();
+        this.vaccineRegistry.clear();
+        this.treatmentRegistry.clear();
+        this.disabledRegions.clear();
+        this.disabledWorlds.clear();
     }
 
     public void loadDisableRegions() {
@@ -179,136 +203,88 @@ public class DiseaseManager implements IManager {
     }
 
     private void loadData(@Nonnull Logger logger) throws IOException {
-        loadSymptoms(logger);
-        loadDiseases(logger);
-        loadTreatments(logger);
-        loadVaccines(logger);
-
+        loadModelData(logger, "symptoms", "symptoms", SymptomModelData.class, Symptom::new, this.symptomRegistry);
+        loadModelData(logger, "diseases", "disease", DiseaseModelData.class, this::createDisease, this.diseaseRegistry);
+        loadModelData(logger,
+                "treatments",
+                "treatment",
+                ItemTreatmentModelData.class,
+                this::createItemTreatment,
+                this.treatmentRegistry);
+        loadModelData(logger, "vaccines", "vaccine", VaccineModelData.class, this::createVaccine, this.vaccineRegistry);
         // Load legacy
         this.loadContagiousArea();
         this.loadDisableWorlds();
         this.loadDisableRegions();
     }
 
-    private void loadVaccines(@Nonnull Logger logger) throws IOException {
-        Path dirPath = this.dataFolder.resolve("vaccines");
-        if (!Files.isDirectory(dirPath)) {
-            Files.createDirectory(dirPath);
-            logger.warning("No vaccines found!");
-            return;
-        }
-        try (Stream<Path> stream = Files.walk(dirPath, 1)) {
-            stream.filter(Files::isRegularFile).forEach(path -> {
-                var loader = YamlConfigurationLoader.builder()
-                        .source(() -> Files.newBufferedReader(path))
-                        .defaultOptions(options -> options.serializers(Serializers.createDefaults()))
-                        .build();
-                try {
-                    ConfigurationNode root = loader.load();
-                    VaccineModelData vaccineModelData = root.get(VaccineModelData.class);
-                    if (vaccineModelData == null) {
-                        logger.warning("Vaccine data is null: " + path.getFileName());
-                        return;
-                    }
-                    Vaccine vaccine = new Vaccine(this.diseaseRegistry, vaccineModelData);
-                    this.vaccineRegistry.register(vaccine);
-                } catch (IOException ex) {
-                    logger.warning("Failed to load vaccine: " + path.getFileName());
-                    ex.printStackTrace();
-                }
-            });
-        }
+    @Nonnull
+    private Vaccine createVaccine(@Nonnull VaccineModelData data) {
+        return new Vaccine(this.diseaseRegistry, data);
     }
 
-
-    private void loadTreatments(@Nonnull Logger logger) throws IOException {
-        Path dirPath = this.dataFolder.resolve("treatments");
-        if (!Files.isDirectory(dirPath)) {
-            Files.createDirectory(dirPath);
-            logger.warning("No treatments found!");
-            return;
-        }
-        try (Stream<Path> stream = Files.walk(dirPath, 1)) {
-            stream.filter(Files::isRegularFile).forEach(path -> {
-                var loader = YamlConfigurationLoader.builder()
-                        .source(() -> Files.newBufferedReader(path))
-                        .defaultOptions(options -> options.serializers(Serializers.createDefaults()))
-                        .build();
-                try {
-                    ConfigurationNode root = loader.load();
-                    ItemTreatmentModelData itemTreatmentModelData = root.get(ItemTreatmentModelData.class);
-                    if (itemTreatmentModelData == null) {
-                        logger.warning("Item treatment data is null: " + path.getFileName());
-                        return;
-                    }
-                    ItemTreatment itemTreatment = new ItemTreatment(this.diseaseRegistry, itemTreatmentModelData);
-                    this.treatmentRegistry.register(itemTreatment);
-                } catch (IOException ex) {
-                    logger.warning("Failed to load treatment: " + path.getFileName());
-                    ex.printStackTrace();
-                }
-            });
-        }
+    @Nonnull
+    private ItemTreatment createItemTreatment(@Nonnull ItemTreatmentModelData data) {
+        return new ItemTreatment(this.diseaseRegistry, data);
     }
 
-    private void loadSymptoms(@Nonnull Logger logger) throws IOException {
-        Path dirPath = this.dataFolder.resolve("symptoms");
-        if (!Files.isDirectory(dirPath)) {
-            Files.createDirectory(dirPath);
-            logger.warning("No symptoms found!");
-            return;
-        }
-        try (Stream<Path> stream = Files.walk(dirPath, 1)) {
-            stream.filter(Files::isRegularFile).forEach(path -> {
-                var loader = YamlConfigurationLoader.builder()
-                        .source(() -> Files.newBufferedReader(path))
-                        .defaultOptions(options -> options.serializers(Serializers.createDefaults()))
-                        .build();
-                try {
-                    ConfigurationNode root = loader.load();
-                    SymptomModelData symptomModelData = root.get(SymptomModelData.class);
-                    if (symptomModelData == null) {
-                        logger.warning("Symptom data is null: " + path.getFileName());
-                        return;
-                    }
-                    Symptom symptom = new Symptom(symptomModelData);
-                    this.symptomRegistry.register(symptom);
-                } catch (IOException ex) {
-                    logger.warning("Failed to load symptom: " + path.getFileName());
-                    ex.printStackTrace();
-                }
-            });
-        }
+    @Nonnull
+    private Disease createDisease(@Nonnull DiseaseModelData diseaseModelData) {
+        return new Disease(this.symptomRegistry, diseaseModelData);
     }
 
-    private void loadDiseases(@Nonnull Logger logger) throws IOException {
-        Path dirPath = this.dataFolder.resolve("diseases");
+    /**
+     * Load model data
+     *
+     * @param logger       The logger to use
+     * @param dataPath     The data path
+     * @param name         The name of game model
+     * @param dataClass    The data class
+     * @param modelFactory The factory to use
+     * @param registry     The registry to register the game model to
+     * @param <T>          The game model type
+     * @param <D>          The dataclass type
+     * @throws IOException Thrown if an error occurred when trying to deserialize the data.
+     */
+    private <T extends Identifiable, D> void loadModelData(
+            @Nonnull Logger logger,
+            @Nonnull String dataPath,
+            @Nonnull String name,
+            @Nonnull Class<D> dataClass,
+            @Nonnull Function<D, T> modelFactory,
+            @Nonnull GameModelRegistry<T> registry
+    ) throws IOException {
+        Path dirPath = this.dataFolder.resolve(dataPath);
         if (!Files.isDirectory(dirPath)) {
             Files.createDirectory(dirPath);
-            logger.warning("No diseases found!");
+            logger.warning(() -> "No data found for model: " + name);
             return;
         }
         try (Stream<Path> stream = Files.walk(dirPath, 1)) {
-            stream.filter(Files::isRegularFile).forEach(path -> {
-                var loader = YamlConfigurationLoader.builder()
-                        .source(() -> Files.newBufferedReader(path))
-                        .defaultOptions(options -> options.serializers(Serializers.createDefaults()))
-                        .build();
-                try {
-                    ConfigurationNode root = loader.load();
-                    DiseaseModelData diseaseModelData = root.get(DiseaseModelData.class);
-                    if (diseaseModelData == null) {
-                        logger.warning("Disease data is null: " + path.getFileName());
-                        return;
-                    }
-                    Disease disease = new Disease(this.symptomRegistry, diseaseModelData);
-                    this.diseaseRegistry.register(disease);
-                } catch (IOException ex) {
-                    logger.warning("Failed to load disease: " + path.getFileName());
-                    ex.printStackTrace();
-
-                }
-            });
+            stream.filter(Files::isRegularFile)
+                    .map(path -> {
+                        var loader = YamlConfigurationLoader.builder()
+                                .source(() -> Files.newBufferedReader(path))
+                                .defaultOptions(options -> options.serializers(Serializers.createDefaults()))
+                                .build();
+                        try {
+                            ConfigurationNode root = loader.load();
+                            D modelData = root.get(dataClass);
+                            return modelFactory.apply(modelData);
+                        } catch (IOException ex) {
+                            logger.warning(() -> "Failed to load " + name + " data at " + path.getFileName());
+                            ex.printStackTrace();
+                            return null;
+                        }
+                    })
+                    .filter(Objects::nonNull)
+                    .forEach(model -> {
+                        try {
+                            registry.register(model);
+                        } catch (Exception ex) {
+                            logger.warning(() -> "Failed to register " + name + " with id: " + model.id());
+                        }
+                    });
         }
     }
 

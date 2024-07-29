@@ -38,6 +38,11 @@ public class WashBasinController {
         this.databaseAdapter = blockDatabaseAdapter;
     }
 
+    public void reload() {
+        this.positions.clear();
+        loadFromDatabaseAsync();
+    }
+
     public void loadFromDatabase() {
         Map<UUID, Set<DatabaseBlockPosition>> globalPositions = new HashMap<>();
         for (World world : this.plugin.getServer().getWorlds()) {

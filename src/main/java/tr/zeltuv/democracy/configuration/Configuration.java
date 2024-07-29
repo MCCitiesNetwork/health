@@ -9,6 +9,7 @@ package tr.zeltuv.democracy.configuration;
 
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.plugin.Plugin;
 import tr.zeltuv.democracy.DiseasePlugin;
 
 import java.io.File;
@@ -31,7 +32,7 @@ public enum Configuration {
         return this.config;
     }
 
-    public void initializeConfiguration(DiseasePlugin plugin) {
+    public void initializeConfiguration(Plugin plugin) {
         this.file = new File(plugin.getDataFolder(), this.fileName + ".yml");
         if (!this.file.exists()) {
             plugin.saveResource(this.fileName + ".yml", false);

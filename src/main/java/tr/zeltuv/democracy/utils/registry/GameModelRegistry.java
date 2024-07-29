@@ -25,4 +25,6 @@ public interface GameModelRegistry<T extends Identifiable> {
 
     @Nonnull
     Collection<T> values();
+
+    void clear();
 }

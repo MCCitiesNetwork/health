@@ -77,15 +77,24 @@ public class OnlinePlayer {
         this.player = player;
         this.playerData = playerData;
         this.temperature = this.getDefaultTemp();
-        GameModelRegistry<Disease> diseaseRegistry = diseaseManager.diseaseRegistry();
+        mapDiseases(diseaseManager.diseaseRegistry());
+        applyTransientEffects();
+    }
+
+    public void reload() {
+        this.diseases.clear();
+        mapDiseases(this.diseaseManager.diseaseRegistry());
+        applyTransientEffects();
+    }
+
+    private void mapDiseases(@Nonnull GameModelRegistry<Disease> registry) {
         var diseaseMap = playerData.diseases()
                 .stream()
-                .map(diseaseRegistry::getFor)
+                .map(registry::getFor)
                 .filter(Optional::isPresent)
                 .map(Optional::get)
                 .collect(Collectors.toMap(Disease::id, Function.identity()));
         this.diseases.putAll(diseaseMap);
-        applyTransientEffects();
     }
 
     @Nonnull

@@ -57,4 +57,8 @@ public class SimpleRegistry<T extends Identifiable> implements GameModelRegistry
         return Collections.unmodifiableCollection(this.items.values());
     }
 
+    @Override
+    public void clear() {
+        this.items.clear();
+    }
 }
