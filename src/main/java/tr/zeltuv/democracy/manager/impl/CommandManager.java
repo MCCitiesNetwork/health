@@ -1,6 +1,6 @@
 /*
  * Decompiled with CFR 0.152.
- * 
+ *
  * Could not load the following classes:
  *  org.bukkit.command.TabCompleter
  */
@@ -41,6 +41,7 @@ public class CommandManager implements IManager {
     private final List<CloudCommand<CommandSourceStack>> commands;
 
     private final PaperCommandManager<CommandSourceStack> commandManager;
+    private final HelpCommand<CommandSourceStack> helpCommand;
 
     public CommandManager(
             @Nonnull DiseasePlugin plugin,
@@ -53,6 +54,8 @@ public class CommandManager implements IManager {
         this.commandManager = PaperCommandManager.builder()
                 .executionCoordinator(ExecutionCoordinator.simpleCoordinator())
                 .buildOnEnable(plugin);
+
+        this.helpCommand = HelpCommand.createSimple(this.commandManager);
 
         var diseaseRegistry = diseaseManager.diseaseRegistry();
         var symptomRegistry = diseaseManager.symptomRegistry();
@@ -67,7 +70,7 @@ public class CommandManager implements IManager {
                 .with(new SymptomsCommand<>(messageContainer, playerManager))
                 .with(new TemperatureCommand<>(playerManager, messageContainer))
                 .with(new TreatCommand<>(playerManager, diseaseRegistry, messageContainer))
-                .with(HelpCommand.createSimple(this.commandManager))
+                .with(this.helpCommand)
                 .with(new ReloadCommand<>(messageContainer, executorUtil, plugin))
                 .toList();
     }
@@ -201,6 +204,7 @@ public class CommandManager implements IManager {
             var configuredBuilder = command.configure(builder);
             this.commandManager.command(configuredBuilder);
         }
+        this.commandManager.command(builder.handler(this.helpCommand::handle));
     }
 
     @Override

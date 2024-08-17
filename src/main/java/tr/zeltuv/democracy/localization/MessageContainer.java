@@ -69,7 +69,7 @@ public class MessageContainer {
         if (!root.empty()) {
             String raw = root.getString();
             if (raw != null) {
-                Component component = LegacyComponentSerializer.legacyAmpersand().deserialize(raw);
+                Component component = MiniMessage.miniMessage().deserialize(raw);
                 temp.put(path, component);
             }
         }

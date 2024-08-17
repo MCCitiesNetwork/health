@@ -41,7 +41,7 @@ public class SymptomsCommand<C extends CommandSourceStack> implements CloudComma
         if (onlinePlayer == null) {
             return;
         }
-        Component symptomsHeader = Component.text("messages.symptoms-header");
+        Component symptomsHeader = this.messageContainer.messageFor("messages.symptoms-header");
         Component symptomsList = CommandUtil.buildListMessage(
                 this.messageContainer,
                 CommandUtil::buildDetailedSymptomMessage,

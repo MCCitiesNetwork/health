@@ -1,6 +1,7 @@
 package tr.zeltuv.democracy.command;
 
 import io.papermc.paper.command.brigadier.CommandSourceStack;
+import me.clip.placeholderapi.commands.impl.local.CommandHelp;
 import org.incendo.cloud.Command;
 import org.incendo.cloud.CommandManager;
 import org.incendo.cloud.component.DefaultValue;
@@ -36,8 +37,8 @@ public class HelpCommand<C extends CommandSourceStack> implements CloudCommand<C
                 .handler(this::handle);
     }
 
-    private void handle(@Nonnull CommandContext<C> context) {
-        String rawQuery = context.get("query");
+    public void handle(@Nonnull CommandContext<C> context) {
+        String rawQuery = context.getOrDefault("query", "");
         String query;
         if (!rawQuery.isEmpty()) {
             query = "democracyhealth " + rawQuery;

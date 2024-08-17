@@ -1,6 +1,6 @@
 /*
  * Decompiled with CFR 0.152.
- * 
+ *
  * Could not load the following classes:
  *  org.bukkit.entity.Player
  */
@@ -75,6 +75,7 @@ public class PlayerManager implements IManager {
                     this.saveIntervalTicks,
                     this.saveIntervalTicks);
         }
+        plugin.getServer().getOnlinePlayers().forEach(player -> getOrLoadUser(player.getUniqueId(), true));
     }
 
     private void saveAllPlayers() {
