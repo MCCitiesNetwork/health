@@ -1,14 +1,16 @@
 package tr.zeltuv.democracy.localization;
 
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.minimessage.MiniMessage;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.spongepowered.configurate.ConfigurateException;
 import org.spongepowered.configurate.ConfigurationNode;
 
 import javax.annotation.Nonnull;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -67,10 +69,24 @@ public class MessageContainer {
                           ConfigurationNode root,
                           Map<String, Component> temp) throws ConfigurateException {
         if (!root.empty()) {
-            String raw = root.getString();
-            if (raw != null) {
-                Component component = MiniMessage.miniMessage().deserialize(raw);
-                temp.put(path, component);
+            if (root.isList()) {
+                List<String> strings = root.getList(String.class, Collections.emptyList());
+                TextComponent.Builder builder = Component.text();
+                var iterator = strings.iterator();
+                while (iterator.hasNext()) {
+                    String line = iterator.next().trim();
+                    builder.append(MiniMessage.miniMessage().deserialize(line));
+                    if (iterator.hasNext()) {
+                        builder.appendNewline();
+                    }
+                }
+                temp.put(path, builder.build());
+            } else {
+                String raw = root.getString();
+                if (raw != null) {
+                    Component component = MiniMessage.miniMessage().deserialize(raw.trim());
+                    temp.put(path, component);
+                }
             }
         }
         for (Map.Entry<Object, ? extends ConfigurationNode> entry : root.childrenMap().entrySet()) {

@@ -100,6 +100,7 @@ public class CommandUtil {
                 .replaceText(b -> b.matchLiteral("%transmission_chance%").replacement(spreadChance))
                 .appendNewline()
                 .append(messageContainer.messageFor("messages.infection-method-list.header"))
+                .appendNewline()
                 .append(infectionMethod);
     }
 
@@ -163,10 +164,13 @@ public class CommandUtil {
             Component infectionMessage = criteria.buildInfectionMessage(messageContainer);
             Component line = messageContainer.messageFor("messages.infection-method-list.element")
                     .replaceText(builder -> builder.matchLiteral("%message%").replacement(infectionMessage));
-            messageBuilder.append(line);
+            messageBuilder.append(line).appendNewline();
             if (iterator.hasNext())
             {
                 messageBuilder.append(line);
+                if (iterator.hasNext()) {
+                    messageBuilder.appendNewline();
+                }
             }
         }
         return messageBuilder.build();

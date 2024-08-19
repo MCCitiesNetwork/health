@@ -55,7 +55,7 @@ public class CommandManager implements IManager {
                 .executionCoordinator(ExecutionCoordinator.simpleCoordinator())
                 .buildOnEnable(plugin);
 
-        this.helpCommand = HelpCommand.createSimple(this.commandManager);
+        this.helpCommand = new HelpCommand<>(messageContainer);
 
         var diseaseRegistry = diseaseManager.diseaseRegistry();
         var symptomRegistry = diseaseManager.symptomRegistry();

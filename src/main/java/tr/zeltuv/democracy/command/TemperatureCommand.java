@@ -8,7 +8,9 @@ import org.incendo.cloud.Command;
 import org.incendo.cloud.bukkit.parser.PlayerParser;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.key.CloudKey;
+import org.incendo.cloud.parser.flag.CommandFlag;
 import tr.zeltuv.democracy.command.util.CommandUtil;
+import tr.zeltuv.democracy.command.util.PlayerFlagUtil;
 import tr.zeltuv.democracy.localization.MessageContainer;
 import tr.zeltuv.democracy.manager.impl.PlayerManager;
 import tr.zeltuv.democracy.player.OnlinePlayer;
@@ -17,7 +19,10 @@ import javax.annotation.Nonnull;
 
 public class TemperatureCommand<C extends CommandSourceStack> implements CloudCommand<C> {
 
-    private static final CloudKey<Player> KEY_PLAYER = CloudKey.of("player", Player.class);
+    private static final CommandFlag<Player> FLAG_PLAYER = CommandFlag.builder("player")
+            .withAliases("p")
+            .withComponent(PlayerParser.playerParser())
+            .build();
 
     private final PlayerManager playerManager;
     private final MessageContainer messageContainer;
@@ -31,18 +36,19 @@ public class TemperatureCommand<C extends CommandSourceStack> implements CloudCo
     public Command.Builder<C> configure(Command.Builder<C> builder) {
         return builder.literal("temperature")
                 .permission("democracyhealth.user.symptoms")
-                .required(KEY_PLAYER, PlayerParser.playerParser())
+                .flag(FLAG_PLAYER)
                 .handler(this::handle);
     }
 
     private void handle(@Nonnull CommandContext<C> context) {
         CommandSender sender = context.sender().getSender();
-        OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(context.get(KEY_PLAYER));
+        Player player = PlayerFlagUtil.getOrParsePlayer(context, sender, FLAG_PLAYER);
+        OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(player);
         if (onlinePlayer == null) {
             return;
         }
         String temperature = CommandUtil.formatTemperature(onlinePlayer.getTemperature());
-        Component symptomsHeader = Component.text("messages.symptoms-header");
+        Component symptomsHeader = this.messageContainer.messageFor("messages.symptoms-header");
         Component symptomsList = CommandUtil.buildListMessage(
                 this.messageContainer,
                 CommandUtil::buildDetailedSymptomMessage,

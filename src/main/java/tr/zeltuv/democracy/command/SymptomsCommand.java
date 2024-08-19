@@ -7,8 +7,9 @@ import org.bukkit.entity.Player;
 import org.incendo.cloud.Command;
 import org.incendo.cloud.bukkit.parser.PlayerParser;
 import org.incendo.cloud.context.CommandContext;
-import org.incendo.cloud.key.CloudKey;
+import org.incendo.cloud.parser.flag.CommandFlag;
 import tr.zeltuv.democracy.command.util.CommandUtil;
+import tr.zeltuv.democracy.command.util.PlayerFlagUtil;
 import tr.zeltuv.democracy.localization.MessageContainer;
 import tr.zeltuv.democracy.manager.impl.PlayerManager;
 import tr.zeltuv.democracy.player.OnlinePlayer;
@@ -17,7 +18,10 @@ import javax.annotation.Nonnull;
 
 public class SymptomsCommand<C extends CommandSourceStack> implements CloudCommand<C> {
 
-    private static final CloudKey<Player> KEY_PLAYER = CloudKey.of("player", Player.class);
+    private static final CommandFlag<Player> FLAG_PLAYER = CommandFlag.builder("player")
+            .withAliases("p")
+            .withComponent(PlayerParser.playerParser())
+            .build();
 
     private final MessageContainer messageContainer;
     private final PlayerManager playerManager;
@@ -31,13 +35,14 @@ public class SymptomsCommand<C extends CommandSourceStack> implements CloudComma
     public Command.Builder<C> configure(Command.Builder<C> builder) {
         return builder.literal("symptoms")
                 .permission("democracyhealth.user.symptoms")
-                .required(KEY_PLAYER, PlayerParser.playerParser())
+                .flag(FLAG_PLAYER)
                 .handler(this::handle);
     }
 
     private void handle(@Nonnull CommandContext<C> context) {
         CommandSender sender = context.sender().getSender();
-        OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(context.get(KEY_PLAYER));
+        Player player = PlayerFlagUtil.getOrParsePlayer(context, sender, FLAG_PLAYER);
+        OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(player);
         if (onlinePlayer == null) {
             return;
         }
