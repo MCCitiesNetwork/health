@@ -227,7 +227,6 @@ public class OnlinePlayer {
         }
         this.diseases.put(disease.id(), disease);
         if (isVulnerableTo(disease)) {
-            System.out.printf("Applying disease %s to %s\n", disease.id(), getPlayer().getName());
             disease.applyTo(this);
         }
     }
