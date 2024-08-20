@@ -10,6 +10,8 @@ import tr.zeltuv.democracy.database.BlockDatabaseAdapter;
 import tr.zeltuv.democracy.database.PlayerData;
 import tr.zeltuv.democracy.database.PlayerDatabaseAdapter;
 import tr.zeltuv.democracy.disease.Disease;
+import tr.zeltuv.democracy.disease.Vaccine;
+import tr.zeltuv.democracy.disease.VaccineModelData;
 import tr.zeltuv.democracy.disease.model.DiseaseModelData;
 import tr.zeltuv.democracy.disease.model.SymptomData;
 import tr.zeltuv.democracy.disease.model.TransmissionData;
@@ -140,6 +142,21 @@ public final class TestState {
                 this.diseaseManager.symptomRegistry(),
                 modelData
         );
+    }
+
+    public Vaccine createVaccine(@Nonnull @KeyPattern String id,
+                                 @Nonnull List<String> protectedDiseases,
+                                 double protectionRatePercent,
+                                 long protectionLength) {
+        VaccineModelData modelData = new VaccineModelData(
+                id,
+                Component.text(id),
+                "null-id",
+                protectedDiseases,
+                protectionRatePercent,
+                protectionLength
+        );
+        return new Vaccine(this.diseaseManager.diseaseRegistry(), modelData);
     }
 
     public OnlinePlayer createOnlinePlayer() {

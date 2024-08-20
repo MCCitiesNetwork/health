@@ -9,6 +9,10 @@ import org.junit.jupiter.params.provider.ValueSource;
 import tr.zeltuv.democracy.DiseaseTestUtil;
 import tr.zeltuv.democracy.TestState;
 import tr.zeltuv.democracy.disease.Disease;
+import tr.zeltuv.democracy.disease.Vaccine;
+
+import java.util.Collections;
+import java.util.List;
 
 class TestPlayer {
 
@@ -25,6 +29,101 @@ class TestPlayer {
         testState = null;
     }
 
+    @Test
+    void testOnlinePlayerReloadDiseasesPersist() {
+        OnlinePlayer onlinePlayer = testState.createOnlinePlayer();
+
+        Disease disease = DiseaseTestUtil.mockDisease(testState, "dummy-disease", true);
+        var diseaseRegistry = testState.diseaseManager().diseaseRegistry();
+
+        diseaseRegistry.register(disease);
+
+        onlinePlayer.addDisease(disease);
+        Assertions.assertTrue(onlinePlayer.isInfected(disease));
+
+        onlinePlayer.reload();
+
+        Assertions.assertTrue(onlinePlayer.isInfected(disease));
+    }
+
+    @Test
+    void testOnlinePlayerVaccinesDiseasesPersist() {
+        OnlinePlayer onlinePlayer = testState.createOnlinePlayer();
+
+        Vaccine vaccine = DiseaseTestUtil.mockVaccine(testState, "dummy-vaccine", Collections.emptyList());
+        var vaccineRegistry = testState.diseaseManager().vaccineRegistry();
+
+        vaccineRegistry.register(vaccine);
+
+        onlinePlayer.addVaccine(vaccine);
+        Assertions.assertTrue(onlinePlayer.isVaccinated(vaccine));
+
+        onlinePlayer.reload();
+
+        Assertions.assertTrue(onlinePlayer.isVaccinated(vaccine));
+    }
+
+    @Test
+    void testOnlinePlayerVaccination() {
+        var vaccineRegistry = testState.diseaseManager().vaccineRegistry();
+
+        OnlinePlayer onlinePlayer = testState.createOnlinePlayer();
+
+        Vaccine vaccine = DiseaseTestUtil.mockVaccine(testState, "dummy-vaccine", Collections.emptyList());
+        vaccineRegistry.register(vaccine);
+
+        onlinePlayer.addVaccine(vaccine);
+        Assertions.assertTrue(onlinePlayer.isVaccinated(vaccine));
+        Assertions.assertFalse(onlinePlayer.getVaccines().isEmpty());
+    }
+
+    @Test
+    void testOnlinePlayerVulnerableWithIncorrectVaccine() {
+        var diseaseRegistry = testState.diseaseManager().diseaseRegistry();
+        var vaccineRegistry = testState.diseaseManager().vaccineRegistry();
+
+        OnlinePlayer onlinePlayer = testState.createOnlinePlayer();
+
+        Disease disease = DiseaseTestUtil.mockDisease(testState, "dummy-disease", true);
+        diseaseRegistry.register(disease);
+
+        Vaccine vaccine = DiseaseTestUtil.mockVaccine(testState, "dummy-vaccine", Collections.emptyList());
+        vaccineRegistry.register(vaccine);
+
+        // test default state
+        Assertions.assertTrue(onlinePlayer.isVulnerableTo(disease));
+
+        onlinePlayer.addVaccine(vaccine);
+        Assertions.assertTrue(onlinePlayer.isVaccinated(vaccine));
+
+        Assertions.assertTrue(onlinePlayer.isVulnerableTo(disease));
+        DiseaseTestUtil.assertCanAddDisease(onlinePlayer, disease);
+    }
+
+    @Test
+    void testOnlinePlayerNotVulnerableWithCorrectVaccine() {
+        var diseaseRegistry = testState.diseaseManager().diseaseRegistry();
+        var vaccineRegistry = testState.diseaseManager().vaccineRegistry();
+
+        OnlinePlayer onlinePlayer = testState.createOnlinePlayer();
+
+        Disease disease = DiseaseTestUtil.mockDisease(testState, "dummy-disease", true);
+        diseaseRegistry.register(disease);
+
+
+        Vaccine vaccine = DiseaseTestUtil.mockVaccine(testState, "dummy-vaccine", List.of(disease.id()));
+        vaccineRegistry.register(vaccine);
+
+        // test default state
+        Assertions.assertTrue(onlinePlayer.isVulnerableTo(disease));
+
+        onlinePlayer.addVaccine(vaccine);
+        Assertions.assertTrue(onlinePlayer.isVaccinated(vaccine));
+
+        Assertions.assertFalse(onlinePlayer.isVulnerableTo(disease));
+        DiseaseTestUtil.assertCannotAddDisease(onlinePlayer, disease);
+    }
+
     @ParameterizedTest
     @ValueSource(booleans = {true, false})
     void testOnlinePlayerDiseaseVulnerabilityPermissionBypass(boolean hasBypassPermission) {
@@ -35,45 +134,37 @@ class TestPlayer {
     }
 
     @Test
-    void testOnlinePlayerAddDiseaseWithoutBypass() {
+    void testOnlinePlayerAddAndRemoveDisease() {
         OnlinePlayer onlinePlayer = testState.createOnlinePlayer();
-        DiseaseTestUtil.setBypassPermission(testState, onlinePlayer, false);
         Disease disease = DiseaseTestUtil.mockDisease(testState, "dummy-disease", true);
 
         Assertions.assertTrue(onlinePlayer.getDiseases().isEmpty());
-        Assertions.assertFalse(onlinePlayer.isInfected(disease));
-        Assertions.assertFalse(onlinePlayer.removeDisease(disease));
 
-        onlinePlayer.addDisease(disease);
-
-        Assertions.assertTrue(onlinePlayer.isInfected(disease));
-        Assertions.assertEquals(1, onlinePlayer.getDiseases().size());
+        DiseaseTestUtil.assertCanAddDisease(onlinePlayer, disease);
 
         // ensure we cannot add duplicates
         onlinePlayer.addDisease(disease);
         Assertions.assertEquals(1, onlinePlayer.getDiseases().size());
 
-        Assertions.assertTrue(onlinePlayer.removeDisease(disease));
-
+        // try removing diseases
+        DiseaseTestUtil.assertCanRemoveDisease(onlinePlayer, disease);
         Assertions.assertTrue(onlinePlayer.getDiseases().isEmpty());
-        Assertions.assertFalse(onlinePlayer.isInfected(disease));
     }
 
     @Test
-    void testOnlinePlayerAddDiseaseWithBypass() {
+    void testOnlinePlayerCanAddDiseaseWithoutBypass() {
+        OnlinePlayer onlinePlayer = testState.createOnlinePlayer();
+        DiseaseTestUtil.setBypassPermission(testState, onlinePlayer, false);
+        Disease disease = DiseaseTestUtil.mockDisease(testState, "dummy-disease", true);
+        DiseaseTestUtil.assertCanAddDisease(onlinePlayer, disease);
+    }
+
+    @Test
+    void testOnlinePlayerCannotAddDiseaseWithBypass() {
         OnlinePlayer onlinePlayer = testState.createOnlinePlayer();
         DiseaseTestUtil.setBypassPermission(testState, onlinePlayer, true);
         Disease disease = DiseaseTestUtil.mockDisease(testState, "dummy-disease", true);
-
-        Assertions.assertTrue(onlinePlayer.getDiseases().isEmpty());
-        Assertions.assertFalse(onlinePlayer.isInfected(disease));
-        Assertions.assertFalse(onlinePlayer.removeDisease(disease));
-
-        onlinePlayer.addDisease(disease);
-
-        Assertions.assertTrue(onlinePlayer.getDiseases().isEmpty());
-        Assertions.assertFalse(onlinePlayer.isInfected(disease));
-        Assertions.assertFalse(onlinePlayer.removeDisease(disease));
+        DiseaseTestUtil.assertCannotAddDisease(onlinePlayer, disease);
     }
 
 }

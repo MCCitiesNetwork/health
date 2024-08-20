@@ -78,12 +78,16 @@ public class OnlinePlayer {
         this.playerData = playerData;
         this.temperature = this.getDefaultTemp();
         mapDiseases(diseaseManager.diseaseRegistry());
+        mapVaccines(diseaseManager.vaccineRegistry());
         applyTransientEffects();
     }
 
     public void reload() {
+        shutdownTasks();
         this.diseases.clear();
+        this.vaccines.clear();
         mapDiseases(this.diseaseManager.diseaseRegistry());
+        mapVaccines(this.diseaseManager.vaccineRegistry());
         applyTransientEffects();
     }
 
@@ -95,6 +99,16 @@ public class OnlinePlayer {
                 .map(Optional::get)
                 .collect(Collectors.toMap(Disease::id, Function.identity()));
         this.diseases.putAll(diseaseMap);
+    }
+
+    private void mapVaccines(@Nonnull GameModelRegistry<Vaccine> registry) {
+        var vaccineMap = playerData.vaccines().keySet()
+                .stream()
+                .map(registry::getFor)
+                .filter(Optional::isPresent)
+                .map(Optional::get)
+                .collect(Collectors.toMap(Vaccine::id, Function.identity()));
+        this.vaccines.putAll(vaccineMap);
     }
 
     @Nonnull
@@ -226,6 +240,7 @@ public class OnlinePlayer {
             return;
         }
         this.diseases.put(disease.id(), disease);
+        this.playerData.addDisease(disease.id());
         disease.applyTo(this);
     }
 

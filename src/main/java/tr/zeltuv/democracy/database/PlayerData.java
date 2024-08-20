@@ -62,12 +62,20 @@ public class PlayerData {
         this.diseases.remove(disease);
     }
 
+    public void clearDiseases() {
+        this.diseases.clear();
+    }
+
     public void addVaccine(@Nonnull VaccineRecord vaccine) {
         this.vaccines.put(vaccine.vaccineId(), vaccine);
     }
 
     public void removeVaccine(@Nonnull String vaccine) {
         this.vaccines.remove(vaccine);
+    }
+
+    public void clearVaccines() {
+        this.vaccines.clear();
     }
 
 

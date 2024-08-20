@@ -100,9 +100,11 @@ public class Disease implements Identifiable {
         }
         DiseaseProfile diseaseProfile = new DiseaseProfile(appliedSymptoms);
         valueStore.value(this.profileKey, diseaseProfile);
+        onlinePlayer.getPlayerData().addDisease(this.id());
     }
 
     public void removeFrom(@Nonnull OnlinePlayer onlinePlayer) {
+        onlinePlayer.getPlayerData().removeDisease(this.id());
         Optional<DiseaseProfile> optionalProfile = onlinePlayer.keyValueStore().value(KEY_DISEASE_PROFILE_STORE)
                 .flatMap(store -> store.value(this.profileKey));
         if (optionalProfile.isEmpty()) {

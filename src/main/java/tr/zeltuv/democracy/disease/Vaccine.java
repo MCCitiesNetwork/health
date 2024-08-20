@@ -3,6 +3,7 @@ package tr.zeltuv.democracy.disease;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
+import tr.zeltuv.democracy.database.VaccineRecord;
 import tr.zeltuv.democracy.player.OnlinePlayer;
 import tr.zeltuv.democracy.utils.registry.GameModelRegistry;
 import tr.zeltuv.democracy.utils.registry.Identifiable;
@@ -80,11 +81,13 @@ public class Vaccine implements Identifiable {
         VaccineProfile vaccineProfile = new VaccineProfile(expiry);
         KeyValueStore profileStore = player.keyValueStore().getOrCreate(KEY_PROFILE_STORE, KeyValueStore::new);
         profileStore.value(this.profileKey, vaccineProfile);
+        player.getPlayerData().addVaccine(new VaccineRecord(this.id(), expiry));
     }
 
     public void removeFrom(@Nonnull OnlinePlayer player) {
         player.keyValueStore().value(KEY_PROFILE_STORE)
                 .ifPresent(store -> store.remove(this.profileKey));
+        player.getPlayerData().removeVaccine(this.id());
     }
 
 }
