@@ -92,9 +92,7 @@ public class Disease implements Identifiable {
                 .getOrCreate(KEY_DISEASE_PROFILE_STORE, KeyValueStore::new);
         List<Symptom> appliedSymptoms = new ArrayList<>();
         for (DiseaseSymptomData diseaseSymptomData : this.symptoms) {
-            System.out.println("Rolling symptom: " + diseaseSymptomData.symptom().id());
             if (Utils.shouldRollPercent(diseaseSymptomData.symptomData().chancePercent())) {
-                System.out.println("Applying symptom: " + diseaseSymptomData.symptom().id());
                 appliedSymptoms.add(diseaseSymptomData.symptom());
             }
         }
