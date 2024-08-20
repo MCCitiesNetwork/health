@@ -35,7 +35,7 @@ class TestPlayer {
     }
 
     @Test
-    void testOnlinePlayerDiseasesWithoutBypass() {
+    void testOnlinePlayerAddDiseaseWithoutBypass() {
         OnlinePlayer onlinePlayer = testState.createOnlinePlayer();
         DiseaseTestUtil.setBypassPermission(testState, onlinePlayer, false);
         Disease disease = DiseaseTestUtil.mockDisease(testState, "dummy-disease", true);
@@ -49,6 +49,10 @@ class TestPlayer {
         Assertions.assertTrue(onlinePlayer.isInfected(disease));
         Assertions.assertEquals(1, onlinePlayer.getDiseases().size());
 
+        // ensure we cannot add duplicates
+        onlinePlayer.addDisease(disease);
+        Assertions.assertEquals(1, onlinePlayer.getDiseases().size());
+
         Assertions.assertTrue(onlinePlayer.removeDisease(disease));
 
         Assertions.assertTrue(onlinePlayer.getDiseases().isEmpty());
@@ -56,7 +60,7 @@ class TestPlayer {
     }
 
     @Test
-    void testOnlinePlayerDiseasesWithBypass() {
+    void testOnlinePlayerAddDiseaseWithBypass() {
         OnlinePlayer onlinePlayer = testState.createOnlinePlayer();
         DiseaseTestUtil.setBypassPermission(testState, onlinePlayer, true);
         Disease disease = DiseaseTestUtil.mockDisease(testState, "dummy-disease", true);
