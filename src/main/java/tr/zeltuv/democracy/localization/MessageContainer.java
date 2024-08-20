@@ -75,6 +75,9 @@ public class MessageContainer {
                 var iterator = strings.iterator();
                 while (iterator.hasNext()) {
                     String line = iterator.next().trim();
+                    if (line.isEmpty()) {
+                        continue;
+                    }
                     builder.append(MiniMessage.miniMessage().deserialize(line));
                     if (iterator.hasNext()) {
                         builder.appendNewline();

@@ -160,12 +160,15 @@ public class OnlinePlayer {
     }
 
     public boolean isVulnerableTo(@Nonnull Disease disease) {
+        if (player.hasPermission("democracyhealth.bypass")) {
+            return false;
+        }
         for (Vaccine vaccine : this.vaccines.values()) {
             if (vaccine.isProtected(disease)) {
-                return true;
+                return false;
             }
         }
-        return false;
+        return true;
     }
 
     public void checkVaccinationStatus() {
@@ -224,6 +227,7 @@ public class OnlinePlayer {
         }
         this.diseases.put(disease.id(), disease);
         if (isVulnerableTo(disease)) {
+            System.out.printf("Applying disease %s to %s\n", disease.id(), getPlayer().getName());
             disease.applyTo(this);
         }
     }
@@ -277,7 +281,7 @@ public class OnlinePlayer {
     }
 
     @Nonnull
-    public List<Symptom> flattenSymptoms() {
+    public List<Symptom> flattenActiveSymptoms() {
         List<Symptom> symptoms = new ArrayList<>();
         for (Disease disease : this.diseases.values()) {
             symptoms.addAll(disease.activeSymptoms(this));

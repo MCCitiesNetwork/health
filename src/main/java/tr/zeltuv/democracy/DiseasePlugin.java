@@ -1,6 +1,6 @@
 /*
  * Decompiled with CFR 0.152.
- * 
+ *
  * Could not load the following classes:
  *  org.bukkit.Bukkit
  *  org.bukkit.ChatColor
@@ -163,6 +163,8 @@ public class DiseasePlugin extends JavaPlugin {
                 manager.unload();
             }
         }
+        this.blockDatabaseAdapter.close();
+        this.playerDatabaseAdapter.close();
     }
 
     private void reload(@Nonnull PluginState state) {

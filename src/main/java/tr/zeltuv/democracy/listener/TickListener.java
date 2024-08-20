@@ -14,11 +14,9 @@ import java.util.Collection;
 public class TickListener implements Listener {
 
     private final PlayerManager playerManager;
-    private final GameModelRegistry<Disease> diseaseRegistry;
 
-    public TickListener(@Nonnull PlayerManager playerManager, @Nonnull GameModelRegistry<Disease> diseaseRegistry) {
+    public TickListener(@Nonnull PlayerManager playerManager) {
         this.playerManager = playerManager;
-        this.diseaseRegistry = diseaseRegistry;
     }
 
     @EventHandler
@@ -26,11 +24,6 @@ public class TickListener implements Listener {
         Collection< OnlinePlayer> users = this.playerManager.onlinePlayers();
         for (OnlinePlayer user : users) {
             user.checkAndApplyDiseases();
-            for (Disease disease : this.diseaseRegistry.values()) {
-                if (!user.isInfected(disease) && disease.canInfect(user)) {
-                    user.addDisease(disease);
-                }
-            }
         }
     }
 

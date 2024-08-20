@@ -7,7 +7,6 @@ import org.bukkit.entity.Player;
 import org.incendo.cloud.Command;
 import org.incendo.cloud.bukkit.parser.PlayerParser;
 import org.incendo.cloud.context.CommandContext;
-import org.incendo.cloud.key.CloudKey;
 import org.incendo.cloud.parser.flag.CommandFlag;
 import tr.zeltuv.democracy.command.util.CommandUtil;
 import tr.zeltuv.democracy.command.util.PlayerFlagUtil;
@@ -48,11 +47,11 @@ public class TemperatureCommand<C extends CommandSourceStack> implements CloudCo
             return;
         }
         String temperature = CommandUtil.formatTemperature(onlinePlayer.getTemperature());
-        Component symptomsHeader = this.messageContainer.messageFor("messages.symptoms-header");
+        Component symptomsHeader = this.messageContainer.messageFor("messages.symptom-list.header");
         Component symptomsList = CommandUtil.buildListMessage(
                 this.messageContainer,
                 CommandUtil::buildDetailedSymptomMessage,
-                onlinePlayer.flattenSymptoms()
+                onlinePlayer.flattenActiveSymptoms()
         );
         sender.sendMessage(symptomsHeader.append(symptomsList));
         Component temperatureMsg = this.messageContainer.messageFor("messages.temperature-display")

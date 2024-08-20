@@ -1,6 +1,6 @@
 /*
  * Decompiled with CFR 0.152.
- * 
+ *
  * Could not load the following classes:
  *  me.clip.placeholderapi.expansion.PlaceholderExpansion
  *  org.bukkit.entity.Player
@@ -76,7 +76,7 @@ public class DiseasePlaceholder extends PlaceholderExpansion {
                 yield LegacyComponentSerializer.legacySection().serialize(CommandUtil.toCommaSeparated(diseaseNames));
             }
             case "symptoms" -> {
-                Collection<Symptom> symptoms = onlinePlayer.flattenSymptoms();
+                Collection<Symptom> symptoms = onlinePlayer.flattenActiveSymptoms();
                 if (symptoms.isEmpty()) {
                     yield Configuration.CONFIGURATION.getString("placeholder-none", true);
                 }

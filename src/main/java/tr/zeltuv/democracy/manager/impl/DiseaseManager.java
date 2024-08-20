@@ -1,6 +1,6 @@
 /*
  * Decompiled with CFR 0.152.
- * 
+ *
  * Could not load the following classes:
  *  com.sk89q.worldedit.bukkit.BukkitAdapter
  *  com.sk89q.worldguard.WorldGuard
@@ -130,7 +130,7 @@ public class DiseaseManager implements IManager {
         pluginManager.registerEvents(new DamageListener(this.playerManager), plugin);
         pluginManager.registerEvents(new HoldListener(this.treatmentRegistry, this.messageContainer), plugin);
         pluginManager.registerEvents(new InteractListener(this.playerManager, this.treatmentRegistry, this.treatmentUtil), plugin);
-        pluginManager.registerEvents(new TickListener(this.playerManager, this.diseaseRegistry), plugin);
+        pluginManager.registerEvents(new TickListener(this.playerManager), plugin);
     }
 
     @Override
