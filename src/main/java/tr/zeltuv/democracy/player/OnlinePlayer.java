@@ -222,13 +222,11 @@ public class OnlinePlayer {
     }
 
     public void addDisease(@Nonnull Disease disease) {
-        if (this.diseases.containsKey(disease.id())) {
+        if (this.diseases.containsKey(disease.id()) || !isVulnerableTo(disease)) {
             return;
         }
         this.diseases.put(disease.id(), disease);
-        if (isVulnerableTo(disease)) {
-            disease.applyTo(this);
-        }
+        disease.applyTo(this);
     }
 
     public boolean removeDisease(@Nonnull Disease disease) {
