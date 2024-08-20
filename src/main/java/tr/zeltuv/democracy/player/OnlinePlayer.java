@@ -253,6 +253,7 @@ public class OnlinePlayer {
     }
 
     public void addVaccine(@Nonnull Vaccine vaccine) {
+        removeVaccine(vaccine);
         this.vaccines.put(vaccine.id(), vaccine);
         vaccine.applyTo(this);
     }
