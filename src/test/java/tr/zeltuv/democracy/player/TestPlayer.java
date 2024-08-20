@@ -30,6 +30,20 @@ class TestPlayer {
     }
 
     @Test
+    void testOnlinePlayerGetDiseasesImmutable() {
+        OnlinePlayer onlinePlayer = testState.createOnlinePlayer();
+        Disease disease = DiseaseTestUtil.mockDisease(testState, "dummy-disease", true);
+        DiseaseTestUtil.assertMapImmutable(onlinePlayer.getDiseases(), disease.getId(), disease);
+    }
+
+    @Test
+    void testOnlinePlayerGetVaccinesImmutable() {
+        OnlinePlayer onlinePlayer = testState.createOnlinePlayer();
+        Vaccine vaccine = DiseaseTestUtil.mockVaccine(testState, "dummy-vaccine", Collections.emptyList());
+        DiseaseTestUtil.assertMapImmutable(onlinePlayer.getVaccines(), vaccine.id(), vaccine);
+    }
+
+    @Test
     void testOnlinePlayerReloadDiseasesPersist() {
         OnlinePlayer onlinePlayer = testState.createOnlinePlayer();
 

@@ -10,8 +10,10 @@ import tr.zeltuv.democracy.disease.model.infection.InfectionData;
 import tr.zeltuv.democracy.player.OnlinePlayer;
 
 import javax.annotation.Nonnull;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 public class DiseaseTestUtil {
 
@@ -19,9 +21,23 @@ public class DiseaseTestUtil {
 
     }
 
+    public static <K> void assertCollectionImmutable(@Nonnull Collection<K> collection, @Nonnull K def) {
+        Assertions.assertThrows(Exception.class, () -> collection.add(def));
+        Assertions.assertThrows(Exception.class, () -> collection.remove(def));
+    }
+
+    public static <K, V> void assertMapImmutable(@Nonnull Map<K, V> map, @Nonnull K key, @Nonnull V value) {
+        Assertions.assertThrows(Exception.class, () -> map.put(key, value));
+        Assertions.assertThrows(Exception.class, () -> map.remove(key));
+    }
+
+    public static void setPermission(@Nonnull TestState testState, @Nonnull OnlinePlayer onlinePlayer, String permission, boolean state) {
+        onlinePlayer.getPlayer().addAttachment(testState.plugin(), permission, state);
+        Assertions.assertEquals(state, onlinePlayer.getPlayer().hasPermission(permission));
+    }
+
     public static void setBypassPermission(@Nonnull TestState testState, @Nonnull OnlinePlayer onlinePlayer, boolean hasPermission) {
-        onlinePlayer.getPlayer().addAttachment(testState.plugin(), "democracyhealth.bypass", hasPermission);
-        Assertions.assertEquals(hasPermission, onlinePlayer.getPlayer().hasPermission("democracyhealth.bypass"));
+        setPermission(testState, onlinePlayer, "democracyhealth.bypass", hasPermission);
     }
 
     public static void assertCanRemoveDisease(@Nonnull OnlinePlayer onlinePlayer, Disease disease) {
