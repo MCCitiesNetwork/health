@@ -14,6 +14,7 @@ import org.incendo.cloud.paper.PaperCommandManager;
 import tr.zeltuv.democracy.DiseasePlugin;
 import tr.zeltuv.democracy.Settings;
 import tr.zeltuv.democracy.command.CloudCommand;
+import tr.zeltuv.democracy.command.GiveDiseaseCommand;
 import tr.zeltuv.democracy.command.HelpCommand;
 import tr.zeltuv.democracy.command.InfoGameModelCommand;
 import tr.zeltuv.democracy.command.ListGameModelCommand;
@@ -72,6 +73,7 @@ public class CommandManager implements IManager {
                 .with(new TreatCommand<>(playerManager, diseaseRegistry, messageContainer))
                 .with(this.helpCommand)
                 .with(new ReloadCommand<>(messageContainer, executorUtil, plugin))
+                .with(new GiveDiseaseCommand(diseaseRegistry, playerManager))
                 .toList();
     }
 

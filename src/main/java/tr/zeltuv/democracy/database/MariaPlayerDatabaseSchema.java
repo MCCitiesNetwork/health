@@ -115,8 +115,7 @@ public class MariaPlayerDatabaseSchema extends MariaSchema implements PlayerData
     private static final String CREATE_PLAYER_DISEASE_LOOKUP_CONSTRAINTS = """
             ALTER TABLE PLAYER_DISEASE_LOOKUP
             ADD (
-                CONSTRAINT player_pk PRIMARY KEY (player_uuid),
-                CONSTRAINT unique_player_disease UNIQUE(player_uuid, disease_id),
+                CONSTRAINT player_pk PRIMARY KEY (player_uuid, disease_id),
                 CONSTRAINT disease_player_fk FOREIGN KEY(disease_id) REFERENCES DISEASE(disease_id)
             );
             """;
@@ -290,6 +289,7 @@ public class MariaPlayerDatabaseSchema extends MariaSchema implements PlayerData
                 Timestamp timestamp = Timestamp.from(vaccineRecord.protectionExpiry());
                 insertVaccineStatement.setString(2, vaccineId);
                 insertVaccineStatement.setTimestamp(3, timestamp);
+                insertVaccineStatement.addBatch();
             }
             insertVaccineStatement.executeBatch();
         }
