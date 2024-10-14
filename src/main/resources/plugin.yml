@@ -40,7 +40,7 @@ permissions:
       democracyhealth.user.symptoms:
         description: "Permission to view symptoms of themselves"
         default: true
-      democracyhealth.user.symptoms.other:
+      democracyhealth.user.symptoms.others:
         description: "Permission to view symptoms of others"
         default: false
       democracyhealth.user.list:
