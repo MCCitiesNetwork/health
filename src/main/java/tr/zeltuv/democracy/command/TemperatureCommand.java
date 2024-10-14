@@ -21,6 +21,7 @@ public class TemperatureCommand<C extends CommandSourceStack> implements CloudCo
     private static final CommandFlag<Player> FLAG_PLAYER = CommandFlag.builder("player")
             .withAliases("p")
             .withComponent(PlayerParser.playerParser())
+            .withPermission("democracyhealth.user.symptoms.others")
             .build();
 
     private final PlayerManager playerManager;

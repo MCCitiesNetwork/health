@@ -21,6 +21,7 @@ public class SymptomsCommand<C extends CommandSourceStack> implements CloudComma
     private static final CommandFlag<Player> FLAG_PLAYER = CommandFlag.builder("player")
             .withAliases("p")
             .withComponent(PlayerParser.playerParser())
+            .withPermission("democracyhealth.user.symptoms.others")
             .build();
 
     private final MessageContainer messageContainer;

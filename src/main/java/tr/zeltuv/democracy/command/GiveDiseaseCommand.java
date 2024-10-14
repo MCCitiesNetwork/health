@@ -24,6 +24,7 @@ public class GiveDiseaseCommand implements CloudCommand<CommandSourceStack> {
     private static final CommandFlag<Player> PLAYER_FLAG = CommandFlag.builder("player")
             .withAliases("p")
             .withComponent(PlayerParser.playerParser())
+            .withPermission("democracyhealth.admin.givedisease.others")
             .build();
 
     private final GameModelRegistry<Disease> diseaseRegistry;

@@ -19,9 +19,15 @@ permissions:
     default: false
     children:
       democracyhealth.admin.treat:
-        description: "Permission to treat a player"
+        description: "Permission to treat themselves"
+        default: false
+      democracyhealth.admin.treat.others:
+        description: "Permission to treat others"
         default: false
       democracyhealth.admin.givedisease:
+        description: "Permission to give themselves a disease"
+        default: false
+      democracyhealth.admin.givedisease.others:
         description: "Permission to give a player a disease"
         default: false
       democracyhealth.admin.setbasin:

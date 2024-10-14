@@ -40,6 +40,7 @@ public class TreatCommand<C extends CommandSourceStack> implements CloudCommand<
                 .withAliases("d")
                 .asRepeatable()
                 .withComponent(RegistryParser.registryParser(Disease.class, diseaseRegistry))
+                .withPermission("democracyhealth.admin.treat.others")
                 .build();
     }
 
