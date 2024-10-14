@@ -261,6 +261,7 @@ public class OnlinePlayer {
             disease.removeEffects(this);
         }
         this.diseases.clear();
+        this.playerData.clearDiseases();
     }
 
     public boolean isInfected(@Nonnull Disease disease) {

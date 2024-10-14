@@ -39,7 +39,7 @@ public class GiveDiseaseCommand implements CloudCommand<CommandSourceStack> {
     public @NotNull Command.Builder<CommandSourceStack> configure(@NotNull Command.Builder<CommandSourceStack> builder) {
         return builder.literal("give")
                 .literal("disease")
-                .permission("democracyhealth.admin")
+                .permission("democracyhealth.admin.givedisease")
                 .required(DISEASE_KEY, RegistryParser.registryParser(Disease.class, this.diseaseRegistry))
                 .flag(PLAYER_FLAG)
                 .handler(this::handle);
@@ -54,6 +54,7 @@ public class GiveDiseaseCommand implements CloudCommand<CommandSourceStack> {
             sender.sendMessage("[Democracy Health] Player object not ready yet!");
             return;
         }
+        sender.sendMessage("[DemorcacyHealth] Target Vulnerable: " + onlinePlayer.isVulnerableTo(disease));
         onlinePlayer.addDisease(disease);
         sender.sendMessage("[DemocracyHealth] Disease added to " + player.getName());
     }

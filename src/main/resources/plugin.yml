@@ -9,3 +9,41 @@ libraries:
   - "org.mariadb.jdbc:mariadb-java-client:3.4.0"
   - "org.apache.commons:commons-lang3:3.12.0"
   - "com.zaxxer:HikariCP:5.1.0"
+
+permissions:
+  democracyhealth.bypass:
+    description: "Set to true to become invulnerable to all diseases"
+    default: false
+  democracyhealth.admin:
+    description: "Admin permission"
+    default: false
+    children:
+      democracyhealth.admin.treat:
+        description: "Permission to treat a player"
+        default: false
+      democracyhealth.admin.givedisease:
+        description: "Permission to give a player a disease"
+        default: false
+      democracyhealth.admin.setbasin:
+        description: "Permission to use the setbasin command"
+        default: false
+  democracyhealth.user:
+    description: "User permissions"
+    default: true
+    children:
+      democracyhealth.user.symptoms:
+        description: "Permission to view symptoms of themselves"
+        default: true
+      democracyhealth.user.symptoms.other:
+        description: "Permission to view symptoms of others"
+        default: false
+      democracyhealth.user.list:
+        description: "Permission to list game models"
+        default: true
+        children:
+          democracyhealth.user.list.diseases:
+            default: true
+          democracyhealth.user.list.symptoms:
+            default: true
+          democracyhealth.user.list.treatments:
+            default: true
