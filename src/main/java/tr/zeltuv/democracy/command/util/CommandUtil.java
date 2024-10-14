@@ -197,16 +197,14 @@ public class CommandUtil {
     @Nonnull
     public static Component getCureMessage(@Nonnull MessageContainer messageContainer,
                                            @Nonnull OnlinePlayer onlinePlayer,
-                                           @Nonnull Collection<Disease> cured) {
-        var diseaseNames = cured.stream().map(Disease::displayName).toList();
-        onlinePlayer.removeAllDiseases();
-        Component diseases = CommandUtil.toCommaSeparated(diseaseNames);
+                                           @Nonnull Collection<Component> cured) {
         Component message;
         Component playerName = onlinePlayer.getPlayer().name();
-        if (diseaseNames.isEmpty()) {
+        if (cured.isEmpty()) {
             message = messageContainer.messageFor("player-cured-none")
                     .replaceText(builder -> builder.matchLiteral("%player%").replacement(playerName));
         } else {
+            Component diseases = CommandUtil.toCommaSeparated(cured);
             message = messageContainer.messageFor("player-cured")
                     .replaceText(builder -> builder.matchLiteral("%player%").replacement(playerName))
                     .replaceText(builder -> builder.matchLiteral("%disease%").replacement(diseases));

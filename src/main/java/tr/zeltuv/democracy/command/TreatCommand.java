@@ -1,6 +1,7 @@
 package tr.zeltuv.democracy.command;
 
 import io.papermc.paper.command.brigadier.CommandSourceStack;
+import net.kyori.adventure.text.Component;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.incendo.cloud.Command;
@@ -59,7 +60,11 @@ public class TreatCommand<C extends CommandSourceStack> implements CloudCommand<
         CommandSender sender = context.sender().getSender();
         if (!context.flags().contains(this.diseaseFlag)) {
             // cure all
-            Collection<Disease> diseases = onlinePlayer.getDiseases().values();
+            Collection<Component> diseases = onlinePlayer.getDiseases()
+                    .values()
+                    .stream()
+                    .map(Disease::displayName)
+                    .toList();
             onlinePlayer.removeAllDiseases();
             sender.sendMessage(CommandUtil.getCureMessage(this.messageContainer, onlinePlayer, diseases));
             return;
@@ -71,6 +76,8 @@ public class TreatCommand<C extends CommandSourceStack> implements CloudCommand<
                 actuallyCured.add(disease);
             }
         }
-        sender.sendMessage(CommandUtil.getCureMessage(this.messageContainer, onlinePlayer, actuallyCured));
+        sender.sendMessage(CommandUtil.getCureMessage(this.messageContainer,
+                onlinePlayer,
+                actuallyCured.stream().map(Disease::displayName).toList()));
     }
 }
