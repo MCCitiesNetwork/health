@@ -1,6 +1,6 @@
 /*
  * Decompiled with CFR 0.152.
- * 
+ *
  * Could not load the following classes:
  *  org.bukkit.Location
  *  org.bukkit.Material
@@ -40,11 +40,14 @@ public class Utils {
         if (chance < 0 || chance > 100) {
             throw new IllegalArgumentException("Invalid percentage: " + chance);
         }
+        if (chance == 100) {
+            return true;
+        }
         if (chance == 0) {
             return false;
         }
         double value = ThreadLocalRandom.current().nextDouble(0, 100);
-        return chance < value;
+        return value < chance;
     }
 
     public static String toTitleCase(@Nonnull String text) {
