@@ -32,6 +32,7 @@ import tr.zeltuv.democracy.utils.TaskContainer;
 import tr.zeltuv.democracy.utils.Utils;
 import tr.zeltuv.democracy.utils.registry.GameModelRegistry;
 import tr.zeltuv.democracy.utils.store.KeyValueStore;
+import tr.zeltuv.democracy.utils.store.TypedKey;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
@@ -42,6 +43,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 public class OnlinePlayer {
@@ -55,6 +57,8 @@ public class OnlinePlayer {
     private final Map<String, Disease> diseases = new HashMap<>();
     private final Map<String, Vaccine> vaccines = new HashMap<>();
     private final KeyValueStore keyValueStore = new KeyValueStore();
+    private final KeyValueStore transientKVStore = new KeyValueStore();
+
     private final PlayerData playerData;
 
     private double temperature;
@@ -77,17 +81,17 @@ public class OnlinePlayer {
         this.player = player;
         this.playerData = playerData;
         this.temperature = this.getDefaultTemp();
-        mapDiseases(diseaseManager.diseaseRegistry());
-        mapVaccines(diseaseManager.vaccineRegistry());
-        applyTransientEffects();
     }
 
     public void reload() {
         shutdownTasks();
         this.diseases.clear();
         this.vaccines.clear();
+        this.keyValueStore.clear();
+        this.transientKVStore.clear();
         mapDiseases(this.diseaseManager.diseaseRegistry());
         mapVaccines(this.diseaseManager.vaccineRegistry());
+        this.diseases.values().forEach(disease -> disease.applyTo(this));
         applyTransientEffects();
     }
 
@@ -116,19 +120,31 @@ public class OnlinePlayer {
         return this.keyValueStore;
     }
 
+    public KeyValueStore transientKVStore() {
+        return this.transientKVStore;
+    }
+
     public PlayerData getPlayerData() {
         return this.playerData;
     }
 
-    public void tick() {
-        checkVaccinationStatus();
+    public void tickStart() {
         updateTemperature();
+        checkVaccinationStatus();
+    }
+
+    public void tickMiddle() {
         transmitDiseasesToNearbyPlayers();
+    }
+
+    public void tickEnd() {
+        checkAndApplyDiseases();
         if (Configuration.CONFIGURATION.getBoolean("toggle-temp-display")) {
             Component component = this.messageContainer.messageFor("temperature-display")
                     .replaceText(b -> b.matchLiteral("%temp%").replacement(Utils.format(this.temperature)));
             this.player.sendActionBar(component);
         }
+        this.transientKVStore.clear();
     }
 
     @Nonnull
@@ -152,8 +168,9 @@ public class OnlinePlayer {
         Vector vector = diseaseManager.getContagiousArea();
         List<Player> nearbyPlayers = this.player.getNearbyEntities(vector.getX(), vector.getY(), vector.getZ())
                 .stream()
-                .filter(entity -> entity instanceof Player && !entity.getName().equals(this.player.getName()))
+                .filter(Player.class::isInstance)
                 .map(Player.class::cast)
+                .filter(Predicate.not(this.player::equals))
                 .toList();
 
         if (nearbyPlayers.isEmpty()) {
@@ -258,9 +275,7 @@ public class OnlinePlayer {
     }
 
     public void removeAllDiseases() {
-        for (Disease disease : this.diseases.values()) {
-            disease.removeEffects(this);
-        }
+        this.diseases.values().forEach(disease -> disease.removeFrom(this));
         this.diseases.clear();
         this.playerData.clearDiseases();
     }

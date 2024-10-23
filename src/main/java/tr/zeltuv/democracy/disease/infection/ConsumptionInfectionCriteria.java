@@ -45,7 +45,7 @@ public class ConsumptionInfectionCriteria implements InfectionCriteria {
 
     @Override
     public boolean canInfect(@NotNull OnlinePlayer subject) {
-        Optional<ItemStack> lastConsumed = subject.keyValueStore().value(KEY_LAST_CONSUMED_ITEM);
+        Optional<ItemStack> lastConsumed = subject.transientKVStore().value(KEY_LAST_CONSUMED_ITEM);
         if (lastConsumed.isEmpty()) {
             return false;
         }

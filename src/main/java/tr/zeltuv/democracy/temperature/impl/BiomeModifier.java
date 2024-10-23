@@ -1,6 +1,6 @@
 /*
  * Decompiled with CFR 0.152.
- * 
+ *
  * Could not load the following classes:
  *  org.bukkit.block.Biome
  *  org.bukkit.entity.Player
@@ -81,9 +81,6 @@ public class BiomeModifier extends TempModifier {
         return biomeData;
     }
 
-    public void resetBiomeData(@Nonnull OnlinePlayer onlinePlayer) {
-        onlinePlayer.keyValueStore().remove(KEY_BIOME_DATA);
-    }
 
 }
 

@@ -48,7 +48,7 @@ public class MobDamageInfectionCriteria implements InfectionCriteria {
 
     @Override
     public boolean canInfect(@NotNull OnlinePlayer subject) {
-        KeyValueStore keyValueStore = subject.keyValueStore();
+        KeyValueStore keyValueStore = subject.transientKVStore();
         Optional<EntityDamageIncident> optional = keyValueStore.value(KEY_ENTITY_DAMAGE_INCIDENT);
         if (optional.isEmpty()) {
             return false;

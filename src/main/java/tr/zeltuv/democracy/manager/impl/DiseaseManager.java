@@ -54,7 +54,6 @@ import tr.zeltuv.democracy.listener.ConsumeListener;
 import tr.zeltuv.democracy.listener.DamageListener;
 import tr.zeltuv.democracy.listener.HoldListener;
 import tr.zeltuv.democracy.listener.InteractListener;
-import tr.zeltuv.democracy.listener.TickListener;
 import tr.zeltuv.democracy.localization.MessageContainer;
 import tr.zeltuv.democracy.manager.IManager;
 import tr.zeltuv.democracy.utils.model.Serializers;
@@ -130,7 +129,6 @@ public class DiseaseManager implements IManager {
         pluginManager.registerEvents(new DamageListener(this.playerManager), plugin);
         pluginManager.registerEvents(new HoldListener(this.treatmentRegistry, this.messageContainer), plugin);
         pluginManager.registerEvents(new InteractListener(this.playerManager, this.treatmentRegistry, this.treatmentUtil), plugin);
-        pluginManager.registerEvents(new TickListener(this.playerManager), plugin);
     }
 
     @Override

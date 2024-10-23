@@ -1,6 +1,6 @@
 /*
  * Decompiled with CFR 0.152.
- * 
+ *
  * Could not load the following classes:
  *  org.bukkit.entity.Player
  *  org.bukkit.event.EventHandler
@@ -33,8 +33,11 @@ public class ConsumeListener implements Listener {
     public void onConsume(PlayerItemConsumeEvent event) {
         Player player = event.getPlayer();
         OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(player);
+        if (onlinePlayer == null) {
+            return;
+        }
         ItemStack consumed = event.getItem();
-        KeyValueStore keyValueStore = onlinePlayer.keyValueStore();
+        KeyValueStore keyValueStore = onlinePlayer.transientKVStore();
         keyValueStore.value(ConsumptionInfectionCriteria.KEY_LAST_CONSUMED_ITEM, consumed);
     }
 }

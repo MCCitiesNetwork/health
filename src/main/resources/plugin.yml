@@ -13,26 +13,26 @@ libraries:
 permissions:
   democracyhealth.bypass:
     description: "Set to true to become invulnerable to all diseases"
-    default: false
+    default: op
   democracyhealth.admin:
     description: "Admin permission"
-    default: false
+    default: op
     children:
       democracyhealth.admin.treat:
         description: "Permission to treat themselves"
-        default: false
+        default: op
       democracyhealth.admin.treat.others:
         description: "Permission to treat others"
-        default: false
+        default: op
       democracyhealth.admin.givedisease:
         description: "Permission to give themselves a disease"
-        default: false
+        default: op
       democracyhealth.admin.givedisease.others:
         description: "Permission to give a player a disease"
-        default: false
+        default: op
       democracyhealth.admin.setbasin:
         description: "Permission to use the setbasin command"
-        default: false
+        default: op
   democracyhealth.user:
     description: "User permissions"
     default: true
@@ -42,7 +42,7 @@ permissions:
         default: true
       democracyhealth.user.symptoms.others:
         description: "Permission to view symptoms of others"
-        default: false
+        default: op
       democracyhealth.user.list:
         description: "Permission to list game models"
         default: true

@@ -50,13 +50,6 @@ public class SimplePlayerFactory implements PlayerFactory {
                 player,
                 playerData
         );
-        initPlayer(onlinePlayer);
         return onlinePlayer;
-    }
-
-    private void initPlayer(@Nonnull OnlinePlayer onlinePlayer) {
-        KeyValueStore keyValueStore = onlinePlayer.keyValueStore();
-        // Initialize damage cache on join
-        keyValueStore.value(DamageInfectionCriteria.KEY_DAMAGE_CACHE, new DamageCache());
     }
 }

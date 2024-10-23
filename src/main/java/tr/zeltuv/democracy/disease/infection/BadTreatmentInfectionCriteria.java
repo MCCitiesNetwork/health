@@ -24,7 +24,7 @@ public class BadTreatmentInfectionCriteria implements InfectionCriteria {
 
     @Override
     public boolean canInfect(@NotNull OnlinePlayer subject) {
-        Optional<Treatment> recentTreatment = subject.keyValueStore().value(RECENT_TREATMENT);
+        Optional<Treatment> recentTreatment = subject.transientKVStore().value(RECENT_TREATMENT);
         return recentTreatment.filter(treatment -> this.treatmentData.applicableTreatments().contains(treatment.id())).isPresent();
     }
 

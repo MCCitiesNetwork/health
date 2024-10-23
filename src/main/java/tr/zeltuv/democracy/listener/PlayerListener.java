@@ -49,19 +49,16 @@ public class PlayerListener implements Listener {
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
-        this.playerManager.getOrLoadUser(player.getUniqueId(), true)
-                .thenAccept(OnlinePlayer::applyTransientEffects);
+        this.playerManager.getOrLoadUser(player.getUniqueId(), true);
     }
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         Player player = event.getPlayer();
-        BiomeModifier biomeModifier = TemperatureModifiers.BIOME_MODIFIER;
         OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(player);
         if (onlinePlayer == null) {
             return;
         }
-        biomeModifier.resetBiomeData(onlinePlayer);
         onlinePlayer.shutdownTasks();
         this.playerManager.removeOnlinePlayer(player, true);
     }

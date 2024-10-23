@@ -1,6 +1,6 @@
 /*
  * Decompiled with CFR 0.152.
- * 
+ *
  * Could not load the following classes:
  *  org.bukkit.entity.EntityType
  *  org.bukkit.entity.Player
@@ -40,14 +40,13 @@ public class DamageListener implements Listener {
             return;
         }
         OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(player);
-        EntityDamageEvent.DamageCause damageCause = event.getCause();
-        double damage = event.getFinalDamage();
-        Optional<DamageCache> optional = onlinePlayer.keyValueStore().value(DamageInfectionCriteria.KEY_DAMAGE_CACHE);
-        if (optional.isEmpty()) {
-            // FIXME log warning
+        if (onlinePlayer == null) {
             return;
         }
-        DamageCache damageCache = optional.get();
+        EntityDamageEvent.DamageCause damageCause = event.getCause();
+        double damage = event.getFinalDamage();
+        DamageCache damageCache = onlinePlayer.transientKVStore()
+                .getOrCreate(DamageInfectionCriteria.KEY_DAMAGE_CACHE, DamageCache::new);
         damageCache.damage(player.getUniqueId(), damageCause, damage);
     }
 
@@ -57,9 +56,12 @@ public class DamageListener implements Listener {
             return;
         }
         OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(player);
+        if (onlinePlayer == null) {
+            return;
+        }
         double damage = event.getFinalDamage();
         EntityDamageIncident damageIncident = new EntityDamageIncident(event.getEntity(), damage);
-        onlinePlayer.keyValueStore().value(MobDamageInfectionCriteria.KEY_ENTITY_DAMAGE_INCIDENT, damageIncident);
+        onlinePlayer.transientKVStore().value(MobDamageInfectionCriteria.KEY_ENTITY_DAMAGE_INCIDENT, damageIncident);
     }
 }
 

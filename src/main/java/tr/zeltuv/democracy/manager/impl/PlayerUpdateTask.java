@@ -5,6 +5,7 @@ import org.bukkit.scheduler.BukkitTask;
 import tr.zeltuv.democracy.player.OnlinePlayer;
 
 import javax.annotation.Nonnull;
+import java.util.Collection;
 
 public class PlayerUpdateTask implements Runnable {
 
@@ -20,8 +21,9 @@ public class PlayerUpdateTask implements Runnable {
 
     @Override
     public void run() {
-        for (OnlinePlayer onlinePlayer : this.playerManager.onlinePlayers()) {
-            onlinePlayer.tick();
-        }
+        Collection<OnlinePlayer> onlinePlayers = this.playerManager.onlinePlayers();
+        onlinePlayers.forEach(OnlinePlayer::tickStart);
+        onlinePlayers.forEach(OnlinePlayer::tickMiddle);
+        onlinePlayers.forEach(OnlinePlayer::tickEnd);
     }
 }
