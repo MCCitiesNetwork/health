@@ -76,7 +76,7 @@ public class Disease implements Identifiable {
 
     public void tryTransmissionInfection(@Nonnull DiseaseManager diseaseManager, @Nonnull OnlinePlayer player) {
         if (diseaseManager.isDisabledRegion(player.getPlayer().getLocation())
-                || player.getPlayer().hasPermission(Configuration.CONFIGURATION.getString("exempt-perm"))
+                || player.getPlayer().hasPermission("democracyhealth.bypass")
                 || player.isInfected(this)
         ) {
             return;

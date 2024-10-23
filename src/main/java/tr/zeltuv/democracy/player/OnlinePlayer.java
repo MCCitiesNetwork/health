@@ -242,6 +242,7 @@ public class OnlinePlayer {
         this.diseases.put(disease.id(), disease);
         this.playerData.addDisease(disease.id());
         disease.applyTo(this);
+        disease.applyEffects(this);
     }
 
     public boolean removeDisease(@Nonnull Disease disease) {

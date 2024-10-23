@@ -1,6 +1,6 @@
 /*
  * Decompiled with CFR 0.152.
- * 
+ *
  * Could not load the following classes:
  *  org.bukkit.Bukkit
  *  org.bukkit.entity.Player
@@ -39,13 +39,18 @@ public class PlayerListener implements Listener {
     public void onRespawn(PlayerRespawnEvent event) {
         Player player = event.getPlayer();
         OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(player);
+        if (onlinePlayer == null) {
+            return;
+        }
         onlinePlayer.removeTransientEffects();
+        onlinePlayer.applyTransientEffects();
     }
 
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
-        this.playerManager.getOrLoadUser(player.getUniqueId(), true);
+        this.playerManager.getOrLoadUser(player.getUniqueId(), true)
+                .thenAccept(OnlinePlayer::applyTransientEffects);
     }
 
     @EventHandler
@@ -53,6 +58,9 @@ public class PlayerListener implements Listener {
         Player player = event.getPlayer();
         BiomeModifier biomeModifier = TemperatureModifiers.BIOME_MODIFIER;
         OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(player);
+        if (onlinePlayer == null) {
+            return;
+        }
         biomeModifier.resetBiomeData(onlinePlayer);
         onlinePlayer.shutdownTasks();
         this.playerManager.removeOnlinePlayer(player, true);

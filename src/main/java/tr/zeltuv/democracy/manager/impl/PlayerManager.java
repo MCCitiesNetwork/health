@@ -182,17 +182,16 @@ public class PlayerManager implements IManager {
                 exception.printStackTrace();
             }
             return null;
-        }).thenAccept(playerData -> {
+        }).thenAccept(playerData -> this.executorUtil.runSync(() -> {
+            OnlinePlayer onlinePlayer;
             if (playerData == null) {
-                return;
+                onlinePlayer = createOnlinePlayer(playerUuid);
+            } else {
+                onlinePlayer = this.playerFactory.createOnlinePlayer(playerData);
             }
-            this.executorUtil.runSync(() -> {
-                OnlinePlayer onlinePlayer = this.playerFactory.createOnlinePlayer(playerData);
-                this.users.put(playerUuid, onlinePlayer);
-                future.complete(onlinePlayer);
-                future.complete(null);
-            });
-        });
+            this.users.put(playerUuid, onlinePlayer);
+            future.complete(onlinePlayer);
+        }));
         return future;
     }
 
