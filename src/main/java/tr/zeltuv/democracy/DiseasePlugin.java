@@ -30,7 +30,9 @@ import tr.zeltuv.democracy.utils.model.Serializers;
 import javax.annotation.Nonnull;
 import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.Reader;
 import java.nio.file.Files;
 import java.sql.SQLException;
@@ -261,23 +263,21 @@ public class DiseasePlugin extends JavaPlugin {
 
     private ConfigurationNode copyDefaultsYaml(@Nonnull String resourceName) throws IOException {
         String fileName = resourceName + ".yml";
-        YamlConfigurationLoader defaultLoader = yamlLoader()
-                .source(() -> {
-                    Reader reader = getTextResource(fileName);
-                    if (reader == null) {
-                        throw new IllegalStateException("Could not find text resource: " + fileName);
-                    }
-                    return new BufferedReader(reader);
-                })
-                .build();
+        File file = new File(getDataFolder(), fileName);
+        if (!file.exists()) {
+           try (FileOutputStream fileOutputStream = new FileOutputStream(file);
+                InputStream inputStream = getResource(fileName)) {
+               if (inputStream == null) {
+                   getLogger().severe("Failed to copy default messages!");
+               } else {
+                   inputStream.transferTo(fileOutputStream);
+               }
+           }
+        }
         YamlConfigurationLoader existingLoader = yamlLoader()
-                .file(new File(getDataFolder(), fileName))
+                .file(file)
                 .build();
-        ConfigurationNode defaults = defaultLoader.load();
-        ConfigurationNode existing = existingLoader.load();
-        existing.mergeFrom(defaults);
-        existingLoader.save(existing);
-        return existing;
+        return existingLoader.load();
     }
 
     private YamlConfigurationLoader.Builder yamlLoader() {
