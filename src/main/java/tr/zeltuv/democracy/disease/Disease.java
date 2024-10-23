@@ -140,7 +140,7 @@ public class Disease implements Identifiable {
         if (transmissionChance == null) {
             return 0D;
         }
-        return transmissionChance.infectionRatePercent() / 100D;
+        return transmissionChance.infectionRatePercent();
     }
 
     public boolean rollTransmission() {
