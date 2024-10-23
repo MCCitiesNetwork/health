@@ -23,7 +23,7 @@ public class PlayerData {
                       @Nonnull Collection<DiseaseData> diseases,
                       @Nonnull Collection<VaccineRecord> vaccines) {
         this.uuid = uuid;
-        this.diseases = HashMap.newHashMap(diseases.hashCode());
+        this.diseases = HashMap.newHashMap(diseases.size());
         this.vaccines = HashMap.newHashMap(vaccines.size());
         for (VaccineRecord vaccineRecord : vaccines) {
             this.vaccines.put(vaccineRecord.vaccineId(), vaccineRecord);
