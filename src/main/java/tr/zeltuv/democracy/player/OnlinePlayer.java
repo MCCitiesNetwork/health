@@ -5,6 +5,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.util.Vector;
 import tr.zeltuv.democracy.configuration.Configuration;
+import tr.zeltuv.democracy.database.DiseaseData;
 import tr.zeltuv.democracy.database.PlayerData;
 import tr.zeltuv.democracy.disease.Disease;
 import tr.zeltuv.democracy.disease.Symptom;
@@ -74,28 +75,27 @@ public class OnlinePlayer {
         this.vaccines.clear();
         this.keyValueStore.clear();
         this.transientKVStore.clear();
-        mapDiseases(this.diseaseManager.diseaseRegistry());
+        mapDiseases(this.diseaseManager.diseaseRegistry(), this.diseaseManager.symptomRegistry());
         mapVaccines(this.diseaseManager.vaccineRegistry());
-        this.diseases.values().forEach(disease -> disease.applyTo(this));
-        applyTransientEffects();
     }
 
-    private void mapDiseases(@Nonnull GameModelRegistry<Disease> registry) {
-        var diseaseMap = playerData.diseases()
-                .stream()
-                .map(registry::getFor)
-                .filter(Optional::isPresent)
-                .map(Optional::get)
-                .collect(Collectors.toMap(Disease::id, Function.identity()));
-        this.diseases.putAll(diseaseMap);
+
+    private void mapDiseases(@Nonnull GameModelRegistry<Disease> diseaseRegistry,
+                             @Nonnull GameModelRegistry<Symptom> symptomRegistry) {
+        for (DiseaseData diseaseData : this.playerData.diseaseData().values()) {
+            Optional<Disease> optionalDisease = diseaseRegistry.getFor(diseaseData.disease());
+            if (optionalDisease.isEmpty()) {
+                continue;
+            }
+            List<Symptom> symptoms = symptomRegistry.mapIds(diseaseData.symptoms()).toList();
+            Disease disease = optionalDisease.get();
+            this.diseases.put(disease.getId(), disease);
+            disease.applySymptoms(this, symptoms);
+        }
     }
 
     private void mapVaccines(@Nonnull GameModelRegistry<Vaccine> registry) {
-        var vaccineMap = playerData.vaccines().keySet()
-                .stream()
-                .map(registry::getFor)
-                .filter(Optional::isPresent)
-                .map(Optional::get)
+        var vaccineMap = registry.mapIds(this.playerData.vaccines().keySet())
                 .collect(Collectors.toMap(Vaccine::id, Function.identity()));
         this.vaccines.putAll(vaccineMap);
     }
@@ -221,13 +221,13 @@ public class OnlinePlayer {
         return this.temperature;
     }
 
-    public void applyTransientEffects() {
+    public void applyEffects() {
         for (Disease disease : this.diseases.values()) {
             disease.applyEffects(this);
         }
     }
 
-    public void removeTransientEffects() {
+    public void removeEffects() {
         for (Disease disease : this.diseases.values()) {
             disease.removeEffects(this);
         }
@@ -244,7 +244,6 @@ public class OnlinePlayer {
         this.diseases.put(disease.id(), disease);
         this.playerData.addDisease(disease.id());
         disease.applyTo(this);
-        disease.applyEffects(this);
     }
 
     public boolean removeDisease(@Nonnull Disease disease) {

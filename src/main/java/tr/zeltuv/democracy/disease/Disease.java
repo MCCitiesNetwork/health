@@ -7,7 +7,6 @@ import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
-import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.disease.infection.InfectionCriteria;
 import tr.zeltuv.democracy.disease.model.DiseaseModelData;
 import tr.zeltuv.democracy.disease.model.TransmissionData;
@@ -22,6 +21,7 @@ import tr.zeltuv.democracy.utils.store.TypedKey;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -87,6 +87,15 @@ public class Disease implements Identifiable {
         }
     }
 
+    public void applySymptoms(@Nonnull OnlinePlayer onlinePlayer, @Nonnull Collection<Symptom> symptoms) {
+        KeyValueStore valueStore = onlinePlayer.keyValueStore()
+                .getOrCreate(KEY_DISEASE_PROFILE_STORE, KeyValueStore::new);
+        DiseaseProfile diseaseProfile = new DiseaseProfile(symptoms);
+        valueStore.value(this.profileKey, diseaseProfile);
+        onlinePlayer.getPlayerData().addDisease(this.id());
+        applyEffects(onlinePlayer);
+    }
+
     public void applyTo(@Nonnull OnlinePlayer onlinePlayer) {
         KeyValueStore valueStore = onlinePlayer.keyValueStore()
                 .getOrCreate(KEY_DISEASE_PROFILE_STORE, KeyValueStore::new);
@@ -99,17 +108,12 @@ public class Disease implements Identifiable {
         DiseaseProfile diseaseProfile = new DiseaseProfile(appliedSymptoms);
         valueStore.value(this.profileKey, diseaseProfile);
         onlinePlayer.getPlayerData().addDisease(this.id());
+        applyEffects(onlinePlayer);
     }
 
     public void removeFrom(@Nonnull OnlinePlayer onlinePlayer) {
         onlinePlayer.getPlayerData().removeDisease(this.id());
-        Optional<DiseaseProfile> optionalProfile = onlinePlayer.keyValueStore().value(KEY_DISEASE_PROFILE_STORE)
-                .flatMap(store -> store.value(this.profileKey));
-        if (optionalProfile.isEmpty()) {
-            return;
-        }
-        DiseaseProfile profile = optionalProfile.get();
-        profile.symptoms().forEach(symptom -> symptom.removeEffects(onlinePlayer));
+        removeEffects(onlinePlayer);
         onlinePlayer.keyValueStore().value(KEY_DISEASE_PROFILE_STORE).ifPresent(store -> store.remove(this.profileKey));
     }
 
@@ -122,10 +126,12 @@ public class Disease implements Identifiable {
             return;
         }
         DiseaseProfile profile = optionalProfile.get();
+        onlinePlayer.getPlayerData().addSymptoms(this.id(), profile.symptoms().stream().map(Symptom::id).toList());
         profile.symptoms().forEach(symptom -> symptom.applyEffects(onlinePlayer));
     }
 
     public void removeEffects(@Nonnull OnlinePlayer onlinePlayer) {
+        onlinePlayer.getPlayerData().clearSymptoms(this.id());
         Optional<DiseaseProfile> optional = onlinePlayer.keyValueStore().value(KEY_DISEASE_PROFILE_STORE)
                 .flatMap(store -> store.value(this.profileKey));
         if (optional.isEmpty()) {

@@ -20,6 +20,7 @@ public class DatabaseAdapterUtil {
             @Nonnull DatabaseSchema schema
     ) throws SQLException {
         HikariConfig config = new HikariConfig();
+        config.setAutoCommit(false);
         config.setJdbcUrl(schema.formatJdbcUrl(settings.url()));
         config.setDriverClassName(schema.driverClassName());
         if (settings.requireAuth()) {
@@ -34,6 +35,7 @@ public class DatabaseAdapterUtil {
         if (settings.initializeSchema()) {
             try (Connection connection = dataSource.getConnection()) {
                 schema.initializeSchema(connection);
+                connection.commit();
             }
         }
         return dataSource;

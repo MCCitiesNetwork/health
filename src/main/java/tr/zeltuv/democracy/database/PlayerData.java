@@ -4,7 +4,7 @@ import javax.annotation.Nonnull;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -12,7 +12,7 @@ import java.util.UUID;
 public class PlayerData {
 
     private final UUID uuid;
-    private final Set<String> diseases;
+    private final Map<String, DiseaseData> diseases;
     private final Map<String, VaccineRecord> vaccines;
 
     public PlayerData(@Nonnull UUID uuid) {
@@ -20,19 +20,25 @@ public class PlayerData {
     }
 
     public PlayerData(@Nonnull UUID uuid,
-                      @Nonnull Collection<String> diseases,
+                      @Nonnull Collection<DiseaseData> diseases,
                       @Nonnull Collection<VaccineRecord> vaccines) {
         this.uuid = uuid;
-        this.diseases = new HashSet<>(diseases);
+        this.diseases = HashMap.newHashMap(diseases.hashCode());
         this.vaccines = HashMap.newHashMap(vaccines.size());
         for (VaccineRecord vaccineRecord : vaccines) {
             this.vaccines.put(vaccineRecord.vaccineId(), vaccineRecord);
+        }
+        for (DiseaseData diseaseData : diseases) {
+            this.diseases.put(diseaseData.disease(), new DiseaseData(diseaseData));
         }
     }
 
     public PlayerData(@Nonnull PlayerData other) {
         this.uuid = other.uuid();
-        this.diseases = new HashSet<>(other.diseases);
+        this.diseases = new HashMap<>(other.diseases);
+        for (Map.Entry<String, DiseaseData> entry : this.diseases.entrySet()) {
+            entry.setValue(new DiseaseData(entry.getValue()));
+        }
         this.vaccines = new HashMap<>(other.vaccines);
     }
 
@@ -42,8 +48,13 @@ public class PlayerData {
     }
 
     @Nonnull
-    public Set<String> diseases() {
-        return Set.copyOf(this.diseases);
+    public Collection<DiseaseData> diseases() {
+        return List.copyOf(this.diseases.values());
+    }
+
+    @Nonnull
+    public Map<String, DiseaseData> diseaseData() {
+        return Map.copyOf(this.diseases);
     }
 
     @Nonnull
@@ -52,11 +63,29 @@ public class PlayerData {
     }
 
     public void addDisease(@Nonnull String disease) {
-        this.diseases.add(disease);
+        this.diseases.computeIfAbsent(disease, DiseaseData::new);
+    }
+
+    public void addSymptoms(@Nonnull String disease, @Nonnull Collection<String> symptoms) {
+        this.diseases.computeIfAbsent(disease, DiseaseData::new).addSymptoms(symptoms);
     }
 
     public void removeDisease(@Nonnull String disease) {
         this.diseases.remove(disease);
+    }
+
+    public void removeSymptom(@Nonnull String disease, @Nonnull String symptom) {
+        DiseaseData diseaseData = this.diseases.get(disease);
+        if (diseaseData != null) {
+            diseaseData.removeSymptom(symptom);
+        }
+    }
+
+    public void clearSymptoms(@Nonnull String disease) {
+        DiseaseData diseaseData = this.diseases.get(disease);
+        if (diseaseData != null) {
+            diseaseData.clearSymptoms();
+        }
     }
 
     public void clearDiseases() {

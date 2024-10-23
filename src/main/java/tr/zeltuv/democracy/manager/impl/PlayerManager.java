@@ -112,29 +112,30 @@ public class PlayerManager implements IManager {
         }
     }
 
-    public void savePlayer(@Nonnull Player player) {
-        OnlinePlayer onlinePlayer = getOnlinePlayer(player);
-        if (onlinePlayer != null) {
-            PlayerData copy = new PlayerData(onlinePlayer.getPlayerData());
-            this.executorUtil.runAsync(() -> this.databaseAdapter.savePlayerData(copy))
-                    .whenComplete((unused, exception) -> {
-                        if (exception != null) {
-                            this.plugin.getLogger()
-                                    .severe(() -> "Failed to save player data for player: " + player.getName());
-                            exception.printStackTrace();
-                        }
-                    });
-        } else {
-            this.executorUtil.runAsync(() -> this.databaseAdapter.removePlayerData(player.getUniqueId()));
-        }
+    public void savePlayer(@Nonnull OnlinePlayer player) {
+        String playerName = player.getPlayer().getName();
+        PlayerData copy = new PlayerData(player.getPlayerData());
+        this.executorUtil.runAsync(() -> this.databaseAdapter.savePlayerData(copy))
+                .whenComplete((unused, exception) -> {
+                    this.plugin.getLogger().info("save complete!");
+                    if (exception != null) {
+                        this.plugin.getLogger()
+                                .severe(() -> "Failed to save player data for player: " + playerName);
+                        exception.printStackTrace();
+                    }
+                });
+    }
+
+    public void removePlayer(@Nonnull UUID player) {
+        this.executorUtil.runAsync(() -> this.databaseAdapter.removePlayerData(player));
     }
 
     public void removeOnlinePlayer(@Nonnull Player player, boolean save) {
         OnlinePlayer onlinePlayer = this.users.get(player.getUniqueId());
-        onlinePlayer.removeTransientEffects();
         if (save) {
-            savePlayer(player);
+            savePlayer(onlinePlayer);
         }
+        onlinePlayer.removeEffects();
         this.users.remove(player.getUniqueId());
     }
 

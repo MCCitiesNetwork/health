@@ -33,19 +33,23 @@ public class BlockDatabaseAdapter implements Closeable {
     @Nonnull
     public List<DatabaseBlockPosition> getAllPositions(@Nonnull UUID world) throws SQLException {
         try (Connection connection = this.dataSource.getConnection()) {
-            return this.schema.getAllPositions(connection, world);
+            var ret = this.schema.getAllPositions(connection, world);
+            connection.commit();
+            return ret;
         }
     }
 
     public void insertBlockPositions(@Nonnull Collection<DatabaseBlockPosition> positions) throws SQLException {
         try (Connection connection = this.dataSource.getConnection()) {
             this.schema.insertPositions(connection, positions);
+            connection.commit();
         }
     }
 
     public void removeBlockPositions(@Nonnull Collection<DatabaseBlockPosition> positions) throws SQLException {
         try (Connection connection = this.dataSource.getConnection()) {
             this.schema.removePositions(connection, positions);
+            connection.commit();
         }
     }
 }

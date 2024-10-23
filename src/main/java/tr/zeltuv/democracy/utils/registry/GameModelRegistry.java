@@ -4,6 +4,7 @@ import javax.annotation.Nonnull;
 import java.util.Collection;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 
 public interface GameModelRegistry<T extends Identifiable> {
 
@@ -25,6 +26,10 @@ public interface GameModelRegistry<T extends Identifiable> {
 
     @Nonnull
     Collection<T> values();
+
+    default Stream<T> mapIds(@Nonnull Collection<String> ids) {
+        return ids.stream().map(this::getFor).filter(Optional::isPresent).map(Optional::get);
+    }
 
     void clear();
 }

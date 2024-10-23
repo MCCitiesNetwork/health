@@ -2,6 +2,7 @@ package tr.zeltuv.democracy.database;
 
 import org.jetbrains.annotations.NotNull;
 import tr.zeltuv.democracy.disease.Disease;
+import tr.zeltuv.democracy.disease.Symptom;
 import tr.zeltuv.democracy.disease.Vaccine;
 
 import javax.annotation.Nonnull;
@@ -12,8 +13,10 @@ import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -42,6 +45,28 @@ public class MariaPlayerDatabaseSchema extends MariaSchema implements PlayerData
 
     private static final String DELETE_DISEASE = """
             DELETE FROM DISEASE WHERE disease_id = ?;
+            """;
+
+    private static final String CREATE_SYMPTOM_TABLE = """
+            CREATE TABLE SYMPTOM (
+                symptom_id VARCHAR(255) NOT NULL
+            );
+            """;
+
+    private static final String CREATE_SYMPTOM_CONSTRAINTS = """
+            ALTER TABLE SYMPTOM ADD CONSTRAINT symptom_pk PRIMARY KEY (symptom_id);
+            """;
+
+    private static final String SELECT_SYMPTOMS = """
+            SELECT symptom_id FROM SYMPTOM;
+            """;
+
+    private static final String INSERT_SYMPTOM = """
+            INSERT INTO SYMPTOM VALUES(?);
+            """;
+
+    private static final String DELETE_SYMPTOM = """
+            DELETE FROM SYMPTOM WHERE symptom_id = ?;
             """;
 
 
@@ -83,7 +108,7 @@ public class MariaPlayerDatabaseSchema extends MariaSchema implements PlayerData
             ALTER TABLE VACCINATION_RECORD
             ADD (
                 CONSTRAINT vaccination_record_unique UNIQUE(player_uuid, vaccine_id, vaccine_expiry_date),
-                CONSTRAINT vaccine_vaccine_record_fk FOREIGN KEY(vaccine_id) REFERENCES VACCINE(vaccine_id)
+                CONSTRAINT vaccine_vaccine_record_fk FOREIGN KEY(vaccine_id) REFERENCES VACCINE(vaccine_id) ON DELETE CASCADE
             );
             """;
 
@@ -108,21 +133,23 @@ public class MariaPlayerDatabaseSchema extends MariaSchema implements PlayerData
     private static final String CREATE_PLAYER_DISEASE_LOOKUP_TABLE = """
             CREATE TABLE PLAYER_DISEASE_LOOKUP (
                 player_uuid BINARY(16) NOT NULL,
-                disease_id VARCHAR(255) NOT NULL
+                disease_id VARCHAR(255) NOT NULL,
+                symptom_id VARCHAR(255) NOT NULL
             );
             """;
 
     private static final String CREATE_PLAYER_DISEASE_LOOKUP_CONSTRAINTS = """
             ALTER TABLE PLAYER_DISEASE_LOOKUP
             ADD (
-                CONSTRAINT player_pk PRIMARY KEY (player_uuid, disease_id),
-                CONSTRAINT disease_player_fk FOREIGN KEY(disease_id) REFERENCES DISEASE(disease_id)
+                CONSTRAINT player_pk PRIMARY KEY (player_uuid, disease_id, symptom_id),
+                CONSTRAINT disease_player_fk FOREIGN KEY(disease_id) REFERENCES DISEASE(disease_id) ON DELETE CASCADE,
+                CONSTRAINT symptom_player_fk FOREIGN KEY(symptom_id) REFERENCES SYMPTOM(symptom_id) ON DELETE CASCADE
             );
             """;
 
     private static final String SELECT_PLAYER_DISEASE = """
             SELECT
-                disease_id
+                disease_id, symptom_id
             FROM
                 PLAYER_DISEASE_LOOKUP
             WHERE
@@ -134,7 +161,7 @@ public class MariaPlayerDatabaseSchema extends MariaSchema implements PlayerData
             """;
 
     private static final String INSERT_PLAYER_DISEASE = """
-            INSERT INTO PLAYER_DISEASE_LOOKUP VALUES (?, ?);
+            INSERT INTO PLAYER_DISEASE_LOOKUP VALUES (?, ?, ?);
             """;
 
     private void updateModel(@Nonnull Connection connection,
@@ -195,6 +222,13 @@ public class MariaPlayerDatabaseSchema extends MariaSchema implements PlayerData
     }
 
     @Override
+    public void updateSymptoms(@NotNull Connection connection,
+                               @NotNull Collection<Symptom> symptoms) throws SQLException {
+        Set<String> ids = symptoms.stream().map(Symptom::id).collect(Collectors.toUnmodifiableSet());
+        updateModel(connection, ids, SELECT_SYMPTOMS, INSERT_SYMPTOM, DELETE_SYMPTOM);
+    }
+
+    @Override
     public void updateVaccines(@Nonnull Connection connection,
                                @Nonnull Collection<Vaccine> vaccines) throws SQLException {
         Set<String> ids = vaccines.stream().map(Vaccine::id).collect(Collectors.toUnmodifiableSet());
@@ -202,18 +236,19 @@ public class MariaPlayerDatabaseSchema extends MariaSchema implements PlayerData
     }
 
     @Nonnull
-    private Set<String> getDiseases(@Nonnull Connection connection, @Nonnull UUID playerUUID) throws SQLException {
-        Set<String> diseases = new HashSet<>();
+    private Collection<DiseaseData> getDiseases(@Nonnull Connection connection, @Nonnull UUID playerUUID) throws SQLException {
+        Map<String, DiseaseData> diseases = new HashMap<>();
         try (PreparedStatement statement = connection.prepareStatement(SELECT_PLAYER_DISEASE)) {
             statement.setBytes(1, DatabaseUtil.getBytes(playerUUID));
             try (ResultSet resultSet = statement.executeQuery()) {
                 while (resultSet.next()) {
                     String diseaseId = resultSet.getString(1);
-                    diseases.add(diseaseId);
+                    String symptomId = resultSet.getString(2);
+                    diseases.computeIfAbsent(diseaseId, DiseaseData::new).addSymptom(symptomId);
                 }
             }
         }
-        return diseases;
+        return diseases.values();
     }
 
     @Nonnull
@@ -237,7 +272,7 @@ public class MariaPlayerDatabaseSchema extends MariaSchema implements PlayerData
     @NotNull
     @Override
     public PlayerData getPlayerData(@NotNull Connection connection, @Nonnull UUID playerUUID) throws SQLException {
-        Set<String> diseases = getDiseases(connection, playerUUID);
+        Collection<DiseaseData> diseases = getDiseases(connection, playerUUID);
         Set<VaccineRecord> vaccineRecords = getVaccines(connection, playerUUID);
         return new PlayerData(playerUUID, diseases, vaccineRecords);
     }
@@ -256,17 +291,8 @@ public class MariaPlayerDatabaseSchema extends MariaSchema implements PlayerData
 
     private void deletePlayerData(@Nonnull Connection connection,
                                   @Nonnull Collection<PlayerData> players) throws SQLException {
-        try (PreparedStatement statementDeletePlayerDisease = connection.prepareStatement(DELETE_PLAYER_DISEASE);
-             PreparedStatement statementDeletePlayerVaccineRecords = connection.prepareStatement(DELETE_VACCINE_RECORD)) {
-            for (PlayerData data : players) {
-                byte[] uuidBytes = DatabaseUtil.getBytes(data.uuid());
-                statementDeletePlayerDisease.setBytes(1, uuidBytes);
-                statementDeletePlayerDisease.addBatch();
-                statementDeletePlayerVaccineRecords.setBytes(1, uuidBytes);
-                statementDeletePlayerVaccineRecords.addBatch();
-            }
-            statementDeletePlayerDisease.executeBatch();
-            statementDeletePlayerVaccineRecords.executeBatch();
+        for (PlayerData playerData : players) {
+            deletePlayerData(connection, playerData.uuid());
         }
     }
     @Override
@@ -278,12 +304,17 @@ public class MariaPlayerDatabaseSchema extends MariaSchema implements PlayerData
             // batching will re-use parameters, re-setting them will overwrite only.
             // no need to set the player uuid every batch
             insertDiseaseStatement.setBytes(1, playerUuidBytes);
-            for (String diseaseId : playerData.diseases()) {
-                insertDiseaseStatement.setString(2, diseaseId);
-                insertDiseaseStatement.addBatch();
+            for (DiseaseData diseaseData : playerData.diseaseData().values()) {
+                insertDiseaseStatement.setString(2, diseaseData.disease());
+                for (String symptomId : diseaseData.symptoms()) {
+                    insertDiseaseStatement.setString(3, symptomId);
+                    insertDiseaseStatement.addBatch();
+                }
+                insertDiseaseStatement.executeBatch();
             }
             insertDiseaseStatement.executeBatch();
             insertVaccineStatement.setBytes(1, playerUuidBytes);
+
             for (VaccineRecord vaccineRecord : playerData.vaccines().values()) {
                 String vaccineId = vaccineRecord.vaccineId();
                 Timestamp timestamp = Timestamp.from(vaccineRecord.protectionExpiry());
@@ -299,28 +330,8 @@ public class MariaPlayerDatabaseSchema extends MariaSchema implements PlayerData
     public void savePlayerData(@NotNull Connection connection,
                                @NotNull Collection<PlayerData> playerDatas) throws SQLException {
         deletePlayerData(connection, playerDatas);
-        try (PreparedStatement insertDiseaseStatement = connection.prepareStatement(INSERT_PLAYER_DISEASE);
-             PreparedStatement insertVaccineStatement = connection.prepareStatement(INSERT_VACCINE_RECORD)) {
-            for (PlayerData playerData : playerDatas) {
-                byte[] playerUuidBytes = DatabaseUtil.getBytes(playerData.uuid());
-                // batching will re-use parameters, re-setting them will overwrite only.
-                // no need to set the player uuid every batch
-                insertDiseaseStatement.setBytes(1, playerUuidBytes);
-                for (String diseaseId : playerData.diseases()) {
-                    insertDiseaseStatement.setString(2, diseaseId);
-                    insertDiseaseStatement.addBatch();
-                }
-                insertDiseaseStatement.executeBatch();
-                insertVaccineStatement.setBytes(1, playerUuidBytes);
-                for (VaccineRecord vaccineRecord : playerData.vaccines().values()) {
-                    String vaccineId = vaccineRecord.vaccineId();
-                    Timestamp timestamp = Timestamp.from(vaccineRecord.protectionExpiry());
-                    insertVaccineStatement.setString(2, vaccineId);
-                    insertVaccineStatement.setTimestamp(3, timestamp);
-                    insertVaccineStatement.addBatch();
-                }
-                insertVaccineStatement.executeBatch();
-            }
+        for (PlayerData playerData : playerDatas) {
+            savePlayerData(connection, playerData);
         }
     }
 
@@ -328,6 +339,7 @@ public class MariaPlayerDatabaseSchema extends MariaSchema implements PlayerData
     public void initializeSchema(@NotNull Connection connection) throws SQLException {
         List<String> sqlCommands = List.of(
                 CREATE_DISEASE_TABLE, CREATE_DISEASE_CONSTRAINTS,
+                CREATE_SYMPTOM_TABLE, CREATE_SYMPTOM_CONSTRAINTS,
                 CREATE_VACCINE_TABLE, CREATE_VACCINE_CONSTRAINTS,
                 CREATE_VACCINATION_RECORD_TABLE, CREATE_VACCINATION_RECORD_CONSTRAINTS,
                 CREATE_PLAYER_DISEASE_LOOKUP_TABLE, CREATE_PLAYER_DISEASE_LOOKUP_CONSTRAINTS

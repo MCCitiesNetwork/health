@@ -8,6 +8,7 @@ import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
 import tr.zeltuv.democracy.database.BlockDatabaseAdapter;
 import tr.zeltuv.democracy.database.PlayerDatabaseAdapter;
 import tr.zeltuv.democracy.disease.Disease;
+import tr.zeltuv.democracy.disease.Symptom;
 import tr.zeltuv.democracy.disease.Vaccine;
 import tr.zeltuv.democracy.disease.VaccineModelData;
 import tr.zeltuv.democracy.disease.model.DiseaseModelData;
@@ -120,9 +121,11 @@ public class DiseasePlugin extends JavaPlugin {
 
     private void updateDatabaseModel() {
         Collection<Disease> diseases = this.diseaseManager.diseaseRegistry().values();
+        Collection<Symptom> symptoms = this.diseaseManager.symptomRegistry().values();
         Collection<Vaccine> vaccines = this.diseaseManager.vaccineRegistry().values();
         try {
             this.playerDatabaseAdapter.updateDiseases(diseases);
+            this.playerDatabaseAdapter.updateSymptoms(symptoms);
             this.playerDatabaseAdapter.updateVaccines(vaccines);
         } catch (SQLException ex) {
             getLogger().severe("Failed to update database to latest game model data!");

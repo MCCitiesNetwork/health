@@ -9,8 +9,6 @@ import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.plugin.Plugin;
 import tr.zeltuv.democracy.manager.impl.PlayerManager;
 import tr.zeltuv.democracy.player.OnlinePlayer;
-import tr.zeltuv.democracy.temperature.TemperatureModifiers;
-import tr.zeltuv.democracy.temperature.impl.BiomeModifier;
 
 import javax.annotation.Nonnull;
 
@@ -29,14 +27,14 @@ public class PlayerListener implements Listener {
         if (onlinePlayer == null) {
             return;
         }
-        onlinePlayer.removeTransientEffects();
-        onlinePlayer.applyTransientEffects();
+        onlinePlayer.removeEffects();
+        onlinePlayer.applyEffects();
     }
 
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
-        this.playerManager.getOrLoadUser(player.getUniqueId(), true);
+        this.playerManager.getOrLoadUser(player.getUniqueId(), true).thenAccept(OnlinePlayer::reload);
     }
 
     @EventHandler
@@ -46,8 +44,8 @@ public class PlayerListener implements Listener {
         if (onlinePlayer == null) {
             return;
         }
-        onlinePlayer.shutdownTasks();
         this.playerManager.removeOnlinePlayer(player, true);
+        onlinePlayer.shutdownTasks();
     }
 }
 
