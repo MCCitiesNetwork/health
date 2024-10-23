@@ -1,7 +1,7 @@
 package tr.zeltuv.democracy.papi;
 
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -64,7 +64,7 @@ public class DiseasePlaceholder extends PlaceholderExpansion {
                     yield Configuration.CONFIGURATION.getString("placeholder-none", true);
                 }
                 var diseaseNames = diseases.stream().map(Disease::displayName).toList();
-                yield LegacyComponentSerializer.legacySection().serialize(CommandUtil.toCommaSeparated(diseaseNames));
+                yield PlainTextComponentSerializer.plainText().serialize(CommandUtil.toCommaSeparated(diseaseNames));
             }
             case "symptoms" -> {
                 Collection<Symptom> symptoms = onlinePlayer.flattenActiveSymptoms();
@@ -72,7 +72,7 @@ public class DiseasePlaceholder extends PlaceholderExpansion {
                     yield Configuration.CONFIGURATION.getString("placeholder-none", true);
                 }
                 var symptomNames = symptoms.stream().map(Symptom::name).toList();
-                yield LegacyComponentSerializer.legacySection().serialize(CommandUtil.toCommaSeparated(symptomNames));
+                yield PlainTextComponentSerializer.plainText().serialize(CommandUtil.toCommaSeparated(symptomNames));
             }
             case "vaccines" -> {
                 Collection<Vaccine> vaccines = onlinePlayer.getVaccines().values();
@@ -80,7 +80,7 @@ public class DiseasePlaceholder extends PlaceholderExpansion {
                     yield Configuration.CONFIGURATION.getString("placeholder-none", true);
                 }
                 var vaccineNames = vaccines.stream().map(Vaccine::name).toList();
-                yield LegacyComponentSerializer.legacySection().serialize(CommandUtil.toCommaSeparated(vaccineNames));
+                yield PlainTextComponentSerializer.plainText().serialize(CommandUtil.toCommaSeparated(vaccineNames));
             }
             default -> "Unknown placeholder: " + params.toLowerCase();
         };
