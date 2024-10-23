@@ -61,13 +61,17 @@ public class TreatCommand<C extends CommandSourceStack> implements CloudCommand<
         CommandSender sender = context.sender().getSender();
         if (!context.flags().contains(this.diseaseFlag)) {
             // cure all
-            Collection<Component> diseases = onlinePlayer.getDiseases()
+            Collection<Disease> diseases = onlinePlayer.getDiseases()
                     .values()
                     .stream()
-                    .map(Disease::displayName)
                     .toList();
+            Collection<Component> diseaseNames = diseases.stream().map(Disease::displayName).toList();
             onlinePlayer.removeAllDiseases();
-            sender.sendMessage(CommandUtil.getCureMessage(this.messageContainer, onlinePlayer, diseases));
+            Component cureMessage = CommandUtil.getCureMessage(this.messageContainer, onlinePlayer, diseaseNames);
+            sender.sendMessage(cureMessage);
+            if (!sender.equals(onlinePlayer.getPlayer())) {
+                sendCureMessages(onlinePlayer.getPlayer(), diseases);
+            }
             return;
         }
         Collection<Disease> toCure = context.flags().getAll(this.diseaseFlag);
@@ -77,8 +81,16 @@ public class TreatCommand<C extends CommandSourceStack> implements CloudCommand<
                 actuallyCured.add(disease);
             }
         }
-        sender.sendMessage(CommandUtil.getCureMessage(this.messageContainer,
+        Component cureMessage = CommandUtil.getCureMessage(this.messageContainer,
                 onlinePlayer,
-                actuallyCured.stream().map(Disease::displayName).toList()));
+                actuallyCured.stream().map(Disease::displayName).toList());
+        sender.sendMessage(cureMessage);
+        if (!sender.equals(onlinePlayer.getPlayer())) {
+            sendCureMessages(onlinePlayer.getPlayer(), actuallyCured);
+        }
+    }
+
+    private void sendCureMessages(@Nonnull Player player, Collection<Disease> cured) {
+        cured.forEach(disease -> player.sendMessage(disease.data().cureMessage()));
     }
 }

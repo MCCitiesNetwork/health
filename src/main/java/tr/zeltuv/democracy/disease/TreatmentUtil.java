@@ -1,6 +1,7 @@
 package tr.zeltuv.democracy.disease;
 
 import net.kyori.adventure.text.Component;
+import org.bukkit.entity.Player;
 import tr.zeltuv.democracy.basin.WashBasinController;
 import tr.zeltuv.democracy.command.util.CommandUtil;
 import tr.zeltuv.democracy.disease.model.SideEffectCause;
@@ -53,11 +54,11 @@ public class TreatmentUtil {
     }
 
     public void applyTreatment(@Nonnull OnlinePlayer target, @Nonnull Treatment treatment) {
-        List<Component> cured = treatment.curedDiseases().stream()
+        Player player = target.getPlayer();
+        treatment.curedDiseases().stream()
                 .filter(target::removeDisease)
-                .map(Disease::displayName)
-                .toList();
-        CommandUtil.getCureMessage(this.messageContainer, target, cured);
+                .map(disease -> disease.data().cureMessage())
+                .forEach(player::sendMessage);
         applySideEffects(target, treatment);
     }
 
