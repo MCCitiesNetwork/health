@@ -1,10 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  org.bukkit.configuration.file.FileConfiguration
- *  org.bukkit.configuration.file.YamlConfiguration
- */
 package tr.zeltuv.democracy.configuration;
 
 import org.bukkit.configuration.file.FileConfiguration;

@@ -1,10 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- *
- * Could not load the following classes:
- *  org.bukkit.block.Biome
- *  org.bukkit.entity.Player
- */
 package tr.zeltuv.democracy.temperature.impl;
 
 import net.kyori.adventure.key.Key;

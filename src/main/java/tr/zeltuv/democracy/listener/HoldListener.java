@@ -1,4 +1,3 @@
-
 package tr.zeltuv.democracy.listener;
 
 import dev.lone.itemsadder.api.CustomStack;

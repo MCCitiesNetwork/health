@@ -1,9 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- *
- * Could not load the following classes:
- *  org.bukkit.command.TabCompleter
- */
 package tr.zeltuv.democracy.manager.impl;
 
 import io.papermc.paper.command.brigadier.CommandSourceStack;

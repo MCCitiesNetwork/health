@@ -1,18 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  org.bukkit.Material
- *  org.bukkit.entity.Player
- *  org.bukkit.event.EventHandler
- *  org.bukkit.event.Listener
- *  org.bukkit.event.block.Action
- *  org.bukkit.event.player.PlayerInteractEntityEvent
- *  org.bukkit.event.player.PlayerInteractEvent
- *  org.bukkit.inventory.EquipmentSlot
- *  org.bukkit.inventory.ItemStack
- *  tr.zeltuv.democracy.loader.nbtapi.changeme.nbtapi.NBT
- */
 package tr.zeltuv.democracy.listener;
 
 import dev.lone.itemsadder.api.CustomStack;

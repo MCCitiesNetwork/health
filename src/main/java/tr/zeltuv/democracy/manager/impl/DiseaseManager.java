@@ -1,27 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- *
- * Could not load the following classes:
- *  com.sk89q.worldedit.bukkit.BukkitAdapter
- *  com.sk89q.worldguard.WorldGuard
- *  com.sk89q.worldguard.protection.ApplicableRegionSet
- *  com.sk89q.worldguard.protection.regions.ProtectedRegion
- *  com.sk89q.worldguard.protection.regions.RegionContainer
- *  com.sk89q.worldguard.protection.regions.RegionQuery
- *  org.bukkit.Bukkit
- *  org.bukkit.Location
- *  org.bukkit.Material
- *  org.bukkit.World
- *  org.bukkit.block.Biome
- *  org.bukkit.configuration.ConfigurationSection
- *  org.bukkit.configuration.file.FileConfiguration
- *  org.bukkit.entity.EntityType
- *  org.bukkit.event.Listener
- *  org.bukkit.event.entity.EntityDamageEvent$DamageCause
- *  org.bukkit.plugin.Plugin
- *  org.bukkit.potion.PotionEffectType
- *  org.bukkit.util.Vector
- */
 package tr.zeltuv.democracy.manager.impl;
 
 import com.sk89q.worldedit.bukkit.BukkitAdapter;

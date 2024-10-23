@@ -1,6 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- */
 package tr.zeltuv.democracy.manager.impl;
 
 import org.bukkit.plugin.Plugin;

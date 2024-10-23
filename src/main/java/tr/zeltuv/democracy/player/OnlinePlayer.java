@@ -1,17 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- *
- * Could not load the following classes:
- *  net.md_5.bungee.api.ChatMessageType
- *  net.md_5.bungee.api.chat.BaseComponent
- *  net.md_5.bungee.api.chat.TextComponent
- *  org.bukkit.entity.EntityType
- *  org.bukkit.entity.Player
- *  org.bukkit.plugin.Plugin
- *  org.bukkit.scheduler.BukkitRunnable
- *  org.bukkit.scheduler.BukkitTask
- *  org.bukkit.util.Vector
- */
 package tr.zeltuv.democracy.player;
 
 import net.kyori.adventure.text.Component;
@@ -32,7 +18,6 @@ import tr.zeltuv.democracy.utils.TaskContainer;
 import tr.zeltuv.democracy.utils.Utils;
 import tr.zeltuv.democracy.utils.registry.GameModelRegistry;
 import tr.zeltuv.democracy.utils.store.KeyValueStore;
-import tr.zeltuv.democracy.utils.store.TypedKey;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;

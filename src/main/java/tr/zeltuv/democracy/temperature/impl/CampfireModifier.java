@@ -1,12 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  org.bukkit.Material
- *  org.bukkit.block.Block
- *  org.bukkit.block.data.type.Campfire
- *  org.bukkit.entity.Player
- */
 package tr.zeltuv.democracy.temperature.impl;
 
 import org.bukkit.Material;
