@@ -61,13 +61,13 @@ public class ListGameModelCommand<C extends CommandSourceStack, T extends Identi
 
     private void handle(@Nonnull CommandContext<C> context) {
         CommandSender sender = context.sender().getSender();
-        Component treatmentHeader = this.messageContainer.messageFor(this.headerKey);
+        Component headerMessage = this.messageContainer.messageFor(this.headerKey);
         boolean simpleMode = context.flags().isPresent(SIMPLE_FLAG);
         CommandUtil.MessageProvider<T> messageProvider = getProvider(simpleMode);
         Component listMessage = CommandUtil.buildListMessage(this.messageContainer,
                 messageProvider,
                 this.registry.values());
-        sender.sendMessage(treatmentHeader.appendNewline().append(listMessage));
+        sender.sendMessage(headerMessage.appendNewline().append(listMessage));
     }
 
 }

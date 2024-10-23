@@ -10,11 +10,13 @@ import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.parser.flag.CommandFlag;
 import tr.zeltuv.democracy.command.util.CommandUtil;
 import tr.zeltuv.democracy.command.util.PlayerFlagUtil;
+import tr.zeltuv.democracy.disease.Symptom;
 import tr.zeltuv.democracy.localization.MessageContainer;
 import tr.zeltuv.democracy.manager.impl.PlayerManager;
 import tr.zeltuv.democracy.player.OnlinePlayer;
 
 import javax.annotation.Nonnull;
+import java.util.Collection;
 
 public class SymptomsCommand<C extends CommandSourceStack> implements CloudCommand<C> {
 
@@ -47,12 +49,16 @@ public class SymptomsCommand<C extends CommandSourceStack> implements CloudComma
         if (onlinePlayer == null) {
             return;
         }
-        Component symptomsHeader = this.messageContainer.messageFor("messages.symptom-list.header");
-        Component symptomsList = CommandUtil.buildListMessage(
-                this.messageContainer,
-                CommandUtil::buildDetailedSymptomMessage,
-                onlinePlayer.flattenActiveSymptoms()
-        );
-        sender.sendMessage(symptomsHeader.append(symptomsList));
+        Collection<Symptom> symptoms = onlinePlayer.flattenActiveSymptoms();
+        Component symptomsHeader = this.messageContainer.messageFor("messages.player-symptoms.header");
+        Component symptomsList;
+        if (symptoms.isEmpty()) {
+            symptomsList = this.messageContainer.messageFor("messages.player-symptoms.none");
+        } else {
+            symptomsList = CommandUtil.buildListMessage(this.messageContainer,
+                    CommandUtil::buildPlayerSymptomsMessage,
+                    symptoms);
+        }
+        sender.sendMessage(symptomsHeader.appendNewline().append(symptomsList));
     }
 }

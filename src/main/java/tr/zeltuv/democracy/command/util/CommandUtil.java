@@ -121,6 +121,14 @@ public class CommandUtil {
                 .replaceText(builder -> builder.matchLiteral("%message%").replacement(symptomMessage));
     }
 
+    public static Component buildPlayerSymptomsMessage(@Nonnull MessageContainer messageContainer, @Nonnull Symptom symptom) {
+        Component symptomMessage = symptom.data().symptomMessage();
+        return messageContainer.messageFor("messages.player-symptom-info")
+                .replaceText(builder -> builder.matchLiteral("%id%").replacement(symptom.id()))
+                .replaceText(builder -> builder.matchLiteral("%name%").replacement(symptom.name()))
+                .replaceText(builder -> builder.matchLiteral("%message%").replacement(symptomMessage));
+    }
+
     @Nonnull
     public static Component buildSymptomMessage(@Nonnull MessageContainer messageContainer, @Nonnull Symptom symptom) {
         return messageContainer.messageFor("messages.symptom-list.element")
