@@ -199,7 +199,7 @@ public class OnlinePlayer {
     public void checkAndApplyDiseases() {
         Collection<Disease> allDiseases = this.diseaseManager.diseaseRegistry().values();
         for (Disease disease : allDiseases) {
-            if (disease.canInfect(this)) {
+            if (disease.canInfect(this) && Utils.shouldRollPercent(disease.getInfectionChance())) {
                 addDisease(disease);
             }
         }
