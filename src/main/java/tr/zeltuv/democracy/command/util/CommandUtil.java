@@ -123,7 +123,7 @@ public class CommandUtil {
 
     public static Component buildPlayerSymptomsMessage(@Nonnull MessageContainer messageContainer, @Nonnull Symptom symptom) {
         Component symptomMessage = symptom.data().symptomMessage();
-        return messageContainer.messageFor("messages.player-symptom-info")
+        return messageContainer.messageFor("messages.player-symptoms.element")
                 .replaceText(builder -> builder.matchLiteral("%id%").replacement(symptom.id()))
                 .replaceText(builder -> builder.matchLiteral("%name%").replacement(symptom.name()))
                 .replaceText(builder -> builder.matchLiteral("%message%").replacement(symptomMessage));

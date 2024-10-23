@@ -117,7 +117,6 @@ public class PlayerManager implements IManager {
         PlayerData copy = new PlayerData(player.getPlayerData());
         this.executorUtil.runAsync(() -> this.databaseAdapter.savePlayerData(copy))
                 .whenComplete((unused, exception) -> {
-                    this.plugin.getLogger().info("save complete!");
                     if (exception != null) {
                         this.plugin.getLogger()
                                 .severe(() -> "Failed to save player data for player: " + playerName);

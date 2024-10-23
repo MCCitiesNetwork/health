@@ -91,6 +91,7 @@ public class OnlinePlayer {
             Disease disease = optionalDisease.get();
             this.diseases.put(disease.getId(), disease);
             disease.applySymptoms(this, symptoms);
+            disease.applyEffects(this);
         }
     }
 
@@ -242,8 +243,8 @@ public class OnlinePlayer {
             return;
         }
         this.diseases.put(disease.id(), disease);
-        this.playerData.addDisease(disease.id());
         disease.applyTo(this);
+        disease.applyEffects(this);
     }
 
     public boolean removeDisease(@Nonnull Disease disease) {

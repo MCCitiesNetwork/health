@@ -55,7 +55,7 @@ public class GiveDiseaseCommand implements CloudCommand<CommandSourceStack> {
             sender.sendMessage("[Democracy Health] Player object not ready yet!");
             return;
         }
-        sender.sendMessage("[DemorcacyHealth] Target Vulnerable: " + onlinePlayer.isVulnerableTo(disease));
+        sender.sendMessage("[DemocracyHealth] Target Vulnerable: " + onlinePlayer.isVulnerableTo(disease));
         onlinePlayer.addDisease(disease);
         sender.sendMessage("[DemocracyHealth] Disease added to " + player.getName());
     }

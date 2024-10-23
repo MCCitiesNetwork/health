@@ -29,7 +29,7 @@ messages:
   player-symptoms:
     none: "<green>You have no symptoms"
     header: "<green>Your Current Symptoms:"
-    element: "<dark_grey> - %name% (%id%) - %description%"
+    element: "<dark_grey> - %name% (%id%) - %message%"
   disease-info: |
     <green>%name%'s info <dark_grey>>
     <yellow>ID<dark_grey>: <grey>%id% 

@@ -88,27 +88,21 @@ public class Disease implements Identifiable {
     }
 
     public void applySymptoms(@Nonnull OnlinePlayer onlinePlayer, @Nonnull Collection<Symptom> symptoms) {
+        onlinePlayer.getPlayerData().addDisease(this.id());
         KeyValueStore valueStore = onlinePlayer.keyValueStore()
                 .getOrCreate(KEY_DISEASE_PROFILE_STORE, KeyValueStore::new);
         DiseaseProfile diseaseProfile = new DiseaseProfile(symptoms);
         valueStore.value(this.profileKey, diseaseProfile);
-        onlinePlayer.getPlayerData().addDisease(this.id());
-        applyEffects(onlinePlayer);
     }
 
     public void applyTo(@Nonnull OnlinePlayer onlinePlayer) {
-        KeyValueStore valueStore = onlinePlayer.keyValueStore()
-                .getOrCreate(KEY_DISEASE_PROFILE_STORE, KeyValueStore::new);
         List<Symptom> appliedSymptoms = new ArrayList<>();
         for (DiseaseSymptomData diseaseSymptomData : this.symptoms) {
             if (Utils.shouldRollPercent(diseaseSymptomData.symptomData().chancePercent())) {
                 appliedSymptoms.add(diseaseSymptomData.symptom());
             }
         }
-        DiseaseProfile diseaseProfile = new DiseaseProfile(appliedSymptoms);
-        valueStore.value(this.profileKey, diseaseProfile);
-        onlinePlayer.getPlayerData().addDisease(this.id());
-        applyEffects(onlinePlayer);
+        applySymptoms(onlinePlayer, appliedSymptoms);
     }
 
     public void removeFrom(@Nonnull OnlinePlayer onlinePlayer) {
