@@ -1,12 +1,9 @@
 package tr.zeltuv.democracy.disease;
 
-import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
 import tr.zeltuv.democracy.basin.WashBasinController;
-import tr.zeltuv.democracy.command.util.CommandUtil;
 import tr.zeltuv.democracy.disease.model.SideEffectCause;
 import tr.zeltuv.democracy.disease.model.SideEffectData;
-import tr.zeltuv.democracy.localization.MessageContainer;
 import tr.zeltuv.democracy.player.OnlinePlayer;
 import tr.zeltuv.democracy.utils.Utils;
 import tr.zeltuv.democracy.utils.registry.GameModelRegistry;
@@ -16,7 +13,6 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.time.Instant;
 import java.util.Collection;
-import java.util.List;
 import java.util.Optional;
 import java.util.logging.Logger;
 
@@ -26,21 +22,18 @@ public class TreatmentUtil {
     private final GameModelRegistry<Disease> diseaseRegistry;
 
     private final Logger logger;
-    private final MessageContainer messageContainer;
     private final String generalInfection;
     private final int washBasinEffectiveSeconds;
 
     public TreatmentUtil(
             @Nonnull GameModelRegistry<Symptom> symptomRegistry,
             @Nonnull GameModelRegistry<Disease> diseaseRegistry,
-            @Nonnull MessageContainer messageContainer,
             @Nonnull Logger logger,
             @Nullable String generalInfection,
             int washBasinEffectiveSeconds
     ) {
         this.symptomRegistry = symptomRegistry;
         this.diseaseRegistry = diseaseRegistry;
-        this.messageContainer = messageContainer;
         this.logger = logger;
         this.generalInfection = generalInfection;
         this.washBasinEffectiveSeconds = washBasinEffectiveSeconds;

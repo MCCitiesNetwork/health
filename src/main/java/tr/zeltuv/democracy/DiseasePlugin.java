@@ -29,12 +29,10 @@ import tr.zeltuv.democracy.utils.ExecutorUtil;
 import tr.zeltuv.democracy.utils.model.Serializers;
 
 import javax.annotation.Nonnull;
-import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.Reader;
 import java.nio.file.Files;
 import java.sql.SQLException;
 import java.util.Collection;
@@ -183,6 +181,7 @@ public class DiseasePlugin extends JavaPlugin {
         this.playerManager.reload(this, settings);
         this.commandManager.reload(this, settings);
         this.washBasinManager.reload(this, settings);
+        this.placeholderManager.reload(this, settings);
         this.reloadTask = null;
         getLogger().info("Reload complete!");
     }

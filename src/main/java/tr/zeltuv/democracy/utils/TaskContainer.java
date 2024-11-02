@@ -21,8 +21,14 @@ public class TaskContainer {
     }
 
     @Nonnull
-    public BukkitTask scheduleTask(@Nonnull Runnable toRun, long intervalTicks) {
+    public BukkitTask scheduleRepeatingTask(@Nonnull Runnable toRun, long intervalTicks) {
         BukkitTask task = this.scheduler.runTaskTimer(this.plugin, toRun, intervalTicks, intervalTicks);
+        this.tasks.add(task);
+        return task;
+    }
+
+    public BukkitTask scheduleTask(@Nonnull Runnable toRun, long ticks) {
+        BukkitTask task = this.scheduler.runTaskLater(this.plugin, toRun, ticks);
         this.tasks.add(task);
         return task;
     }

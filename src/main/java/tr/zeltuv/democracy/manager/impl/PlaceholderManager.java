@@ -1,6 +1,7 @@
 package tr.zeltuv.democracy.manager.impl;
 
 import org.bukkit.plugin.Plugin;
+import org.jetbrains.annotations.NotNull;
 import tr.zeltuv.democracy.Settings;
 import tr.zeltuv.democracy.manager.IManager;
 import tr.zeltuv.democracy.papi.DiseasePlaceholder;
@@ -10,20 +11,36 @@ import javax.annotation.Nonnull;
 public class PlaceholderManager implements IManager {
 
     private final PlayerManager playerManager;
+    private DiseasePlaceholder diseasePlaceholder;
 
     public PlaceholderManager(@Nonnull PlayerManager playerManager) {
         this.playerManager = playerManager;
     }
 
+    private boolean papiEnabled(Plugin plugin) {
+        Plugin papi = plugin.getServer().getPluginManager().getPlugin("PlaceholderAPI");
+        return papi != null && papi.isEnabled();
+    }
+
     @Override
     public void load(Plugin plugin, Settings settings) {
-        if (plugin.getServer().getPluginManager().getPlugin("PlaceholderAPI") != null) {
-            new DiseasePlaceholder(this.playerManager).register();
+        if (papiEnabled(plugin)) {
+            this.diseasePlaceholder = new DiseasePlaceholder(playerManager);
+            this.diseasePlaceholder.register();
         }
     }
 
     @Override
     public void unload() {
+        if (this.diseasePlaceholder != null) {
+            this.diseasePlaceholder.unregister();
+        }
+    }
+
+    @Override
+    public void reload(@NotNull Plugin plugin, Settings settings) {
+        unload();
+        load(plugin, settings);
     }
 }
 

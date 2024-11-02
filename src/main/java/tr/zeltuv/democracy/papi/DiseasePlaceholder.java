@@ -38,12 +38,12 @@ public class DiseasePlaceholder extends PlaceholderExpansion {
 
     @NotNull
     public String getAuthor() {
-        return "Zeltuv";
+        return "md5sha256";
     }
 
     @NotNull
     public String getVersion() {
-        return "3.0";
+        return "1.0";
     }
 
     @Override

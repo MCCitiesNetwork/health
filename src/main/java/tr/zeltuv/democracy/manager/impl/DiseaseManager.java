@@ -84,7 +84,6 @@ public class DiseaseManager implements IManager {
         this.vaccineRegistry = new SimpleRegistry<>("democracyhealth:vaccines");
         this.treatmentUtil = new TreatmentUtil(this.symptomRegistry,
                 this.diseaseRegistry,
-                this.messageContainer,
                 logger,
                 settings.generalInfectionDiseaseId(),
                 settings.washBasinEffectiveDuration()

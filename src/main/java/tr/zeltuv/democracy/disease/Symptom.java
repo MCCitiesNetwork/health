@@ -42,12 +42,12 @@ public class Symptom implements Identifiable {
         player.sendMessage(this.data.symptomMessage());
         TaskContainer taskContainer = onlinePlayer.getTaskContainer(this);
         for (Action action : this.data.actions()) {
-            taskContainer.scheduleTask(() -> action.apply(player), action.getInterval());
+            taskContainer.scheduleRepeatingTask(() -> action.apply(player), action.getInterval());
         }
         for (SoundData sound : this.data.sounds()) {
             int interval = sound.intervalTicks();
             World world = player.getWorld();
-            taskContainer.scheduleTask(() -> world.playSound(player.getLocation(),
+            taskContainer.scheduleRepeatingTask(() -> world.playSound(player.getLocation(),
                     sound.sound(),
                     sound.yaw(),
                     sound.pitch()), interval);
