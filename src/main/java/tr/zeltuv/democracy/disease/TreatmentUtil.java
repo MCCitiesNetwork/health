@@ -1,5 +1,7 @@
 package tr.zeltuv.democracy.disease;
 
+import io.papermc.paper.util.Tick;
+import net.kyori.adventure.util.Ticks;
 import org.bukkit.entity.Player;
 import tr.zeltuv.democracy.basin.WashBasinController;
 import tr.zeltuv.democracy.disease.model.SideEffectCause;
@@ -11,10 +13,12 @@ import tr.zeltuv.democracy.utils.store.KeyValueStore;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Optional;
+import java.util.concurrent.TimeUnit;
 import java.util.logging.Logger;
 
 public class TreatmentUtil {
@@ -75,9 +79,13 @@ public class TreatmentUtil {
                 this.logger.warning(() -> "Could not apply side effect symptom! Missing symptom with id: " + symptomId);
                 continue;
             }
-            toApply.add(optionalSymptom.get());
+            Symptom symptom = optionalSymptom.get();
+            toApply.add(symptom);
+            int duration = Tick.tick().fromDuration(Duration.ofSeconds(sideEffectData.duration()));
+            target.getTaskContainer(treatment).scheduleTask(() -> treatment.removeSymptom(target, symptom), duration);
         }
         treatment.applySymptoms(target, toApply);
+        treatment.applyEffects(target);
     }
 
     private void tryApplyGeneralInfection(

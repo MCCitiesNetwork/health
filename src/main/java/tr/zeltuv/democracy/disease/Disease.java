@@ -124,6 +124,12 @@ public class Disease implements Identifiable, SymptomHolder {
         PROFILE_MANAGER.removeSymptoms(onlinePlayer, this.profileKey);
     }
 
+    @Override
+    public void removeSymptom(@NotNull OnlinePlayer onlinePlayer, @NotNull Symptom symptom) {
+        onlinePlayer.getPlayerData().removeDiseaseSymptom(this.id(), symptom.id());
+        PROFILE_MANAGER.removeSymptom(onlinePlayer, this.profileKey, symptom);
+    }
+
     public double getTransmissionChance() {
         TransmissionData transmissionChance = this.data.transmissionData();
         if (transmissionChance == null) {

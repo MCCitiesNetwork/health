@@ -7,6 +7,7 @@ import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 public class SymptomProfile {
 
@@ -18,6 +19,16 @@ public class SymptomProfile {
         this.symptoms = List.copyOf(symptoms);
         this.actions = flattenActions(symptoms);
         this.sounds = flattenSounds(symptoms);
+    }
+
+    @Nonnull
+    public Optional<SymptomProfile> withoutSymptom(@Nonnull Symptom symptom) {
+        Collection<Symptom> newSymptoms = new ArrayList<>(symptoms);
+        newSymptoms.remove(symptom);
+        if (newSymptoms.isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(new SymptomProfile(newSymptoms));
     }
 
     @Nonnull

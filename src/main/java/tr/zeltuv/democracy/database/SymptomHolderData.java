@@ -56,4 +56,8 @@ public class SymptomHolderData {
         this.symptoms.clear();
     }
 
+    public boolean isEmpty() {
+        return this.symptoms.isEmpty();
+    }
+
 }

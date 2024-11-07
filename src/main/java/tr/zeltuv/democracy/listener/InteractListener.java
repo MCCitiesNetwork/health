@@ -49,7 +49,7 @@ public class InteractListener implements Listener {
         }
         Treatment treatment = optionalTreatment.get();
         OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(player);
-        onlinePlayer.addTreatment(treatment);
+        onlinePlayer.applyTreatment(treatment, onlinePlayer);
         itemStack.setAmount(itemStack.getAmount() - 1);
         player.updateInventory();
         event.setCancelled(true);

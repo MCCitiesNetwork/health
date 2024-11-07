@@ -313,13 +313,14 @@ public class OnlinePlayer {
         this.diseaseManager.treatmentUtil().applyTreatment(applicator, this, treatment);
     }
 
-    public void removeTreatment(@Nonnull String id) {
+    public void removeTreatmentSymptom(@Nonnull String id, String symptomId) {
         Treatment treatment = this.treatments.remove(id);
         if (treatment != null) {
             treatment.removeEffects(this);
         }
         this.playerData.removeTreatment(id);
     }
+
 
     public void removeAllTreatments() {
         this.treatments.values().forEach(treatment -> treatment.removeEffects(this));

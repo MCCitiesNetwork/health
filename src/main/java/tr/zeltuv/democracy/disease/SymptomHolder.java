@@ -10,6 +10,8 @@ public interface SymptomHolder {
 
     void applySymptoms(@Nonnull OnlinePlayer onlinePlayer, @Nonnull Collection<Symptom> symptoms);
 
+    void removeSymptom(@Nonnull OnlinePlayer onlinePlayer, @Nonnull Symptom symptom);
+
     @Nonnull
     List<Symptom> activeSymptoms(@Nonnull OnlinePlayer onlinePlayer);
 

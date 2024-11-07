@@ -108,6 +108,9 @@ public class PlayerData {
         SymptomHolderData symptomHolderData = this.treatments.get(treatment);
         if (symptomHolderData != null) {
             symptomHolderData.removeSymptom(symptom);
+            if (symptomHolderData.isEmpty()) {
+                this.treatments.remove(treatment);
+            }
         }
     }
 
@@ -115,6 +118,9 @@ public class PlayerData {
         SymptomHolderData symptomHolderData = this.diseases.get(disease);
         if (symptomHolderData != null) {
             symptomHolderData.removeSymptom(symptom);
+            if (symptomHolderData.isEmpty()) {
+                this.diseases.remove(disease);
+            }
         }
     }
 

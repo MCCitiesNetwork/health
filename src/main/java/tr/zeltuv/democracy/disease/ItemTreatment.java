@@ -76,6 +76,14 @@ public class ItemTreatment implements Treatment {
     @Override
     public void applySymptoms(@NotNull OnlinePlayer onlinePlayer, @NotNull Collection<Symptom> symptoms) {
         PROFILE_MANAGER.applySymptoms(onlinePlayer, this.profileKey, symptoms);
+        onlinePlayer.getPlayerData().addTreatmentSymptoms(this.id(), symptoms.stream().map(Symptom::id).toList());
+    }
+
+    @Override
+    public void removeSymptom(@NotNull OnlinePlayer onlinePlayer, @NotNull Symptom symptom) {
+        onlinePlayer.getPlayerData().removeTreatmentSymptom(this.id(), symptom.id());
+        PROFILE_MANAGER.removeSymptom(onlinePlayer, this.profileKey, symptom);
+        symptom.removeEffects(onlinePlayer);
     }
 
     @Override
@@ -86,13 +94,12 @@ public class ItemTreatment implements Treatment {
     @Override
     public void applyEffects(@Nonnull OnlinePlayer onlinePlayer) {
         List<Symptom> activeSymptoms = PROFILE_MANAGER.getSymptoms(onlinePlayer, this.profileKey);
-        onlinePlayer.getPlayerData().addDiseaseSymptoms(this.id(), activeSymptoms.stream().map(Symptom::id).toList());
         activeSymptoms.forEach(symptom -> symptom.applyEffects(onlinePlayer));
     }
 
     @Override
     public void removeEffects(@Nonnull OnlinePlayer onlinePlayer) {
-        onlinePlayer.getPlayerData().clearDiseaseSymptoms(this.id());
+        onlinePlayer.getPlayerData().clearTreatmentSymptoms(this.id());
         List<Symptom> activeSymptoms = PROFILE_MANAGER.getSymptoms(onlinePlayer, this.profileKey);
         activeSymptoms.forEach(symptom -> symptom.removeEffects(onlinePlayer));
         PROFILE_MANAGER.removeSymptoms(onlinePlayer, this.profileKey);
