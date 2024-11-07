@@ -43,6 +43,12 @@ permissions:
       democracyhealth.user.symptoms.others:
         description: "Permission to view symptoms of others"
         default: op
+      democracyhealth.user.sideeffects:
+        description: "Permission to view side effects of themselves"
+        default: true
+      democracyhealth.user.sideeffects.others:
+        description: "Permission to view side effects of others"
+        default: op
       democracyhealth.user.list:
         description: "Permission to list game models"
         default: true

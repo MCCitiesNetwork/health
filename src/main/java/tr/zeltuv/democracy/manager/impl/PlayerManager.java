@@ -159,9 +159,7 @@ public class PlayerManager implements IManager {
 
     @Nonnull
     private OnlinePlayer createOnlinePlayer(@Nonnull UUID playerUuid) {
-        return this.playerFactory.createOnlinePlayer(new PlayerData(playerUuid,
-                Collections.emptySet(),
-                Collections.emptySet()));
+        return this.playerFactory.createOnlinePlayer(new PlayerData(playerUuid));
     }
 
     public CompletableFuture<OnlinePlayer> getOrLoadUser(@Nonnull UUID playerUuid, boolean forceLoad) {

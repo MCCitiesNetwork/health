@@ -16,31 +16,28 @@ import tr.zeltuv.democracy.player.OnlinePlayer;
 import tr.zeltuv.democracy.utils.Utils;
 import tr.zeltuv.democracy.utils.registry.GameModelRegistry;
 import tr.zeltuv.democracy.utils.registry.Identifiable;
-import tr.zeltuv.democracy.utils.store.KeyValueStore;
 import tr.zeltuv.democracy.utils.store.TypedKey;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
-public class Disease implements Identifiable {
+public class Disease implements Identifiable, SymptomHolder {
 
-    private static final TypedKey<KeyValueStore> KEY_DISEASE_PROFILE_STORE =
-            new TypedKey<>(KeyValueStore.class, Key.key("democracyhealth:disease-profile"));
+    private static final SymptomProfileManager PROFILE_MANAGER =
+            new SymptomProfileManager(Key.key("democracyhealth:disease-profile"));
 
     private final DiseaseModelData data;
     private final List<InfectionCriteria> infectionCriteria;
     private final List<DiseaseSymptomData> symptoms;
     private final List<Symptom> flattenedSymptoms;
-    private final TypedKey<DiseaseProfile> profileKey;
+    private final TypedKey<SymptomProfile> profileKey;
 
     public Disease(@Nonnull GameModelRegistry<Symptom> symptomsRegistry, @Nonnull DiseaseModelData data) {
         this.data = data;
-        this.profileKey = new TypedKey<>(DiseaseProfile.class, Key.key(data.id()));
         this.infectionCriteria = this.data.infectionData().infectionCriterion().stream()
                 .map(InfectionCriteriaData::createCriteria)
                 .toList();
@@ -52,6 +49,7 @@ public class Disease implements Identifiable {
                 .filter(Objects::nonNull)
                 .toList();
         this.flattenedSymptoms = this.symptoms.stream().map(DiseaseSymptomData::symptom).toList();
+        this.profileKey = PROFILE_MANAGER.createKey(this);
     }
 
 
@@ -87,12 +85,10 @@ public class Disease implements Identifiable {
         }
     }
 
+    @Override
     public void applySymptoms(@Nonnull OnlinePlayer onlinePlayer, @Nonnull Collection<Symptom> symptoms) {
         onlinePlayer.getPlayerData().addDisease(this.id());
-        KeyValueStore valueStore = onlinePlayer.keyValueStore()
-                .getOrCreate(KEY_DISEASE_PROFILE_STORE, KeyValueStore::new);
-        DiseaseProfile diseaseProfile = new DiseaseProfile(symptoms);
-        valueStore.value(this.profileKey, diseaseProfile);
+        PROFILE_MANAGER.applySymptoms(onlinePlayer, this.profileKey, symptoms);
     }
 
     public void applyTo(@Nonnull OnlinePlayer onlinePlayer) {
@@ -108,31 +104,24 @@ public class Disease implements Identifiable {
     public void removeFrom(@Nonnull OnlinePlayer onlinePlayer) {
         onlinePlayer.getPlayerData().removeDisease(this.id());
         removeEffects(onlinePlayer);
-        onlinePlayer.keyValueStore().value(KEY_DISEASE_PROFILE_STORE).ifPresent(store -> store.remove(this.profileKey));
+        PROFILE_MANAGER.removeSymptoms(onlinePlayer, this.profileKey);
     }
 
+    @Override
     public void applyEffects(@Nonnull OnlinePlayer onlinePlayer) {
         Player player = onlinePlayer.getPlayer();
         player.sendMessage(this.data.infectionMessage());
-        Optional<DiseaseProfile> optionalProfile = onlinePlayer.keyValueStore().value(KEY_DISEASE_PROFILE_STORE)
-                .flatMap(store -> store.value(this.profileKey));
-        if (optionalProfile.isEmpty()) {
-            return;
-        }
-        DiseaseProfile profile = optionalProfile.get();
-        onlinePlayer.getPlayerData().addSymptoms(this.id(), profile.symptoms().stream().map(Symptom::id).toList());
-        profile.symptoms().forEach(symptom -> symptom.applyEffects(onlinePlayer));
+        List<Symptom> activeSymptoms = PROFILE_MANAGER.getSymptoms(onlinePlayer, this.profileKey);
+        onlinePlayer.getPlayerData().addDiseaseSymptoms(this.id(), activeSymptoms.stream().map(Symptom::id).toList());
+        activeSymptoms.forEach(symptom -> symptom.applyEffects(onlinePlayer));
     }
 
+    @Override
     public void removeEffects(@Nonnull OnlinePlayer onlinePlayer) {
-        onlinePlayer.getPlayerData().clearSymptoms(this.id());
-        Optional<DiseaseProfile> optional = onlinePlayer.keyValueStore().value(KEY_DISEASE_PROFILE_STORE)
-                .flatMap(store -> store.value(this.profileKey));
-        if (optional.isEmpty()) {
-            return;
-        }
-        DiseaseProfile profile = optional.get();
-        profile.symptoms().forEach(symptom -> symptom.removeEffects(onlinePlayer));
+        onlinePlayer.getPlayerData().clearDiseaseSymptoms(this.id());
+        List<Symptom> activeSymptoms = PROFILE_MANAGER.getSymptoms(onlinePlayer, this.profileKey);
+        activeSymptoms.forEach(symptom -> symptom.removeEffects(onlinePlayer));
+        PROFILE_MANAGER.removeSymptoms(onlinePlayer, this.profileKey);
     }
 
     public double getTransmissionChance() {
@@ -177,14 +166,9 @@ public class Disease implements Identifiable {
     }
 
     @Nonnull
+    @Override
     public List<Symptom> activeSymptoms(@Nonnull OnlinePlayer onlinePlayer) {
-        Optional<DiseaseProfile> optionalProfile = onlinePlayer.keyValueStore().value(KEY_DISEASE_PROFILE_STORE)
-                .flatMap(store -> store.value(this.profileKey));
-        if (optionalProfile.isEmpty()) {
-            return Collections.emptyList();
-        }
-        DiseaseProfile profile = optionalProfile.get();
-        return profile.symptoms();
+        return PROFILE_MANAGER.getSymptoms(onlinePlayer, this.profileKey);
     }
 }
 

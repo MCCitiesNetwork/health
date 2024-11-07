@@ -12,6 +12,7 @@ import tr.zeltuv.democracy.utils.store.KeyValueStore;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Optional;
 import java.util.logging.Logger;
@@ -57,6 +58,7 @@ public class TreatmentUtil {
 
     public void applySideEffects(@Nonnull OnlinePlayer target, @Nonnull Treatment treatment) {
         Collection<SideEffectData> sideEffects = treatment.sideEffects();
+        Collection<Symptom> toApply = new ArrayList<>();
         for (SideEffectData sideEffectData : sideEffects) {
             boolean shouldApply;
             if (sideEffectData.cause() == SideEffectCause.UNAVOIDABLE) {
@@ -73,9 +75,9 @@ public class TreatmentUtil {
                 this.logger.warning(() -> "Could not apply side effect symptom! Missing symptom with id: " + symptomId);
                 continue;
             }
-            Symptom symptom = optionalSymptom.get();
-            symptom.applyEffects(target);
+            toApply.add(optionalSymptom.get());
         }
+        treatment.applySymptoms(target, toApply);
     }
 
     private void tryApplyGeneralInfection(

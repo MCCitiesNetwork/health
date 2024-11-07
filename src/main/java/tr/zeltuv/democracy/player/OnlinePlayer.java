@@ -4,11 +4,14 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.util.Vector;
+import tr.zeltuv.democracy.disease.SymptomHolder;
 import tr.zeltuv.democracy.configuration.Configuration;
-import tr.zeltuv.democracy.database.DiseaseData;
+import tr.zeltuv.democracy.database.SymptomHolderData;
 import tr.zeltuv.democracy.database.PlayerData;
 import tr.zeltuv.democracy.disease.Disease;
 import tr.zeltuv.democracy.disease.Symptom;
+import tr.zeltuv.democracy.disease.Treatment;
+import tr.zeltuv.democracy.disease.TreatmentUtil;
 import tr.zeltuv.democracy.disease.Vaccine;
 import tr.zeltuv.democracy.localization.MessageContainer;
 import tr.zeltuv.democracy.manager.impl.DiseaseManager;
@@ -42,6 +45,7 @@ public class OnlinePlayer {
 
     private final Map<String, Disease> diseases = new HashMap<>();
     private final Map<String, Vaccine> vaccines = new HashMap<>();
+    private final Map<String, Treatment> treatments = new HashMap<>();
     private final KeyValueStore keyValueStore = new KeyValueStore();
     private final KeyValueStore transientKVStore = new KeyValueStore();
 
@@ -58,8 +62,7 @@ public class OnlinePlayer {
             @Nonnull PlayerManager playerManager,
             @Nonnull MessageContainer messageContainer,
             @Nonnull Player player,
-            @Nonnull PlayerData playerData
-    ) {
+            @Nonnull PlayerData playerData) {
         this.plugin = plugin;
         this.diseaseManager = diseaseManager;
         this.playerManager = playerManager;
@@ -76,18 +79,33 @@ public class OnlinePlayer {
         this.keyValueStore.clear();
         this.transientKVStore.clear();
         mapDiseases(this.diseaseManager.diseaseRegistry(), this.diseaseManager.symptomRegistry());
+        mapTreatments(this.diseaseManager.treatmentRegistry(), this.diseaseManager.symptomRegistry());
         mapVaccines(this.diseaseManager.vaccineRegistry());
     }
 
+    private void mapTreatments(@Nonnull GameModelRegistry<Treatment> treatmentRegistry,
+                               @Nonnull GameModelRegistry<Symptom> symptomRegistry) {
+        for (SymptomHolderData symptomHolderData : this.playerData.treatmentData().values()) {
+            Optional<Treatment> optionalTreatment = treatmentRegistry.getFor(symptomHolderData.modelId());
+            if (optionalTreatment.isEmpty()) {
+                continue;
+            }
+            List<Symptom> symptoms = symptomRegistry.mapIds(symptomHolderData.symptoms()).toList();
+            Treatment treatment = optionalTreatment.get();
+            this.treatments.put(treatment.id(), treatment);
+            treatment.applySymptoms(this, symptoms);
+            treatment.applyEffects(this);
+        }
+    }
 
     private void mapDiseases(@Nonnull GameModelRegistry<Disease> diseaseRegistry,
                              @Nonnull GameModelRegistry<Symptom> symptomRegistry) {
-        for (DiseaseData diseaseData : this.playerData.diseaseData().values()) {
-            Optional<Disease> optionalDisease = diseaseRegistry.getFor(diseaseData.disease());
+        for (SymptomHolderData symptomHolderData : this.playerData.diseaseData().values()) {
+            Optional<Disease> optionalDisease = diseaseRegistry.getFor(symptomHolderData.modelId());
             if (optionalDisease.isEmpty()) {
                 continue;
             }
-            List<Symptom> symptoms = symptomRegistry.mapIds(diseaseData.symptoms()).toList();
+            List<Symptom> symptoms = symptomRegistry.mapIds(symptomHolderData.symptoms()).toList();
             Disease disease = optionalDisease.get();
             this.diseases.put(disease.getId(), disease);
             disease.applySymptoms(this, symptoms);
@@ -285,9 +303,38 @@ public class OnlinePlayer {
         return this.vaccines.containsKey(vaccine.id());
     }
 
+    public void addTreatment(@Nonnull Treatment treatment) {
+        this.treatments.put(treatment.id(), treatment);
+        this.playerData.addTreatment(treatment.id());
+    }
+
+    public void applyTreatment(@Nonnull Treatment treatment, @Nonnull OnlinePlayer applicator) {
+        addTreatment(treatment);
+        this.diseaseManager.treatmentUtil().applyTreatment(applicator, this, treatment);
+    }
+
+    public void removeTreatment(@Nonnull String id) {
+        Treatment treatment = this.treatments.remove(id);
+        if (treatment != null) {
+            treatment.removeEffects(this);
+        }
+        this.playerData.removeTreatment(id);
+    }
+
+    public void removeAllTreatments() {
+        this.treatments.values().forEach(treatment -> treatment.removeEffects(this));
+        this.treatments.clear();
+        this.playerData.clearTreatments();
+    }
+
     @Nonnull
     public Map<String, Disease> getDiseases() {
         return Collections.unmodifiableMap(this.diseases);
+    }
+
+    @Nonnull
+    public Map<String, Treatment> getTreatments() {
+        return Collections.unmodifiableMap(this.treatments);
     }
 
     @Nonnull
@@ -298,8 +345,17 @@ public class OnlinePlayer {
     @Nonnull
     public List<Symptom> flattenActiveSymptoms() {
         List<Symptom> symptoms = new ArrayList<>();
-        for (Disease disease : this.diseases.values()) {
-            symptoms.addAll(disease.activeSymptoms(this));
+        for (SymptomHolder symptomHolder : this.diseases.values()) {
+            symptoms.addAll(symptomHolder.activeSymptoms(this));
+        }
+        return symptoms;
+    }
+
+    @Nonnull
+    public List<Symptom> flattenActiveSideEffects() {
+        List<Symptom> symptoms = new ArrayList<>();
+        for (SymptomHolder symptomHolder : this.treatments.values()) {
+            symptoms.addAll(symptomHolder.activeSymptoms(this));
         }
         return symptoms;
     }

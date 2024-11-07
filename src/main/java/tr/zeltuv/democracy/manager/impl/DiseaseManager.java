@@ -82,7 +82,8 @@ public class DiseaseManager implements IManager {
         this.diseaseRegistry = new SimpleRegistry<>("democracyhealth:diseases");
         this.symptomRegistry = new SimpleRegistry<>("democracyhealth:symptoms");
         this.vaccineRegistry = new SimpleRegistry<>("democracyhealth:vaccines");
-        this.treatmentUtil = new TreatmentUtil(this.symptomRegistry,
+        this.treatmentUtil = new TreatmentUtil(
+                this.symptomRegistry,
                 this.diseaseRegistry,
                 logger,
                 settings.generalInfectionDiseaseId(),
@@ -103,7 +104,7 @@ public class DiseaseManager implements IManager {
         pluginManager.registerEvents(new ConsumeListener(this.playerManager), plugin);
         pluginManager.registerEvents(new DamageListener(this.playerManager), plugin);
         pluginManager.registerEvents(new HoldListener(this.treatmentRegistry, this.messageContainer), plugin);
-        pluginManager.registerEvents(new InteractListener(this.playerManager, this.treatmentRegistry, this.treatmentUtil), plugin);
+        pluginManager.registerEvents(new InteractListener(this.playerManager, this.treatmentRegistry), plugin);
     }
 
     @Override

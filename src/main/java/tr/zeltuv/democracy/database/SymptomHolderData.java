@@ -5,30 +5,30 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
 
-public class DiseaseData {
+public class SymptomHolderData {
 
-    private final String disease;
+    private final String modelId;
 
     private final Set<String> symptoms;
 
-    public DiseaseData(@Nonnull DiseaseData other) {
-        this.disease = other.disease;
+    public SymptomHolderData(@Nonnull SymptomHolderData other) {
+        this.modelId = other.modelId;
         this.symptoms = new HashSet<>(other.symptoms);
     }
 
-    public DiseaseData(@Nonnull String disease) {
-        this.disease = disease;
+    public SymptomHolderData(@Nonnull String modelId) {
+        this.modelId = modelId;
         this.symptoms = new HashSet<>();
     }
 
-    public DiseaseData(@Nonnull String disease, @Nonnull Set<String> symptoms) {
-        this.disease = disease;
+    public SymptomHolderData(@Nonnull String modelId, @Nonnull Set<String> symptoms) {
+        this.modelId = modelId;
         this.symptoms = new HashSet<>(symptoms);
     }
 
     @Nonnull
-    public String disease() {
-        return this.disease;
+    public String modelId() {
+        return this.modelId;
     }
 
     @Nonnull

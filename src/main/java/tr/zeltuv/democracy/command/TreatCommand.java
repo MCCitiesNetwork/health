@@ -12,6 +12,8 @@ import org.incendo.cloud.parser.flag.CommandFlag;
 import tr.zeltuv.democracy.command.util.CommandUtil;
 import tr.zeltuv.democracy.command.util.RegistryParser;
 import tr.zeltuv.democracy.disease.Disease;
+import tr.zeltuv.democracy.disease.Symptom;
+import tr.zeltuv.democracy.disease.Treatment;
 import tr.zeltuv.democracy.localization.MessageContainer;
 import tr.zeltuv.democracy.manager.impl.PlayerManager;
 import tr.zeltuv.democracy.player.OnlinePlayer;
@@ -24,6 +26,8 @@ import java.util.Collection;
 public class TreatCommand<C extends CommandSourceStack> implements CloudCommand<C> {
 
     private static final CloudKey<Player> KEY_PLAYER = CloudKey.of("player", Player.class);
+    private static final CommandFlag<Void> FLAG_SIDE_EFFECTS = CommandFlag.builder("sideeffects")
+            .build();
 
     private final CommandFlag<Disease> diseaseFlag;
     private final PlayerManager playerManager;
@@ -50,6 +54,7 @@ public class TreatCommand<C extends CommandSourceStack> implements CloudCommand<
                 .permission("democracyhealth.admin.treat")
                 .required(KEY_PLAYER, PlayerParser.playerParser())
                 .flag(this.diseaseFlag)
+                .flag(FLAG_SIDE_EFFECTS)
                 .handler(this::handle);
     }
 
@@ -59,6 +64,18 @@ public class TreatCommand<C extends CommandSourceStack> implements CloudCommand<
             return;
         }
         CommandSender sender = context.sender().getSender();
+        if (context.flags().isPresent(FLAG_SIDE_EFFECTS)) {
+            Component message;
+            if (onlinePlayer.getTreatments().isEmpty()) {
+                message = this.messageContainer.messageFor("player-cured-side-effects-none");
+            } else {
+                message = this.messageContainer.messageFor("player-cured-side-effects");
+            }
+            String name = onlinePlayer.getPlayer().getName();
+            Component finalMessage = message.replaceText(b -> b.matchLiteral("%player%").replacement(name));
+            onlinePlayer.removeAllTreatments();
+            sender.sendMessage(finalMessage);
+        }
         if (!context.flags().contains(this.diseaseFlag)) {
             // cure all
             Collection<Disease> diseases = onlinePlayer.getDiseases()

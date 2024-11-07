@@ -89,6 +89,8 @@ not-infected-other: "<red>This player isn't infected by this disease."
 
 cure-held-message: "<red>Right click for yourself : Left click for other"
 
+player-cured-side-effects: "Cured played of all side effects"
+player-cured-side-effects-none: "No side effects cured on player %player%: (none found)"
 player-cured: "Cured player of disease(s): %disease%"
 player-cured-none: "No diseases cured on player %player% (none found)"
 

@@ -8,13 +8,13 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-public class DiseaseProfile {
+public class SymptomProfile {
 
     private final List<Symptom> symptoms;
     private final List<Action> actions;
     private final List<SoundData> sounds;
 
-    public DiseaseProfile(@Nonnull Collection<Symptom> symptoms) {
+    public SymptomProfile(@Nonnull Collection<Symptom> symptoms) {
         this.symptoms = List.copyOf(symptoms);
         this.actions = flattenActions(symptoms);
         this.sounds = flattenSounds(symptoms);

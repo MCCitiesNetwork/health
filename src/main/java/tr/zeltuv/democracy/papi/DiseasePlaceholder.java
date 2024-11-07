@@ -74,6 +74,14 @@ public class DiseasePlaceholder extends PlaceholderExpansion {
                 var symptomNames = symptoms.stream().map(Symptom::name).toList();
                 yield PlainTextComponentSerializer.plainText().serialize(CommandUtil.toCommaSeparated(symptomNames));
             }
+            case "side-effects" -> {
+                Collection<Symptom> symptoms = onlinePlayer.flattenActiveSideEffects();
+                if (symptoms.isEmpty()) {
+                    yield Configuration.CONFIGURATION.getString("placeholder-none", true);
+                }
+                var symptomNames = symptoms.stream().map(Symptom::name).toList();
+                yield PlainTextComponentSerializer.plainText().serialize(CommandUtil.toCommaSeparated(symptomNames));
+            }
             case "vaccines" -> {
                 Collection<Vaccine> vaccines = onlinePlayer.getVaccines().values();
                 if (vaccines.isEmpty()) {

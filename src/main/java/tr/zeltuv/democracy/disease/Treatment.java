@@ -8,7 +8,7 @@ import javax.annotation.Nonnull;
 import java.util.Collection;
 import java.util.Set;
 
-public interface Treatment extends Identifiable {
+public interface Treatment extends Identifiable, SymptomHolder {
 
     @Nonnull
     Collection<SideEffectData> sideEffects();

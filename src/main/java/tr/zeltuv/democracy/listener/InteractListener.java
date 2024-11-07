@@ -20,16 +20,13 @@ import java.util.Optional;
 public class InteractListener implements Listener {
     private final PlayerManager playerManager;
     private final GameModelRegistry<Treatment> treatmentRegistry;
-    private final TreatmentUtil treatmentUtil;
 
     public InteractListener(
             @Nonnull PlayerManager playerManager,
-            @Nonnull GameModelRegistry<Treatment> treatmentRegistry,
-            @Nonnull TreatmentUtil treatmentUtil
+            @Nonnull GameModelRegistry<Treatment> treatmentRegistry
     ) {
         this.playerManager = playerManager;
         this.treatmentRegistry = treatmentRegistry;
-        this.treatmentUtil = treatmentUtil;
     }
 
     @EventHandler
@@ -52,7 +49,7 @@ public class InteractListener implements Listener {
         }
         Treatment treatment = optionalTreatment.get();
         OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(player);
-        this.treatmentUtil.applyTreatment(onlinePlayer, onlinePlayer, treatment);
+        onlinePlayer.addTreatment(treatment);
         itemStack.setAmount(itemStack.getAmount() - 1);
         player.updateInventory();
         event.setCancelled(true);
@@ -79,8 +76,7 @@ public class InteractListener implements Listener {
         OnlinePlayer applicator = this.playerManager.getOnlinePlayer(player);
         OnlinePlayer targetPlayer = this.playerManager.getOnlinePlayer(target);
         Treatment treatment = optionalTreatment.get();
-        this.treatmentUtil.applyTreatment(applicator, targetPlayer, treatment);
-
+        targetPlayer.applyTreatment(treatment, applicator);
         itemStack.setAmount(itemStack.getAmount() - 1);
         player.updateInventory();
         event.setCancelled(true);

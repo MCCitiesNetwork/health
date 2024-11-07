@@ -6,38 +6,47 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 
 public class PlayerData {
 
     private final UUID uuid;
-    private final Map<String, DiseaseData> diseases;
+    private final Map<String, SymptomHolderData> diseases;
+    private final Map<String, SymptomHolderData> treatments;
     private final Map<String, VaccineRecord> vaccines;
 
     public PlayerData(@Nonnull UUID uuid) {
-        this(uuid, Collections.emptySet(), Collections.emptySet());
+        this(uuid, Collections.emptySet(), Collections.emptySet(), Collections.emptySet());
     }
 
     public PlayerData(@Nonnull UUID uuid,
-                      @Nonnull Collection<DiseaseData> diseases,
+                      @Nonnull Collection<SymptomHolderData> diseases,
+                      @Nonnull Collection<SymptomHolderData> treatments,
                       @Nonnull Collection<VaccineRecord> vaccines) {
         this.uuid = uuid;
         this.diseases = HashMap.newHashMap(diseases.size());
+        this.treatments = HashMap.newHashMap(treatments.size());
         this.vaccines = HashMap.newHashMap(vaccines.size());
         for (VaccineRecord vaccineRecord : vaccines) {
             this.vaccines.put(vaccineRecord.vaccineId(), vaccineRecord);
         }
-        for (DiseaseData diseaseData : diseases) {
-            this.diseases.put(diseaseData.disease(), new DiseaseData(diseaseData));
+        for (SymptomHolderData symptomHolderData : diseases) {
+            this.diseases.put(symptomHolderData.modelId(), new SymptomHolderData(symptomHolderData));
+        }
+        for (SymptomHolderData symptomHolderData : treatments) {
+            this.treatments.put(symptomHolderData.modelId(), new SymptomHolderData(symptomHolderData));
         }
     }
 
     public PlayerData(@Nonnull PlayerData other) {
         this.uuid = other.uuid();
         this.diseases = new HashMap<>(other.diseases);
-        for (Map.Entry<String, DiseaseData> entry : this.diseases.entrySet()) {
-            entry.setValue(new DiseaseData(entry.getValue()));
+        this.treatments = new HashMap<>(other.treatments);
+        for (Map.Entry<String, SymptomHolderData> entry : this.diseases.entrySet()) {
+            entry.setValue(new SymptomHolderData(entry.getValue()));
+        }
+        for (Map.Entry<String, SymptomHolderData> entry : this.treatments.entrySet()) {
+            entry.setValue(new SymptomHolderData(entry.getValue()));
         }
         this.vaccines = new HashMap<>(other.vaccines);
     }
@@ -48,13 +57,22 @@ public class PlayerData {
     }
 
     @Nonnull
-    public Collection<DiseaseData> diseases() {
+    public Collection<SymptomHolderData> diseases() {
         return List.copyOf(this.diseases.values());
     }
 
     @Nonnull
-    public Map<String, DiseaseData> diseaseData() {
+    public Collection<SymptomHolderData> treatmentSideEffects() {
+        return List.copyOf(this.treatments.values());
+    }
+
+    @Nonnull
+    public Map<String, SymptomHolderData> diseaseData() {
         return Map.copyOf(this.diseases);
+    }
+
+    public Map<String, SymptomHolderData> treatmentData() {
+        return Map.copyOf(this.treatments);
     }
 
     @Nonnull
@@ -63,33 +81,63 @@ public class PlayerData {
     }
 
     public void addDisease(@Nonnull String disease) {
-        this.diseases.computeIfAbsent(disease, DiseaseData::new);
+        this.diseases.computeIfAbsent(disease, SymptomHolderData::new);
     }
 
-    public void addSymptoms(@Nonnull String disease, @Nonnull Collection<String> symptoms) {
-        this.diseases.computeIfAbsent(disease, DiseaseData::new).addSymptoms(symptoms);
+    public void addTreatment(@Nonnull String treatment) {
+        this.treatments.computeIfAbsent(treatment, SymptomHolderData::new);
+    }
+
+    public void addDiseaseSymptoms(@Nonnull String disease, @Nonnull Collection<String> symptoms) {
+        this.diseases.computeIfAbsent(disease, SymptomHolderData::new).addSymptoms(symptoms);
+    }
+
+    public void addTreatmentSymptoms(@Nonnull String treatment, @Nonnull Collection<String> symptoms) {
+        this.treatments.computeIfAbsent(treatment, SymptomHolderData::new).addSymptoms(symptoms);
     }
 
     public void removeDisease(@Nonnull String disease) {
         this.diseases.remove(disease);
     }
 
-    public void removeSymptom(@Nonnull String disease, @Nonnull String symptom) {
-        DiseaseData diseaseData = this.diseases.get(disease);
-        if (diseaseData != null) {
-            diseaseData.removeSymptom(symptom);
+    public void removeTreatment(@Nonnull String treatment) {
+        this.treatments.remove(treatment);
+    }
+
+    public void removeTreatmentSymptom(@Nonnull String treatment, @Nonnull String symptom) {
+        SymptomHolderData symptomHolderData = this.treatments.get(treatment);
+        if (symptomHolderData != null) {
+            symptomHolderData.removeSymptom(symptom);
         }
     }
 
-    public void clearSymptoms(@Nonnull String disease) {
-        DiseaseData diseaseData = this.diseases.get(disease);
-        if (diseaseData != null) {
-            diseaseData.clearSymptoms();
+    public void removeDiseaseSymptom(@Nonnull String disease, @Nonnull String symptom) {
+        SymptomHolderData symptomHolderData = this.diseases.get(disease);
+        if (symptomHolderData != null) {
+            symptomHolderData.removeSymptom(symptom);
+        }
+    }
+
+    public void clearDiseaseSymptoms(@Nonnull String disease) {
+        SymptomHolderData symptomHolderData = this.diseases.get(disease);
+        if (symptomHolderData != null) {
+            symptomHolderData.clearSymptoms();
+        }
+    }
+
+    public void clearTreatmentSymptoms(@Nonnull String treatment) {
+        SymptomHolderData symptomHolderData = this.treatments.get(treatment);
+        if (symptomHolderData != null) {
+            symptomHolderData.clearSymptoms();
         }
     }
 
     public void clearDiseases() {
         this.diseases.clear();
+    }
+
+    public void clearTreatments() {
+        this.treatments.clear();
     }
 
     public void addVaccine(@Nonnull VaccineRecord vaccine) {
