@@ -51,7 +51,7 @@ dependencies {
     implementation("org.incendo:cloud-paper:2.0.0-beta.9")
     implementation("org.incendo:cloud-minecraft-extras:2.0.0-beta.8")
 
-    testImplementation("com.github.seeseemelk:MockBukkit-v1.21:3.133.0")
+    testImplementation("org.mockbukkit.mockbukkit:mockbukkit-v1.21:4.3.1")
     testImplementation(platform("org.junit:junit-bom:5.11.0"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
