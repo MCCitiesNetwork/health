@@ -2,6 +2,7 @@ package tr.zeltuv.democracy.disease;
 
 import io.papermc.paper.util.Tick;
 import net.kyori.adventure.util.Ticks;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import tr.zeltuv.democracy.basin.WashBasinController;
 import tr.zeltuv.democracy.disease.model.SideEffectCause;
@@ -17,6 +18,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Logger;
@@ -49,6 +51,11 @@ public class TreatmentUtil {
                                @Nonnull Treatment treatment) {
         applyTreatment(target, treatment);
         tryApplyGeneralInfection(applicator, target);
+        Map<String, String> placeholders = Map.of(
+                "%player%", target.getPlayer().getName(),
+                "%treater%", applicator.getPlayer().getName());
+        treatment.curedCommands()
+                .forEach(command -> command.runCommands(Bukkit.getConsoleSender(), placeholders));
     }
 
     public void applyTreatment(@Nonnull OnlinePlayer target, @Nonnull Treatment treatment) {
@@ -82,7 +89,8 @@ public class TreatmentUtil {
             Symptom symptom = optionalSymptom.get();
             toApply.add(symptom);
             int duration = Tick.tick().fromDuration(Duration.ofSeconds(sideEffectData.duration()));
-            target.getTaskContainer(treatment).scheduleTask(() -> treatment.removeSymptom(target, symptom), duration);
+            target.getTaskContainer(treatment)
+                    .scheduleTask(() -> treatment.removeSymptom(target, symptom), duration);
         }
         treatment.applySymptoms(target, toApply);
         treatment.applyEffects(target);

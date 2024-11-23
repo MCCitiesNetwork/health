@@ -34,6 +34,7 @@ import tr.zeltuv.democracy.utils.model.PotionData;
 import tr.zeltuv.democracy.utils.model.SoundData;
 
 import javax.annotation.Nonnull;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -113,7 +114,8 @@ public class DummyData {
                 Component.text("item treatment"),
                 "democracyhealth:item-cure",
                 List.of("disease-1", "disease-2"),
-                generateSideEffectData());
+                generateSideEffectData(),
+                Collections.emptyList());
     }
 
     @Nonnull

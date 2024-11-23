@@ -7,6 +7,7 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import tr.zeltuv.democracy.disease.model.ItemTreatmentModelData;
 import tr.zeltuv.democracy.disease.model.SideEffectData;
+import tr.zeltuv.democracy.disease.model.action.CommandAction;
 import tr.zeltuv.democracy.player.OnlinePlayer;
 import tr.zeltuv.democracy.utils.registry.GameModelRegistry;
 import tr.zeltuv.democracy.utils.store.TypedKey;
@@ -62,9 +63,9 @@ public class ItemTreatment implements Treatment {
         return this.data.sideEffects();
     }
 
-    @NotNull
-    public ItemStack itemStack() {
-        return CustomStack.getInstance(this.data.itemsadderId()).getItemStack();
+    @Override
+    public @NotNull Collection<CommandAction> curedCommands() {
+        return this.data.curedCommands();
     }
 
     @NotNull
@@ -74,9 +75,11 @@ public class ItemTreatment implements Treatment {
     }
 
     @Override
-    public void applySymptoms(@NotNull OnlinePlayer onlinePlayer, @NotNull Collection<Symptom> symptoms) {
+    public void applySymptoms(@NotNull OnlinePlayer onlinePlayer,
+                              @NotNull Collection<Symptom> symptoms) {
         PROFILE_MANAGER.applySymptoms(onlinePlayer, this.profileKey, symptoms);
-        onlinePlayer.getPlayerData().addTreatmentSymptoms(this.id(), symptoms.stream().map(Symptom::id).toList());
+        onlinePlayer.getPlayerData()
+                .addTreatmentSymptoms(this.id(), symptoms.stream().map(Symptom::id).toList());
     }
 
     @Override
