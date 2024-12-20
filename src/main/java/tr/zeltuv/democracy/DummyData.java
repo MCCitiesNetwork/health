@@ -115,7 +115,7 @@ public class DummyData {
                 "democracyhealth:item-cure",
                 List.of("disease-1", "disease-2"),
                 generateSideEffectData(),
-                Collections.emptyList());
+                List.of("say %treater% was treated by %player%"));
     }
 
     @Nonnull

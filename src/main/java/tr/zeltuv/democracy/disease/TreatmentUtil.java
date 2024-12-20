@@ -5,6 +5,7 @@ import net.kyori.adventure.util.Ticks;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import tr.zeltuv.democracy.basin.WashBasinController;
+import tr.zeltuv.democracy.command.util.CommandUtil;
 import tr.zeltuv.democracy.disease.model.SideEffectCause;
 import tr.zeltuv.democracy.disease.model.SideEffectData;
 import tr.zeltuv.democracy.player.OnlinePlayer;
@@ -55,7 +56,8 @@ public class TreatmentUtil {
                 "%player%", target.getPlayer().getName(),
                 "%treater%", applicator.getPlayer().getName());
         treatment.curedCommands()
-                .forEach(command -> command.runCommands(Bukkit.getConsoleSender(), placeholders));
+                .forEach(command -> Bukkit.getServer().dispatchCommand(Bukkit.getConsoleSender(),
+                        CommandUtil.doReplacements(command, placeholders)));
     }
 
     public void applyTreatment(@Nonnull OnlinePlayer target, @Nonnull Treatment treatment) {

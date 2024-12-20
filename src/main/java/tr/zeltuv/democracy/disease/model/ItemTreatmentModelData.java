@@ -19,7 +19,7 @@ public record ItemTreatmentModelData(
         @Setting("itemsadder-id") @Required @Nonnull String itemsadderId,
         @Setting @Required @Nonnull List<String> curableDiseases,
         @Setting @Nonnull List<SideEffectData> sideEffects,
-        @Setting @Nonnull List<CommandAction> curedCommands
+        @Setting @Nonnull List<String> curedCommands
 ) {
 
     public ItemTreatmentModelData(
@@ -28,7 +28,7 @@ public record ItemTreatmentModelData(
             @Nonnull String itemsadderId,
             @Nonnull List<String> curableDiseases,
             @Nullable List<SideEffectData> sideEffects,
-            @Nullable List<CommandAction> curedCommands
+            @Nullable List<String> curedCommands
     ) {
         this.id = id;
         this.name = name;

@@ -24,7 +24,7 @@ public class Serializers {
                 .registerExact(SideEffectData.class, new SideEffectDataSerializer())
 
                 // Actions
-                .registerExact(Action.class, ActionSerializer.createDefault())
+                .register(Action.class, ActionSerializer.createDefault())
 
                 // InfectionCriteria
                 .registerExact(InfectionCriteriaData.class, InfectionCriteriaDataSerializer.createDefault())

@@ -15,6 +15,7 @@ import java.util.Map;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+import tr.zeltuv.democracy.command.util.CommandUtil;
 
 public class CommandAction extends Action {
     private final List<String> commands;
@@ -29,17 +30,9 @@ public class CommandAction extends Action {
        runCommands(Bukkit.getConsoleSender(), Map.of("%player%", player.getName()));
     }
 
-    private String doReplacements(String s, Map<String, String> placeholders) {
-        String ret = s;
-        for (Map.Entry<String, String> entry : placeholders.entrySet()) {
-            ret = ret.replace(entry.getKey(), entry.getValue());
-        }
-        return ret;
-    }
-
     public void runCommands(CommandSender sender, Map<String, String> placeholders) {
         for (String command : this.commands) {
-            Bukkit.dispatchCommand(sender, doReplacements(command, placeholders));
+            Bukkit.dispatchCommand(sender, CommandUtil.doReplacements(command, placeholders));
         }
     }
 

@@ -19,6 +19,6 @@ public interface Treatment extends Identifiable, SymptomHolder {
     @Nonnull
     Component displayName();
 
-    @Nonnull Collection<CommandAction> curedCommands();
+    @Nonnull Collection<String> curedCommands();
 
 }

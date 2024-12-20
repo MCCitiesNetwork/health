@@ -13,7 +13,7 @@ import java.util.Set;
 public record ConsumptionData(@Nonnull Set<Material> items) implements InfectionCriteriaData {
 
     public ConsumptionData(Set<Material> items) {
-        this.items = Set.copyOf(new HashSet<>(items));
+        this.items = Set.copyOf(items);
     }
 
     @NotNull

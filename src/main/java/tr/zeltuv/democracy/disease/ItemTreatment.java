@@ -64,7 +64,7 @@ public class ItemTreatment implements Treatment {
     }
 
     @Override
-    public @NotNull Collection<CommandAction> curedCommands() {
+    public @NotNull Collection<String> curedCommands() {
         return this.data.curedCommands();
     }
 

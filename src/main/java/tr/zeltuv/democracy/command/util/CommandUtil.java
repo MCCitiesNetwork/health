@@ -4,6 +4,7 @@ import io.papermc.paper.command.brigadier.CommandSourceStack;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
 import org.bukkit.command.CommandSender;
+import org.bukkit.configuration.ConfigurationSection;
 import tr.zeltuv.democracy.disease.Disease;
 import tr.zeltuv.democracy.disease.Symptom;
 import tr.zeltuv.democracy.disease.Treatment;
@@ -19,6 +20,7 @@ import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.util.Collection;
 import java.util.Iterator;
+import java.util.Map;
 import java.util.Set;
 
 public class CommandUtil {
@@ -27,6 +29,14 @@ public class CommandUtil {
 
     private CommandUtil() {
 
+    }
+
+    public static String doReplacements(String s, Map<String, String> placeholders) {
+        String ret = s;
+        for (Map.Entry<String, String> entry : placeholders.entrySet()) {
+            ret = ret.replace(entry.getKey(), entry.getValue());
+        }
+        return ret;
     }
 
     @Nonnull
@@ -98,10 +108,7 @@ public class CommandUtil {
                 .replaceText(b -> b.matchLiteral("%disease_contagious%").replacement(contagious))
                 .replaceText(b -> b.matchLiteral("%infection_chance%").replacement(infectionChance))
                 .replaceText(b -> b.matchLiteral("%transmission_chance%").replacement(spreadChance))
-                .appendNewline()
-                .append(messageContainer.messageFor("messages.infection-method-list.header"))
-                .appendNewline()
-                .append(infectionMethod);
+                .replaceText(b -> b.matchLiteral("%infection_method%").replacement(infectionMethod));
     }
 
     @Nonnull
