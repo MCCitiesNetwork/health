@@ -85,19 +85,14 @@ public class WashBasinController {
 
     public boolean isWashBasin(@Nonnull Location location) {
         Objects.requireNonNull(location.getWorld(), "location cannot have a null world!");
-        Set<DatabaseBlockPosition> blockPositions = this.positions.get(location.getWorld().getUID());
-        if (blockPositions == null) {
-            throw new IllegalArgumentException("Unknown world: " + location.getWorld().getName());
-        }
+        Set<DatabaseBlockPosition> blockPositions = this.positions.getOrDefault(location.getWorld().getUID(), Collections.emptySet());
+
         return blockPositions.contains(DatabaseBlockPosition.of(location));
     }
 
     public void addPositionAsync(@Nonnull Location location) {
         DatabaseBlockPosition position = DatabaseBlockPosition.of(location);
-        Set<DatabaseBlockPosition> positionsForWorld = this.positions.get(position.worldUID());
-        if (positionsForWorld == null) {
-            throw new IllegalArgumentException("Unknown world: " + location.getWorld().getName());
-        }
+        Set<DatabaseBlockPosition> positionsForWorld = this.positions.computeIfAbsent(position.worldUID(), $ -> new HashSet<>());
         // Already exists
         if (!positionsForWorld.add(position)) {
             return;
@@ -115,11 +110,7 @@ public class WashBasinController {
     public void removePositionAsync(@Nonnull Location location) {
         DatabaseBlockPosition position = DatabaseBlockPosition.of(location);
         Set<DatabaseBlockPosition> positionsForWorld = this.positions.get(position.worldUID());
-        if (positionsForWorld == null) {
-            throw new IllegalArgumentException("Unknown world: " + position.worldUID());
-        }
-        // Did not exist
-        if (!positionsForWorld.remove(position)) {
+        if (positionsForWorld == null || !positionsForWorld.remove(position)) {
             return;
         }
         this.scheduler.runTaskAsynchronously(this.plugin, () -> {
