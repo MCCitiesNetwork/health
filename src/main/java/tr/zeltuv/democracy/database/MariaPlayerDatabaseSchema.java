@@ -93,7 +93,6 @@ public class MariaPlayerDatabaseSchema extends MariaSchema implements PlayerData
             DELETE FROM TREATMENT WHERE treatment_id = ?;
             """;
 
-
     private static final String CREATE_VACCINE_TABLE = """
             CREATE TABLE VACCINE (
                 vaccine_id VARCHAR(255) NOT NULL
@@ -393,7 +392,6 @@ public class MariaPlayerDatabaseSchema extends MariaSchema implements PlayerData
                 }
                 statement.executeBatch();
             }
-            statement.executeBatch();
         }
     }
 
@@ -412,7 +410,6 @@ public class MariaPlayerDatabaseSchema extends MariaSchema implements PlayerData
                 }
                 statement.executeBatch();
             }
-            statement.executeBatch();
         }
     }
 
