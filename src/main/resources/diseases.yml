@@ -1,11 +1,11 @@
 wound:
-  #damage,mobdamage,consume,temperature, proxmity
+  #damageMinThreshold,mobdamage,consume,temperature, proxmity
   display-name: "Bloody Wound"
   description: "You have a wound."
-  infection-type: damage
+  infection-type: damageMinThreshold
   infection-method:
-    - "entity_attack:3" #damage:minamount|golden_apple|<:15
-    - "projectile:5" #damage:minamount|golden_apple|<:15
+    - "entity_attack:3" #damageMinThreshold:minamount|golden_apple|<:15
+    - "projectile:5" #damageMinThreshold:minamount|golden_apple|<:15
   infection-chance: 50
   contagious: false
   contagious-chance: 10
@@ -35,12 +35,12 @@ wound:
         - "give %player% dirt 1"
 
 broken_leg:
-  #damage,mobdamage,consume,temperature, proxmity
+  #damageMinThreshold,mobdamage,consume,temperature, proxmity
   display-name: "Broken leg"
   description: "Your leg is broken"
-  infection-type: damage
+  infection-type: damageMinThreshold
   infection-method:
-   - "fall:5" #damage:minamount|golden_apple|<:15
+   - "fall:5" #damageMinThreshold:minamount|golden_apple|<:15
   infection-chance: 50
   contagious: false
   contagious-chance: 10
@@ -70,12 +70,12 @@ broken_leg:
         - "give %player% dirt 1"
 
 cholera:
-  #damage,mobdamage,consume,temperature, proxmity
+  #damageMinThreshold,mobdamage,consume,temperature, proxmity
   display-name: "Cholera"
   description: "Bacteria causing a diarrhea."
   infection-type: consume
   infection-method:
-   - "rabbit" #damage:minamount|golden_apple|<:15
+   - "rabbit" #damageMinThreshold:minamount|golden_apple|<:15
   infection-chance: 70
   contagious: true
   contagious-chance: 10
@@ -100,7 +100,7 @@ cholera:
       amount: 1.0
 
 travelHarm:
-  #damage,mobdamage,consume,temperature, proxmity
+  #damageMinThreshold,mobdamage,consume,temperature, proxmity
   display-name: "Travel Harm"
   description: "Caused by traveling a lot."
   infection-type: biome
@@ -131,11 +131,11 @@ travelHarm:
       amount: 1.0
 
 rage:
-  #damage,mobdamage,consume,temperature, proxmity
+  #damageMinThreshold,mobdamage,consume,temperature, proxmity
   display-name: "Rage"
   description: "Virus transforming into Zombie."
   infection-type: mobdamage
-  infection-method: zombie:4.2 #damage:minamount|golden_apple|<:15
+  infection-method: zombie:4.2 #damageMinThreshold:minamount|golden_apple|<:15
   infection-chance: 30
   contagious: false
   contagious-chance: 10
@@ -155,11 +155,11 @@ rage:
       amplifier: 1
       particles: false
 pox:
-  #damage,mobdamage,consume,temperature, proxmity
+  #damageMinThreshold,mobdamage,consume,temperature, proxmity
   display-name: "Pox"
   description: "Pox."
   infection-type: proximity
-  infection-method: #damage:minamount|golden_apple|<:15
+  infection-method: #damageMinThreshold:minamount|golden_apple|<:15
     - "PIG:2"
   infection-chance: 30
   contagious: false
@@ -181,11 +181,11 @@ pox:
       particles: false
 
 pneumonia:
-  #damage,mobdamage,consume,temperature
+  #damageMinThreshold,mobdamage,consume,temperature
   display-name: "Pneumonia"
   description: "Bacteria attacking lungs."
   infection-type: temperature
-  infection-method: <:15 #damage:minamount|golden_apple|<:15
+  infection-method: <:15 #damageMinThreshold:minamount|golden_apple|<:15
   infection-chance: 10
   contagious: false
   contagious-chance: 10

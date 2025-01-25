@@ -1,11 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  org.bukkit.Material
- *  org.bukkit.entity.Player
- *  org.bukkit.inventory.EquipmentSlot
- */
 package tr.zeltuv.democracy.temperature.impl;
 
 import java.util.HashMap;
@@ -14,10 +6,10 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.EquipmentSlot;
 import tr.zeltuv.democracy.configuration.Configuration;
+import tr.zeltuv.democracy.player.OnlinePlayer;
 import tr.zeltuv.democracy.temperature.TempModifier;
 
-public class ArmorModifier
-extends TempModifier {
+public class ArmorModifier extends TempModifier {
     private Map<EquipmentSlot, Double> temperaturePerArmor = new HashMap<>();
 
     public ArmorModifier() {
@@ -28,12 +20,13 @@ extends TempModifier {
     }
 
     @Override
-    public double getValue(Player player) {
+    public double getValue(OnlinePlayer onlinePlayer) {
+        Player player = onlinePlayer.getPlayer();
         double total = 0.0;
         for (Map.Entry<EquipmentSlot, Double> equipmentSlotDoubleEntry : this.temperaturePerArmor.entrySet()) {
             EquipmentSlot slot = equipmentSlotDoubleEntry.getKey();
             double amount = equipmentSlotDoubleEntry.getValue();
-            if (player.getInventory().getItem(slot) == null || player.getInventory().getItem(slot).getType() == Material.AIR) continue;
+            if (player.getInventory().getItem(slot).isEmpty()) continue;
             total += amount;
         }
         return total;

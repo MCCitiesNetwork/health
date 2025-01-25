@@ -1,0 +1,174 @@
+package tr.zeltuv.democracy;
+
+import org.mockbukkit.mockbukkit.MockBukkit;
+import org.mockbukkit.mockbukkit.ServerMock;
+import org.mockbukkit.mockbukkit.entity.PlayerMock;
+import net.kyori.adventure.key.KeyPattern;
+import net.kyori.adventure.text.Component;
+import org.bukkit.plugin.Plugin;
+import tr.zeltuv.democracy.database.BlockDatabaseAdapter;
+import tr.zeltuv.democracy.database.PlayerData;
+import tr.zeltuv.democracy.database.PlayerDatabaseAdapter;
+import tr.zeltuv.democracy.disease.Disease;
+import tr.zeltuv.democracy.disease.Vaccine;
+import tr.zeltuv.democracy.disease.VaccineModelData;
+import tr.zeltuv.democracy.disease.model.DiseaseModelData;
+import tr.zeltuv.democracy.disease.model.SymptomData;
+import tr.zeltuv.democracy.disease.model.TransmissionData;
+import tr.zeltuv.democracy.disease.model.infection.InfectionData;
+import tr.zeltuv.democracy.localization.MessageContainer;
+import tr.zeltuv.democracy.manager.impl.DiseaseManager;
+import tr.zeltuv.democracy.manager.impl.PlayerManager;
+import tr.zeltuv.democracy.manager.impl.WashBasinManager;
+import tr.zeltuv.democracy.player.OnlinePlayer;
+import tr.zeltuv.democracy.player.PlayerFactory;
+import tr.zeltuv.democracy.player.SimplePlayerFactory;
+import tr.zeltuv.democracy.utils.ExecutorUtil;
+
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import java.io.File;
+import java.util.Collections;
+import java.util.List;
+
+public final class TestState {
+
+    private final ServerMock serverMock;
+    private final ExecutorUtil executorUtil;
+    private final PlayerDatabaseAdapter playerDatabaseAdapter;
+    private final BlockDatabaseAdapter blockDatabaseAdapter;
+    private final DiseaseManager diseaseManager;
+    private final PlayerManager playerManager;
+    private final WashBasinManager washBasinManager;
+    private final MessageContainer messageContainer;
+    private final Plugin plugin;
+    private final Settings settings;
+    private final PlayerFactory playerFactory;
+
+    public TestState() {
+        this.serverMock = MockBukkit.mock();
+        this.plugin = MockBukkit.createMockPlugin();
+        this.settings = new Settings(
+                new DatabaseSettings("", "", "", false, false),
+                1,
+                "null",
+                1
+        );
+        this.executorUtil = new ExecutorUtil(this.plugin);
+        this.playerDatabaseAdapter = new PlayerDatabaseAdapter();
+        this.blockDatabaseAdapter = new BlockDatabaseAdapter();
+        this.messageContainer = new MessageContainer();
+        this.playerManager = new PlayerManager(this.plugin, this.executorUtil, this.playerDatabaseAdapter);
+        this.diseaseManager = new DiseaseManager(
+                this.plugin.getLogger(),
+                new File(this.plugin.getDataFolder(), "test-data"),
+                this.playerManager,
+                this.messageContainer,
+                this.settings
+        );
+        this.washBasinManager = new WashBasinManager(this.blockDatabaseAdapter, this.playerManager);
+        this.playerFactory = new SimplePlayerFactory(this.plugin,
+                this.diseaseManager,
+                this.playerManager,
+                this.messageContainer);
+    }
+
+    public void teardown() {
+        MockBukkit.unmock();
+    }
+
+    public ServerMock server() {
+        return serverMock;
+    }
+
+    public ExecutorUtil executorUtil() {
+        return executorUtil;
+    }
+
+    public PlayerDatabaseAdapter playerDatabaseAdapter() {
+        return playerDatabaseAdapter;
+    }
+
+    public BlockDatabaseAdapter blockDatabaseAdapter() {
+        return blockDatabaseAdapter;
+    }
+
+    public DiseaseManager diseaseManager() {
+        return diseaseManager;
+    }
+
+    public PlayerManager playerManager() {
+        return playerManager;
+    }
+
+    public WashBasinManager washBasinManager() {
+        return washBasinManager;
+    }
+
+    public MessageContainer messageContainer() {
+        return messageContainer;
+    }
+
+    public Plugin plugin() {
+        return plugin;
+    }
+
+    public Settings settings() {
+        return settings;
+    }
+
+    public Disease createDisease(@Nonnull @KeyPattern String id,
+                                 @Nonnull InfectionData infectionData) {
+        return createDisease(id, infectionData, null, Collections.emptyList());
+    }
+
+    public Disease createDisease(
+            @Nonnull @KeyPattern String id,
+            @Nonnull InfectionData infectionData,
+            @Nullable TransmissionData transmissionData,
+            @Nonnull List<SymptomData> symptoms
+    ) {
+        DiseaseModelData modelData = new DiseaseModelData(
+                id,
+                Component.text(id),
+                Component.text("description"),
+                Component.text("cure-message"),
+                Component.text("infection-message"),
+                infectionData,
+                transmissionData,
+                symptoms
+        );
+        return new Disease(
+                this.diseaseManager.symptomRegistry(),
+                modelData
+        );
+    }
+
+    public Vaccine createVaccine(@Nonnull @KeyPattern String id,
+                                 @Nonnull List<String> protectedDiseases,
+                                 double protectionRatePercent,
+                                 long protectionLength) {
+        VaccineModelData modelData = new VaccineModelData(
+                id,
+                Component.text(id),
+                "null-id",
+                protectedDiseases,
+                protectionRatePercent,
+                protectionLength
+        );
+        return new Vaccine(this.diseaseManager.diseaseRegistry(), modelData);
+    }
+
+    public OnlinePlayer createOnlinePlayer() {
+        PlayerMock player = this.serverMock.addPlayer();
+        PlayerData playerData = new PlayerData(player.getUniqueId());
+        return new OnlinePlayer(
+                this.plugin,
+                this.diseaseManager,
+                this.playerManager,
+                this.messageContainer,
+                player,
+                playerData
+        );
+    }
+}

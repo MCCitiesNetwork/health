@@ -1,7 +1,7 @@
 plugins {
     java
-    id("com.github.johnrengelman.shadow") version "8.1.1"
-    id("xyz.jpenilla.run-paper") version "2.2.3"
+    id("io.github.goooler.shadow") version "8.1.8"
+    id("xyz.jpenilla.run-paper") version "2.3.0"
 }
 
 group = "tr.zeltuv"
@@ -20,44 +20,51 @@ repositories {
         url = uri("https://maven.enginehub.org/repo/")
     }
     maven("https://repo.papermc.io/repository/maven-public/")
+    maven {
+        url = uri("https://jitpack.io")
+    }
 }
 
 java {
-    toolchain.languageVersion.set(JavaLanguageVersion.of(17))
+    toolchain.languageVersion.set(JavaLanguageVersion.of(21))
 }
 
 dependencies {
 
     // Minecraft Platform
-    compileOnly("io.papermc.paper:paper-api:1.20.4-R0.1-SNAPSHOT")
+    compileOnly("io.papermc.paper:paper-api:1.21.1-R0.1-SNAPSHOT")
 
     // Externals APIs
     compileOnly("net.milkbowl.vault:VaultAPI:1.7")
-    compileOnly("me.clip:placeholderapi:2.11.3")
+    compileOnly("me.clip:placeholderapi:2.11.6")
     compileOnly("com.sk89q.worldedit:worldedit-bukkit:7.3.0")
     compileOnly("com.sk89q.worldguard:worldguard-bukkit:7.0.9")
+    compileOnly("com.github.LoneDev6:API-ItemsAdder:3.6.1")
 
     // Spigot library-loader dependencies
+    compileOnly("org.mariadb.jdbc:mariadb-java-client:3.4.0")
     compileOnly("org.apache.commons:commons-lang3:3.12.0")
-    compileOnly("com.zaxxer:HikariCP:5.0.1")
-    compileOnly("com.mysql:mysql-connector-j:8.2.0")
-    compileOnly("com.google.code.gson:gson:2.10.1")
+    compileOnly("com.zaxxer:HikariCP:5.1.0")
 
     // Other dependencies
-    implementation("de.tr7zw:item-nbt-api:2.12.2")
+    implementation("org.spongepowered:configurate-yaml:4.1.2")
+    implementation("org.incendo:cloud-paper:2.0.0-beta.9")
+    implementation("org.incendo:cloud-minecraft-extras:2.0.0-beta.8")
 
-    testImplementation("org.junit.jupiter:junit-jupiter-api:5.8.2")
-    testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:5.8.2")
+    testImplementation("org.mockbukkit.mockbukkit:mockbukkit-v1.21:4.3.1")
+    testImplementation(platform("org.junit:junit-bom:5.11.0"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 tasks {
+
     shadowJar {
-        archiveClassifier.set("")
-        archiveVersion.set("")
-
-        val packageName = "tr.zeltuv.democracy.loader."
-
-        relocate("de.tr7zw", packageName + "nbtapi")
+        val packageName = "tr.zeltuv.democracy.libraries."
+        relocate("org.spongepowered", packageName + "spongepowered")
+        relocate("org.yaml", packageName + "yaml")
+        relocate("io.leangen.geantyref", packageName + "geantyref")
+        relocate("org.incendo.cloud", packageName + "cloud")
     }
 
     withType(JavaCompile::class).configureEach {
@@ -72,15 +79,15 @@ tasks {
         // Configure the Minecraft version for our task.
         // This is the only required configuration besides applying the plugin.
         // Your plugin's jar (or shadowJar if present) will be used automatically.
-        minecraftVersion("1.20.4")
+        minecraftVersion("1.21.1")
 
         downloadPlugins {
             github("EssentialsX", "essentials", "2.20.1", "EssentialsX-2.20.1.jar")
             github("MilkBowl", "Vault", "1.7.3", "Vault.jar")
-            // WorldEdit 7.3.0
-            url("https://mediafilez.forgecdn.net/files/5168/643/worldedit-bukkit-7.3.0.jar")
-            // WorldGuard 7.0.9
-            url("https://mediafilez.forgecdn.net/files/4675/318/worldguard-bukkit-7.0.9-dist.jar")
+            // WorldEdit 7.3.6
+            url("https://mediafilez.forgecdn.net/files/5613/179/worldedit-bukkit-7.3.6.jar")
+            // WorldGuard 7.0.11-beta1
+            url("https://mediafilez.forgecdn.net/files/5477/815/worldguard-bukkit-7.0.11-beta1-dist.jar")
         }
     }
 }

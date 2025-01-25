@@ -2,15 +2,60 @@ name: DemocracyHealth
 author: Zeltuv
 version: 4.0
 main: tr.zeltuv.democracy.DiseasePlugin
-api-version: 1.18
+api-version: 1.20
 softdepend: [PlaceholderAPI]
-depend: [WorldEdit,WorldGuard]
+depend: [WorldEdit,WorldGuard, ItemsAdder]
 libraries:
+  - "org.mariadb.jdbc:mariadb-java-client:3.4.0"
   - "org.apache.commons:commons-lang3:3.12.0"
-  - "com.zaxxer:HikariCP:5.0.1"
-  - "com.mysql:mysql-connector-j:8.0.33"
-  - 'com.google.code.gson:gson:2.10.1'
-commands:
-  disease:
-  health:
-  temp:
+  - "com.zaxxer:HikariCP:5.1.0"
+
+permissions:
+  democracyhealth.bypass:
+    description: "Set to true to become invulnerable to all diseases"
+    default: op
+  democracyhealth.admin:
+    description: "Admin permission"
+    default: op
+    children:
+      democracyhealth.admin.treat:
+        description: "Permission to treat themselves"
+        default: op
+      democracyhealth.admin.treat.others:
+        description: "Permission to treat others"
+        default: op
+      democracyhealth.admin.givedisease:
+        description: "Permission to give themselves a disease"
+        default: op
+      democracyhealth.admin.givedisease.others:
+        description: "Permission to give a player a disease"
+        default: op
+      democracyhealth.admin.setbasin:
+        description: "Permission to use the setbasin command"
+        default: op
+  democracyhealth.user:
+    description: "User permissions"
+    default: true
+    children:
+      democracyhealth.user.symptoms:
+        description: "Permission to view symptoms of themselves"
+        default: true
+      democracyhealth.user.symptoms.others:
+        description: "Permission to view symptoms of others"
+        default: op
+      democracyhealth.user.sideeffects:
+        description: "Permission to view side effects of themselves"
+        default: true
+      democracyhealth.user.sideeffects.others:
+        description: "Permission to view side effects of others"
+        default: op
+      democracyhealth.user.list:
+        description: "Permission to list game models"
+        default: true
+        children:
+          democracyhealth.user.list.diseases:
+            default: true
+          democracyhealth.user.list.symptoms:
+            default: true
+          democracyhealth.user.list.treatments:
+            default: true

@@ -1,59 +1,97 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  me.clip.placeholderapi.expansion.PlaceholderExpansion
- *  org.bukkit.entity.Player
- *  org.jetbrains.annotations.NotNull
- *  org.jetbrains.annotations.Nullable
- */
 package tr.zeltuv.democracy.papi;
 
-import java.util.StringJoiner;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import tr.zeltuv.democracy.DiseasePlugin;
-import tr.zeltuv.democracy.cache.OnlinePlayer;
+import tr.zeltuv.democracy.command.util.CommandUtil;
 import tr.zeltuv.democracy.configuration.Configuration;
+import tr.zeltuv.democracy.disease.Disease;
+import tr.zeltuv.democracy.disease.Symptom;
+import tr.zeltuv.democracy.disease.Vaccine;
+import tr.zeltuv.democracy.manager.impl.PlayerManager;
+import tr.zeltuv.democracy.player.OnlinePlayer;
 import tr.zeltuv.democracy.utils.Utils;
 
-public class DiseasePlaceholder
-extends PlaceholderExpansion {
+import javax.annotation.Nonnull;
+import java.util.Collection;
+import java.util.List;
+
+public class DiseasePlaceholder extends PlaceholderExpansion {
+
+    private final PlayerManager playerManager;
+
+    public DiseasePlaceholder(@Nonnull PlayerManager playerManager) {
+        this.playerManager = playerManager;
+    }
+
     @NotNull
     public String getIdentifier() {
         return "DemocracyHealth";
     }
 
+    @Override
+    public @NotNull List<String> getPlaceholders() {
+        return List.of("temp", "temperature", "diseases", "symptoms", "vaccines");
+    }
+
     @NotNull
     public String getAuthor() {
-        return "Zeltuv";
+        return "md5sha256";
     }
 
     @NotNull
     public String getVersion() {
-        return "3.0";
+        return "1.0";
     }
 
+    @Override
     @Nullable
     public String onPlaceholderRequest(Player player, @NotNull String params) {
-        DiseasePlugin plugin = DiseasePlugin.get();
-        OnlinePlayer onlinePlayer = plugin.userManager.getUsers().get(player);
+        if (player == null) {
+            return null;
+        }
+        OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(player);
         if (onlinePlayer == null) {
             return "Loading ...";
         }
-        switch (params.toLowerCase()) {
-            case "temp": {
-                return Utils.format(onlinePlayer.getTemperature());
+        return switch (params.toLowerCase()) {
+            case "temp", "temperature" -> Utils.format(onlinePlayer.getTemperature());
+            case "diseases" -> {
+                Collection<Disease> diseases = onlinePlayer.getDiseases().values();
+                if (diseases.isEmpty()) {
+                    yield Configuration.CONFIGURATION.getString("placeholder-none", true);
+                }
+                var diseaseNames = diseases.stream().map(Disease::displayName).toList();
+                yield PlainTextComponentSerializer.plainText().serialize(CommandUtil.toCommaSeparated(diseaseNames));
             }
-            case "diseases": {
-                StringJoiner stringJoiner = new StringJoiner(", ");
-                onlinePlayer.getDiseases().forEach((s, disease) -> stringJoiner.add(disease.getDisplayName()));
-                return onlinePlayer.getDiseases().isEmpty() ? Configuration.CONFIGURATION.getString("placeholder-none", true) : stringJoiner.toString();
+            case "symptoms" -> {
+                Collection<Symptom> symptoms = onlinePlayer.flattenActiveSymptoms();
+                if (symptoms.isEmpty()) {
+                    yield Configuration.CONFIGURATION.getString("placeholder-none", true);
+                }
+                var symptomNames = symptoms.stream().map(Symptom::name).toList();
+                yield PlainTextComponentSerializer.plainText().serialize(CommandUtil.toCommaSeparated(symptomNames));
             }
-        }
-        return "Wrong Placeholder";
+            case "side-effects" -> {
+                Collection<Symptom> symptoms = onlinePlayer.flattenActiveSideEffects();
+                if (symptoms.isEmpty()) {
+                    yield Configuration.CONFIGURATION.getString("placeholder-none", true);
+                }
+                var symptomNames = symptoms.stream().map(Symptom::name).toList();
+                yield PlainTextComponentSerializer.plainText().serialize(CommandUtil.toCommaSeparated(symptomNames));
+            }
+            case "vaccines" -> {
+                Collection<Vaccine> vaccines = onlinePlayer.getVaccines().values();
+                if (vaccines.isEmpty()) {
+                    yield Configuration.CONFIGURATION.getString("placeholder-none", true);
+                }
+                var vaccineNames = vaccines.stream().map(Vaccine::name).toList();
+                yield PlainTextComponentSerializer.plainText().serialize(CommandUtil.toCommaSeparated(vaccineNames));
+            }
+            default -> "Unknown placeholder: " + params.toLowerCase();
+        };
     }
 }
 

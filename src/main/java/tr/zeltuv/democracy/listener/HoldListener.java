@@ -1,25 +1,32 @@
-
 package tr.zeltuv.democracy.listener;
 
-import de.tr7zw.changeme.nbtapi.NBT;
-import net.md_5.bungee.api.ChatMessageType;
-import net.md_5.bungee.api.chat.BaseComponent;
-import net.md_5.bungee.api.chat.TextComponent;
+import dev.lone.itemsadder.api.CustomStack;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.inventory.ItemStack;
-import tr.zeltuv.democracy.DiseasePlugin;
 import tr.zeltuv.democracy.configuration.Configuration;
-import tr.zeltuv.democracy.manager.impl.DiseaseManager;
+import tr.zeltuv.democracy.disease.Treatment;
+import tr.zeltuv.democracy.localization.MessageContainer;
+import tr.zeltuv.democracy.utils.registry.GameModelRegistry;
 
-public class HoldListener
-implements Listener {
+import javax.annotation.Nonnull;
 
-    public HoldListener(DiseasePlugin diseasePlugin, DiseaseManager diseaseManager) {
+public class HoldListener implements Listener {
+
+    private final MessageContainer messageContainer;
+    private final GameModelRegistry<Treatment> treatmentRegistry;
+
+    public HoldListener(
+            @Nonnull GameModelRegistry<Treatment> treatmentRegistry,
+            @Nonnull MessageContainer messageContainer) {
+        this.treatmentRegistry = treatmentRegistry;
+        this.messageContainer = messageContainer;
     }
+
 
     @EventHandler
     public void onItemHold(PlayerItemHeldEvent event) {
@@ -28,15 +35,12 @@ implements Listener {
         if (itemStack == null || itemStack.getType() == Material.AIR) {
             return;
         }
-
-
-        if (!NBT.get(itemStack, (readableNBT) -> {
-            return readableNBT.hasTag("cureId");
-        })) {
+        CustomStack customStack = CustomStack.byItemStack(itemStack);
+        if (customStack == null || !this.treatmentRegistry.isRegistered(customStack.getNamespacedID())) {
             return;
         }
-        player.spigot().sendMessage(ChatMessageType.ACTION_BAR,
-                new TextComponent(Configuration.getMessage("cure-held-message", true)));
+        Component message = this.messageContainer.prefixedMessageFor("cure-held-message");
+        player.sendActionBar(message);
     }
 }
 

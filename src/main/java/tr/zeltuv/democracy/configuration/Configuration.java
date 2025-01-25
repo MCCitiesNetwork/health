@@ -1,25 +1,17 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  org.bukkit.configuration.file.FileConfiguration
- *  org.bukkit.configuration.file.YamlConfiguration
- */
 package tr.zeltuv.democracy.configuration;
+
+import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.plugin.Plugin;
+import tr.zeltuv.democracy.DiseasePlugin;
 
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-import org.bukkit.configuration.file.FileConfiguration;
-import org.bukkit.configuration.file.YamlConfiguration;
-import tr.zeltuv.democracy.DiseasePlugin;
 
 public enum Configuration {
-    CONFIGURATION("configuration"),
-    CRAFT("craft"),
-    DISEASES("diseases"),
-    MESSAGES("messages");
+    CONFIGURATION("configuration");
 
     private File file;
     private FileConfiguration config;
@@ -33,13 +25,13 @@ public enum Configuration {
         return this.config;
     }
 
-    public void initializeConfiguration() {
-        this.file = new File(DiseasePlugin.get().getDataFolder(), this.fileName + ".yml");
+    public void initializeConfiguration(Plugin plugin) {
+        this.file = new File(plugin.getDataFolder(), this.fileName + ".yml");
         if (!this.file.exists()) {
-            DiseasePlugin.get().saveResource(this.fileName + ".yml", false);
+            plugin.saveResource(this.fileName + ".yml", false);
         }
         this.config = YamlConfiguration.loadConfiguration(this.file);
-        DiseasePlugin.log(this.fileName + ".yml loaded successfully !");
+        plugin.getLogger().info(this.fileName + ".yml loaded successfully !");
     }
 
     public void saveConfig() {
@@ -65,17 +57,6 @@ public enum Configuration {
             string = string.replace("&", "§");
         }
         return string;
-    }
-
-    public static String getPrefix() {
-        return MESSAGES.getString("prefix", true);
-    }
-
-    public static String getMessage(String path, boolean prefix) {
-        if (prefix) {
-            return Configuration.getPrefix() + MESSAGES.getString(path, true);
-        }
-        return MESSAGES.getString(path, true);
     }
 
     public int getInt(String path) {

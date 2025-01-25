@@ -1,0 +1,100 @@
+prefix: "<gradient:#ed213a:#ca242f><bold>HEALTH</bold> <dark_grey>» <reset>"
+
+command:
+  player-only: "You must be a player to execute this command!"
+  setbasin:
+    not-cauldron: "You are not looking at a cauldron!"
+    basin-added: "Basin added!"
+
+player-not-found: "<red>Player not found."
+no-perm: "<red>You don't have the permission to execute this command."
+invalid-number: "<red>Invalid number."
+inventory-full-other: "<red>Inventory of target is full."
+inventory-full: "<red>Your inventory is full."
+disease-not-found: "<red>Disease couldn't be found."
+cure-not-found: "<red>Cure couldn't be found."
+cure-received: "<green>You received 1x%cure_id%."
+help-message:
+  - "<dark_gray><bold><strikethrough>                                                                 </dark_gray>"
+  - "<gradient:#ed213a:#ca242f><bold>HEALTH</bold> <dark_grey>» <white>Help Page <grey>(1/1)"
+  - "<dark_gray><bold><strikethrough>                                                                 </dark_gray>"
+  - "<red>/health symptoms <player></red> <white>- <grey>List all symptons a player has."
+  - "<red>/health temperature <player></red> <white>- <grey>View the body temperature of a player."
+  - "<red>/health list diseases</red> <white>- <grey>List all diseases."
+  - "<red>/health list symptoms</red> <white>- <grey>List all symptoms."
+  - "<red>/health treat <player> [--disease/d <disease>]</red> <white>- <grey>Treat a player for disease(s)."
+  - "<red>/health setbasin</red>  <white>- <grey>Admin Only. Set a wash basin."
+  - "<dark_gray><bold><strikethrough>      "
+messages:
+  player-symptoms:
+    none: "<green>You have no symptoms"
+    header: "<green>Your Current Symptoms:"
+    element: "<dark_grey> - %name% (%id%) - %message%"
+  disease-info: |
+    <green>%name%'s info <dark_grey>>
+    <yellow>ID<dark_grey>: <grey>%id% 
+    <yellow>Name<dark_grey>: <grey>%name%
+    <yellow>Description<dark_grey>: <grey>%description%
+    <yellow>Symptoms <dark_grey>: <grey>%symptoms%
+    <yellow>Infection Chances <dark_grey>: <grey>%infection_chance%
+    <yellow>Contagious <dark_grey>: <grey>%disease_contagious%
+    <yellow>Transmission Chances <dark_grey>: <grey>%transmission_chance%
+  symptom-info: |
+    <green>%name%'s info <dark_grey>>
+    <yellow>ID<dark_grey>: <grey>%id% 
+    <yellow>Name<dark_grey>: <grey>%name%
+    <yellow>Message: <grey>%message%
+  infection-method-list:
+    header: "<yellow>Infection Methods"
+    element: "<dark_grey>- %message%"
+  vaccine-info: |
+    <green>%name%'s info <dark_grey>>
+    <yellow>ID<dark_grey>: <grey>%id% 
+    <yellow>Name<dark_grey>: <grey>%name%
+    <yellow>Protection Rate: %protection_rate%
+    <yellow>Protection Length: %protection_length%
+    <yellow>Protected Diseases: %protected_diseases%
+
+  disease-list:
+    header: "<green><bold>Disease List <dark_grey>>"
+    element: "<dark_grey>- <grey>%id% : %name%"
+  symptom-list:
+    header: "<green><bold>Symptom List <dark_grey>>"
+    element: "<dark_grey>- <grey>%id% : %name%"
+  treatment-list:
+    header: "<green><bold>Treatment List <dark_grey>>"
+    element: "<dark_grey>- <grey>%id% : %name%"
+  vaccine-list:
+    header: "<green><bold>Vaccine List <dark_grey>>"
+    element: "<dark_grey>- <grey>%id% : %name%"
+
+health-stat:
+  - "<green><bold>%player%'s Health <dark_grey>>"
+  - "<yellow>Temperature<dark_grey>: <grey>%temperature%"
+  - "<yellow>Diseases<dark_grey>: <grey>%diseases%"
+
+mobdamage-method-info: "Get infected by %entity%"
+
+proximity-method-info: "Being near %list%"
+biome-method-info: "Staying in %list%"
+damage-method-info: "Taking damage from %list%"
+consume-method-info: "Eating %item%"
+temperature-method-info: "Having a temperature %operator%%temp%"
+
+already-infected-other: "<red>This player is already infected"
+infected-other: "<green>You infected %target% successfully."
+cured-other: "<green>You cured %target% from %disease_id% (%disease_displayname%) successfully."
+cured-other-all: "<green>You cured %target% from all diseases successfully."
+not-infected-other: "<red>This player isn't infected by this disease."
+
+cure-held-message: "<red>Right click for yourself : Left click for other"
+
+player-cured-side-effects: "Cured played of all side effects"
+player-cured-side-effects-none: "No side effects cured on player %player%: (none found)"
+player-cured: "Cured player of disease(s): %disease%"
+player-cured-none: "No diseases cured on player %player% (none found)"
+
+temperature-display: "<red>Temperature: %temp%"
+temperature-message: "<yellow>Your temperature is %temp%°C."
+health-usage: "<red>Wrong command (/health)."
+temp-usage: "<red>Wrong command (/temp)."

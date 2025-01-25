@@ -1,63 +1,97 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  org.bukkit.Location
- *  org.bukkit.Material
- *  org.bukkit.block.Block
- *  org.bukkit.inventory.Inventory
- *  org.bukkit.inventory.ItemStack
- */
 package tr.zeltuv.democracy.utils;
 
 import org.bukkit.Location;
+import org.bukkit.World;
 import org.bukkit.block.Block;
 
+import javax.annotation.Nonnull;
 import java.text.DecimalFormat;
+import java.time.Duration;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.StringJoiner;
-import java.util.stream.Collectors;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.Predicate;
 
 public class Utils {
-    private static DecimalFormat decimalFormat = new DecimalFormat("#.##");
 
-    public static String diseasesToString(List<String> diseaseSet) {
-        StringJoiner stringJoiner = new StringJoiner(",");
-        diseaseSet.forEach(stringJoiner::add);
-        return stringJoiner.toString();
+    private Utils() {
+        throw new IllegalStateException("Static Utils class cannot be instantiated");
+    }
+    private static final DecimalFormat DECIMAL_FORMAT = new DecimalFormat("#.##");
+
+    public static String formatDuration(@Nonnull Duration duration) {
+        return new TemporalDuration(duration).toString();
     }
 
-    public static List<String> fromStringToDisease(String str) {
-        if (str.isBlank() || str.isEmpty()) {
-            return new ArrayList<>();
+    public static boolean shouldRollPercent(double chance) {
+        if (chance < 0 || chance > 100) {
+            throw new IllegalArgumentException("Invalid percentage: " + chance);
         }
-        return Arrays.stream(str.split(",")).collect(Collectors.toList());
+        if (chance == 100) {
+            return true;
+        }
+        if (chance == 0) {
+            return false;
+        }
+        double value = ThreadLocalRandom.current().nextDouble(0, 100);
+        return value < chance;
     }
 
-    public static double getRandomDouble(int min, int max, String pattern) {
-        double full = (int)Math.floor(Math.random() * (double)(max - min + 1) + (double)min);
-        double decimal = Math.random();
-        DecimalFormat decimalFormat = new DecimalFormat(pattern);
-        return Double.parseDouble(decimalFormat.format(full + decimal).replace(",", "."));
+    public static String toTitleCase(@Nonnull String text) {
+        String[] split = text.split(" ");
+        for (int i = 0; i < split.length; i++) {
+            String raw = split[i];
+            if (raw.length() > 1) {
+                String formatted = Character.toUpperCase(raw.charAt(0)) + raw.substring(1);
+                split[i] = formatted;
+            }
+        }
+        StringJoiner joiner = new StringJoiner(" ");
+        for (String s : split) {
+            joiner.add(s);
+        }
+        return joiner.toString();
     }
 
     public static String format(double d) {
-        return decimalFormat.format(d).replace(",", ".");
+        return DECIMAL_FORMAT.format(d).replace(",", ".");
     }
 
-    public static Iterator<Block> getNearbyBlocks(Location location, int radius) {
-        ArrayList<Block> blocks = new ArrayList<>();
-        for (int x = location.getBlockX() - radius; x <= location.getBlockX() + radius; ++x) {
-            for (int y = location.getBlockY() - radius; y <= location.getBlockY() + radius; ++y) {
-                for (int z = location.getBlockZ() - radius; z <= location.getBlockZ() + radius; ++z) {
-                    blocks.add(location.getWorld().getBlockAt(x, y, z));
+    public static Iterator<Block> getNearbyBlocks(@Nonnull Location location, int radius) {
+        List<Block> blocks = new ArrayList<>(radius * radius * radius);
+        World world = location.getWorld();
+        int blockX = location.getBlockX();
+        int blockY = location.getBlockY();
+        int blockZ = location.getBlockZ();
+        for (int x = blockX - radius; x <= blockX + radius; ++x) {
+            for (int y = blockY - radius; y <= blockY + radius; ++y) {
+                for (int z = blockZ - radius; z <= blockZ + radius; ++z) {
+                    blocks.add(world.getBlockAt(x, y, z));
                 }
             }
         }
         return blocks.iterator();
+    }
+
+    public static boolean findBlockNearby(@Nonnull Predicate<Block> processor, @Nonnull Location source, int radius) {
+        World world = Objects.requireNonNull(source.getWorld(), "Source world cannot be null!");
+        int blockX = source.getBlockX();
+        int blockY = source.getBlockY();
+        int blockZ = source.getBlockZ();
+        for (int x = blockX - radius; x <= blockX + radius; ++x) {
+            for (int y = blockY - radius; y <= blockY + radius; ++y) {
+                for (int z = blockZ - radius; z <= blockZ + radius; ++z) {
+                    Block block = world.getBlockAt(x, y, z);
+                    if (processor.test(block)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 }
 

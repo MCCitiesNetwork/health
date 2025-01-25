@@ -1,27 +1,30 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  org.bukkit.block.Biome
- *  org.bukkit.entity.Player
- */
 package tr.zeltuv.democracy.temperature.impl;
 
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import net.kyori.adventure.key.Key;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Registry;
 import org.bukkit.block.Biome;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import tr.zeltuv.democracy.configuration.Configuration;
+import tr.zeltuv.democracy.player.OnlinePlayer;
 import tr.zeltuv.democracy.temperature.BiomeData;
-import tr.zeltuv.democracy.temperature.ModifierEnum;
 import tr.zeltuv.democracy.temperature.TempModifier;
 import tr.zeltuv.democracy.temperature.UserBiomeData;
+import tr.zeltuv.democracy.utils.store.TypedKey;
 
-public class BiomeModifier
-extends TempModifier {
-    private Map<Player, UserBiomeData> userBiomeDatas = new ConcurrentHashMap<>();
-    private Map<Biome, Double> tempPerBiome = new ConcurrentHashMap<>();
-    private Map<Biome, BiomeData> biomeDatas = new ConcurrentHashMap<>();
+import javax.annotation.Nonnull;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+
+public class BiomeModifier extends TempModifier {
+
+    public static final TypedKey<UserBiomeData> KEY_BIOME_DATA = new TypedKey<>(UserBiomeData.class,
+            Key.key("democracyhealth:biome_data"));
+
+    private final Map<Biome, Double> tempPerBiome = new HashMap<>();
+    private final Map<Biome, BiomeData> biomeDatas = new HashMap<>();
 
     public BiomeModifier() {
         super("biome");
@@ -31,46 +34,46 @@ extends TempModifier {
             Biome biome = Biome.valueOf(key.toUpperCase());
             this.tempPerBiome.put(biome, temp);
         }
-        for (String key : Configuration.CONFIGURATION.getFileConfiguration().getConfigurationSection("time-biome-modifier").getKeys(false)) {
-            temp = Configuration.CONFIGURATION.getDouble("time-biome-modifier." + key + ".temperature");
-            int time = Configuration.CONFIGURATION.getInt("time-biome-modifier." + key + ".time");
-            Biome biome = Biome.valueOf(key.toUpperCase());
-            this.biomeDatas.put(biome, new BiomeData(time, temp));
+        ConfigurationSection markedTimeSection = Configuration.CONFIGURATION.getFileConfiguration()
+                .getConfigurationSection("markedTime-biome-modifier");
+        if (markedTimeSection != null) {
+            for (String key : markedTimeSection.getKeys(false)) {
+                temp = Configuration.CONFIGURATION.getDouble("markedTime-biome-modifier." + key + ".temperature");
+                int time = Configuration.CONFIGURATION.getInt("markedTime-biome-modifier." + key + ".markedTime");
+                Biome biome = Biome.valueOf(key.toUpperCase());
+                this.biomeDatas.put(biome, new BiomeData(time, temp));
+            }
         }
     }
 
     @Override
-    public double getValue(Player player) {
-        Biome biome = player.getLocation().getBlock().getBiome();
+    public double getValue(OnlinePlayer player) {
+        Biome biome = player.getPlayer().getLocation().getBlock().getBiome();
         double temp = this.tempPerBiome.getOrDefault(biome, 0.0);
-        UserBiomeData userBiomeData = this.checkBiome(player);
+        UserBiomeData userBiomeData = markCurrentBiome(player);
         if (this.biomeDatas.containsKey(biome)) {
-            int second = (int)((System.currentTimeMillis() - userBiomeData.getTime()) / 1000L);
+            int second = (int) ((System.currentTimeMillis() - userBiomeData.time() / 1000L));
             int i = second / this.biomeDatas.get(biome).getTime();
-            temp += (double)i * this.biomeDatas.get(biome).getTemperature();
+            temp += i * this.biomeDatas.get(biome).getTemperature();
         }
         return temp;
     }
 
-    public UserBiomeData checkBiome(Player player) {
-        UserBiomeData userBiomeData;
-        Biome biome = player.getLocation().getBlock().getBiome();
-        if (!this.userBiomeDatas.containsKey(player)) {
-            BiomeModifier biomeModifier = (BiomeModifier)ModifierEnum.BIOME.getModifier();
-            userBiomeData = new UserBiomeData(player.getLocation().getBlock().getBiome(), System.currentTimeMillis());
-            biomeModifier.getUserBiomeDatas().put(player, userBiomeData);
-        } else {
-            userBiomeData = this.userBiomeDatas.get(player);
-            if (biome != userBiomeData.getBiome()) {
-                userBiomeData.setBiome(player.getLocation().getBlock().getBiome());
-                userBiomeData.setTime(System.currentTimeMillis());
-            }
+    @Nonnull
+    public UserBiomeData markCurrentBiome(@Nonnull OnlinePlayer onlinePlayer) {
+        Player player = onlinePlayer.getPlayer();
+        Biome currentBiome = player.getLocation().getBlock().getBiome();
+        Optional<UserBiomeData> optional = onlinePlayer.keyValueStore().value(KEY_BIOME_DATA);
+        if (optional.isPresent() && optional.get().biome().equals(currentBiome)) {
+            // If they are still in the same biome don't do anything
+            return optional.get();
         }
-        return userBiomeData;
+        // Mark that the current biome the player is in
+        UserBiomeData biomeData = new UserBiomeData(currentBiome, System.currentTimeMillis());
+        onlinePlayer.keyValueStore().value(KEY_BIOME_DATA, biomeData);
+        return biomeData;
     }
 
-    public Map<Player, UserBiomeData> getUserBiomeDatas() {
-        return this.userBiomeDatas;
-    }
+
 }
 

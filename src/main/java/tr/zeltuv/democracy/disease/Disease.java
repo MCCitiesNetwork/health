@@ -3,217 +3,178 @@
  */
 package tr.zeltuv.democracy.disease;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import tr.zeltuv.democracy.DiseasePlugin;
-import tr.zeltuv.democracy.cache.OnlinePlayer;
-import tr.zeltuv.democracy.configuration.Configuration;
-import tr.zeltuv.democracy.disease.InfectionType;
-import tr.zeltuv.democracy.disease.action.Action;
+import net.kyori.adventure.key.Key;
+import net.kyori.adventure.text.Component;
+import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNull;
+import tr.zeltuv.democracy.disease.infection.InfectionCriteria;
+import tr.zeltuv.democracy.disease.model.DiseaseModelData;
+import tr.zeltuv.democracy.disease.model.TransmissionData;
+import tr.zeltuv.democracy.disease.model.infection.InfectionCriteriaData;
 import tr.zeltuv.democracy.manager.impl.DiseaseManager;
-import tr.zeltuv.democracy.utils.SoundWrapper;
+import tr.zeltuv.democracy.player.OnlinePlayer;
 import tr.zeltuv.democracy.utils.Utils;
+import tr.zeltuv.democracy.utils.registry.GameModelRegistry;
+import tr.zeltuv.democracy.utils.registry.Identifiable;
+import tr.zeltuv.democracy.utils.store.TypedKey;
 
-public class Disease {
-    private String id;
-    private double infectionChance;
-    private String displayName;
-    private String description;
-    private InfectionType infectionType;
-    private String infectionMethod;
-    private boolean contagious;
-    private double contagiousChance;
-    private String infectionMessage;
-    private String cureMessage;
-    private String symptomsMessage;
-    private Map<SoundWrapper, Integer> sickSounds = new HashMap<>();
-    private List<Action> actionList = new ArrayList<>();
-    private DiseaseManager diseaseManager;
+import javax.annotation.Nonnull;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
-    public Disease(String id, double infectionChance, String displayName, String description, InfectionType infectionType, String infectionMethod, String symptomsMessage, boolean contagious, double contagiousChance, String infectionMessage, String cureMessage, Map<SoundWrapper, Integer> sickSounds, List<Action> actionList) {
-        this.diseaseManager = DiseasePlugin.get().diseaseManager;
-        this.id = id;
-        this.infectionChance = infectionChance;
-        this.displayName = displayName;
-        this.description = description;
-        this.infectionType = infectionType;
-        this.infectionMethod = infectionMethod;
-        this.contagious = contagious;
-        this.contagiousChance = contagiousChance;
-        this.infectionMessage = infectionMessage;
-        this.cureMessage = cureMessage;
-        this.symptomsMessage = symptomsMessage;
-        this.sickSounds = sickSounds;
-        this.actionList = actionList;
+public class Disease implements Identifiable, SymptomHolder {
+
+    private static final SymptomProfileManager PROFILE_MANAGER =
+            new SymptomProfileManager(Key.key("democracyhealth:disease-profile"));
+
+    private final DiseaseModelData data;
+    private final List<InfectionCriteria> infectionCriteria;
+    private final List<DiseaseSymptomData> symptoms;
+    private final List<Symptom> flattenedSymptoms;
+    private final TypedKey<SymptomProfile> profileKey;
+
+    public Disease(@Nonnull GameModelRegistry<Symptom> symptomsRegistry, @Nonnull DiseaseModelData data) {
+        this.data = data;
+        this.infectionCriteria = this.data.infectionData().infectionCriterion().stream()
+                .map(InfectionCriteriaData::createCriteria)
+                .toList();
+        this.symptoms = this.data.symptoms().stream()
+                .map(symptomData -> {
+                    Optional<Symptom> optionalSymptom = symptomsRegistry.getFor(symptomData.id());
+                    return optionalSymptom.map(symptom -> new DiseaseSymptomData(symptom, symptomData)).orElse(null);
+                })
+                .filter(Objects::nonNull)
+                .toList();
+        this.flattenedSymptoms = this.symptoms.stream().map(DiseaseSymptomData::symptom).toList();
+        this.profileKey = PROFILE_MANAGER.createKey(this);
     }
 
-    public void cure(OnlinePlayer player, boolean save) {
-        player.getPlayer().sendMessage(this.cureMessage);
-        player.getDiseases().remove(this.id);
-        for (Action action : this.actionList) {
-            action.remove(player.getPlayer());
+
+    @NotNull
+    @Override
+    public String id() {
+        return this.data.id();
+    }
+
+    public boolean canInfect(@Nonnull OnlinePlayer subject){
+        for (InfectionCriteria criteria : this.infectionCriteria) {
+            if (criteria.canInfect(subject)) {
+                return true;
+            }
         }
-        player.getPlayerData().getDiseases().remove(this.id);
-        if (save) {
-            DiseasePlugin.get().getDatabase().save(player.getPlayerData());
-        }
+        return false;
     }
 
-    public void cure(OnlinePlayer player) {
-        this.cure(player, true);
+    public @Nonnull List<InfectionCriteria> infectionCriteria() {
+        return this.infectionCriteria;
     }
 
-    public void infectOnChance(OnlinePlayer player) {
-        if (this.diseaseManager.getDisabledWorlds().contains(player.getPlayer().getWorld().getName())) {
+    public void tryTransmissionInfection(@Nonnull DiseaseManager diseaseManager, @Nonnull OnlinePlayer player) {
+        if (diseaseManager.isDisabledRegion(player.getPlayer().getLocation())
+                || player.getPlayer().hasPermission("democracyhealth.bypass")
+                || player.isInfected(this)
+        ) {
             return;
         }
 
-        if (this.diseaseManager.isDisabledRegion(player.getPlayer().getLocation())) {
-            return;
-        }
-        if (player.getDiseases().containsKey(this.getId())) {
-            return;
-        }
-        if (player.getPlayer().hasPermission(Configuration.CONFIGURATION.getString("exempt-perm"))) {
-            return;
-        }
-        double randomNumber = Utils.getRandomDouble(0, 99, "#.###");
-        if (randomNumber < this.infectionChance) {
-            this.infect(player);
+        if (rollTransmission()) {
+            player.addDisease(this);
         }
     }
 
-    public boolean infect(OnlinePlayer player) {
-        return this.infect(player, true);
+    @Override
+    public void applySymptoms(@Nonnull OnlinePlayer onlinePlayer, @Nonnull Collection<Symptom> symptoms) {
+        onlinePlayer.getPlayerData().addDisease(this.id());
+        PROFILE_MANAGER.applySymptoms(onlinePlayer, this.profileKey, symptoms);
     }
 
-    public boolean infect(OnlinePlayer player, boolean save) {
-        if (player.getDiseases().containsKey(this.getId())) {
-            return false;
+    public void applyTo(@Nonnull OnlinePlayer onlinePlayer) {
+        List<Symptom> appliedSymptoms = new ArrayList<>();
+        for (DiseaseSymptomData diseaseSymptomData : this.symptoms) {
+            if (Utils.shouldRollPercent(diseaseSymptomData.symptomData().chancePercent())) {
+                appliedSymptoms.add(diseaseSymptomData.symptom());
+            }
         }
-        player.getPlayer().sendMessage(this.infectionMessage);
-        player.getDiseases().put(this.id, this);
-        for (Action action : this.actionList) {
-            if (action.getInterval() != -1) continue;
-            action.apply(player.getPlayer());
-        }
-        if (!player.getPlayerData().getDiseases().contains(this.id)) {
-            player.getPlayerData().getDiseases().add(this.id);
-        }
-        if (save) {
-            DiseasePlugin.get().getDatabase().save(player.getPlayerData());
-        }
-        return true;
+        applySymptoms(onlinePlayer, appliedSymptoms);
     }
 
-    public void tick(OnlinePlayer player, int i) {
-        for (Action action : this.actionList) {
-            if (action.getInterval() == -1 || i % action.getInterval() != 0) continue;
-            action.apply(player.getPlayer());
+    public void removeFrom(@Nonnull OnlinePlayer onlinePlayer) {
+        onlinePlayer.getPlayerData().removeDisease(this.id());
+        removeEffects(onlinePlayer);
+        PROFILE_MANAGER.removeSymptoms(onlinePlayer, this.profileKey);
+    }
+
+    @Override
+    public void applyEffects(@Nonnull OnlinePlayer onlinePlayer) {
+        Player player = onlinePlayer.getPlayer();
+        player.sendMessage(this.data.infectionMessage());
+        List<Symptom> activeSymptoms = PROFILE_MANAGER.getSymptoms(onlinePlayer, this.profileKey);
+        onlinePlayer.getPlayerData().addDiseaseSymptoms(this.id(), activeSymptoms.stream().map(Symptom::id).toList());
+        activeSymptoms.forEach(symptom -> symptom.applyEffects(onlinePlayer));
+    }
+
+    @Override
+    public void removeEffects(@Nonnull OnlinePlayer onlinePlayer) {
+        onlinePlayer.getPlayerData().clearDiseaseSymptoms(this.id());
+        List<Symptom> activeSymptoms = PROFILE_MANAGER.getSymptoms(onlinePlayer, this.profileKey);
+        activeSymptoms.forEach(symptom -> symptom.removeEffects(onlinePlayer));
+        PROFILE_MANAGER.removeSymptoms(onlinePlayer, this.profileKey);
+    }
+
+    @Override
+    public void removeSymptom(@NotNull OnlinePlayer onlinePlayer, @NotNull Symptom symptom) {
+        onlinePlayer.getPlayerData().removeDiseaseSymptom(this.id(), symptom.id());
+        PROFILE_MANAGER.removeSymptom(onlinePlayer, this.profileKey, symptom);
+    }
+
+    public double getTransmissionChance() {
+        TransmissionData transmissionChance = this.data.transmissionData();
+        if (transmissionChance == null) {
+            return 0D;
         }
+        return transmissionChance.infectionRatePercent();
     }
 
-    public boolean checkRandomContagious() {
-        double randomNumber = Utils.getRandomDouble(0, 99, "#.###");
-        return randomNumber < this.contagiousChance;
-    }
-
-    public void setInfectionChance(double infectionChance) {
-        this.infectionChance = infectionChance;
+    public boolean rollTransmission() {
+        return Utils.shouldRollPercent(getTransmissionChance());
     }
 
     public double getInfectionChance() {
-        return this.infectionChance;
+        return this.data.infectionData().infectionChancePercent();
     }
 
     public String getId() {
-        return this.id;
+        return this.data.id();
     }
 
-    public void setId(String id) {
-        this.id = id;
+    public DiseaseModelData data() {
+        return this.data;
     }
 
-    public String getDisplayName() {
-        return this.displayName;
+    public Component displayName() {
+        return this.data.name();
     }
 
-    public void setDisplayName(String displayName) {
-        this.displayName = displayName;
-    }
-
-    public String getDescription() {
-        return this.description;
-    }
-
-    public String getSymptomsMessage() {
-        return this.symptomsMessage;
-    }
-
-    public void setSymptomsMessage(String symptomsMessage) {
-        this.symptomsMessage = symptomsMessage;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public InfectionType getInfectionType() {
-        return this.infectionType;
-    }
-
-    public void setInfectionType(InfectionType infectionType) {
-        this.infectionType = infectionType;
-    }
-
-    public String getInfectionMethod() {
-        return this.infectionMethod;
-    }
-
-    public void setInfectionMethod(String infectionMethod) {
-        this.infectionMethod = infectionMethod;
+    public Component description() {
+        return this.data.description();
     }
 
     public boolean isContagious() {
-        return this.contagious;
+        return this.data.transmissionData() != null;
     }
 
-    public void setContagious(boolean contagious) {
-        this.contagious = contagious;
+    @Nonnull
+    public List<Symptom> symptoms() {
+        return this.flattenedSymptoms;
     }
 
-    public double getContagiousChance() {
-        return this.contagiousChance;
-    }
-
-    public void setContagiousChance(double contagiousChance) {
-        this.contagiousChance = contagiousChance;
-    }
-
-    public String getInfectionMessage() {
-        return this.infectionMessage;
-    }
-
-    public void setInfectionMessage(String infectionMessage) {
-        this.infectionMessage = infectionMessage;
-    }
-
-    public Map<SoundWrapper, Integer> getSickSounds() {
-        return this.sickSounds;
-    }
-
-    public void setSickSounds(Map<SoundWrapper, Integer> sickSounds) {
-        this.sickSounds = sickSounds;
-    }
-
-    public List<Action> getActionList() {
-        return this.actionList;
-    }
-
-    public void setActionList(List<Action> actionList) {
-        this.actionList = actionList;
+    @Nonnull
+    @Override
+    public List<Symptom> activeSymptoms(@Nonnull OnlinePlayer onlinePlayer) {
+        return PROFILE_MANAGER.getSymptoms(onlinePlayer, this.profileKey);
     }
 }
 

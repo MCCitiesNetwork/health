@@ -1,122 +1,85 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  org.bukkit.Material
- *  org.bukkit.entity.Player
- *  org.bukkit.event.EventHandler
- *  org.bukkit.event.Listener
- *  org.bukkit.event.block.Action
- *  org.bukkit.event.player.PlayerInteractEntityEvent
- *  org.bukkit.event.player.PlayerInteractEvent
- *  org.bukkit.inventory.EquipmentSlot
- *  org.bukkit.inventory.ItemStack
- *  tr.zeltuv.democracy.loader.nbtapi.changeme.nbtapi.NBT
- */
 package tr.zeltuv.democracy.listener;
 
-import java.util.ArrayList;
-
-import de.tr7zw.changeme.nbtapi.NBT;
-import org.bukkit.Material;
+import dev.lone.itemsadder.api.CustomStack;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
-import tr.zeltuv.democracy.DiseasePlugin;
-import tr.zeltuv.democracy.cache.OnlinePlayer;
-import tr.zeltuv.democracy.disease.Disease;
-import tr.zeltuv.democracy.disease.craft.Cure;
-import tr.zeltuv.democracy.manager.impl.DiseaseManager;
+import tr.zeltuv.democracy.disease.Treatment;
+import tr.zeltuv.democracy.disease.TreatmentUtil;
+import tr.zeltuv.democracy.manager.impl.PlayerManager;
+import tr.zeltuv.democracy.player.OnlinePlayer;
+import tr.zeltuv.democracy.utils.registry.GameModelRegistry;
 
-public class InteractListener
-implements Listener {
-    private DiseasePlugin plugin;
-    private DiseaseManager diseaseManager;
+import javax.annotation.Nonnull;
+import java.util.Optional;
 
-    public InteractListener(DiseasePlugin diseasePlugin, DiseaseManager diseaseManager) {
-        this.plugin = diseasePlugin;
-        this.diseaseManager = diseaseManager;
+public class InteractListener implements Listener {
+    private final PlayerManager playerManager;
+    private final GameModelRegistry<Treatment> treatmentRegistry;
+
+    public InteractListener(
+            @Nonnull PlayerManager playerManager,
+            @Nonnull GameModelRegistry<Treatment> treatmentRegistry
+    ) {
+        this.playerManager = playerManager;
+        this.treatmentRegistry = treatmentRegistry;
     }
 
     @EventHandler
     public void onInteract(PlayerInteractEvent event) {
+        if (event.getHand() != EquipmentSlot.HAND || !event.getAction().isLeftClick()) {
+            return;
+        }
         Player player = event.getPlayer();
-        if (event.getHand() != EquipmentSlot.HAND) {
-            return;
-        }
-        if (event.getAction() != Action.LEFT_CLICK_AIR && event.getAction() != Action.LEFT_CLICK_BLOCK) {
-            return;
-        }
         ItemStack itemStack = player.getInventory().getItemInMainHand();
-        if (itemStack.getType() == Material.AIR) {
+        if (itemStack.getType().isAir()) {
             return;
         }
-        if (!((Boolean) NBT.get(itemStack, readableNBT -> {return readableNBT.hasTag("cureId");}))) {
+        CustomStack customStack = CustomStack.byItemStack(itemStack);
+        if (customStack == null) {
             return;
         }
-        Cure cure = this.diseaseManager.getCures().get(NBT.get(itemStack, readableNBT -> {return readableNBT.getString("cureId");}));
-        if (cure == null) {
+        Optional<Treatment> optionalTreatment = this.treatmentRegistry.getFor(customStack.getNamespacedID());
+        if (optionalTreatment.isEmpty()) {
             return;
         }
-        event.setCancelled(true);
-        player.updateInventory();
-        OnlinePlayer onlinePlayer = this.plugin.userManager.getUsers().get(player);
-        ArrayList<Disease> diseasesToCure = new ArrayList<>();
-        for (String curedDisease : cure.getCuredDiseases()) {
-            if (!onlinePlayer.getDiseases().containsKey(curedDisease)) continue;
-            diseasesToCure.add(onlinePlayer.getDiseases().get(curedDisease));
-        }
-        if (diseasesToCure.isEmpty()) {
-            return;
-        }
-        for (Disease disease : diseasesToCure) {
-            disease.cure(onlinePlayer);
-        }
+        Treatment treatment = optionalTreatment.get();
+        OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(player);
+        onlinePlayer.applyTreatment(treatment, onlinePlayer);
         itemStack.setAmount(itemStack.getAmount() - 1);
         player.updateInventory();
+        event.setCancelled(true);
     }
 
     @EventHandler
     public void onEntityInteract(PlayerInteractEntityEvent event) {
+        if (event.getHand() != EquipmentSlot.HAND || !(event.getRightClicked() instanceof Player target)) {
+            return;
+        }
         Player player = event.getPlayer();
-        if (event.getHand() != EquipmentSlot.HAND) {
-            return;
-        }
-        if (!(event.getRightClicked() instanceof Player target)) {
-            return;
-        }
         ItemStack itemStack = player.getInventory().getItemInMainHand();
-        if (itemStack.getType() == Material.AIR) {
+        if (itemStack.getType().isAir()) {
             return;
         }
-        if (!NBT.get(itemStack, readableNBT -> {return readableNBT.hasTag("cureId");})) {
+        CustomStack customStack = CustomStack.byItemStack(itemStack);
+        if (customStack == null) {
             return;
         }
-        Cure cure = this.diseaseManager.getCures().get(NBT.get(itemStack, readableNBT -> {return readableNBT.getString("cureId");}));
-        if (cure == null) {
+        Optional<Treatment> optionalTreatment = this.treatmentRegistry.getFor(customStack.getNamespacedID());
+        if (optionalTreatment.isEmpty()) {
             return;
         }
-        event.setCancelled(true);
-        player.updateInventory();
-        OnlinePlayer targetPlayer = this.plugin.userManager.getUsers().get(target);
-        ArrayList<Disease> diseasesToCure = new ArrayList<>();
-        for (String curedDisease : cure.getCuredDiseases()) {
-            if (!targetPlayer.getDiseases().containsKey(curedDisease)) continue;
-            diseasesToCure.add(targetPlayer.getDiseases().get(curedDisease));
-        }
-        if (diseasesToCure.isEmpty()) {
-            return;
-        }
-        for (Disease disease : diseasesToCure) {
-            disease.cure(targetPlayer);
-        }
+        OnlinePlayer applicator = this.playerManager.getOnlinePlayer(player);
+        OnlinePlayer targetPlayer = this.playerManager.getOnlinePlayer(target);
+        Treatment treatment = optionalTreatment.get();
+        targetPlayer.applyTreatment(treatment, applicator);
         itemStack.setAmount(itemStack.getAmount() - 1);
         player.updateInventory();
+        event.setCancelled(true);
     }
 }
 

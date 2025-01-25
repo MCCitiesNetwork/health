@@ -1,14 +1,5 @@
 exempt-perm: "disease.bypass"
 
-MySQL:
-  host: "localhost"
-  user: "root"
-  password: ""
-  database: "diseases"
-  port: 3306
-  max-pool: 20
-  use-ssl: false
-
 disabled-worlds:
   - "world_the_end"
   - "world_nether"
