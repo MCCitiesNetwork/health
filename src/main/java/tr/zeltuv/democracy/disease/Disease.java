@@ -121,7 +121,6 @@ public class Disease implements Identifiable, SymptomHolder {
         onlinePlayer.getPlayerData().clearDiseaseSymptoms(this.id());
         List<Symptom> activeSymptoms = PROFILE_MANAGER.getSymptoms(onlinePlayer, this.profileKey);
         activeSymptoms.forEach(symptom -> symptom.removeEffects(onlinePlayer));
-        PROFILE_MANAGER.removeSymptoms(onlinePlayer, this.profileKey);
     }
 
     @Override
