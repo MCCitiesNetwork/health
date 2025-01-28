@@ -1,6 +1,7 @@
 package tr.zeltuv.democracy.utils;
 
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 
@@ -13,14 +14,16 @@ import java.util.List;
 import java.util.Objects;
 import java.util.StringJoiner;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 
 public class Utils {
 
+    private static final DecimalFormat DECIMAL_FORMAT = new DecimalFormat("#.##");
+
     private Utils() {
         throw new IllegalStateException("Static Utils class cannot be instantiated");
     }
-    private static final DecimalFormat DECIMAL_FORMAT = new DecimalFormat("#.##");
 
     public static String formatDuration(@Nonnull Duration duration) {
         return new TemporalDuration(duration).toString();
@@ -76,7 +79,29 @@ public class Utils {
         return blocks.iterator();
     }
 
-    public static boolean findBlockNearby(@Nonnull Predicate<Block> processor, @Nonnull Location source, int radius) {
+    public static boolean findBlockNearby(@Nonnull BiPredicate<Block, Material> processor,
+                                          @Nonnull Location source,
+                                          int radius) {
+        World world = Objects.requireNonNull(source.getWorld(), "Source world cannot be null!");
+        int blockX = source.getBlockX();
+        int blockY = source.getBlockY();
+        int blockZ = source.getBlockZ();
+        for (int x = blockX - radius; x <= blockX + radius; ++x) {
+            for (int y = blockY - radius; y <= blockY + radius; ++y) {
+                for (int z = blockZ - radius; z <= blockZ + radius; ++z) {
+                    Block block = world.getBlockAt(x, y, z);
+                    if (processor.test(block, block.getType())) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    public static boolean findBlockNearby(@Nonnull Predicate<Block> processor,
+                                          @Nonnull Location source,
+                                          int radius) {
         World world = Objects.requireNonNull(source.getWorld(), "Source world cannot be null!");
         int blockX = source.getBlockX();
         int blockY = source.getBlockY();

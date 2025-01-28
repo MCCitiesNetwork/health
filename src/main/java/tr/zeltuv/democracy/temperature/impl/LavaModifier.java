@@ -33,8 +33,8 @@ public class LavaModifier extends TempModifier {
         return temp;
     }
 
-    private static boolean isLava(@Nonnull Block block) {
-        return block.getType() == Material.LAVA_CAULDRON || block.getType() == Material.LAVA;
+    private static boolean isLava(@Nonnull Block block, Material type) {
+        return type == Material.LAVA_CAULDRON || type == Material.LAVA;
     }
 }
 

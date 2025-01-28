@@ -1,6 +1,6 @@
 package tr.zeltuv.democracy.listener;
 
-import dev.lone.itemsadder.api.CustomStack;
+import com.nexomc.nexo.api.NexoItems;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -9,7 +9,6 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import tr.zeltuv.democracy.disease.Treatment;
-import tr.zeltuv.democracy.disease.TreatmentUtil;
 import tr.zeltuv.democracy.manager.impl.PlayerManager;
 import tr.zeltuv.democracy.player.OnlinePlayer;
 import tr.zeltuv.democracy.utils.registry.GameModelRegistry;
@@ -39,11 +38,11 @@ public class InteractListener implements Listener {
         if (itemStack.getType().isAir()) {
             return;
         }
-        CustomStack customStack = CustomStack.byItemStack(itemStack);
-        if (customStack == null) {
+        String id = NexoItems.idFromItem(itemStack);
+        if (id == null) {
             return;
         }
-        Optional<Treatment> optionalTreatment = this.treatmentRegistry.getFor(customStack.getNamespacedID());
+        Optional<Treatment> optionalTreatment = this.treatmentRegistry.getFor(id);
         if (optionalTreatment.isEmpty()) {
             return;
         }
@@ -65,11 +64,11 @@ public class InteractListener implements Listener {
         if (itemStack.getType().isAir()) {
             return;
         }
-        CustomStack customStack = CustomStack.byItemStack(itemStack);
-        if (customStack == null) {
+        String id = NexoItems.idFromItem(itemStack);
+        if (id == null) {
             return;
         }
-        Optional<Treatment> optionalTreatment = this.treatmentRegistry.getFor(customStack.getNamespacedID());
+        Optional<Treatment> optionalTreatment = this.treatmentRegistry.getFor(id);
         if (optionalTreatment.isEmpty()) {
             return;
         }

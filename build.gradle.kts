@@ -23,6 +23,7 @@ repositories {
     maven {
         url = uri("https://jitpack.io")
     }
+    maven("https://repo.nexomc.com/releases")
 }
 
 java {
@@ -39,7 +40,7 @@ dependencies {
     compileOnly("me.clip:placeholderapi:2.11.6")
     compileOnly("com.sk89q.worldedit:worldedit-bukkit:7.3.0")
     compileOnly("com.sk89q.worldguard:worldguard-bukkit:7.0.9")
-    compileOnly("com.github.LoneDev6:API-ItemsAdder:3.6.1")
+    compileOnly("com.nexomc:nexo:0.7.0")
 
     // Spigot library-loader dependencies
     compileOnly("org.mariadb.jdbc:mariadb-java-client:3.4.0")

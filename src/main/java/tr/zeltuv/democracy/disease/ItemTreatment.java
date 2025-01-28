@@ -1,13 +1,10 @@
 package tr.zeltuv.democracy.disease;
 
-import dev.lone.itemsadder.api.CustomStack;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
-import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import tr.zeltuv.democracy.disease.model.ItemTreatmentModelData;
 import tr.zeltuv.democracy.disease.model.SideEffectData;
-import tr.zeltuv.democracy.disease.model.action.CommandAction;
 import tr.zeltuv.democracy.player.OnlinePlayer;
 import tr.zeltuv.democracy.utils.registry.GameModelRegistry;
 import tr.zeltuv.democracy.utils.store.TypedKey;

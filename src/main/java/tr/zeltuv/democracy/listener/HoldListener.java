@@ -1,6 +1,6 @@
 package tr.zeltuv.democracy.listener;
 
-import dev.lone.itemsadder.api.CustomStack;
+import com.nexomc.nexo.api.NexoItems;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -8,7 +8,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.inventory.ItemStack;
-import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.disease.Treatment;
 import tr.zeltuv.democracy.localization.MessageContainer;
 import tr.zeltuv.democracy.utils.registry.GameModelRegistry;
@@ -35,8 +34,8 @@ public class HoldListener implements Listener {
         if (itemStack == null || itemStack.getType() == Material.AIR) {
             return;
         }
-        CustomStack customStack = CustomStack.byItemStack(itemStack);
-        if (customStack == null || !this.treatmentRegistry.isRegistered(customStack.getNamespacedID())) {
+        String id = NexoItems.idFromItem(itemStack);
+        if (id == null || !this.treatmentRegistry.isRegistered(id)) {
             return;
         }
         Component message = this.messageContainer.prefixedMessageFor("cure-held-message");
