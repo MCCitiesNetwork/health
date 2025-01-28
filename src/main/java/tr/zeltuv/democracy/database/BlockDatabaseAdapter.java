@@ -22,7 +22,9 @@ public class BlockDatabaseAdapter implements Closeable {
 
     @Override
     public void close() {
-        this.dataSource.close();
+        if (this.dataSource != null) {
+            this.dataSource.close();
+        }
     }
 
     public void reload(@Nonnull DatabaseSettings settings) throws SQLException {
