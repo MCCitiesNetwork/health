@@ -50,8 +50,13 @@ public class TreatmentUtil {
     public void applyTreatment(@Nonnull OnlinePlayer applicator,
                                @Nonnull OnlinePlayer target,
                                @Nonnull Treatment treatment) {
-        applyTreatment(target, treatment);
+        boolean misdiagnosis = applyTreatment(target, treatment);
+
+        applySideEffects(target, treatment, misdiagnosis);
         tryApplyGeneralInfection(applicator, target);
+        if (misdiagnosis) {
+            return;
+        }
         Map<String, String> placeholders = Map.of(
                 "%player%", target.getPlayer().getName(),
                 "%treater%", applicator.getPlayer().getName());
@@ -60,21 +65,22 @@ public class TreatmentUtil {
                         CommandUtil.doReplacements(command, placeholders)));
     }
 
-    public void applyTreatment(@Nonnull OnlinePlayer target, @Nonnull Treatment treatment) {
+    public boolean applyTreatment(@Nonnull OnlinePlayer target, @Nonnull Treatment treatment) {
         Player player = target.getPlayer();
-        treatment.curedDiseases().stream()
-                .filter(target::removeDisease)
+        var curedDiseases = treatment.curedDiseases().stream().filter(target::removeDisease).toList();
+        curedDiseases.stream()
                 .map(disease -> disease.data().cureMessage())
                 .forEach(player::sendMessage);
-        applySideEffects(target, treatment);
+        return curedDiseases.isEmpty();
     }
 
-    public void applySideEffects(@Nonnull OnlinePlayer target, @Nonnull Treatment treatment) {
+    public void applySideEffects(@Nonnull OnlinePlayer target, @Nonnull Treatment treatment, boolean misdiagnosis) {
         Collection<SideEffectData> sideEffects = treatment.sideEffects();
         Collection<Symptom> toApply = new ArrayList<>();
         for (SideEffectData sideEffectData : sideEffects) {
             boolean shouldApply;
-            if (sideEffectData.cause() == SideEffectCause.UNAVOIDABLE) {
+            if (sideEffectData.cause() == SideEffectCause.UNAVOIDABLE
+            || (misdiagnosis && sideEffectData.cause() == SideEffectCause.MISDIAGNOSIS)) {
                 shouldApply = true;
             } else {
                 shouldApply = Utils.shouldRollPercent(sideEffectData.chancePercent());

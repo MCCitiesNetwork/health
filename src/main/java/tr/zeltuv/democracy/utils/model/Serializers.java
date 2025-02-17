@@ -1,6 +1,9 @@
 package tr.zeltuv.democracy.utils.model;
 
+import io.papermc.paper.registry.RegistryKey;
 import net.kyori.adventure.text.Component;
+import org.bukkit.Sound;
+import org.bukkit.block.Biome;
 import org.spongepowered.configurate.serialize.TypeSerializerCollection;
 import tr.zeltuv.democracy.disease.model.SideEffectData;
 import tr.zeltuv.democracy.disease.model.SideEffectDataSerializer;
@@ -22,12 +25,15 @@ public class Serializers {
                 .registerExact(new ComparisonOperatorSerializer())
                 .registerExact(new PotionEffectTypeSerializer())
                 .registerExact(SideEffectData.class, new SideEffectDataSerializer())
+                .register(Sound.class, RegistrySerializer.create(RegistryKey.SOUND_EVENT))
+                .register(Biome.class, RegistrySerializer.create(RegistryKey.BIOME))
 
                 // Actions
                 .register(Action.class, ActionSerializer.createDefault())
 
                 // InfectionCriteria
-                .registerExact(InfectionCriteriaData.class, InfectionCriteriaDataSerializer.createDefault())
+                .registerExact(InfectionCriteriaData.class,
+                        InfectionCriteriaDataSerializer.createDefault())
                 .build();
     }
 
