@@ -4,6 +4,7 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
+import tr.zeltuv.democracy.Permissions;
 import tr.zeltuv.democracy.disease.model.SymptomModelData;
 import tr.zeltuv.democracy.disease.model.action.Action;
 import tr.zeltuv.democracy.player.OnlinePlayer;
@@ -42,15 +43,24 @@ public class Symptom implements Identifiable {
         player.sendMessage(this.data.symptomMessage());
         TaskContainer taskContainer = onlinePlayer.getTaskContainer(this);
         for (Action action : this.data.actions()) {
-            taskContainer.scheduleRepeatingTask(() -> action.apply(player), action.getInterval());
+            taskContainer.scheduleRepeatingTask(() -> {
+                if (!player.hasPermission(Permissions.BYPASS_PERMISSION)) {
+                    action.apply(player);
+                }
+            }, action.getInterval());
         }
         for (SoundData sound : this.data.sounds()) {
             int interval = sound.intervalTicks();
-            World world = player.getWorld();
-            taskContainer.scheduleRepeatingTask(() -> world.playSound(player.getLocation(),
-                    sound.sound(),
-                    sound.yaw(),
-                    sound.pitch()), interval);
+            taskContainer.scheduleRepeatingTask(() -> {
+                if (player.hasPermission(Permissions.BYPASS_PERMISSION)) {
+                    return;
+                }
+                World world = player.getWorld();
+                world.playSound(player.getLocation(),
+                        sound.sound(),
+                        sound.yaw(),
+                        sound.pitch());
+            }, interval);
         }
     }
 

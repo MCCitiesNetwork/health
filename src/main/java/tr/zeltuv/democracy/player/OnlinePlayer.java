@@ -4,6 +4,7 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.util.Vector;
+import tr.zeltuv.democracy.Permissions;
 import tr.zeltuv.democracy.disease.SymptomHolder;
 import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.database.SymptomHolderData;
@@ -195,7 +196,7 @@ public class OnlinePlayer {
     }
 
     public boolean isVulnerableTo(@Nonnull Disease disease) {
-        if (player.hasPermission("democracyhealth.bypass")) {
+        if (player.hasPermission(Permissions.BYPASS_PERMISSION)) {
             return false;
         }
         for (Vaccine vaccine : this.vaccines.values()) {
