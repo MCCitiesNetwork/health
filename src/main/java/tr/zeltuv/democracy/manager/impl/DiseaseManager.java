@@ -64,7 +64,6 @@ public class DiseaseManager implements IManager {
 
     private final Map<String, List<String>> disabledRegions = new HashMap<>();
     private final List<String> disabledWorlds = new ArrayList<>();
-    private Vector contagiousArea = null;
 
     private final Path dataFolder;
 
@@ -161,19 +160,8 @@ public class DiseaseManager implements IManager {
         this.disabledWorlds.addAll(Configuration.CONFIGURATION.getStringList("disabled-worlds", false));
     }
 
-    private void loadContagiousArea() {
-        double x = Configuration.CONFIGURATION.getDouble("contagious-distance-x");
-        double y = Configuration.CONFIGURATION.getDouble("contagious-distance-y");
-        double z = Configuration.CONFIGURATION.getDouble("contagious-distance-z");
-        this.contagiousArea = new Vector(x, y, z);
-    }
-
     public List<String> getDisabledWorlds() {
         return Collections.unmodifiableList(this.disabledWorlds);
-    }
-
-    public Vector getContagiousArea() {
-        return this.contagiousArea;
     }
 
     private void loadData(@Nonnull Logger logger) throws IOException {
@@ -187,7 +175,6 @@ public class DiseaseManager implements IManager {
                 this.treatmentRegistry);
         loadModelData(logger, "vaccines", "vaccine", VaccineModelData.class, this::createVaccine, this.vaccineRegistry);
         // Load legacy
-        this.loadContagiousArea();
         this.loadDisableWorlds();
         this.loadDisableRegions();
     }

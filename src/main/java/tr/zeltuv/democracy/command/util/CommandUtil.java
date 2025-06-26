@@ -95,6 +95,7 @@ public class CommandUtil {
         String contagious = disease.isContagious() ? "Yes" : "No";
         String spreadChance = NumberFormat.getPercentInstance().format(disease.getTransmissionChance() / 100);
         String infectionChance = NumberFormat.getPercentInstance().format(disease.getInfectionChance() / 100);
+        String transmissionRadius = NumberFormat.getIntegerInstance().format(disease.getTransmissionRadius());
         Component detailedSymptoms = buildListMessage(messageContainer,
                 CommandUtil::buildDetailedSymptomMessage,
                 disease.symptoms());
@@ -108,6 +109,7 @@ public class CommandUtil {
                 .replaceText(b -> b.matchLiteral("%disease_contagious%").replacement(contagious))
                 .replaceText(b -> b.matchLiteral("%infection_chance%").replacement(infectionChance))
                 .replaceText(b -> b.matchLiteral("%transmission_chance%").replacement(spreadChance))
+                .replaceText(b -> b.matchLiteral("%transmission_radius%").replacement(transmissionRadius))
                 .replaceText(b -> b.matchLiteral("%infection_method%").replacement(infectionMethod));
     }
 

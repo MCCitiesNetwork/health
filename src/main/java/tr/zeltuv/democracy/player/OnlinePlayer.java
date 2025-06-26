@@ -1,9 +1,9 @@
 package tr.zeltuv.democracy.player;
 
 import net.kyori.adventure.text.Component;
+import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
-import org.bukkit.util.Vector;
 import tr.zeltuv.democracy.Permissions;
 import tr.zeltuv.democracy.disease.SymptomHolder;
 import tr.zeltuv.democracy.configuration.Configuration;
@@ -12,7 +12,6 @@ import tr.zeltuv.democracy.database.PlayerData;
 import tr.zeltuv.democracy.disease.Disease;
 import tr.zeltuv.democracy.disease.Symptom;
 import tr.zeltuv.democracy.disease.Treatment;
-import tr.zeltuv.democracy.disease.TreatmentUtil;
 import tr.zeltuv.democracy.disease.Vaccine;
 import tr.zeltuv.democracy.localization.MessageContainer;
 import tr.zeltuv.democracy.manager.impl.DiseaseManager;
@@ -80,7 +79,8 @@ public class OnlinePlayer {
         this.keyValueStore.clear();
         this.transientKVStore.clear();
         mapDiseases(this.diseaseManager.diseaseRegistry(), this.diseaseManager.symptomRegistry());
-        mapTreatments(this.diseaseManager.treatmentRegistry(), this.diseaseManager.symptomRegistry());
+        mapTreatments(this.diseaseManager.treatmentRegistry(),
+                this.diseaseManager.symptomRegistry());
         mapVaccines(this.diseaseManager.vaccineRegistry());
     }
 
@@ -146,7 +146,8 @@ public class OnlinePlayer {
         checkAndApplyDiseases();
         if (Configuration.CONFIGURATION.getBoolean("toggle-temp-display")) {
             Component component = this.messageContainer.messageFor("temperature-display")
-                    .replaceText(b -> b.matchLiteral("%temp%").replacement(Utils.format(this.temperature)));
+                    .replaceText(b -> b.matchLiteral("%temp%")
+                            .replacement(Utils.format(this.temperature)));
             this.player.sendActionBar(component);
         }
         this.transientKVStore.clear();
@@ -154,7 +155,8 @@ public class OnlinePlayer {
 
     @Nonnull
     public TaskContainer getTaskContainer(@Nonnull Object holder) {
-        return this.taskContainers.computeIfAbsent(holder, unused -> new TaskContainer(this.plugin));
+        return this.taskContainers.computeIfAbsent(holder,
+                unused -> new TaskContainer(this.plugin));
     }
 
     public void shutdownTasks(@Nonnull Object holder) {
@@ -170,29 +172,19 @@ public class OnlinePlayer {
     }
 
     private void transmitDiseasesToNearbyPlayers() {
-        Vector vector = diseaseManager.getContagiousArea();
-        List<Player> nearbyPlayers = this.player.getNearbyEntities(vector.getX(), vector.getY(), vector.getZ())
+        Location ourLocation = this.player.getLocation();
+
+        Map<OnlinePlayer, Double> distanceMap = this.plugin.getServer().getOnlinePlayers()
                 .stream()
-                .filter(Player.class::isInstance)
-                .map(Player.class::cast)
                 .filter(Predicate.not(this.player::equals))
-                .toList();
+                .collect(Collectors.toMap(this.playerManager::getOnlinePlayer,
+                        otherPlayer -> otherPlayer.getLocation().distanceSquared(ourLocation)));
 
-        if (nearbyPlayers.isEmpty()) {
-            return;
-        }
-        for (Player nearbyPlayer : nearbyPlayers) {
-            for (Disease disease : this.diseases.values()) {
-                if (!disease.isContagious()) {
-                    continue;
-                }
 
-                OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(nearbyPlayer);
-                if (onlinePlayer != null && !onlinePlayer.isInfected(disease)) {
-                    disease.tryTransmissionInfection(this.diseaseManager, onlinePlayer);
-                }
-            }
+        for (Disease disease : this.diseases.values()) {
+            disease.tryTransmitInfection(this.diseaseManager, distanceMap);
         }
+
     }
 
     public boolean isVulnerableTo(@Nonnull Disease disease) {

@@ -1,6 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- */
 package tr.zeltuv.democracy.disease;
 
 import net.kyori.adventure.key.Key;
@@ -22,6 +19,7 @@ import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -72,16 +70,27 @@ public class Disease implements Identifiable, SymptomHolder {
         return this.infectionCriteria;
     }
 
-    public void tryTransmissionInfection(@Nonnull DiseaseManager diseaseManager, @Nonnull OnlinePlayer player) {
-        if (diseaseManager.isDisabledRegion(player.getPlayer().getLocation())
-                || player.getPlayer().hasPermission("democracyhealth.bypass")
-                || player.isInfected(this)
-        ) {
+    public void tryTransmitInfection(
+            @Nonnull DiseaseManager diseaseManager,
+            @Nonnull Map<OnlinePlayer, Double> distanceMap
+    ) {
+        TransmissionData transmissionData = this.data.transmissionData();
+        if (transmissionData == null) {
             return;
         }
-
-        if (rollTransmission()) {
-            player.addDisease(this);
+        int radiusSquared = transmissionData.radius() * transmissionData.radius();
+        for (Map.Entry<OnlinePlayer, Double> entry : distanceMap.entrySet()) {
+            OnlinePlayer player = entry.getKey();
+            if (diseaseManager.isDisabledRegion(player.getPlayer().getLocation())
+                    || player.getPlayer().hasPermission("democracyhealth.bypass")
+                    || player.isInfected(this)
+            ) {
+                return;
+            }
+            double distanceSquared = entry.getValue();
+            if (distanceSquared <= radiusSquared && rollTransmission()) {
+                player.addDisease(this);
+            }
         }
     }
 
@@ -130,11 +139,19 @@ public class Disease implements Identifiable, SymptomHolder {
     }
 
     public double getTransmissionChance() {
-        TransmissionData transmissionChance = this.data.transmissionData();
-        if (transmissionChance == null) {
+        TransmissionData transmissionData = this.data.transmissionData();
+        if (transmissionData == null) {
             return 0D;
         }
-        return transmissionChance.infectionRatePercent();
+        return transmissionData.infectionRatePercent();
+    }
+
+    public int getTransmissionRadius() {
+        TransmissionData transmissionData = this.data.transmissionData();
+        if (transmissionData == null) {
+            return 0;
+        }
+        return transmissionData.radius();
     }
 
     public boolean rollTransmission() {
