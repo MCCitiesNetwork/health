@@ -2,6 +2,7 @@ package tr.zeltuv.democracy.player;
 
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
+import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import tr.zeltuv.democracy.Permissions;
@@ -31,6 +32,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -173,10 +175,11 @@ public class OnlinePlayer {
 
     private void transmitDiseasesToNearbyPlayers() {
         Location ourLocation = this.player.getLocation();
-
+        World world = this.player.getWorld();
         Map<OnlinePlayer, Double> distanceMap = this.plugin.getServer().getOnlinePlayers()
                 .stream()
                 .filter(Predicate.not(this.player::equals))
+                .filter(otherPlayer -> otherPlayer.getWorld().equals(world))
                 .collect(Collectors.toMap(this.playerManager::getOnlinePlayer,
                         otherPlayer -> otherPlayer.getLocation().distanceSquared(ourLocation)));
 
