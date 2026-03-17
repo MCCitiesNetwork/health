@@ -45,12 +45,12 @@ public class Symptom implements Identifiable {
         for (Action action : this.data.actions()) {
             if (action.getInterval() == -1) {
                 if (!player.hasPermission(Permissions.BYPASS_PERMISSION)) {
-                    action.apply(player);
+                    action.apply(onlinePlayer);
                 }
             } else {
                 taskContainer.scheduleRepeatingTask(() -> {
                     if (!player.hasPermission(Permissions.BYPASS_PERMISSION)) {
-                        action.apply(player);
+                        action.apply(onlinePlayer);
                     }
                 }, action.getInterval());
             }
@@ -74,7 +74,7 @@ public class Symptom implements Identifiable {
         Player player = onlinePlayer.getPlayer();
         onlinePlayer.shutdownTasks(this);
         for (Action action : this.data.actions()) {
-            action.remove(player);
+            action.remove(onlinePlayer);
         }
     }
 }

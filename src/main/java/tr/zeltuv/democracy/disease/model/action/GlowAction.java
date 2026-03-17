@@ -5,14 +5,14 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
+import tr.zeltuv.democracy.player.OnlinePlayer;
+import tr.zeltuv.democracy.utils.Keys;
+import tr.zeltuv.democracy.utils.store.TypedKey;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.UUID;
 
 public class GlowAction extends Action {
 
@@ -20,10 +20,10 @@ public class GlowAction extends Action {
     // Paper 1.21.4 supports team names longer than the legacy 16-char limit.
     private static final String TEAM_PREFIX = "_dh_glow_";
 
-    // Tracks all active glow entries per player. Entries are added on apply and
-    // removed on remove. The highest-priority entry determines the displayed colour.
-    // Deduplication by (priority, colour) prevents double-counting across reload cycles.
-    private static final Map<UUID, List<GlowEntry>> ACTIVE_GLOWS = new HashMap<>();
+    @SuppressWarnings("unchecked")
+    private static final TypedKey<ArrayList<GlowEntry>> KEY_ACTIVE_GLOWS =
+            new TypedKey<>((Class<ArrayList<GlowEntry>>) (Class<?>) ArrayList.class,
+                    Keys.create("glow-active"));
 
     private final NamedTextColor colour;
     private final int priority;
@@ -35,39 +35,27 @@ public class GlowAction extends Action {
     }
 
     @Override
-    public void apply(Player player) {
-        List<GlowEntry> entries = ACTIVE_GLOWS.computeIfAbsent(player.getUniqueId(), k -> new ArrayList<>());
-
-        // If the player is not currently glowing but we have stale entries, they are
-        // left over from a previous session where remove() was never called (e.g. logout).
-        // Clear them so the ref-count starts fresh for this session.
-        if (!player.isGlowing() && !entries.isEmpty()) {
-            entries.clear();
-        }
-
+    public void apply(OnlinePlayer onlinePlayer) {
+        Player player = onlinePlayer.getPlayer();
+        ArrayList<GlowEntry> entries = onlinePlayer.transientKVStore()
+                .getOrCreate(KEY_ACTIVE_GLOWS, ArrayList::new);
         GlowEntry entry = new GlowEntry(this.priority, this.colour);
         if (!entries.contains(entry)) {
             entries.add(entry);
         }
-
         applyHighestPriority(player, entries);
     }
 
     @Override
-    public void remove(Player player) {
-        List<GlowEntry> entries = ACTIVE_GLOWS.get(player.getUniqueId());
-        if (entries == null) {
-            return;
-        }
-
+    public void remove(OnlinePlayer onlinePlayer) {
+        Player player = onlinePlayer.getPlayer();
+        ArrayList<GlowEntry> entries = onlinePlayer.transientKVStore()
+                .getOrCreate(KEY_ACTIVE_GLOWS, ArrayList::new);
         entries.remove(new GlowEntry(this.priority, this.colour));
-
         if (entries.isEmpty()) {
-            ACTIVE_GLOWS.remove(player.getUniqueId());
             if (player.isGlowing()) {
                 player.setGlowing(false);
             }
-            // Remove from whichever _dh_glow_* team they currently belong to.
             Scoreboard scoreboard = Bukkit.getScoreboardManager().getMainScoreboard();
             Team currentTeam = scoreboard.getEntryTeam(player.getName());
             if (currentTeam != null && currentTeam.getName().startsWith(TEAM_PREFIX)) {
@@ -95,7 +83,6 @@ public class GlowAction extends Action {
         }
         Team targetTeam = getOrCreateTeam(winner.colour());
         if (!targetTeam.hasEntry(player.getName())) {
-            // addEntry automatically removes the player from their previous team.
             targetTeam.addEntry(player.getName());
         }
     }

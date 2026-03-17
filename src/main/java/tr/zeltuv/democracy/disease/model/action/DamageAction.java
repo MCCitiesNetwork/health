@@ -6,7 +6,7 @@
  */
 package tr.zeltuv.democracy.disease.model.action;
 
-import org.bukkit.entity.Player;
+import tr.zeltuv.democracy.player.OnlinePlayer;
 
 public class DamageAction extends Action {
     private final double amount;
@@ -17,12 +17,12 @@ public class DamageAction extends Action {
     }
 
     @Override
-    public void apply(Player player) {
-        player.damage(this.amount);
+    public void apply(OnlinePlayer onlinePlayer) {
+        onlinePlayer.getPlayer().damage(this.amount);
     }
 
     @Override
-    public void remove(Player player) {
+    public void remove(OnlinePlayer onlinePlayer) {
     }
 
     public double getDamageAmount() {
