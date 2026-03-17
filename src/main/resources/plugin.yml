@@ -3,8 +3,8 @@ author: Zeltuv
 version: 4.0
 main: tr.zeltuv.democracy.DiseasePlugin
 api-version: 1.20
-softdepend: [PlaceholderAPI, Nexo]
-depend: [WorldEdit,WorldGuard]
+softdepend: [PlaceholderAPI]
+depend: [WorldEdit,WorldGuard,Nexo]
 libraries:
   - "org.mariadb.jdbc:mariadb-java-client:3.4.0"
   - "org.apache.commons:commons-lang3:3.12.0"
