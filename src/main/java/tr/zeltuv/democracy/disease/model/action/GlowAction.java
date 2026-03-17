@@ -60,6 +60,9 @@ public class GlowAction extends Action {
             Team currentTeam = scoreboard.getEntryTeam(player.getName());
             if (currentTeam != null && currentTeam.getName().startsWith(TEAM_PREFIX)) {
                 currentTeam.removeEntry(player.getName());
+                if (currentTeam.getEntries().isEmpty()) {
+                    currentTeam.unregister();
+                }
             }
         } else {
             applyHighestPriority(player, entries);
