@@ -32,7 +32,7 @@ public class ConsumptionDataSerializer implements TypeSerializer<ConsumptionData
         Set<String> nexoItems = (nexoIds != null) ? Set.copyOf(nexoIds) : Collections.emptySet();
 
         if (items.isEmpty() && nexoItems.isEmpty()) {
-            throw new SerializationException("At least one of 'items' or 'nexo-items' must be non-empty!");
+            throw new SerializationException("At least one of 'minecraft-items' or 'nexo-items' must be non-empty!");
         }
         return new ConsumptionData(items, nexoItems);
     }
