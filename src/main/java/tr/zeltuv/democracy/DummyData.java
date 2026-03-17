@@ -20,6 +20,7 @@ import tr.zeltuv.democracy.disease.model.TransmissionData;
 import tr.zeltuv.democracy.disease.model.action.Action;
 import tr.zeltuv.democracy.disease.model.action.CommandAction;
 import tr.zeltuv.democracy.disease.model.action.DamageAction;
+import tr.zeltuv.democracy.disease.model.action.GlowAction;
 import tr.zeltuv.democracy.disease.model.action.PotionEffectAction;
 import tr.zeltuv.democracy.disease.model.infection.BiomeData;
 import tr.zeltuv.democracy.disease.model.infection.ConsumptionData;
@@ -34,7 +35,6 @@ import tr.zeltuv.democracy.utils.model.PotionData;
 import tr.zeltuv.democracy.utils.model.SoundData;
 
 import javax.annotation.Nonnull;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -79,7 +79,8 @@ public class DummyData {
         CommandAction commandAction = new CommandAction(1, List.of("icanhasbukkit"));
         DamageAction damageAction = new DamageAction(2, 5.5);
         PotionEffectAction effectAction = new PotionEffectAction(3, generatePotionData());
-        return List.of(commandAction, damageAction, effectAction);
+        GlowAction glowAction = new GlowAction(-1, NamedTextColor.RED, 0);
+        return List.of(commandAction, damageAction, effectAction, glowAction);
     }
 
     @Nonnull
@@ -94,7 +95,7 @@ public class DummyData {
     @Nonnull
     public static List<InfectionCriteriaData> generateCriteriaData() {
         BiomeData biomeData = new BiomeData(Set.of(Biome.JUNGLE, Biome.CUSTOM));
-        ConsumptionData consumptionData = new ConsumptionData(Set.of(Material.CHICKEN, Material.RABBIT));
+        ConsumptionData consumptionData = new ConsumptionData(Set.of(Material.CHICKEN, Material.RABBIT), Set.of("pancake"));
         DamageData damageData = new DamageData(Map.of(EntityDamageEvent.DamageCause.FIRE, 3D));
         EntityProximityData proximityData = new EntityProximityData(Map.of(EntityType.ZOMBIE, 7));
         MobDamageData mobDamageData = new MobDamageData(Set.of(EntityType.MAGMA_CUBE), 4D);
