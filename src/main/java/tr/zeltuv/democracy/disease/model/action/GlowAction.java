@@ -37,7 +37,7 @@ public class GlowAction extends Action {
     @Override
     public void apply(OnlinePlayer onlinePlayer) {
         Player player = onlinePlayer.getPlayer();
-        ArrayList<GlowEntry> entries = onlinePlayer.transientKVStore()
+        List<GlowEntry> entries = onlinePlayer.transientKVStore()
                 .getOrCreate(KEY_ACTIVE_GLOWS, ArrayList::new);
         GlowEntry entry = new GlowEntry(this.priority, this.colour);
         if (!entries.contains(entry)) {
@@ -49,7 +49,7 @@ public class GlowAction extends Action {
     @Override
     public void remove(OnlinePlayer onlinePlayer) {
         Player player = onlinePlayer.getPlayer();
-        ArrayList<GlowEntry> entries = onlinePlayer.transientKVStore()
+        List<GlowEntry> entries = onlinePlayer.transientKVStore()
                 .getOrCreate(KEY_ACTIVE_GLOWS, ArrayList::new);
         entries.remove(new GlowEntry(this.priority, this.colour));
         if (entries.isEmpty()) {
