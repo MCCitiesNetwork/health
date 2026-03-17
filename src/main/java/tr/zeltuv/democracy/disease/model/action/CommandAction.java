@@ -14,8 +14,8 @@ import java.util.Map;
 
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
-import org.bukkit.entity.Player;
 import tr.zeltuv.democracy.command.util.CommandUtil;
+import tr.zeltuv.democracy.player.OnlinePlayer;
 
 public class CommandAction extends Action {
     private final List<String> commands;
@@ -26,8 +26,8 @@ public class CommandAction extends Action {
     }
 
     @Override
-    public void apply(Player player) {
-       runCommands(Bukkit.getConsoleSender(), Map.of("%player%", player.getName()));
+    public void apply(OnlinePlayer onlinePlayer) {
+        runCommands(Bukkit.getConsoleSender(), Map.of("%player%", onlinePlayer.getPlayer().getName()));
     }
 
     public void runCommands(CommandSender sender, Map<String, String> placeholders) {
@@ -37,7 +37,7 @@ public class CommandAction extends Action {
     }
 
     @Override
-    public void remove(Player player) {
+    public void remove(OnlinePlayer onlinePlayer) {
     }
 
     public List<String> getCommands() {

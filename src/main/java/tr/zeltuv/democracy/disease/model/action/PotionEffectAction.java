@@ -11,6 +11,7 @@ package tr.zeltuv.democracy.disease.model.action;
 
 import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffect;
+import tr.zeltuv.democracy.player.OnlinePlayer;
 import tr.zeltuv.democracy.utils.model.PotionData;
 
 import javax.annotation.Nonnull;
@@ -36,13 +37,13 @@ public class PotionEffectAction extends Action {
     }
 
     @Override
-    public void apply(Player player) {
-        this.potionEffect.apply(player);
+    public void apply(OnlinePlayer onlinePlayer) {
+        this.potionEffect.apply(onlinePlayer.getPlayer());
     }
 
     @Override
-    public void remove(Player player) {
-        player.removePotionEffect(this.data.potionEffectType());
+    public void remove(OnlinePlayer onlinePlayer) {
+        onlinePlayer.getPlayer().removePotionEffect(this.data.potionEffectType());
     }
 }
 

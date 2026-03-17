@@ -43,11 +43,17 @@ public class Symptom implements Identifiable {
         player.sendMessage(this.data.symptomMessage());
         TaskContainer taskContainer = onlinePlayer.getTaskContainer(this);
         for (Action action : this.data.actions()) {
-            taskContainer.scheduleRepeatingTask(() -> {
+            if (action.getInterval() == -1) {
                 if (!player.hasPermission(Permissions.BYPASS_PERMISSION)) {
-                    action.apply(player);
+                    action.apply(onlinePlayer);
                 }
-            }, action.getInterval());
+            } else {
+                taskContainer.scheduleRepeatingTask(() -> {
+                    if (!player.hasPermission(Permissions.BYPASS_PERMISSION)) {
+                        action.apply(onlinePlayer);
+                    }
+                }, action.getInterval());
+            }
         }
         for (SoundData sound : this.data.sounds()) {
             int interval = sound.intervalTicks();
@@ -68,7 +74,7 @@ public class Symptom implements Identifiable {
         Player player = onlinePlayer.getPlayer();
         onlinePlayer.shutdownTasks(this);
         for (Action action : this.data.actions()) {
-            action.remove(player);
+            action.remove(onlinePlayer);
         }
     }
 }

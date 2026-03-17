@@ -6,7 +6,7 @@
  */
 package tr.zeltuv.democracy.disease.model.action;
 
-import org.bukkit.entity.Player;
+import tr.zeltuv.democracy.player.OnlinePlayer;
 
 public abstract class Action {
     private final ActionType actionType;
@@ -25,8 +25,8 @@ public abstract class Action {
         return this.interval;
     }
 
-    public abstract void apply(Player var1);
+    public abstract void apply(OnlinePlayer onlinePlayer);
 
-    public abstract void remove(Player var1);
+    public abstract void remove(OnlinePlayer onlinePlayer);
 }
 

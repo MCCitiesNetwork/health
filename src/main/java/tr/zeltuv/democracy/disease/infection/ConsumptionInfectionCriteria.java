@@ -1,5 +1,6 @@
 package tr.zeltuv.democracy.disease.infection;
 
+import com.nexomc.nexo.api.NexoItems;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextReplacementConfig;
 import org.bukkit.Material;
@@ -37,6 +38,9 @@ public class ConsumptionInfectionCriteria implements InfectionCriteria {
             String materialName = material.name().replace("_", " ").toLowerCase(Locale.ENGLISH);
             joiner.add(Utils.toTitleCase(materialName));
         }
+        for (String nexoId : data.nexoItems()) {
+            joiner.add(nexoId);
+        }
         return TextReplacementConfig.builder()
                 .matchLiteral("%item%")
                 .replacement(joiner.toString())
@@ -50,6 +54,10 @@ public class ConsumptionInfectionCriteria implements InfectionCriteria {
             return false;
         }
         ItemStack itemStack = lastConsumed.get();
+        String nexoId = NexoItems.idFromItem(itemStack);
+        if (nexoId != null) {
+            return this.data.nexoItems().contains(nexoId);
+        }
         return this.data.items().contains(itemStack.getType());
     }
 

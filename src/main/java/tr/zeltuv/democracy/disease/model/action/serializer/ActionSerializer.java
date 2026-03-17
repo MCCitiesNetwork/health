@@ -30,16 +30,22 @@ public class ActionSerializer implements TypeSerializer<Action> {
         knownTypes.put(ActionType.DAMAGE, new DamageActionSerializer());
         knownTypes.put(ActionType.COMMAND, new CommandActionSerializer());
         knownTypes.put(ActionType.POTION_EFFECT, new PotionEffectActionSerializer());
+        knownTypes.put(ActionType.GLOW, new GlowActionSerializer());
         return new ActionSerializer(knownTypes);
     }
 
 
+    /**
+     * Returns the interval in ticks. -1 means "run once on apply, not on a repeating timer."
+     */
     public static int getInterval(@Nonnull ConfigurationNode node) throws SerializationException {
-        int interval = node.node(KEY_INTERVAL).getInt(-1);
-        if (interval == -1) {
+        ConfigurationNode intervalNode = node.node(KEY_INTERVAL);
+        if (intervalNode.virtual()) {
             throw new SerializationException("Missing interval!");
-        } else if (interval <= 0) {
-            throw new SerializationException("Invalid interval: " + interval);
+        }
+        int interval = intervalNode.getInt();
+        if (interval == 0 || interval < -1) {
+            throw new SerializationException("Invalid interval: " + interval + ". Use a positive number for repeating, or -1 for a one-shot apply.");
         }
         return interval;
     }
