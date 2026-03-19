@@ -7,7 +7,8 @@ public enum ActionType {
     POTION_EFFECT,
     DAMAGE,
     COMMAND,
-    GLOW
+    GLOW,
+    VOMIT
 
 }
 

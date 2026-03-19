@@ -22,6 +22,7 @@ import tr.zeltuv.democracy.disease.model.action.CommandAction;
 import tr.zeltuv.democracy.disease.model.action.DamageAction;
 import tr.zeltuv.democracy.disease.model.action.GlowAction;
 import tr.zeltuv.democracy.disease.model.action.PotionEffectAction;
+import tr.zeltuv.democracy.disease.model.action.VomitAction;
 import tr.zeltuv.democracy.disease.model.infection.BiomeData;
 import tr.zeltuv.democracy.disease.model.infection.ConsumptionData;
 import tr.zeltuv.democracy.disease.model.infection.DamageData;
@@ -80,7 +81,8 @@ public class DummyData {
         DamageAction damageAction = new DamageAction(2, 5.5);
         PotionEffectAction effectAction = new PotionEffectAction(3, generatePotionData());
         GlowAction glowAction = new GlowAction(-1, NamedTextColor.RED, 0);
-        return List.of(commandAction, damageAction, effectAction, glowAction);
+        VomitAction vomitAction = new VomitAction(120, List.of(Material.SOUL_SAND), 15, 40);
+        return List.of(commandAction, damageAction, effectAction, glowAction, vomitAction);
     }
 
     @Nonnull

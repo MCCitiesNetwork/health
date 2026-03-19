@@ -8,7 +8,6 @@
  */
 package tr.zeltuv.democracy.disease.model.action;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 

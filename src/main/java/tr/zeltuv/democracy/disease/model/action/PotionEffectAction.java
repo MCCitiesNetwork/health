@@ -9,7 +9,6 @@
  */
 package tr.zeltuv.democracy.disease.model.action;
 
-import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffect;
 import tr.zeltuv.democracy.player.OnlinePlayer;
 import tr.zeltuv.democracy.utils.model.PotionData;

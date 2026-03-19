@@ -31,12 +31,13 @@ public class ActionSerializer implements TypeSerializer<Action> {
         knownTypes.put(ActionType.COMMAND, new CommandActionSerializer());
         knownTypes.put(ActionType.POTION_EFFECT, new PotionEffectActionSerializer());
         knownTypes.put(ActionType.GLOW, new GlowActionSerializer());
+        knownTypes.put(ActionType.VOMIT, new VomitActionSerializer());
         return new ActionSerializer(knownTypes);
     }
 
 
     /**
-     * Returns the interval in ticks. -1 means "run once on apply, not on a repeating timer."
+     * Returns the interval in ticks. -1 allows the action to run once on apply, not on a repeating timer.
      */
     public static int getInterval(@Nonnull ConfigurationNode node) throws SerializationException {
         ConfigurationNode intervalNode = node.node(KEY_INTERVAL);
