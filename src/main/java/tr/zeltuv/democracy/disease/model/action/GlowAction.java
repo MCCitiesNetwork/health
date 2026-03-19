@@ -21,8 +21,8 @@ public class GlowAction extends Action {
     private static final String TEAM_PREFIX = "_dh_glow_";
 
     @SuppressWarnings("unchecked")
-    private static final TypedKey<ArrayList<GlowEntry>> KEY_ACTIVE_GLOWS =
-            new TypedKey<>((Class<ArrayList<GlowEntry>>) (Class<?>) ArrayList.class,
+    private static final TypedKey<List<GlowEntry>> KEY_ACTIVE_GLOWS =
+            new TypedKey<>((Class<List<GlowEntry>>) (Class<?>) List.class,
                     Keys.create("glow-active"));
 
     private final NamedTextColor colour;
@@ -37,8 +37,7 @@ public class GlowAction extends Action {
     @Override
     public void apply(OnlinePlayer onlinePlayer) {
         Player player = onlinePlayer.getPlayer();
-        List<GlowEntry> entries = onlinePlayer.transientKVStore()
-                .getOrCreate(KEY_ACTIVE_GLOWS, ArrayList::new);
+        List<GlowEntry> entries = onlinePlayer.transientKVStore().getOrCreate(KEY_ACTIVE_GLOWS, ArrayList::new);
         GlowEntry entry = new GlowEntry(this.priority, this.colour);
         if (!entries.contains(entry)) {
             entries.add(entry);
@@ -49,8 +48,7 @@ public class GlowAction extends Action {
     @Override
     public void remove(OnlinePlayer onlinePlayer) {
         Player player = onlinePlayer.getPlayer();
-        List<GlowEntry> entries = onlinePlayer.transientKVStore()
-                .getOrCreate(KEY_ACTIVE_GLOWS, ArrayList::new);
+        List<GlowEntry> entries = onlinePlayer.transientKVStore().getOrCreate(KEY_ACTIVE_GLOWS, ArrayList::new);
         entries.remove(new GlowEntry(this.priority, this.colour));
         if (entries.isEmpty()) {
             if (player.isGlowing()) {

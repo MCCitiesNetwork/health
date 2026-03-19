@@ -131,6 +131,11 @@ public class OnlinePlayer {
         return this.transientKVStore;
     }
 
+    @Nonnull
+    public Plugin getPlugin() {
+        return this.plugin;
+    }
+
     public PlayerData getPlayerData() {
         return this.playerData;
     }
