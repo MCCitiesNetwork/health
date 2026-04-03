@@ -8,7 +8,9 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.inventory.ItemStack;
+import tr.zeltuv.democracy.disease.ItemTreatment;
 import tr.zeltuv.democracy.disease.Treatment;
+import tr.zeltuv.democracy.disease.Vaccine;
 import tr.zeltuv.democracy.localization.MessageContainer;
 import tr.zeltuv.democracy.utils.registry.GameModelRegistry;
 
@@ -18,11 +20,14 @@ public class HoldListener implements Listener {
 
     private final MessageContainer messageContainer;
     private final GameModelRegistry<Treatment> treatmentRegistry;
+    private final GameModelRegistry<Vaccine> vaccineRegistry;
 
     public HoldListener(
             @Nonnull GameModelRegistry<Treatment> treatmentRegistry,
+            @Nonnull GameModelRegistry<Vaccine> vaccineRegistry,
             @Nonnull MessageContainer messageContainer) {
         this.treatmentRegistry = treatmentRegistry;
+        this.vaccineRegistry = vaccineRegistry;
         this.messageContainer = messageContainer;
     }
 
@@ -35,11 +40,24 @@ public class HoldListener implements Listener {
             return;
         }
         String id = NexoItems.idFromItem(itemStack);
-        if (id == null || !this.treatmentRegistry.isRegistered(id)) {
+        if (id == null) {
             return;
         }
-        Component message = this.messageContainer.prefixedMessageFor("cure-held-message");
-        player.sendActionBar(message);
+        boolean isTreatment = this.treatmentRegistry.values().stream()
+                .filter(ItemTreatment.class::isInstance)
+                .map(ItemTreatment.class::cast)
+                .anyMatch(treatment -> treatment.data().nexoId().equals(id));
+        if (isTreatment) {
+            Component message = this.messageContainer.prefixedMessageFor("cure-held-message");
+            player.sendActionBar(message);
+            return;
+        }
+        boolean isVaccine = this.vaccineRegistry.values().stream()
+                .anyMatch(vaccine -> vaccine.data().nexoId().equals(id));
+        if (isVaccine) {
+            Component message = this.messageContainer.prefixedMessageFor("vaccine-held-message");
+            player.sendActionBar(message);
+        }
     }
 }
 

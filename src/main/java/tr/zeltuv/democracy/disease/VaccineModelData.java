@@ -14,7 +14,8 @@ import java.util.List;
 public record VaccineModelData(
         @Setting @Required @Nonnull @KeyPattern String id,
         @Setting @Required @Nonnull Component name,
-        @Setting("itemsadder-id") @Required @Nonnull String itemsadderId,
+        @Setting("nexo-id") @Required @Nonnull String nexoId,
+        @Setting("self-administerable") @Required boolean selfAdministerable,
         @Setting @Required @Nonnull List<String> protectedDiseases,
         @Setting @Required double protectionRatePercent,
         @Setting @Required long protectionLength
@@ -22,13 +23,15 @@ public record VaccineModelData(
 
     public VaccineModelData(@KeyPattern @Nonnull String id,
                             @Nonnull Component name,
-                            @Nonnull String itemsadderId,
+                            @Nonnull String nexoId,
+                            boolean selfAdministerable,
                             @Nonnull List<String> protectedDiseases,
                             double protectionRatePercent,
                             long protectionLength) {
         this.id = id;
         this.name = name;
-        this.itemsadderId = itemsadderId;
+        this.nexoId = nexoId;
+        this.selfAdministerable = selfAdministerable;
         this.protectedDiseases = List.copyOf(protectedDiseases);
         this.protectionRatePercent = protectionRatePercent;
         this.protectionLength = protectionLength;
