@@ -152,6 +152,7 @@ public final class TestState {
                 id,
                 Component.text(id),
                 "null-id",
+                true,
                 protectedDiseases,
                 protectionRatePercent,
                 protectionLength

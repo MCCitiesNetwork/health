@@ -135,6 +135,7 @@ public class DummyData {
                 "dummy-vaccine",
                 Component.text("Dummy Vaccine"),
                 "democracyhealth:dummy-vaccine",
+                true,
                 List.of("dummy-disease"),
                 20,
                 1000

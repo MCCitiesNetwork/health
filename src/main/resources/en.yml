@@ -30,6 +30,9 @@ messages:
     none: "<green>You have no symptoms"
     header: "<green>Your Current Symptoms:"
     element: "<dark_grey> - %name% (%id%) - %message%"
+  player-vaccines:
+    none: "<green>You have no active vaccines"
+    header: "<green>Your Active Vaccines:"
   disease-info: |
     <green>%name%'s info <dark_grey>>
     <yellow>ID<dark_grey>: <grey>%id% 
@@ -87,7 +90,12 @@ cured-other: "<green>You cured %target% from %disease_id% (%disease_displayname%
 cured-other-all: "<green>You cured %target% from all diseases successfully."
 not-infected-other: "<red>This player isn't infected by this disease."
 
-cure-held-message: "<red>Right click for yourself : Left click for other"
+cure-held-message: "<red>Left click for yourself : Right click for other"
+vaccine-held-message: "<red>Left click for yourself : Right click for other"
+vaccine-self-admin-disabled: "<red>You cannot administer this vaccine to yourself."
+vaccine-administered-self: "<green>You have administered this vaccine to yourself."
+vaccine-administered-other: "<green>You administered this vaccine to %target%."
+vaccine-received-other: "<green>You were vaccinated by %player%."
 
 player-cured-side-effects: "Cured played of all side effects"
 player-cured-side-effects-none: "No side effects cured on player %player%: (none found)"

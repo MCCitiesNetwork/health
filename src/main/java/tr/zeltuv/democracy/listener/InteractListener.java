@@ -1,6 +1,7 @@
 package tr.zeltuv.democracy.listener;
 
 import com.nexomc.nexo.api.NexoItems;
+import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -8,7 +9,10 @@ import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
+import tr.zeltuv.democracy.disease.ItemTreatment;
 import tr.zeltuv.democracy.disease.Treatment;
+import tr.zeltuv.democracy.disease.Vaccine;
+import tr.zeltuv.democracy.localization.MessageContainer;
 import tr.zeltuv.democracy.manager.impl.PlayerManager;
 import tr.zeltuv.democracy.player.OnlinePlayer;
 import tr.zeltuv.democracy.utils.registry.GameModelRegistry;
@@ -19,13 +23,19 @@ import java.util.Optional;
 public class InteractListener implements Listener {
     private final PlayerManager playerManager;
     private final GameModelRegistry<Treatment> treatmentRegistry;
+    private final GameModelRegistry<Vaccine> vaccineRegistry;
+    private final MessageContainer messageContainer;
 
     public InteractListener(
             @Nonnull PlayerManager playerManager,
-            @Nonnull GameModelRegistry<Treatment> treatmentRegistry
+            @Nonnull GameModelRegistry<Treatment> treatmentRegistry,
+            @Nonnull GameModelRegistry<Vaccine> vaccineRegistry,
+            @Nonnull MessageContainer messageContainer
     ) {
         this.playerManager = playerManager;
         this.treatmentRegistry = treatmentRegistry;
+        this.vaccineRegistry = vaccineRegistry;
+        this.messageContainer = messageContainer;
     }
 
     @EventHandler
@@ -42,15 +52,31 @@ public class InteractListener implements Listener {
         if (id == null) {
             return;
         }
-        Optional<Treatment> optionalTreatment = this.treatmentRegistry.getFor(id);
-        if (optionalTreatment.isEmpty()) {
+        Optional<Treatment> optionalTreatment = findTreatmentByNexoId(id);
+        if (optionalTreatment.isPresent()) {
+            Treatment treatment = optionalTreatment.get();
+            OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(player);
+            onlinePlayer.applyTreatment(treatment, onlinePlayer);
+            consume(itemStack, player);
+            event.setCancelled(true);
             return;
         }
-        Treatment treatment = optionalTreatment.get();
+        Optional<Vaccine> optionalVaccine = findVaccineByNexoId(id);
+        if (optionalVaccine.isEmpty()) {
+            return;
+        }
+        Vaccine vaccine = optionalVaccine.get();
+        if (!vaccine.data().selfAdministerable()) {
+            Component message = this.messageContainer.prefixedMessageFor("vaccine-self-admin-disabled");
+            player.sendMessage(message);
+            event.setCancelled(true);
+            return;
+        }
         OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(player);
-        onlinePlayer.applyTreatment(treatment, onlinePlayer);
-        itemStack.setAmount(itemStack.getAmount() - 1);
-        player.updateInventory();
+        onlinePlayer.addVaccine(vaccine);
+        Component message = this.messageContainer.prefixedMessageFor("vaccine-administered-self");
+        player.sendMessage(message);
+        consume(itemStack, player);
         event.setCancelled(true);
     }
 
@@ -68,17 +94,52 @@ public class InteractListener implements Listener {
         if (id == null) {
             return;
         }
-        Optional<Treatment> optionalTreatment = this.treatmentRegistry.getFor(id);
-        if (optionalTreatment.isEmpty()) {
+        Optional<Treatment> optionalTreatment = findTreatmentByNexoId(id);
+        if (optionalTreatment.isPresent()) {
+            OnlinePlayer applicator = this.playerManager.getOnlinePlayer(player);
+            OnlinePlayer targetPlayer = this.playerManager.getOnlinePlayer(target);
+            Treatment treatment = optionalTreatment.get();
+            targetPlayer.applyTreatment(treatment, applicator);
+            consume(itemStack, player);
+            event.setCancelled(true);
             return;
         }
-        OnlinePlayer applicator = this.playerManager.getOnlinePlayer(player);
+        Optional<Vaccine> optionalVaccine = findVaccineByNexoId(id);
+        if (optionalVaccine.isEmpty()) {
+            return;
+        }
         OnlinePlayer targetPlayer = this.playerManager.getOnlinePlayer(target);
-        Treatment treatment = optionalTreatment.get();
-        targetPlayer.applyTreatment(treatment, applicator);
+        targetPlayer.addVaccine(optionalVaccine.get());
+        Component message = this.messageContainer.prefixedMessageFor("vaccine-administered-other")
+                .replaceText(builder -> builder.matchLiteral("%target%").replacement(target.getName()));
+        player.sendMessage(message);
+        Component targetMessage = this.messageContainer.prefixedMessageFor("vaccine-received-other")
+                .replaceText(builder -> builder.matchLiteral("%player%").replacement(player.getName()));
+        target.sendMessage(targetMessage);
+        consume(itemStack, player);
+        event.setCancelled(true);
+    }
+
+    private static void consume(@Nonnull ItemStack itemStack, @Nonnull Player player) {
         itemStack.setAmount(itemStack.getAmount() - 1);
         player.updateInventory();
-        event.setCancelled(true);
+    }
+
+    @Nonnull
+    private Optional<Treatment> findTreatmentByNexoId(@Nonnull String nexoId) {
+        return this.treatmentRegistry.values().stream()
+                .filter(ItemTreatment.class::isInstance)
+                .map(ItemTreatment.class::cast)
+                .filter(treatment -> treatment.data().nexoId().equals(nexoId))
+                .map(Treatment.class::cast)
+                .findFirst();
+    }
+
+    @Nonnull
+    private Optional<Vaccine> findVaccineByNexoId(@Nonnull String nexoId) {
+        return this.vaccineRegistry.values().stream()
+                .filter(vaccine -> vaccine.data().nexoId().equals(nexoId))
+                .findFirst();
     }
 }
 

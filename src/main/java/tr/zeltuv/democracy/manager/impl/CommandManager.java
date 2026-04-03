@@ -18,6 +18,7 @@ import tr.zeltuv.democracy.command.SideEffectsCommand;
 import tr.zeltuv.democracy.command.SymptomsCommand;
 import tr.zeltuv.democracy.command.TemperatureCommand;
 import tr.zeltuv.democracy.command.TreatCommand;
+import tr.zeltuv.democracy.command.VaccinesCommand;
 import tr.zeltuv.democracy.command.util.CommandUtil;
 import tr.zeltuv.democracy.disease.Disease;
 import tr.zeltuv.democracy.disease.Symptom;
@@ -64,6 +65,7 @@ public class CommandManager implements IManager {
                 .withAll(vaccineModelCommands(messageContainer, vaccineRegistry))
                 .with(new SetBasinCommand<>(washBasinManager.washBasinController(), messageContainer))
                 .with(new SymptomsCommand<>(messageContainer, playerManager))
+                .with(new VaccinesCommand<>(messageContainer, playerManager))
                 .with(new SideEffectsCommand<>(messageContainer, playerManager))
                 .with(new TemperatureCommand<>(playerManager, messageContainer))
                 .with(new TreatCommand<>(playerManager, diseaseRegistry, messageContainer))
