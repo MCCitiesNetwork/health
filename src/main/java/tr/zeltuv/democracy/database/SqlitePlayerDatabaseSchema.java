@@ -14,6 +14,8 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Timestamp;
+import java.time.Instant;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -240,6 +242,28 @@ public class SqlitePlayerDatabaseSchema extends SqliteSchema implements PlayerDa
     }
 
     @Nonnull
+    private static Instant parseVaccineExpiry(@Nonnull String raw) throws SQLException {
+        String trimmed = raw.trim();
+        if (!trimmed.isEmpty() && trimmed.chars().allMatch(Character::isDigit)) {
+            try {
+                return Instant.ofEpochMilli(Long.parseLong(trimmed));
+            } catch (NumberFormatException ex) {
+                throw new SQLException("Cannot parse vaccine expiry: " + raw, ex);
+            }
+        }
+        try {
+            return Instant.parse(trimmed);
+        } catch (DateTimeParseException ignored) {
+            try {
+                String normalized = trimmed.indexOf('T') >= 0 ? trimmed.replace('T', ' ') : trimmed;
+                return Timestamp.valueOf(normalized).toInstant();
+            } catch (IllegalArgumentException ex) {
+                throw new SQLException("Cannot parse vaccine expiry: " + raw, ex);
+            }
+        }
+    }
+
+    @Nonnull
     private Set<VaccineRecord> getVaccines(@Nonnull Connection connection,
                                            @Nonnull UUID playerUUID) throws SQLException {
         Set<VaccineRecord> vaccines = new HashSet<>();
@@ -248,8 +272,12 @@ public class SqlitePlayerDatabaseSchema extends SqliteSchema implements PlayerDa
             try (ResultSet resultSet = statement.executeQuery()) {
                 while (resultSet.next()) {
                     String vaccineId = resultSet.getString(1);
-                    Timestamp vaccineExpiry = resultSet.getTimestamp(2);
-                    VaccineRecord vaccineRecord = new VaccineRecord(vaccineId, vaccineExpiry.toInstant());
+                    String expiryRaw = resultSet.getString(2);
+                    if (expiryRaw == null) {
+                        throw new SQLException("Vaccine expiry is null for vaccine " + vaccineId);
+                    }
+                    Instant vaccineExpiry = parseVaccineExpiry(expiryRaw);
+                    VaccineRecord vaccineRecord = new VaccineRecord(vaccineId, vaccineExpiry);
                     vaccines.add(vaccineRecord);
                 }
             }

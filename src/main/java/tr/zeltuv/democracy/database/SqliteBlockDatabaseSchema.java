@@ -64,7 +64,7 @@ public class SqliteBlockDatabaseSchema extends SqliteSchema implements BlockData
                 statement.setInt(4, position.z());
                 statement.addBatch();
             }
-            statement.executeUpdate();
+            statement.executeBatch();
         }
     }
 
@@ -79,7 +79,7 @@ public class SqliteBlockDatabaseSchema extends SqliteSchema implements BlockData
                 statement.setInt(4, position.z());
                 statement.addBatch();
             }
-            statement.executeUpdate();
+            statement.executeBatch();
         }
     }
 
