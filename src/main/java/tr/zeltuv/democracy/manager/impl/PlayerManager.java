@@ -6,7 +6,9 @@ import org.bukkit.scheduler.BukkitScheduler;
 import org.bukkit.scheduler.BukkitTask;
 import io.papermc.paper.util.Tick;
 import org.jetbrains.annotations.NotNull;
-import tr.zeltuv.democracy.configuration.Configuration;
+import tr.zeltuv.democracy.configuration.PluginConfiguration;
+import tr.zeltuv.democracy.temperature.TempModifier;
+import tr.zeltuv.democracy.temperature.TemperatureModifiers;
 import tr.zeltuv.democracy.database.PlayerData;
 import tr.zeltuv.democracy.database.PlayerDatabaseAdapter;
 import tr.zeltuv.democracy.manager.IManager;
@@ -40,6 +42,8 @@ public class PlayerManager implements IManager {
     private PlayerFactory playerFactory;
     private final ExecutorUtil executorUtil;
     private final PlayerDatabaseAdapter databaseAdapter;
+    private final PluginConfiguration pluginConfiguration;
+    private final TemperatureModifiers temperatureModifiers;
     private final Map<UUID, OnlinePlayer> users = new ConcurrentHashMap<>();
     private double defaultTemp;
     private BukkitTask updateTask;
@@ -48,12 +52,26 @@ public class PlayerManager implements IManager {
     public PlayerManager(
             @Nonnull Plugin plugin,
             @Nonnull ExecutorUtil executorUtil,
-            @Nonnull PlayerDatabaseAdapter databaseAdapter
+            @Nonnull PlayerDatabaseAdapter databaseAdapter,
+            @Nonnull PluginConfiguration pluginConfiguration,
+            @Nonnull TemperatureModifiers temperatureModifiers
     ) {
         this.plugin = plugin;
         this.executorUtil = executorUtil;
         this.playerFactory = new NoOpPlayerFactory();
         this.databaseAdapter = databaseAdapter;
+        this.pluginConfiguration = pluginConfiguration;
+        this.temperatureModifiers = temperatureModifiers;
+    }
+
+    @Nonnull
+    public PluginConfiguration pluginConfiguration() {
+        return this.pluginConfiguration;
+    }
+
+    @Nonnull
+    public List<TempModifier> temperatureModifiers() {
+        return this.temperatureModifiers.modifiers();
     }
 
     public void setPlayerFactory(@Nonnull PlayerFactory playerFactory) {
@@ -96,7 +114,7 @@ public class PlayerManager implements IManager {
     }
 
     public void loadConfig() {
-        this.defaultTemp = Configuration.CONFIGURATION.getDouble("default-temp");
+        this.defaultTemp = this.pluginConfiguration.getDouble("temperature.default");
     }
 
     @Override

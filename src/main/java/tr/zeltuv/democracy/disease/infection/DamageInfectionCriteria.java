@@ -7,7 +7,6 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.jetbrains.annotations.NotNull;
 import tr.zeltuv.democracy.localization.MessageContainer;
 import tr.zeltuv.democracy.player.OnlinePlayer;
-import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.disease.model.infection.DamageData;
 import tr.zeltuv.democracy.utils.DamageCache;
 import tr.zeltuv.democracy.utils.Keys;

@@ -1,5 +1,6 @@
 package tr.zeltuv.democracy.temperature;
 
+import tr.zeltuv.democracy.configuration.PluginConfiguration;
 import tr.zeltuv.democracy.temperature.impl.ArmorModifier;
 import tr.zeltuv.democracy.temperature.impl.BiomeModifier;
 import tr.zeltuv.democracy.temperature.impl.CampfireModifier;
@@ -9,35 +10,27 @@ import tr.zeltuv.democracy.temperature.impl.NightModifier;
 import tr.zeltuv.democracy.temperature.impl.RainModifier;
 
 import javax.annotation.Nonnull;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-public class TemperatureModifiers {
+public final class TemperatureModifiers {
 
-    private static final List<TempModifier> MODIFIERS = new ArrayList<>();
+    private final List<TempModifier> modifiers;
 
-    public static final BiomeModifier BIOME_MODIFIER = registerModifier(new BiomeModifier());
-    public static final CampfireModifier CAMPFIRE_MODIFIER = registerModifier(new CampfireModifier());
-    public static final LavaModifier LAVA_MODIFIER = registerModifier(new LavaModifier());
-    public static final NightModifier NIGHT_MODIFIER = registerModifier(new NightModifier());
-    public static final RainModifier RAIN_MODIFIER = registerModifier(new RainModifier());
-    public static final ArmorModifier ARMOR_MODIFIER = registerModifier(new ArmorModifier());
-    public static final NetherModifier NETHER_MODIFIER = registerModifier(new NetherModifier());
-
-    private TemperatureModifiers() {
-
+    public TemperatureModifiers(@Nonnull PluginConfiguration configuration) {
+        this.modifiers = List.of(
+                new BiomeModifier(configuration),
+                new CampfireModifier(configuration),
+                new LavaModifier(configuration),
+                new NightModifier(configuration),
+                new RainModifier(configuration),
+                new ArmorModifier(configuration),
+                new NetherModifier(configuration)
+        );
     }
 
     @Nonnull
-    public static List<TempModifier> modifiers() {
-        return Collections.unmodifiableList(MODIFIERS);
+    public List<TempModifier> modifiers() {
+        return Collections.unmodifiableList(this.modifiers);
     }
-
-    @Nonnull
-    private static <T extends TempModifier> T registerModifier(@Nonnull T modifier) {
-        MODIFIERS.add(modifier);
-        return modifier;
-    }
-
 }

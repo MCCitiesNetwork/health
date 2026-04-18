@@ -1,5 +1,7 @@
 package tr.zeltuv.democracy;
 
+import io.papermc.paper.registry.RegistryAccess;
+import io.papermc.paper.registry.RegistryKey;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Material;
@@ -38,11 +40,22 @@ import tr.zeltuv.democracy.utils.model.SoundData;
 import javax.annotation.Nonnull;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 public class DummyData {
 
     private DummyData() {
+    }
+
+    /** Sample biomes for generated example disease criteria. */
+    @Nonnull
+    private static Set<Biome> exampleBiomesForDummyData() {
+        Registry<Biome> registry = RegistryAccess.registryAccess().getRegistry(RegistryKey.BIOME);
+        Biome jungle = Objects.requireNonNull(registry.get(NamespacedKey.minecraft("jungle")), "minecraft:jungle");
+        Biome mushroomFields = Objects.requireNonNull(registry.get(NamespacedKey.minecraft("mushroom_fields")),
+                "minecraft:mushroom_fields");
+        return Set.of(jungle, mushroomFields);
     }
 
     @Nonnull
@@ -96,7 +109,7 @@ public class DummyData {
 
     @Nonnull
     public static List<InfectionCriteriaData> generateCriteriaData() {
-        BiomeData biomeData = new BiomeData(Set.of(Biome.JUNGLE, Biome.CUSTOM));
+        BiomeData biomeData = new BiomeData(exampleBiomesForDummyData());
         ConsumptionData consumptionData = new ConsumptionData(Set.of(Material.CHICKEN, Material.RABBIT), Set.of("pancake"));
         DamageData damageData = new DamageData(Map.of(EntityDamageEvent.DamageCause.FIRE, 3D));
         EntityProximityData proximityData = new EntityProximityData(Map.of(EntityType.ZOMBIE, 7));

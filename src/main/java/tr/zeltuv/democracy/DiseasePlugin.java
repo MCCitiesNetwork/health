@@ -17,6 +17,7 @@ import tr.zeltuv.democracy.disease.model.SymptomModelData;
 import tr.zeltuv.democracy.listener.PlayerListener;
 import tr.zeltuv.democracy.localization.MessageContainer;
 import tr.zeltuv.democracy.manager.IManager;
+import tr.zeltuv.democracy.configuration.PluginConfiguration;
 import tr.zeltuv.democracy.manager.impl.CommandManager;
 import tr.zeltuv.democracy.manager.impl.ConfigurationManager;
 import tr.zeltuv.democracy.manager.impl.DiseaseManager;
@@ -25,6 +26,7 @@ import tr.zeltuv.democracy.manager.impl.PlayerManager;
 import tr.zeltuv.democracy.manager.impl.WashBasinManager;
 import tr.zeltuv.democracy.player.PlayerFactory;
 import tr.zeltuv.democracy.player.SimplePlayerFactory;
+import tr.zeltuv.democracy.temperature.TemperatureModifiers;
 import tr.zeltuv.democracy.utils.ExecutorUtil;
 import tr.zeltuv.democracy.utils.model.Serializers;
 
@@ -53,6 +55,7 @@ public class DiseasePlugin extends JavaPlugin {
     private PlaceholderManager placeholderManager;
     private WashBasinManager washBasinManager;
     private MessageContainer messageContainer;
+    private PluginConfiguration pluginConfiguration;
 
     private List<IManager> managers;
 
@@ -82,19 +85,24 @@ public class DiseasePlugin extends JavaPlugin {
     }
 
     private void loadManagers() {
-        this.configurationManager = new ConfigurationManager();
+        this.pluginConfiguration = new PluginConfiguration();
+        this.configurationManager = new ConfigurationManager(this.pluginConfiguration);
         this.configurationManager.load(this);
 
-        this.playerManager = new PlayerManager(this, this.executorUtil, this.playerDatabaseAdapter);
+        TemperatureModifiers temperatureModifiers = new TemperatureModifiers(this.pluginConfiguration);
+
+        this.playerManager = new PlayerManager(this, this.executorUtil, this.playerDatabaseAdapter,
+                this.pluginConfiguration, temperatureModifiers);
         this.playerManager.load(this);
 
-        this.diseaseManager = new DiseaseManager(getLogger(), getDataFolder(), this.playerManager, this.messageContainer);
+        this.diseaseManager = new DiseaseManager(getLogger(), getDataFolder(), this.playerManager, this.messageContainer,
+                this.pluginConfiguration);
         this.diseaseManager.load(this);
 
         this.washBasinManager = new WashBasinManager(this.blockDatabaseAdapter, this.playerManager);
         this.washBasinManager.load(this);
 
-        this.placeholderManager = new PlaceholderManager(this.playerManager, this.messageContainer);
+        this.placeholderManager = new PlaceholderManager(this.playerManager, this.messageContainer, this.pluginConfiguration);
         this.placeholderManager.load(this);
 
         this.commandManager = new CommandManager(

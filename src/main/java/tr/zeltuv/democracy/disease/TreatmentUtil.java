@@ -6,7 +6,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import tr.zeltuv.democracy.basin.WashBasinController;
 import tr.zeltuv.democracy.command.util.CommandUtil;
-import tr.zeltuv.democracy.configuration.Configuration;
+import tr.zeltuv.democracy.configuration.PluginConfiguration;
 import tr.zeltuv.democracy.disease.model.SideEffectCause;
 import tr.zeltuv.democracy.disease.model.SideEffectData;
 import tr.zeltuv.democracy.player.OnlinePlayer;
@@ -29,6 +29,7 @@ public class TreatmentUtil {
 
     private final GameModelRegistry<Symptom> symptomRegistry;
     private final GameModelRegistry<Disease> diseaseRegistry;
+    private final PluginConfiguration pluginConfiguration;
 
     private final Logger logger;
     @Nullable
@@ -38,20 +39,22 @@ public class TreatmentUtil {
     public TreatmentUtil(
             @Nonnull GameModelRegistry<Symptom> symptomRegistry,
             @Nonnull GameModelRegistry<Disease> diseaseRegistry,
-            @Nonnull Logger logger
+            @Nonnull Logger logger,
+            @Nonnull PluginConfiguration pluginConfiguration
     ) {
         this.symptomRegistry = symptomRegistry;
         this.diseaseRegistry = diseaseRegistry;
         this.logger = logger;
+        this.pluginConfiguration = pluginConfiguration;
         reloadFromConfiguration();
     }
 
-    /** Reload {@code general-infection-disease-id} and {@code wash-basin-effective-duration} from {@link Configuration#CONFIGURATION}. */
+    /** Reload disease-related options from {@code disease.*} in {@link PluginConfiguration}. */
     public void reloadFromConfiguration() {
-        String raw = Configuration.CONFIGURATION.getFileConfiguration().getString("general-infection-disease-id");
+        String raw = this.pluginConfiguration.getFileConfiguration().getString("disease.general-infection-disease-id");
         this.generalInfection = (raw == null || raw.isBlank()) ? null : raw;
-        this.washBasinEffectiveSeconds = Configuration.CONFIGURATION.getFileConfiguration()
-                .getInt("wash-basin-effective-duration", 30);
+        this.washBasinEffectiveSeconds = this.pluginConfiguration.getFileConfiguration()
+                .getInt("disease.wash-basin-effective-seconds", 30);
     }
 
     public void applyTreatment(@Nonnull OnlinePlayer applicator,

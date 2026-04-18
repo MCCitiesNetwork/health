@@ -3,38 +3,36 @@ package tr.zeltuv.democracy.configuration;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.Plugin;
-import tr.zeltuv.democracy.DiseasePlugin;
 
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-public enum Configuration {
-    CONFIGURATION("configuration");
+/**
+ * Loads and exposes {@code configuration.yml} for the plugin instance.
+ */
+public final class PluginConfiguration {
+
+    private static final String FILE_STEM = "configuration";
 
     private File file;
     private FileConfiguration config;
-    private final String fileName;
-
-    Configuration(String fileName) {
-        this.fileName = fileName;
-    }
 
     public FileConfiguration getFileConfiguration() {
         return this.config;
     }
 
-    public void initializeConfiguration(Plugin plugin) {
-        this.file = new File(plugin.getDataFolder(), this.fileName + ".yml");
+    public void initialize(Plugin plugin) {
+        this.file = new File(plugin.getDataFolder(), FILE_STEM + ".yml");
         if (!this.file.exists()) {
-            plugin.saveResource(this.fileName + ".yml", false);
+            plugin.saveResource(FILE_STEM + ".yml", false);
         }
         this.config = YamlConfiguration.loadConfiguration(this.file);
-        plugin.getLogger().info(this.fileName + ".yml loaded successfully !");
+        plugin.getLogger().info(FILE_STEM + ".yml loaded successfully !");
     }
 
-    public void saveConfig() {
+    public void save() {
         try {
             this.config.save(this.file);
         }
@@ -43,7 +41,7 @@ public enum Configuration {
         }
     }
 
-    public void reloadConfig() {
+    public void reload() {
         this.config = YamlConfiguration.loadConfiguration(this.file);
     }
 
@@ -51,9 +49,9 @@ public enum Configuration {
         return this.getString(path, false);
     }
 
-    public String getString(String path, boolean replace) {
+    public String getString(String path, boolean replaceAmpersandColor) {
         String string = this.getFileConfiguration().getString(path);
-        if (replace) {
+        if (replaceAmpersandColor && string != null) {
             string = string.replace("&", "§");
         }
         return string;
@@ -71,9 +69,9 @@ public enum Configuration {
         return this.getFileConfiguration().getBoolean(path);
     }
 
-    public List<String> getStringList(String path, boolean replace) {
+    public List<String> getStringList(String path, boolean replaceAmpersandColor) {
         List<String> strings = this.getFileConfiguration().getStringList(path);
-        if (replace) {
+        if (replaceAmpersandColor) {
             strings = new ArrayList<>();
             for (String s : this.getFileConfiguration().getStringList(path)) {
                 strings.add(s.replace("&", "§"));
@@ -82,4 +80,3 @@ public enum Configuration {
         return strings;
     }
 }
-

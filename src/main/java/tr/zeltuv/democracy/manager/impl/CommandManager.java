@@ -98,8 +98,7 @@ public class CommandManager implements IManager {
                         registry,
                         messageContainer,
                         "messages.disease-list.header",
-                        CommandUtil::buildDiseaseListEntry,
-                        detailedProvider
+                        CommandUtil::buildDiseaseListEntry
                 )
         );
     }
@@ -128,8 +127,7 @@ public class CommandManager implements IManager {
                         registry,
                         messageContainer,
                         "messages.symptom-list.header",
-                        CommandUtil::buildSymptomListEntry,
-                        detailedProvider
+                        CommandUtil::buildSymptomListEntry
                 )
         );
     }
@@ -158,8 +156,7 @@ public class CommandManager implements IManager {
                         registry,
                         messageContainer,
                         "messages.treatment-list.header",
-                        CommandUtil::buildTreatmentListEntry,
-                        detailedProvider
+                        CommandUtil::buildTreatmentListEntry
                 )
         );
     }
@@ -188,17 +185,14 @@ public class CommandManager implements IManager {
                         registry,
                         messageContainer,
                         "messages.vaccine-list.header",
-                        CommandUtil::buildVaccineListEntry,
-                        detailedProvider
+                        CommandUtil::buildVaccineListEntry
                 )
         );
     }
 
     @Override
     public void load(Plugin plugin) {
-        Command.Builder<CommandSourceStack> builder = this.commandManager.commandBuilder("democracyhealth",
-                "health",
-                "dh");
+        Command.Builder<CommandSourceStack> builder = this.commandManager.commandBuilder("health");
         for (CloudCommand<CommandSourceStack> command : this.commands) {
             var configuredBuilder = command.configure(builder);
             this.commandManager.command(configuredBuilder);

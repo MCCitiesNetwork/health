@@ -4,7 +4,7 @@ import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.type.Campfire;
 import org.bukkit.entity.Player;
-import tr.zeltuv.democracy.configuration.Configuration;
+import tr.zeltuv.democracy.configuration.PluginConfiguration;
 import tr.zeltuv.democracy.player.OnlinePlayer;
 import tr.zeltuv.democracy.temperature.TempModifier;
 import tr.zeltuv.democracy.utils.Utils;
@@ -13,11 +13,13 @@ import javax.annotation.Nonnull;
 
 public class CampfireModifier extends TempModifier {
 
-    private final double temp = Configuration.CONFIGURATION.getDouble("campfire-modifier.temp");
-    private final double distance = Configuration.CONFIGURATION.getDouble("campfire-modifier.distance");
+    private final double temp;
+    private final double distance;
 
-    public CampfireModifier() {
+    public CampfireModifier(PluginConfiguration configuration) {
         super("campfire");
+        this.temp = configuration.getDouble("temperature.environment.campfire.temp");
+        this.distance = configuration.getDouble("temperature.environment.campfire.distance");
     }
 
     @Override

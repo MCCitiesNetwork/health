@@ -24,17 +24,19 @@ placeholder:
   unknown: "<grey>Unknown placeholder <dark_grey>· <white><params>"
 
 help-message:
-  - "<dark_gray><bold><strikethrough>                                                                 </strikethrough></dark_gray>"
-  - "<gradient:#ed213a:#ca242f><bold>HEALTH</bold> <red>»</red> <white>Help Page <grey>(1/1)"
-  - "<dark_gray><bold><strikethrough>                                                                 </strikethrough></dark_gray>"
-  - "<grey>Primary command: <white>/health <grey>(aliases: <white>/dh</white>, <white>/democracyhealth</white>)."
-  - "<red>/health symptoms <player></red> <white>- <grey>Your or another player’s symptoms."
-  - "<red>/health temperature <player></red> <white>- <grey>Body temperature."
-  - "<red>/health list <diseases|symptoms|treatments|vaccines> [-v]</red> <white>- <grey>Names in chat; <dark_grey>hover <grey>for details. <white>-v <grey>prints full text."
-  - "<red>/health info <disease|symptom|treatment|vaccine> <id></red> <white>- <grey>Full details in chat."
-  - "<red>/health treat <player> [--disease/d <disease>]</red> <white>- <grey>Treat a player for disease(s)."
-  - "<red>/health setbasin</red> <white>- <grey>Admin only: set a wash basin."
-  - "<dark_gray><bold><strikethrough>                                                                 </strikethrough></dark_gray>"
+  - ""
+  - "<newline><gradient:#ed213a:#ca242f><bold>HEALTH</bold> <dark_gray>» </dark_gray><white>Help Page </white><grey>(1/1)</grey><newline>"
+  - ""
+  - "<red>/health symptoms</red> <dark_gray>[--player <player>]</dark_gray> <white>- <grey>Show your or another player's symptoms.</grey>"
+  - "<red>/health temperature</red> <dark_gray>[--player <player>]</dark_gray> <white>- <grey>Show your or another player's body temperature.</grey>"
+  - "<red>/health list diseases</red> <white>- <grey>List all diseases.</grey>"
+  - "<red>/health list symptoms</red> <white>- <grey>List all symptom types.</grey>"
+  - "<red>/health list treatments</red> <white>- <grey>List all treatments.</grey>"
+  - "<red>/health list vaccines</red> <white>- <grey>List all vaccines.</grey>"
+  - "<red>/health info <disease|symptom|treatment|vaccine> <id></red> <white>- <grey>Show full details for one entry.</grey>"
+  - "<red>/health treat <player> [--disease/d <disease>]</red> <white>- <grey>Treat a player for diseases (admin).</grey>"
+  - "<red>/health setbasin</red> <white>- <grey>Admin: register a cauldron as a wash basin.</grey>"
+  - ""
 
 messages:
   bullet: "<gradient:#ed213a:#ca242f>»</gradient>"
@@ -126,7 +128,7 @@ vaccine:
 player-cured:
   side-effects: "<grey>Cleared <white>all side effects<grey>."
   side-effects-none: "<grey>No side effects to clear for <white><player><grey>."
-  success: "<grey>Cured <white><player> <grey>— <white><disease>"
+  success: "<grey>You have cured <white><player> <grey>of <white><disease><grey>."
   none: "<grey>No matching diseases to cure on <white><player><grey>."
 
 temperature:

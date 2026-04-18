@@ -14,7 +14,7 @@ import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
-import tr.zeltuv.democracy.configuration.Configuration;
+import tr.zeltuv.democracy.configuration.PluginConfiguration;
 import tr.zeltuv.democracy.disease.Disease;
 import tr.zeltuv.democracy.disease.ItemTreatment;
 import tr.zeltuv.democracy.disease.Symptom;
@@ -60,6 +60,7 @@ public class DiseaseManager implements IManager {
     private final GameModelRegistry<Vaccine> vaccineRegistry;
     private final TreatmentUtil treatmentUtil;
     private final MessageContainer messageContainer;
+    private final PluginConfiguration pluginConfiguration;
 
     private final Map<String, List<String>> disabledRegions = new HashMap<>();
     private final List<String> disabledWorlds = new ArrayList<>();
@@ -70,16 +71,18 @@ public class DiseaseManager implements IManager {
             @Nonnull Logger logger,
             @Nonnull File dataFolder,
             @Nonnull PlayerManager playerManager,
-            @Nonnull MessageContainer messageContainer
+            @Nonnull MessageContainer messageContainer,
+            @Nonnull PluginConfiguration pluginConfiguration
     ) {
         this.dataFolder = dataFolder.toPath();
         this.playerManager = playerManager;
         this.messageContainer = messageContainer;
+        this.pluginConfiguration = pluginConfiguration;
         this.treatmentRegistry = new SimpleRegistry<>("democracyhealth:treatments");
         this.diseaseRegistry = new SimpleRegistry<>("democracyhealth:diseases");
         this.symptomRegistry = new SimpleRegistry<>("democracyhealth:symptoms");
         this.vaccineRegistry = new SimpleRegistry<>("democracyhealth:vaccines");
-        this.treatmentUtil = new TreatmentUtil(this.symptomRegistry, this.diseaseRegistry, logger);
+        this.treatmentUtil = new TreatmentUtil(this.symptomRegistry, this.diseaseRegistry, logger, pluginConfiguration);
     }
 
     @Override
@@ -128,10 +131,10 @@ public class DiseaseManager implements IManager {
     }
 
     public void loadDisableRegions() {
-        for (String key : Configuration.CONFIGURATION.getFileConfiguration().getConfigurationSection("disabled-regions").getKeys(false)) {
-            this.disabledRegions.put(key, Configuration.CONFIGURATION.getFileConfiguration().getStringList("disabled-regions." + key));
+        for (String key : this.pluginConfiguration.getFileConfiguration().getConfigurationSection("scope.disabled-regions").getKeys(false)) {
+            this.disabledRegions.put(key, this.pluginConfiguration.getFileConfiguration().getStringList("scope.disabled-regions." + key));
         }
-        this.disabledWorlds.addAll(Configuration.CONFIGURATION.getStringList("disabled-worlds", false));
+        this.disabledWorlds.addAll(this.pluginConfiguration.getStringList("scope.disabled-worlds", false));
     }
 
     public boolean isDisabledRegion(Location location) {
@@ -154,7 +157,7 @@ public class DiseaseManager implements IManager {
     }
 
     public void loadDisableWorlds() {
-        this.disabledWorlds.addAll(Configuration.CONFIGURATION.getStringList("disabled-worlds", false));
+        this.disabledWorlds.addAll(this.pluginConfiguration.getStringList("scope.disabled-worlds", false));
     }
 
     public List<String> getDisabledWorlds() {

@@ -7,7 +7,7 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import tr.zeltuv.democracy.command.util.CommandUtil;
-import tr.zeltuv.democracy.configuration.Configuration;
+import tr.zeltuv.democracy.configuration.PluginConfiguration;
 import tr.zeltuv.democracy.disease.Disease;
 import tr.zeltuv.democracy.disease.Symptom;
 import tr.zeltuv.democracy.disease.Vaccine;
@@ -24,11 +24,14 @@ public class DiseasePlaceholder extends PlaceholderExpansion {
 
     private final PlayerManager playerManager;
     private final MessageContainer messageContainer;
+    private final PluginConfiguration pluginConfiguration;
 
     public DiseasePlaceholder(@Nonnull PlayerManager playerManager,
-                              @Nonnull MessageContainer messageContainer) {
+                              @Nonnull MessageContainer messageContainer,
+                              @Nonnull PluginConfiguration pluginConfiguration) {
         this.playerManager = playerManager;
         this.messageContainer = messageContainer;
+        this.pluginConfiguration = pluginConfiguration;
     }
 
     @NotNull
@@ -67,7 +70,7 @@ public class DiseasePlaceholder extends PlaceholderExpansion {
             case "diseases" -> {
                 Collection<Disease> diseases = onlinePlayer.getDiseases().values();
                 if (diseases.isEmpty()) {
-                    yield Configuration.CONFIGURATION.getString("placeholder-none", true);
+                    yield this.pluginConfiguration.getString("placeholders.none", true);
                 }
                 var diseaseNames = diseases.stream().map(Disease::displayName).toList();
                 yield PlainTextComponentSerializer.plainText().serialize(CommandUtil.toCommaSeparated(diseaseNames));
@@ -75,7 +78,7 @@ public class DiseasePlaceholder extends PlaceholderExpansion {
             case "symptoms" -> {
                 Collection<Symptom> symptoms = onlinePlayer.flattenActiveSymptoms();
                 if (symptoms.isEmpty()) {
-                    yield Configuration.CONFIGURATION.getString("placeholder-none", true);
+                    yield this.pluginConfiguration.getString("placeholders.none", true);
                 }
                 var symptomNames = symptoms.stream().map(Symptom::name).toList();
                 yield PlainTextComponentSerializer.plainText().serialize(CommandUtil.toCommaSeparated(symptomNames));
@@ -83,7 +86,7 @@ public class DiseasePlaceholder extends PlaceholderExpansion {
             case "side-effects" -> {
                 Collection<Symptom> symptoms = onlinePlayer.flattenActiveSideEffects();
                 if (symptoms.isEmpty()) {
-                    yield Configuration.CONFIGURATION.getString("placeholder-none", true);
+                    yield this.pluginConfiguration.getString("placeholders.none", true);
                 }
                 var symptomNames = symptoms.stream().map(Symptom::name).toList();
                 yield PlainTextComponentSerializer.plainText().serialize(CommandUtil.toCommaSeparated(symptomNames));
@@ -91,7 +94,7 @@ public class DiseasePlaceholder extends PlaceholderExpansion {
             case "vaccines" -> {
                 Collection<Vaccine> vaccines = onlinePlayer.getVaccines().values();
                 if (vaccines.isEmpty()) {
-                    yield Configuration.CONFIGURATION.getString("placeholder-none", true);
+                    yield this.pluginConfiguration.getString("placeholders.none", true);
                 }
                 var vaccineNames = vaccines.stream().map(Vaccine::name).toList();
                 yield PlainTextComponentSerializer.plainText().serialize(CommandUtil.toCommaSeparated(vaccineNames));

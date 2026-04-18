@@ -2,15 +2,20 @@ package tr.zeltuv.democracy.manager.impl;
 
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
-import tr.zeltuv.democracy.configuration.Configuration;
+import tr.zeltuv.democracy.configuration.PluginConfiguration;
 import tr.zeltuv.democracy.manager.IManager;
 
 public class ConfigurationManager implements IManager {
+
+    private final PluginConfiguration pluginConfiguration;
+
+    public ConfigurationManager(PluginConfiguration pluginConfiguration) {
+        this.pluginConfiguration = pluginConfiguration;
+    }
+
     @Override
     public void load(Plugin plugin) {
-        for (Configuration value : Configuration.values()) {
-            value.initializeConfiguration(plugin);
-        }
+        this.pluginConfiguration.initialize(plugin);
     }
 
     @Override
@@ -19,9 +24,6 @@ public class ConfigurationManager implements IManager {
 
     @Override
     public void reload(@NotNull Plugin plugin) {
-        for (Configuration value : Configuration.values()) {
-            value.reloadConfig();
-        }
+        this.pluginConfiguration.reload();
     }
 }
-

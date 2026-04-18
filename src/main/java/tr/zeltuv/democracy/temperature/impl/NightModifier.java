@@ -2,16 +2,17 @@ package tr.zeltuv.democracy.temperature.impl;
 
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
-import tr.zeltuv.democracy.configuration.Configuration;
+import tr.zeltuv.democracy.configuration.PluginConfiguration;
 import tr.zeltuv.democracy.player.OnlinePlayer;
 import tr.zeltuv.democracy.temperature.TempModifier;
 
 public class NightModifier extends TempModifier {
 
-    private final double outHouse = Configuration.CONFIGURATION.getDouble("night-modifier.out-house");
+    private final double outHouse;
 
-    public NightModifier() {
+    public NightModifier(PluginConfiguration configuration) {
         super("night");
+        this.outHouse = configuration.getDouble("temperature.environment.night.out-house");
     }
 
     @Override

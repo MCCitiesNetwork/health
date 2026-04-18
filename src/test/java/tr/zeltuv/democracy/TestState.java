@@ -16,7 +16,8 @@ import tr.zeltuv.democracy.disease.model.DiseaseModelData;
 import tr.zeltuv.democracy.disease.model.SymptomData;
 import tr.zeltuv.democracy.disease.model.TransmissionData;
 import tr.zeltuv.democracy.disease.model.infection.InfectionData;
-import tr.zeltuv.democracy.configuration.Configuration;
+import tr.zeltuv.democracy.configuration.PluginConfiguration;
+import tr.zeltuv.democracy.temperature.TemperatureModifiers;
 import tr.zeltuv.democracy.localization.MessageContainer;
 import tr.zeltuv.democracy.manager.impl.DiseaseManager;
 import tr.zeltuv.democracy.manager.impl.PlayerManager;
@@ -52,13 +53,17 @@ public final class TestState {
         this.playerDatabaseAdapter = new PlayerDatabaseAdapter();
         this.blockDatabaseAdapter = new BlockDatabaseAdapter();
         this.messageContainer = new MessageContainer();
-        Configuration.CONFIGURATION.initializeConfiguration(this.plugin);
-        this.playerManager = new PlayerManager(this.plugin, this.executorUtil, this.playerDatabaseAdapter);
+        PluginConfiguration pluginConfiguration = new PluginConfiguration();
+        pluginConfiguration.initialize(this.plugin);
+        TemperatureModifiers temperatureModifiers = new TemperatureModifiers(pluginConfiguration);
+        this.playerManager = new PlayerManager(this.plugin, this.executorUtil, this.playerDatabaseAdapter,
+                pluginConfiguration, temperatureModifiers);
         this.diseaseManager = new DiseaseManager(
                 this.plugin.getLogger(),
                 new File(this.plugin.getDataFolder(), "test-data"),
                 this.playerManager,
-                this.messageContainer
+                this.messageContainer,
+                pluginConfiguration
         );
         this.washBasinManager = new WashBasinManager(this.blockDatabaseAdapter, this.playerManager);
         this.playerFactory = new SimplePlayerFactory(this.plugin,
