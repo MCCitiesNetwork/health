@@ -4,8 +4,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitScheduler;
 import org.bukkit.scheduler.BukkitTask;
+import io.papermc.paper.util.Tick;
 import org.jetbrains.annotations.NotNull;
-import tr.zeltuv.democracy.Settings;
 import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.database.PlayerData;
 import tr.zeltuv.democracy.database.PlayerDatabaseAdapter;
@@ -18,6 +18,8 @@ import tr.zeltuv.democracy.utils.ExecutorUtil;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.sql.SQLException;
+import java.time.Duration;
+import java.time.temporal.ChronoUnit;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -29,6 +31,9 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class PlayerManager implements IManager {
+
+    private static final long SAVE_PERIOD_TICKS = Tick.tick()
+            .fromDuration(Duration.of(600, ChronoUnit.SECONDS));
 
     private long saveIntervalTicks;
     private final Plugin plugin;
@@ -56,8 +61,8 @@ public class PlayerManager implements IManager {
     }
 
     @Override
-    public void load(Plugin plugin, Settings settings) {
-        this.saveIntervalTicks = settings.savePeriodTicks();
+    public void load(Plugin plugin) {
+        this.saveIntervalTicks = SAVE_PERIOD_TICKS;
         this.loadConfig();
         if (this.updateTask == null) {
             this.updateTask = new PlayerUpdateTask(this).scheduleTask(plugin);
@@ -95,8 +100,8 @@ public class PlayerManager implements IManager {
     }
 
     @Override
-    public void reload(@NotNull Plugin plugin, Settings settings) {
-        this.saveIntervalTicks = settings.savePeriodTicks();
+    public void reload(@NotNull Plugin plugin) {
+        this.saveIntervalTicks = SAVE_PERIOD_TICKS;
         loadConfig();
         saveAllPlayers();
         // Reload all online player objects

@@ -4,5 +4,5 @@ import org.spongepowered.configurate.ConfigurationNode;
 
 import javax.annotation.Nonnull;
 
-record PluginState(@Nonnull Settings settings, @Nonnull ConfigurationNode messagesRoot) {
+record PluginState(@Nonnull ConfigurationNode messagesRoot) {
 }

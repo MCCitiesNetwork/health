@@ -16,6 +16,7 @@ import tr.zeltuv.democracy.disease.model.DiseaseModelData;
 import tr.zeltuv.democracy.disease.model.SymptomData;
 import tr.zeltuv.democracy.disease.model.TransmissionData;
 import tr.zeltuv.democracy.disease.model.infection.InfectionData;
+import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.localization.MessageContainer;
 import tr.zeltuv.democracy.manager.impl.DiseaseManager;
 import tr.zeltuv.democracy.manager.impl.PlayerManager;
@@ -42,29 +43,22 @@ public final class TestState {
     private final WashBasinManager washBasinManager;
     private final MessageContainer messageContainer;
     private final Plugin plugin;
-    private final Settings settings;
     private final PlayerFactory playerFactory;
 
     public TestState() {
         this.serverMock = MockBukkit.mock();
         this.plugin = MockBukkit.createMockPlugin();
-        this.settings = new Settings(
-                new DatabaseSettings("", "", "", false, false),
-                1,
-                "null",
-                1
-        );
         this.executorUtil = new ExecutorUtil(this.plugin);
         this.playerDatabaseAdapter = new PlayerDatabaseAdapter();
         this.blockDatabaseAdapter = new BlockDatabaseAdapter();
         this.messageContainer = new MessageContainer();
+        Configuration.CONFIGURATION.initializeConfiguration(this.plugin);
         this.playerManager = new PlayerManager(this.plugin, this.executorUtil, this.playerDatabaseAdapter);
         this.diseaseManager = new DiseaseManager(
                 this.plugin.getLogger(),
                 new File(this.plugin.getDataFolder(), "test-data"),
                 this.playerManager,
-                this.messageContainer,
-                this.settings
+                this.messageContainer
         );
         this.washBasinManager = new WashBasinManager(this.blockDatabaseAdapter, this.playerManager);
         this.playerFactory = new SimplePlayerFactory(this.plugin,
@@ -111,10 +105,6 @@ public final class TestState {
 
     public Plugin plugin() {
         return plugin;
-    }
-
-    public Settings settings() {
-        return settings;
     }
 
     public Disease createDisease(@Nonnull @KeyPattern String id,

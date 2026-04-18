@@ -6,7 +6,6 @@ import org.incendo.cloud.Command;
 import org.incendo.cloud.execution.ExecutionCoordinator;
 import org.incendo.cloud.paper.PaperCommandManager;
 import tr.zeltuv.democracy.DiseasePlugin;
-import tr.zeltuv.democracy.Settings;
 import tr.zeltuv.democracy.command.CloudCommand;
 import tr.zeltuv.democracy.command.GiveDiseaseCommand;
 import tr.zeltuv.democracy.command.HelpCommand;
@@ -196,7 +195,7 @@ public class CommandManager implements IManager {
     }
 
     @Override
-    public void load(Plugin plugin, Settings settings) {
+    public void load(Plugin plugin) {
         Command.Builder<CommandSourceStack> builder = this.commandManager.commandBuilder("democracyhealth",
                 "health",
                 "dh");

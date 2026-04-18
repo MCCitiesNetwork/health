@@ -43,7 +43,7 @@ dependencies {
     compileOnly("com.nexomc:nexo:0.7.0")
 
     // Spigot library-loader dependencies
-    compileOnly("org.mariadb.jdbc:mariadb-java-client:3.4.0")
+    compileOnly("org.xerial:sqlite-jdbc:3.49.1.0")
     compileOnly("org.apache.commons:commons-lang3:3.12.0")
     compileOnly("com.zaxxer:HikariCP:5.1.0")
 

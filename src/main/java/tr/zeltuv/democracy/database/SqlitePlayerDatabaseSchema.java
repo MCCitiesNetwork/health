@@ -12,6 +12,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -23,17 +24,8 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-public class MariaPlayerDatabaseSchema extends MariaSchema implements PlayerDatabaseSchema {
+public class SqlitePlayerDatabaseSchema extends SqliteSchema implements PlayerDatabaseSchema {
 
-    private static final String CREATE_DISEASE_TABLE = """
-            CREATE TABLE DISEASE (
-                disease_id VARCHAR(255) NOT NULL
-            );
-            """;
-
-    private static final String CREATE_DISEASE_CONSTRAINTS = """
-            ALTER TABLE DISEASE ADD CONSTRAINT disease_pk PRIMARY KEY(disease_id);
-            """;
     private static final String SELECT_DISEASES = """
             SELECT
                 disease_id
@@ -42,21 +34,11 @@ public class MariaPlayerDatabaseSchema extends MariaSchema implements PlayerData
             """;
 
     private static final String INSERT_DISEASE = """
-            INSERT INTO DISEASE VALUES(?);
+            INSERT INTO DISEASE(disease_id) VALUES(?);
             """;
 
     private static final String DELETE_DISEASE = """
             DELETE FROM DISEASE WHERE disease_id = ?;
-            """;
-
-    private static final String CREATE_SYMPTOM_TABLE = """
-            CREATE TABLE SYMPTOM (
-                symptom_id VARCHAR(255) NOT NULL
-            );
-            """;
-
-    private static final String CREATE_SYMPTOM_CONSTRAINTS = """
-            ALTER TABLE SYMPTOM ADD CONSTRAINT symptom_pk PRIMARY KEY (symptom_id);
             """;
 
     private static final String SELECT_SYMPTOMS = """
@@ -64,21 +46,11 @@ public class MariaPlayerDatabaseSchema extends MariaSchema implements PlayerData
             """;
 
     private static final String INSERT_SYMPTOM = """
-            INSERT INTO SYMPTOM VALUES(?);
+            INSERT INTO SYMPTOM(symptom_id) VALUES(?);
             """;
 
     private static final String DELETE_SYMPTOM = """
             DELETE FROM SYMPTOM WHERE symptom_id = ?;
-            """;
-
-    private static final String CREATE_TREATMENT_TABLE = """
-            CREATE TABLE TREATMENT (
-                treatment_id VARCHAR(255) NOT NULL
-            );
-            """;
-
-    private static final String CREATE_TREATMENT_CONSTRAINTS = """
-            ALTER TABLE TREATMENT ADD CONSTRAINT treatment_pk PRIMARY KEY (treatment_id);
             """;
 
     private static final String SELECT_TREATMENTS = """
@@ -86,21 +58,11 @@ public class MariaPlayerDatabaseSchema extends MariaSchema implements PlayerData
             """;
 
     private static final String INSERT_TREATMENT = """
-            INSERT INTO TREATMENT VALUES(?);
+            INSERT INTO TREATMENT(treatment_id) VALUES(?);
             """;
 
     private static final String DELETE_TREATMENT = """
             DELETE FROM TREATMENT WHERE treatment_id = ?;
-            """;
-
-    private static final String CREATE_VACCINE_TABLE = """
-            CREATE TABLE VACCINE (
-                vaccine_id VARCHAR(255) NOT NULL
-            );
-            """;
-
-    private static final String CREATE_VACCINE_CONSTRAINTS = """
-            ALTER TABLE VACCINE ADD CONSTRAINT vaccine_pk PRIMARY KEY(vaccine_id);
             """;
 
     private static final String SELECT_VACCINES = """
@@ -111,28 +73,11 @@ public class MariaPlayerDatabaseSchema extends MariaSchema implements PlayerData
             """;
 
     private static final String INSERT_VACCINE = """
-            INSERT INTO VACCINE VALUES(?);
+            INSERT INTO VACCINE(vaccine_id) VALUES(?);
             """;
 
     private static final String DELETE_VACCINE = """
             DELETE FROM VACCINE WHERE vaccine_id = ?;
-            """;
-
-    private static final String CREATE_VACCINATION_RECORD_TABLE = """
-            CREATE TABLE VACCINATION_RECORD (
-                vaccination_record_id INT NOT NULL PRIMARY KEY AUTO_INCREMENT,
-                player_uuid BINARY(16) NOT NULL,
-                vaccine_id VARCHAR(255) NOT NULL,
-                vaccine_expiry_date DATETIME NOT NULL
-            );
-            """;
-
-    private static final String CREATE_VACCINATION_RECORD_CONSTRAINTS = """
-            ALTER TABLE VACCINATION_RECORD
-            ADD (
-                CONSTRAINT vaccination_record_unique UNIQUE(player_uuid, vaccine_id, vaccine_expiry_date),
-                CONSTRAINT vaccine_vaccine_record_fk FOREIGN KEY(vaccine_id) REFERENCES VACCINE(vaccine_id) ON DELETE CASCADE
-            );
             """;
 
     private static final String SELECT_VACCINE_RECORDS = """
@@ -146,28 +91,11 @@ public class MariaPlayerDatabaseSchema extends MariaSchema implements PlayerData
             """;
 
     private static final String INSERT_VACCINE_RECORD = """
-            INSERT INTO VACCINATION_RECORD VALUES(?, ?, ?);
+            INSERT INTO VACCINATION_RECORD (player_uuid, vaccine_id, vaccine_expiry_date) VALUES(?, ?, ?);
             """;
 
     private static final String DELETE_VACCINE_RECORD = """
             DELETE FROM VACCINATION_RECORD WHERE player_uuid = ?;
-            """;
-
-    private static final String CREATE_PLAYER_DISEASE_LOOKUP_TABLE = """
-            CREATE TABLE PLAYER_DISEASE_LOOKUP (
-                player_uuid BINARY(16) NOT NULL,
-                disease_id VARCHAR(255) NOT NULL,
-                symptom_id VARCHAR(255) NOT NULL
-            );
-            """;
-
-    private static final String CREATE_PLAYER_DISEASE_LOOKUP_CONSTRAINTS = """
-            ALTER TABLE PLAYER_DISEASE_LOOKUP
-            ADD (
-                CONSTRAINT player_pk PRIMARY KEY (player_uuid, disease_id, symptom_id),
-                CONSTRAINT disease_player_symptom_fk FOREIGN KEY(disease_id) REFERENCES DISEASE(disease_id) ON DELETE CASCADE,
-                CONSTRAINT symptom_player_disease_fk FOREIGN KEY(symptom_id) REFERENCES SYMPTOM(symptom_id) ON DELETE CASCADE
-            );
             """;
 
     private static final String SELECT_PLAYER_DISEASE = """
@@ -185,23 +113,6 @@ public class MariaPlayerDatabaseSchema extends MariaSchema implements PlayerData
 
     private static final String INSERT_PLAYER_DISEASE = """
             INSERT INTO PLAYER_DISEASE_LOOKUP VALUES (?, ?, ?);
-            """;
-
-    private static final String CREATE_PLAYER_TREATMENT_LOOKUP_TABLE = """
-            CREATE TABLE PLAYER_TREATMENT_LOOKUP (
-                player_uuid BINARY(16) NOT NULL,
-                treatment_id VARCHAR(255) NOT NULL,
-                symptom_id VARCHAR(255) NOT NULL
-            );
-            """;
-
-    private static final String CREATE_PLAYER_TREATMENT_LOOKUP_CONSTRAINTS = """
-            ALTER TABLE PLAYER_TREATMENT_LOOKUP
-            ADD (
-                CONSTRAINT player_pk PRIMARY KEY (player_uuid, treatment_id, symptom_id),
-                CONSTRAINT treatment_player_symptom_fk FOREIGN KEY(treatment_id) REFERENCES TREATMENT(treatment_id) ON DELETE CASCADE,
-                CONSTRAINT symptom_player_treatment_fk FOREIGN KEY(symptom_id) REFERENCES SYMPTOM(symptom_id) ON DELETE CASCADE
-            );
             """;
 
     private static final String SELECT_PLAYER_TREATMENT = """
@@ -364,7 +275,7 @@ public class MariaPlayerDatabaseSchema extends MariaSchema implements PlayerData
             statementDeletePlayerDisease.setBytes(1, playerUuidBytes);
             statementDeletePlayerDisease.executeUpdate();
             statementDeletePlayerTreatment.setBytes(1, playerUuidBytes);
-            statementDeletePlayerDisease.executeUpdate();
+            statementDeletePlayerTreatment.executeUpdate();
             statementDeletePlayerVaccineRecords.setBytes(1, playerUuidBytes);
             statementDeletePlayerVaccineRecords.executeUpdate();
         }
@@ -381,8 +292,6 @@ public class MariaPlayerDatabaseSchema extends MariaSchema implements PlayerData
                                     @Nonnull PlayerData playerData) throws SQLException {
         byte[] playerUuidBytes = DatabaseUtil.getBytes(playerData.uuid());
         try (PreparedStatement statement = connection.prepareStatement(INSERT_PLAYER_DISEASE)) {
-            // batching will re-use parameters, re-setting them will overwrite only.
-            // no need to set the player uuid every batch
             statement.setBytes(1, playerUuidBytes);
             for (SymptomHolderData symptomHolderData : playerData.diseaseData().values()) {
                 statement.setString(2, symptomHolderData.modelId());
@@ -399,8 +308,6 @@ public class MariaPlayerDatabaseSchema extends MariaSchema implements PlayerData
                                       @Nonnull PlayerData playerData) throws SQLException {
         byte[] playerUuidBytes = DatabaseUtil.getBytes(playerData.uuid());
         try (PreparedStatement statement = connection.prepareStatement(INSERT_PLAYER_TREATMENT)) {
-            // batching will re-use parameters, re-setting them will overwrite only.
-            // no need to set the player uuid every batch
             statement.setBytes(1, playerUuidBytes);
             for (SymptomHolderData symptomHolderData : playerData.treatmentData().values()) {
                 statement.setString(2, symptomHolderData.modelId());
@@ -416,13 +323,11 @@ public class MariaPlayerDatabaseSchema extends MariaSchema implements PlayerData
     private void savePlayerVaccines(@Nonnull Connection connection,
                                     @Nonnull PlayerData playerData) throws SQLException {
         byte[] playerUuidBytes = DatabaseUtil.getBytes(playerData.uuid());
-        try (
-                PreparedStatement statement = connection.prepareStatement(INSERT_VACCINE_RECORD)) {
-            statement.setBytes(1, playerUuidBytes);
-
+        try (PreparedStatement statement = connection.prepareStatement(INSERT_VACCINE_RECORD)) {
             for (VaccineRecord vaccineRecord : playerData.vaccines().values()) {
                 String vaccineId = vaccineRecord.vaccineId();
                 Timestamp timestamp = Timestamp.from(vaccineRecord.protectionExpiry());
+                statement.setBytes(1, playerUuidBytes);
                 statement.setString(2, vaccineId);
                 statement.setTimestamp(3, timestamp);
                 statement.addBatch();
@@ -450,19 +355,58 @@ public class MariaPlayerDatabaseSchema extends MariaSchema implements PlayerData
 
     @Override
     public void initializeSchema(@NotNull Connection connection) throws SQLException {
-        List<String> sqlCommands = List.of(
-                CREATE_DISEASE_TABLE, CREATE_DISEASE_CONSTRAINTS,
-                CREATE_SYMPTOM_TABLE, CREATE_SYMPTOM_CONSTRAINTS,
-                CREATE_TREATMENT_TABLE, CREATE_TREATMENT_CONSTRAINTS,
-                CREATE_VACCINE_TABLE, CREATE_VACCINE_CONSTRAINTS,
-                CREATE_VACCINATION_RECORD_TABLE, CREATE_VACCINATION_RECORD_CONSTRAINTS,
-                CREATE_PLAYER_DISEASE_LOOKUP_TABLE, CREATE_PLAYER_DISEASE_LOOKUP_CONSTRAINTS,
-                CREATE_PLAYER_TREATMENT_LOOKUP_TABLE, CREATE_PLAYER_TREATMENT_LOOKUP_CONSTRAINTS
-        );
-        for (String command : sqlCommands) {
-            try (PreparedStatement statement = connection.prepareStatement(command)) {
-                statement.executeUpdate();
-            }
+        try (Statement statement = connection.createStatement()) {
+            statement.execute("PRAGMA foreign_keys = ON");
+            statement.execute("""
+                    CREATE TABLE IF NOT EXISTS DISEASE (
+                        disease_id TEXT NOT NULL PRIMARY KEY
+                    );
+                    """);
+            statement.execute("""
+                    CREATE TABLE IF NOT EXISTS SYMPTOM (
+                        symptom_id TEXT NOT NULL PRIMARY KEY
+                    );
+                    """);
+            statement.execute("""
+                    CREATE TABLE IF NOT EXISTS TREATMENT (
+                        treatment_id TEXT NOT NULL PRIMARY KEY
+                    );
+                    """);
+            statement.execute("""
+                    CREATE TABLE IF NOT EXISTS VACCINE (
+                        vaccine_id TEXT NOT NULL PRIMARY KEY
+                    );
+                    """);
+            statement.execute("""
+                    CREATE TABLE IF NOT EXISTS VACCINATION_RECORD (
+                        vaccination_record_id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                        player_uuid BLOB NOT NULL,
+                        vaccine_id TEXT NOT NULL,
+                        vaccine_expiry_date TEXT NOT NULL,
+                        UNIQUE (player_uuid, vaccine_id, vaccine_expiry_date),
+                        FOREIGN KEY (vaccine_id) REFERENCES VACCINE(vaccine_id) ON DELETE CASCADE
+                    );
+                    """);
+            statement.execute("""
+                    CREATE TABLE IF NOT EXISTS PLAYER_DISEASE_LOOKUP (
+                        player_uuid BLOB NOT NULL,
+                        disease_id TEXT NOT NULL,
+                        symptom_id TEXT NOT NULL,
+                        PRIMARY KEY (player_uuid, disease_id, symptom_id),
+                        FOREIGN KEY (disease_id) REFERENCES DISEASE(disease_id) ON DELETE CASCADE,
+                        FOREIGN KEY (symptom_id) REFERENCES SYMPTOM(symptom_id) ON DELETE CASCADE
+                    );
+                    """);
+            statement.execute("""
+                    CREATE TABLE IF NOT EXISTS PLAYER_TREATMENT_LOOKUP (
+                        player_uuid BLOB NOT NULL,
+                        treatment_id TEXT NOT NULL,
+                        symptom_id TEXT NOT NULL,
+                        PRIMARY KEY (player_uuid, treatment_id, symptom_id),
+                        FOREIGN KEY (treatment_id) REFERENCES TREATMENT(treatment_id) ON DELETE CASCADE,
+                        FOREIGN KEY (symptom_id) REFERENCES SYMPTOM(symptom_id) ON DELETE CASCADE
+                    );
+                    """);
         }
     }
 }

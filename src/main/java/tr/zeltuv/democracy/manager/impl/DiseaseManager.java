@@ -14,7 +14,6 @@ import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
-import tr.zeltuv.democracy.Settings;
 import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.disease.Disease;
 import tr.zeltuv.democracy.disease.ItemTreatment;
@@ -71,8 +70,7 @@ public class DiseaseManager implements IManager {
             @Nonnull Logger logger,
             @Nonnull File dataFolder,
             @Nonnull PlayerManager playerManager,
-            @Nonnull MessageContainer messageContainer,
-            @Nonnull Settings settings
+            @Nonnull MessageContainer messageContainer
     ) {
         this.dataFolder = dataFolder.toPath();
         this.playerManager = playerManager;
@@ -81,18 +79,11 @@ public class DiseaseManager implements IManager {
         this.diseaseRegistry = new SimpleRegistry<>("democracyhealth:diseases");
         this.symptomRegistry = new SimpleRegistry<>("democracyhealth:symptoms");
         this.vaccineRegistry = new SimpleRegistry<>("democracyhealth:vaccines");
-        this.treatmentUtil = new TreatmentUtil(
-                this.symptomRegistry,
-                this.diseaseRegistry,
-                logger,
-                settings.generalInfectionDiseaseId(),
-                settings.washBasinEffectiveDuration()
-        );
-
+        this.treatmentUtil = new TreatmentUtil(this.symptomRegistry, this.diseaseRegistry, logger);
     }
 
     @Override
-    public void load(Plugin plugin, Settings settings) {
+    public void load(Plugin plugin) {
         try {
             loadData(plugin.getLogger());
         } catch (IOException ex) {
@@ -116,7 +107,8 @@ public class DiseaseManager implements IManager {
     }
 
     @Override
-    public void reload(@NotNull Plugin plugin, Settings settings) {
+    public void reload(@NotNull Plugin plugin) {
+        this.treatmentUtil.reloadFromConfiguration();
         clearData();
         try {
             loadData(plugin.getLogger());

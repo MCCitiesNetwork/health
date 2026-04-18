@@ -1,7 +1,6 @@
 package tr.zeltuv.democracy.database;
 
 import com.zaxxer.hikari.HikariDataSource;
-import tr.zeltuv.democracy.DatabaseSettings;
 import tr.zeltuv.democracy.disease.Disease;
 import tr.zeltuv.democracy.disease.Symptom;
 import tr.zeltuv.democracy.disease.Vaccine;
@@ -15,11 +14,11 @@ import java.util.UUID;
 
 public class PlayerDatabaseAdapter implements Closeable {
 
-    private final PlayerDatabaseSchema schema = new MariaPlayerDatabaseSchema();
+    private final PlayerDatabaseSchema schema = new SqlitePlayerDatabaseSchema();
     private HikariDataSource dataSource;
 
-    public void init(@Nonnull DatabaseSettings databaseSettings) throws SQLException {
-        this.dataSource = DatabaseAdapterUtil.initDataSource(databaseSettings, this.schema);
+    public void init(@Nonnull String jdbcUrl) throws SQLException {
+        this.dataSource = DatabaseAdapterUtil.initDataSource(jdbcUrl, this.schema);
     }
 
     @Override
@@ -29,9 +28,9 @@ public class PlayerDatabaseAdapter implements Closeable {
         }
     }
 
-    public void reload(@Nonnull DatabaseSettings settings) throws SQLException {
+    public void reload(@Nonnull String jdbcUrl) throws SQLException {
         close();
-        init(settings);
+        init(jdbcUrl);
     }
 
     public void updateVaccines(@Nonnull Collection<Vaccine> vaccines) throws SQLException {

@@ -43,7 +43,6 @@ public class DiseasePlugin extends JavaPlugin {
 
     private final ExecutorUtil executorUtil = new ExecutorUtil(this);
 
-    private Settings settings;
     private BlockDatabaseAdapter blockDatabaseAdapter;
     private PlayerDatabaseAdapter playerDatabaseAdapter;
     private PlayerManager playerManager;
@@ -63,7 +62,6 @@ public class DiseasePlugin extends JavaPlugin {
     public void onLoad() {
         try {
             initDataFolder();
-            this.settings = loadSettings();
             this.messageContainer = loadMessages();
         } catch (IOException ex) {
             ex.printStackTrace();
@@ -73,8 +71,9 @@ public class DiseasePlugin extends JavaPlugin {
         this.blockDatabaseAdapter = new BlockDatabaseAdapter();
         this.playerDatabaseAdapter = new PlayerDatabaseAdapter();
         try {
-            this.blockDatabaseAdapter.init(this.settings.databaseSettings());
-            this.playerDatabaseAdapter.init(this.settings.databaseSettings());
+            String jdbcUrl = databaseJdbcUrl();
+            this.blockDatabaseAdapter.init(jdbcUrl);
+            this.playerDatabaseAdapter.init(jdbcUrl);
         } catch (SQLException ex) {
             getLogger().severe("Failed to load databases!");
             ex.printStackTrace();
@@ -84,19 +83,19 @@ public class DiseasePlugin extends JavaPlugin {
 
     private void loadManagers() {
         this.configurationManager = new ConfigurationManager();
-        this.configurationManager.load(this, this.settings);
+        this.configurationManager.load(this);
 
         this.playerManager = new PlayerManager(this, this.executorUtil, this.playerDatabaseAdapter);
-        this.playerManager.load(this, this.settings);
+        this.playerManager.load(this);
 
-        this.diseaseManager = new DiseaseManager(getLogger(), getDataFolder(), this.playerManager, this.messageContainer, this.settings);
-        this.diseaseManager.load(this, this.settings);
+        this.diseaseManager = new DiseaseManager(getLogger(), getDataFolder(), this.playerManager, this.messageContainer);
+        this.diseaseManager.load(this);
 
         this.washBasinManager = new WashBasinManager(this.blockDatabaseAdapter, this.playerManager);
-        this.washBasinManager.load(this, this.settings);
+        this.washBasinManager.load(this);
 
         this.placeholderManager = new PlaceholderManager(this.playerManager, this.messageContainer);
-        this.placeholderManager.load(this, this.settings);
+        this.placeholderManager.load(this);
 
         this.commandManager = new CommandManager(
                 this,
@@ -106,7 +105,7 @@ public class DiseasePlugin extends JavaPlugin {
                 this.washBasinManager,
                 this.messageContainer
         );
-        this.commandManager.load(this, this.settings);
+        this.commandManager.load(this);
 
         this.managers = List.of(
                 this.configurationManager,
@@ -157,7 +156,6 @@ public class DiseasePlugin extends JavaPlugin {
     }
 
     private void reload(@Nonnull PluginState state) {
-        this.settings = state.settings();
         this.messageContainer.clear();
         try {
             this.messageContainer.load(state.messagesRoot());
@@ -167,21 +165,22 @@ public class DiseasePlugin extends JavaPlugin {
             return;
         }
         try {
-            this.blockDatabaseAdapter.reload(this.settings.databaseSettings());
-            this.playerDatabaseAdapter.reload(this.settings.databaseSettings());
+            String jdbcUrl = databaseJdbcUrl();
+            this.blockDatabaseAdapter.reload(jdbcUrl);
+            this.playerDatabaseAdapter.reload(jdbcUrl);
         } catch (SQLException ex) {
             getLogger().severe("Failed to reload database connections");
             ex.printStackTrace();
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
-        this.configurationManager.reload(this, settings);
-        this.diseaseManager.reload(this, settings);
+        this.configurationManager.reload(this);
+        this.diseaseManager.reload(this);
         this.executorUtil.runAsync(this::updateDatabaseModel);
-        this.playerManager.reload(this, settings);
-        this.commandManager.reload(this, settings);
-        this.washBasinManager.reload(this, settings);
-        this.placeholderManager.reload(this, settings);
+        this.playerManager.reload(this);
+        this.commandManager.reload(this);
+        this.washBasinManager.reload(this);
+        this.placeholderManager.reload(this);
         this.reloadTask = null;
         getLogger().info("Reload complete!");
     }
@@ -198,9 +197,8 @@ public class DiseasePlugin extends JavaPlugin {
     }
 
     private PluginState loadState() throws IOException {
-        Settings settingsInstance = loadSettings();
         ConfigurationNode messageRoot = copyDefaultsYaml("messages");
-        return new PluginState(settingsInstance, messageRoot);
+        return new PluginState(messageRoot);
     }
 
 
@@ -288,9 +286,12 @@ public class DiseasePlugin extends JavaPlugin {
                 .nodeStyle(NodeStyle.BLOCK);
     }
 
-    private Settings loadSettings() throws IOException {
-        ConfigurationNode settingsRoot = copyDefaultsYaml("settings");
-        return settingsRoot.get(Settings.class);
+    /**
+     * SQLite file in the plugin data folder ({@code database.db}).
+     */
+    @Nonnull
+    private String databaseJdbcUrl() {
+        return "jdbc:sqlite:" + new File(getDataFolder(), "database.db").getAbsolutePath();
     }
 }
 

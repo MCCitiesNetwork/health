@@ -84,3 +84,7 @@ campfire-modifier:
   distance: 5
   temp: 2.3
 
+# Optional: disease id applied after wash basin use (omit or leave empty to disable)
+# general-infection-disease-id: ""
+
+wash-basin-effective-duration: 30

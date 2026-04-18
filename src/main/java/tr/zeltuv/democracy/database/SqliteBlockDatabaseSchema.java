@@ -7,25 +7,13 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
-public class MariaBlockDatabaseSchema extends MariaSchema implements BlockDatabaseSchema {
-
-    private static final String CREATE_BLOCK_POSITION_TABLE = """
-            CREATE TABLE BLOCK_POSITION (
-                block_pos_world BINARY(16) NOT NULL,
-                block_pos_x INTEGER NOT NULL,
-                block_pos_y INTEGER NOT NULL,
-                block_pos_z INTEGER NOT NULL
-                );
-            """;
-
-    private static final String CREATE_BLOCK_POSITION_CONSTRAINTS = """
-            ALTER TABLE BLOCK_POSITION ADD CONSTRAINT block_pos_pk PRIMARY KEY(block_pos_world, block_pos_x, block_pos_y, block_pos_z);
-            """;
+public class SqliteBlockDatabaseSchema extends SqliteSchema implements BlockDatabaseSchema {
 
     private static final String SELECT_ALL_BLOCK_POSITIONS_FOR_WORLD = """
             SELECT
@@ -97,10 +85,17 @@ public class MariaBlockDatabaseSchema extends MariaSchema implements BlockDataba
 
     @Override
     public void initializeSchema(@NotNull Connection connection) throws SQLException {
-        try (PreparedStatement statementCreateTable = connection.prepareStatement(CREATE_BLOCK_POSITION_TABLE);
-             PreparedStatement statementAddConstraints = connection.prepareStatement(CREATE_BLOCK_POSITION_CONSTRAINTS)) {
-            statementCreateTable.execute();
-            statementAddConstraints.execute();
+        try (Statement statement = connection.createStatement()) {
+            statement.execute("PRAGMA foreign_keys = ON");
+            statement.execute("""
+                    CREATE TABLE IF NOT EXISTS BLOCK_POSITION (
+                        block_pos_world BLOB NOT NULL,
+                        block_pos_x INTEGER NOT NULL,
+                        block_pos_y INTEGER NOT NULL,
+                        block_pos_z INTEGER NOT NULL,
+                        PRIMARY KEY (block_pos_world, block_pos_x, block_pos_y, block_pos_z)
+                    );
+                    """);
         }
     }
 
