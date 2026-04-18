@@ -71,7 +71,7 @@ public class CommandManager implements IManager {
                 .with(new TreatCommand<>(playerManager, diseaseRegistry, messageContainer))
                 .with(this.helpCommand)
                 .with(new ReloadCommand<>(messageContainer, executorUtil, plugin))
-                .with(new GiveDiseaseCommand(diseaseRegistry, playerManager))
+                .with(new GiveDiseaseCommand(diseaseRegistry, playerManager, messageContainer))
                 .toList();
     }
 
@@ -99,7 +99,7 @@ public class CommandManager implements IManager {
                         registry,
                         messageContainer,
                         "messages.disease-list.header",
-                        simpleProvider,
+                        CommandUtil::buildDiseaseListEntry,
                         detailedProvider
                 )
         );
@@ -129,7 +129,7 @@ public class CommandManager implements IManager {
                         registry,
                         messageContainer,
                         "messages.symptom-list.header",
-                        simpleProvider,
+                        CommandUtil::buildSymptomListEntry,
                         detailedProvider
                 )
         );
@@ -159,7 +159,7 @@ public class CommandManager implements IManager {
                         registry,
                         messageContainer,
                         "messages.treatment-list.header",
-                        simpleProvider,
+                        CommandUtil::buildTreatmentListEntry,
                         detailedProvider
                 )
         );
@@ -189,7 +189,7 @@ public class CommandManager implements IManager {
                         registry,
                         messageContainer,
                         "messages.vaccine-list.header",
-                        simpleProvider,
+                        CommandUtil::buildVaccineListEntry,
                         detailedProvider
                 )
         );

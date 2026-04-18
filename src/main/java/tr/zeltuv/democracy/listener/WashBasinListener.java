@@ -34,6 +34,9 @@ public class WashBasinListener implements Listener {
             return;
         }
         OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(event.getPlayer());
+        if (onlinePlayer == null) {
+            return;
+        }
         KeyValueStore valueStore = onlinePlayer.keyValueStore();
         valueStore.value(WashBasinController.WASH_BASIN_LAST_INTERACTION, Instant.now());
     }

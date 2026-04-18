@@ -1,7 +1,6 @@
 package tr.zeltuv.democracy.command;
 
 import io.papermc.paper.command.brigadier.CommandSourceStack;
-import net.kyori.adventure.text.Component;
 import org.bukkit.command.CommandSender;
 import org.incendo.cloud.Command;
 import org.incendo.cloud.context.CommandContext;
@@ -36,19 +35,16 @@ public class ReloadCommand<C extends CommandSourceStack> implements CloudCommand
 
     private void handleCommand(@Nonnull CommandContext<C> context) {
         CommandSender sender = context.sender().getSender();
-        Component message = this.messageContainer.prefix().append(Component.text("Commencing reload..."));
-        sender.sendMessage(message);
+        sender.sendMessage(this.messageContainer.prefixedMessageFor("reload.commencing"));
         this.plugin.reload().thenAccept(unused -> notifyReloadResult(sender));
     }
 
     private void notifyReloadResult(@Nonnull CommandSender sender) {
         if (!this.plugin.isEnabled()) {
-            sender.sendMessage("Something went wrong when reloading, check the console!");
+            sender.sendMessage(this.messageContainer.prefixedMessageFor("reload.failed"));
             return;
         }
-        this.executorUtil.runSync(() -> {
-            Component prefix = this.messageContainer.prefix();
-            sender.sendMessage(prefix.append(Component.text("Reload complete!")));
-        });
+        this.executorUtil.runSync(() ->
+                sender.sendMessage(this.messageContainer.prefixedMessageFor("reload.complete")));
     }
 }

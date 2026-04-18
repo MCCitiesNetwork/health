@@ -31,6 +31,6 @@ public class BadTreatmentInfectionCriteria implements InfectionCriteria {
     @NotNull
     @Override
     public Component buildInfectionMessage(@Nonnull MessageContainer messageContainer) {
-        return messageContainer.messageFor("bad-treatment-info");
+        return messageContainer.messageFor("infection-method-info.bad-treatment");
     }
 }

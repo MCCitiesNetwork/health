@@ -1,7 +1,7 @@
 package tr.zeltuv.democracy.disease.infection;
 
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextReplacementConfig;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.jetbrains.annotations.NotNull;
@@ -29,15 +29,10 @@ public class DamageInfectionCriteria implements InfectionCriteria {
     private static final NumberFormat DAMAGE_FORMAT = new DecimalFormat("##.##");
 
     private final DamageData data;
-
-    private final TextReplacementConfig replacements;
+    private final String damageListText;
 
     public DamageInfectionCriteria(@Nonnull DamageData data) {
         this.data = data;
-        this.replacements = replacementsFor(data);
-    }
-
-    private static TextReplacementConfig replacementsFor(@Nonnull DamageData data) {
         StringJoiner joiner = new StringJoiner(", ");
         for (Map.Entry<EntityDamageEvent.DamageCause, Double> entry : data.damageCauses().entrySet()) {
             EntityDamageEvent.DamageCause damageCause = entry.getKey();
@@ -46,10 +41,7 @@ public class DamageInfectionCriteria implements InfectionCriteria {
             String text = damageCauseName + " (" + damage + " hp)";
             joiner.add(text);
         }
-        return TextReplacementConfig.builder()
-                .matchLiteral("%list%")
-                .replacement(joiner.toString())
-                .build();
+        this.damageListText = joiner.toString();
     }
 
     @Override
@@ -74,6 +66,6 @@ public class DamageInfectionCriteria implements InfectionCriteria {
     @NotNull
     @Override
     public Component buildInfectionMessage(@Nonnull MessageContainer messageContainer) {
-        return messageContainer.messageFor("damage-method-info").replaceText(this.replacements);
+        return messageContainer.template("infection-method-info.damage", Placeholder.unparsed("list", this.damageListText));
     }
 }

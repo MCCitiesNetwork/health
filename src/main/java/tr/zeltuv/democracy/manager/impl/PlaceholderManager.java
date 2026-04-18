@@ -3,6 +3,7 @@ package tr.zeltuv.democracy.manager.impl;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
 import tr.zeltuv.democracy.Settings;
+import tr.zeltuv.democracy.localization.MessageContainer;
 import tr.zeltuv.democracy.manager.IManager;
 import tr.zeltuv.democracy.papi.DiseasePlaceholder;
 
@@ -11,10 +12,13 @@ import javax.annotation.Nonnull;
 public class PlaceholderManager implements IManager {
 
     private final PlayerManager playerManager;
+    private final MessageContainer messageContainer;
     private DiseasePlaceholder diseasePlaceholder;
 
-    public PlaceholderManager(@Nonnull PlayerManager playerManager) {
+    public PlaceholderManager(@Nonnull PlayerManager playerManager,
+                              @Nonnull MessageContainer messageContainer) {
         this.playerManager = playerManager;
+        this.messageContainer = messageContainer;
     }
 
     private boolean papiEnabled(Plugin plugin) {
@@ -25,7 +29,7 @@ public class PlaceholderManager implements IManager {
     @Override
     public void load(Plugin plugin, Settings settings) {
         if (papiEnabled(plugin)) {
-            this.diseasePlaceholder = new DiseasePlaceholder(playerManager);
+            this.diseasePlaceholder = new DiseasePlaceholder(this.playerManager, this.messageContainer);
             this.diseasePlaceholder.register();
         }
     }

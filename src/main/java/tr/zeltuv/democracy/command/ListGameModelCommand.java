@@ -15,14 +15,16 @@ import javax.annotation.Nonnull;
 
 public class ListGameModelCommand<C extends CommandSourceStack, T extends Identifiable> implements CloudCommand<C> {
 
-    private static final CommandFlag<Void> SIMPLE_FLAG = CommandFlag.builder("simple")
-            .withAliases("s")
+    private static final CommandFlag<Void> VERBOSE_FLAG = CommandFlag.builder("verbose")
+            .withAliases("v")
             .build();
 
     private final MessageContainer messageContainer;
     private final GameModelRegistry<T> registry;
-    private final CommandUtil.MessageProvider<T> simpleMessageProvider;
-    private final CommandUtil.MessageProvider<T> detailedMessageProvider;
+    /** Default: one line per entry, full details on hover. */
+    private final CommandUtil.MessageProvider<T> compactListProvider;
+    /** Full detail printed in chat for each entry (e.g. console). */
+    private final CommandUtil.MessageProvider<T> verboseListProvider;
     private final String name;
     private final String permission;
     private final String headerKey;
@@ -34,36 +36,32 @@ public class ListGameModelCommand<C extends CommandSourceStack, T extends Identi
             @Nonnull GameModelRegistry<T> registry,
             @Nonnull MessageContainer messageContainer,
             @Nonnull String headerMessageKey,
-            @Nonnull CommandUtil.MessageProvider<T> simpleMessageProvider,
-            @Nonnull CommandUtil.MessageProvider<T> detailedMessageProvider
+            @Nonnull CommandUtil.MessageProvider<T> compactListProvider,
+            @Nonnull CommandUtil.MessageProvider<T> verboseListProvider
     ) {
         this.name = name;
         this.permission = permission;
         this.headerKey = headerMessageKey;
         this.registry = registry;
         this.messageContainer = messageContainer;
-        this.simpleMessageProvider = simpleMessageProvider;
-        this.detailedMessageProvider = detailedMessageProvider;
+        this.compactListProvider = compactListProvider;
+        this.verboseListProvider = verboseListProvider;
     }
 
     @Override
     public Command.Builder<C> configure(Command.Builder<C> builder) {
         return builder.literal("list")
                 .literal(this.name)
-                .flag(SIMPLE_FLAG)
+                .flag(VERBOSE_FLAG)
                 .permission(this.permission)
                 .handler(this::handle);
     }
 
-    private @Nonnull CommandUtil.MessageProvider<T> getProvider(boolean simpleMode) {
-        return simpleMode ? this.simpleMessageProvider : this.detailedMessageProvider;
-    }
-
     private void handle(@Nonnull CommandContext<C> context) {
         CommandSender sender = context.sender().getSender();
-        Component headerMessage = this.messageContainer.messageFor(this.headerKey);
-        boolean simpleMode = context.flags().isPresent(SIMPLE_FLAG);
-        CommandUtil.MessageProvider<T> messageProvider = getProvider(simpleMode);
+        Component headerMessage = CommandUtil.sectionWithPrefix(this.messageContainer, this.headerKey);
+        boolean verbose = context.flags().isPresent(VERBOSE_FLAG);
+        CommandUtil.MessageProvider<T> messageProvider = verbose ? this.verboseListProvider : this.compactListProvider;
         Component listMessage = CommandUtil.buildListMessage(this.messageContainer,
                 messageProvider,
                 this.registry.values());

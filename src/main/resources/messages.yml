@@ -1,0 +1,133 @@
+prefix: "<gradient:#ed213a:#ca242f><bold>HEALTH</bold> <red>»</red> <reset>"
+
+command:
+  player-only: "<grey>That command must be run by a <white>player<grey>."
+  specify-player: "<grey>From console, include a <white>player <grey>argument."
+  setbasin:
+    not-cauldron: "<grey>Look at a <white>cauldron <grey>— this block isn’t one."
+    basin-added: "<grey>Wash basin <white>saved <grey>for this location."
+
+errors:
+  session-not-ready: "<grey>Health data <white>still loading<grey>. Try again in a moment."
+
+reload:
+  commencing: "<white>Reloading..."
+  failed: "<red>Reload failed. <grey>Check the console for details."
+  complete: "<green>Reload completed!"
+
+admin:
+  give-disease:
+    success: "<grey>Gave <white><disease> <grey>to <white><target><grey>."
+
+placeholder:
+  loading: "<grey>Loading…"
+  unknown: "<grey>Unknown placeholder <dark_grey>· <white><params>"
+
+help-message:
+  - "<dark_gray><bold><strikethrough>                                                                 </strikethrough></dark_gray>"
+  - "<gradient:#ed213a:#ca242f><bold>HEALTH</bold> <red>»</red> <white>Help Page <grey>(1/1)"
+  - "<dark_gray><bold><strikethrough>                                                                 </strikethrough></dark_gray>"
+  - "<grey>Primary command: <white>/health <grey>(aliases: <white>/dh</white>, <white>/democracyhealth</white>)."
+  - "<red>/health symptoms <player></red> <white>- <grey>Your or another player’s symptoms."
+  - "<red>/health temperature <player></red> <white>- <grey>Body temperature."
+  - "<red>/health list <diseases|symptoms|treatments|vaccines> [-v]</red> <white>- <grey>Names in chat; <dark_grey>hover <grey>for details. <white>-v <grey>prints full text."
+  - "<red>/health info <disease|symptom|treatment|vaccine> <id></red> <white>- <grey>Full details in chat."
+  - "<red>/health treat <player> [--disease/d <disease>]</red> <white>- <grey>Treat a player for disease(s)."
+  - "<red>/health setbasin</red> <white>- <grey>Admin only: set a wash basin."
+  - "<dark_gray><bold><strikethrough>                                                                 </strikethrough></dark_gray>"
+
+messages:
+  bullet: "<gradient:#ed213a:#ca242f>»</gradient>"
+  id-tooltip: "<white>ID</white> <id>"
+
+  disease-symptom-hover-name: "<name>"
+
+  disease-info-header: "<prefix> <white>Disease</white> <red><name></red>"
+  symptom-info-header: "<prefix> <white>Symptom</white> <red><name></red>"
+  treatment-info-header: "<prefix> <white>Treatment</white> <red><name></red>"
+  vaccine-info-header: "<prefix> <white>Vaccine</white> <red><name></red>"
+
+  disease-list:
+    header: "<prefix> <white>List of diseases</white>"
+    row: "<bullet> <white><name>"
+    element: "<red> ·</red> <name>"
+
+  symptom-list:
+    header: "<prefix> <white>List of symptoms</white>"
+    row: "<bullet> <white><name>"
+    element: "<red> ·</red> <name>"
+
+  treatment-list:
+    header: "<prefix> <white>List of treatments</white>"
+    row: "<bullet> <white><name>"
+    element: "<red> ·</red> <name>"
+
+  vaccine-list:
+    header: "<prefix> <white>List of vaccines</white>"
+    row: "<bullet> <white><name>"
+    element: "<red> ·</red> <name>"
+
+  player-symptoms:
+    header: "<prefix> <subject> <white>symptoms</white>"
+    none: "<white>No <red>active symptoms</red>."
+    element: "<bullet> <name> <red>—</red> <message>"
+
+  player-side-effects:
+    header: "<prefix> <subject> <white>side effects</white>"
+    none: "<white>No <red>active side effects</red>."
+
+  player-vaccines:
+    header: "<prefix> <subject> <white>vaccines</white>"
+    none: "<white>No <red>active vaccines</red>."
+
+  disease-info-symptoms-none: "<white>None"
+
+  disease-info: |
+    <bullet> <white>Description:</white> <description>
+    <bullet> <white>Symptoms:</white> <symptoms>
+    <bullet> <white>Infection Chance:</white> <red><infection_chance></red>
+    <bullet> <white>Infectious Radius:</white> <red><transmission_radius></red>
+    <bullet> <white>Transmission Chance:</white> <red><transmission_chance></red>
+    <bullet> <white>Contagious:</white> <red><disease_contagious></red>
+    <bullet> <white>Causes:</white> <infection_method>
+
+  symptom-info: "<bullet> <white>Message:</white> <message>"
+
+  infection-method-list:
+    element: "<message>"
+
+  treatment-info: "<bullet> <white>Cures:</white> <cured_disease>"
+
+  vaccine-info: |
+    <bullet> <white>Protection:</white> <protection_rate>
+    <bullet> <white>Duration:</white> <protection_length>
+    <bullet> <white>Covers:</white> <protected_diseases>
+
+infection-method-info:
+  mobdamage: "<red>Damage from</red> <white><entity>"
+  proximity: "<red>Near</red> <white><list>"
+  biome: "<red>In biome</red> <white><list>"
+  damage: "<red>Damage from</red> <white><list>"
+  consume: "<red>After eating</red> <white><item>"
+  temperature: "<red>Body temp</red> <white><operator> <temp>"
+  bad-treatment: "<red>After</red> <white>the wrong treatment"
+
+hold:
+  cure: "<grey><white>Left-click</white> you · <white>Right-click</white> someone else"
+  vaccine: "<grey><white>Left-click</white> you · <white>Right-click</white> someone else"
+
+vaccine:
+  self-admin-disabled: "<grey>You can’t use this vaccine <white>on yourself<grey>."
+  administered-self: "<grey>Vaccine <white>applied <grey>to you."
+  administered-other: "<grey>Vaccine given to <white><target><grey>."
+  received-other: "<grey>Vaccinated by <white><player><grey>."
+
+player-cured:
+  side-effects: "<grey>Cleared <white>all side effects<grey>."
+  side-effects-none: "<grey>No side effects to clear for <white><player><grey>."
+  success: "<grey>Cured <white><player> <grey>— <white><disease>"
+  none: "<grey>No matching diseases to cure on <white><player><grey>."
+
+temperature:
+  display: "<white>Temp</white> <temp>°C"
+  line: "<prefix> <subject> temperature is <white><temp>°C</white>"

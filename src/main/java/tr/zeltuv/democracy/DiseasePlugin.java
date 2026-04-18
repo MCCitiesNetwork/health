@@ -95,7 +95,7 @@ public class DiseasePlugin extends JavaPlugin {
         this.washBasinManager = new WashBasinManager(this.blockDatabaseAdapter, this.playerManager);
         this.washBasinManager.load(this, this.settings);
 
-        this.placeholderManager = new PlaceholderManager(this.playerManager);
+        this.placeholderManager = new PlaceholderManager(this.playerManager, this.messageContainer);
         this.placeholderManager.load(this, this.settings);
 
         this.commandManager = new CommandManager(
@@ -199,7 +199,7 @@ public class DiseasePlugin extends JavaPlugin {
 
     private PluginState loadState() throws IOException {
         Settings settingsInstance = loadSettings();
-        ConfigurationNode messageRoot = copyDefaultsYaml("en");
+        ConfigurationNode messageRoot = copyDefaultsYaml("messages");
         return new PluginState(settingsInstance, messageRoot);
     }
 
@@ -207,7 +207,7 @@ public class DiseasePlugin extends JavaPlugin {
     @Nonnull
     private MessageContainer loadMessages() throws IOException {
         MessageContainer container = new MessageContainer();
-        ConfigurationNode existing = copyDefaultsYaml("en");
+        ConfigurationNode existing = copyDefaultsYaml("messages");
         container.load(existing);
         return container;
     }

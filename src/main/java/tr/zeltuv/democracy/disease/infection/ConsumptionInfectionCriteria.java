@@ -2,7 +2,7 @@ package tr.zeltuv.democracy.disease.infection;
 
 import com.nexomc.nexo.api.NexoItems;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextReplacementConfig;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
@@ -25,14 +25,10 @@ public class ConsumptionInfectionCriteria implements InfectionCriteria {
             new TypedKey<>(ItemStack.class, Keys.create("last-consumed-item"));
 
     private final ConsumptionData data;
-    private final TextReplacementConfig itemReplacements;
+    private final String itemsText;
 
     public ConsumptionInfectionCriteria(@Nonnull ConsumptionData data) {
         this.data = data;
-        this.itemReplacements = itemReplacementsFor(data);
-    }
-
-    private static TextReplacementConfig itemReplacementsFor(@Nonnull ConsumptionData data) {
         StringJoiner joiner = new StringJoiner(", ");
         for (Material material : data.items()) {
             String materialName = material.name().replace("_", " ").toLowerCase(Locale.ENGLISH);
@@ -41,10 +37,7 @@ public class ConsumptionInfectionCriteria implements InfectionCriteria {
         for (String nexoId : data.nexoItems()) {
             joiner.add(nexoId);
         }
-        return TextReplacementConfig.builder()
-                .matchLiteral("%item%")
-                .replacement(joiner.toString())
-                .build();
+        this.itemsText = joiner.toString();
     }
 
     @Override
@@ -64,6 +57,6 @@ public class ConsumptionInfectionCriteria implements InfectionCriteria {
     @Nonnull
     @Override
     public Component buildInfectionMessage(@Nonnull MessageContainer messageContainer) {
-        return messageContainer.messageFor("consume-method-info").replaceText(this.itemReplacements);
+        return messageContainer.template("infection-method-info.consume", Placeholder.unparsed("item", this.itemsText));
     }
 }

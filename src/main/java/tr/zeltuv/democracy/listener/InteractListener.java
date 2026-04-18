@@ -2,6 +2,7 @@ package tr.zeltuv.democracy.listener;
 
 import com.nexomc.nexo.api.NexoItems;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -11,6 +12,7 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import tr.zeltuv.democracy.disease.ItemTreatment;
 import tr.zeltuv.democracy.disease.Treatment;
+import tr.zeltuv.democracy.command.util.CommandUtil;
 import tr.zeltuv.democracy.disease.Vaccine;
 import tr.zeltuv.democracy.localization.MessageContainer;
 import tr.zeltuv.democracy.manager.impl.PlayerManager;
@@ -56,6 +58,11 @@ public class InteractListener implements Listener {
         if (optionalTreatment.isPresent()) {
             Treatment treatment = optionalTreatment.get();
             OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(player);
+            if (onlinePlayer == null) {
+                CommandUtil.sendSessionNotReady(this.messageContainer, player);
+                event.setCancelled(true);
+                return;
+            }
             onlinePlayer.applyTreatment(treatment, onlinePlayer);
             consume(itemStack, player);
             event.setCancelled(true);
@@ -67,14 +74,19 @@ public class InteractListener implements Listener {
         }
         Vaccine vaccine = optionalVaccine.get();
         if (!vaccine.data().selfAdministerable()) {
-            Component message = this.messageContainer.prefixedMessageFor("vaccine-self-admin-disabled");
+            Component message = this.messageContainer.prefixedMessageFor("vaccine.self-admin-disabled");
             player.sendMessage(message);
             event.setCancelled(true);
             return;
         }
         OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(player);
+        if (onlinePlayer == null) {
+            CommandUtil.sendSessionNotReady(this.messageContainer, player);
+            event.setCancelled(true);
+            return;
+        }
         onlinePlayer.addVaccine(vaccine);
-        Component message = this.messageContainer.prefixedMessageFor("vaccine-administered-self");
+        Component message = this.messageContainer.prefixedMessageFor("vaccine.administered-self");
         player.sendMessage(message);
         consume(itemStack, player);
         event.setCancelled(true);
@@ -98,6 +110,11 @@ public class InteractListener implements Listener {
         if (optionalTreatment.isPresent()) {
             OnlinePlayer applicator = this.playerManager.getOnlinePlayer(player);
             OnlinePlayer targetPlayer = this.playerManager.getOnlinePlayer(target);
+            if (applicator == null || targetPlayer == null) {
+                CommandUtil.sendSessionNotReady(this.messageContainer, player);
+                event.setCancelled(true);
+                return;
+            }
             Treatment treatment = optionalTreatment.get();
             targetPlayer.applyTreatment(treatment, applicator);
             consume(itemStack, player);
@@ -109,12 +126,17 @@ public class InteractListener implements Listener {
             return;
         }
         OnlinePlayer targetPlayer = this.playerManager.getOnlinePlayer(target);
+        if (targetPlayer == null) {
+            CommandUtil.sendSessionNotReady(this.messageContainer, player);
+            event.setCancelled(true);
+            return;
+        }
         targetPlayer.addVaccine(optionalVaccine.get());
-        Component message = this.messageContainer.prefixedMessageFor("vaccine-administered-other")
-                .replaceText(builder -> builder.matchLiteral("%target%").replacement(target.getName()));
+        Component message = this.messageContainer.prefixedTemplate("vaccine.administered-other",
+                Placeholder.unparsed("target", target.getName()));
         player.sendMessage(message);
-        Component targetMessage = this.messageContainer.prefixedMessageFor("vaccine-received-other")
-                .replaceText(builder -> builder.matchLiteral("%player%").replacement(player.getName()));
+        Component targetMessage = this.messageContainer.prefixedTemplate("vaccine.received-other",
+                Placeholder.unparsed("player", player.getName()));
         target.sendMessage(targetMessage);
         consume(itemStack, player);
         event.setCancelled(true);

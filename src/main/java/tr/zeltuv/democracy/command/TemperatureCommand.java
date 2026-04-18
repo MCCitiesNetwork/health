@@ -8,6 +8,7 @@ import org.incendo.cloud.Command;
 import org.incendo.cloud.bukkit.parser.PlayerParser;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.parser.flag.CommandFlag;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import tr.zeltuv.democracy.command.util.CommandUtil;
 import tr.zeltuv.democracy.command.util.PlayerFlagUtil;
 import tr.zeltuv.democracy.localization.MessageContainer;
@@ -42,22 +43,17 @@ public class TemperatureCommand<C extends CommandSourceStack> implements CloudCo
 
     private void handle(@Nonnull CommandContext<C> context) {
         CommandSender sender = context.sender().getSender();
-        Player player = PlayerFlagUtil.getOrParsePlayer(context, sender, FLAG_PLAYER);
+        Player player = PlayerFlagUtil.getOrParsePlayer(context, sender, FLAG_PLAYER, this.messageContainer);
         OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(player);
         if (onlinePlayer == null) {
+            CommandUtil.sendSessionNotReady(this.messageContainer, sender);
             return;
         }
         String temperature = CommandUtil.formatTemperature(onlinePlayer.getTemperature());
-        Component symptomsHeader = this.messageContainer.messageFor("messages.symptom-list.header");
-        Component symptomsList = CommandUtil.buildListMessage(
-                this.messageContainer,
-                CommandUtil::buildDetailedSymptomMessage,
-                onlinePlayer.flattenActiveSymptoms()
-        );
-        sender.sendMessage(symptomsHeader.append(symptomsList));
-        Component temperatureMsg = this.messageContainer.messageFor("temperature-display")
-                .replaceText(builder -> builder.matchLiteral("%temp%").replacement(temperature));
-        Component message = symptomsHeader.append(symptomsList).append(temperatureMsg);
-        sender.sendMessage(message);
+        Component line = this.messageContainer.template("temperature.line",
+                Placeholder.component("prefix", this.messageContainer.prefix()),
+                Placeholder.component("subject", CommandUtil.possessiveSubject(sender, player)),
+                Placeholder.unparsed("temp", temperature));
+        sender.sendMessage(line);
     }
 }
