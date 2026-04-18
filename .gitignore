@@ -50,6 +50,9 @@ local.properties
 # Code Recommenders
 .recommenders/
 
+# Visual Studio Code
+.vscode/
+
 # Annotation Processing
 .apt_generated/
 .apt_generated_test/
