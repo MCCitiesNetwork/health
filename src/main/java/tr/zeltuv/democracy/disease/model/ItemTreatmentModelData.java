@@ -15,7 +15,7 @@ public record ItemTreatmentModelData(
         @Setting @Required @Nonnull String id,
         @Setting @Required @Nonnull Component name,
         @Setting("nexo-id") @Required @Nonnull String nexoId,
-        @Setting @Required @Nonnull List<String> curableDiseases,
+        @Setting @Nonnull List<String> curableDiseases,
         @Setting @Nonnull List<SideEffectData> sideEffects,
         @Setting @Nonnull List<String> curedCommands
 ) {
@@ -24,14 +24,14 @@ public record ItemTreatmentModelData(
             @Nonnull String id,
             @Nonnull Component name,
             @Nonnull String nexoId,
-            @Nonnull List<String> curableDiseases,
+            @Nullable List<String> curableDiseases,
             @Nullable List<SideEffectData> sideEffects,
             @Nullable List<String> curedCommands
     ) {
         this.id = id;
         this.name = name;
         this.nexoId = nexoId;
-        this.curableDiseases = List.copyOf(curableDiseases);
+        this.curableDiseases = curableDiseases == null ? Collections.emptyList() : List.copyOf(curableDiseases);
         this.sideEffects = sideEffects == null ? Collections.emptyList() : List.copyOf(sideEffects);
         this.curedCommands = curedCommands == null ? Collections.emptyList() : List.copyOf(curedCommands);
     }

@@ -186,7 +186,9 @@ public class CommandUtil {
     private static Component buildTreatmentDetailBody(@Nonnull MessageContainer messageContainer,
                                                       @Nonnull Treatment treatment) {
         Set<Disease> curedDiseases = treatment.curedDiseases();
-        Component curedDiseasesMsg = toCommaSeparated(curedDiseases.stream().map(Disease::displayName).toList());
+        Component curedDiseasesMsg = curedDiseases.isEmpty()
+                ? messageContainer.messageFor("messages.treatment-cures-none")
+                : toCommaSeparated(curedDiseases.stream().map(Disease::displayName).toList());
         return messageContainer.template("messages.treatment-info",
                 bulletTag(messageContainer),
                 Placeholder.component("cured_disease", curedDiseasesMsg));

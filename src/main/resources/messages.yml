@@ -97,6 +97,7 @@ messages:
     element: "<message>"
 
   treatment-info: "<bullet> <white>Cures:</white> <cured_disease>"
+  treatment-cures-none: "<grey>None</grey>"
 
   vaccine-info: |
     <bullet> <white>Protection:</white> <protection_rate>
