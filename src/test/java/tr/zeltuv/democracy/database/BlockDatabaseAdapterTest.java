@@ -1,6 +1,7 @@
 package tr.zeltuv.democracy.database;
 
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -9,15 +10,22 @@ import java.sql.SQLException;
 import java.util.List;
 import java.util.UUID;
 
-class BlockDatabaseAdapterTest {
+class BlockDatabaseAdapterTest extends AbstractSqliteDatabaseTest {
+
+    @TempDir
+    private static Path sharedDbDir;
+
+    @BeforeAll
+    static void initDatabaseFile() throws SQLException {
+        prepareDatabase(sharedDbDir, "integration.sqlite");
+    }
 
     @Test
-    void roundTripInsertQueryAndRemove(@TempDir Path tempDir) throws SQLException {
+    void roundTripInsertQueryAndRemove() throws SQLException {
         UUID world = UUID.randomUUID();
-        String path = tempDir.resolve("blocks.sqlite").toAbsolutePath().toString();
 
         try (BlockDatabaseAdapter adapter = new BlockDatabaseAdapter()) {
-            adapter.init(path);
+            adapter.init(dbFile.toAbsolutePath().toString());
 
             var a = new DatabaseBlockPosition(world, 1, 2, 3);
             var b = new DatabaseBlockPosition(world, 4, 5, 6);

@@ -2,6 +2,7 @@ package tr.zeltuv.democracy.database;
 
 import net.kyori.adventure.text.Component;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import tr.zeltuv.democracy.disease.Disease;
@@ -22,7 +23,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-class PlayerDatabaseAdapterTest {
+class PlayerDatabaseAdapterTest extends AbstractSqliteDatabaseTest {
+
+    @TempDir
+    private static Path sharedDbDir;
+
+    @BeforeAll
+    static void initDatabaseFile() throws SQLException {
+        prepareDatabase(sharedDbDir, "integration.sqlite");
+    }
 
     private record TestModels(Disease disease, Symptom symptom, Vaccine vaccine) {
     }
@@ -70,10 +79,9 @@ class PlayerDatabaseAdapterTest {
     }
 
     @Test
-    void unknownPlayerIsEmpty(@TempDir Path tempDir) throws SQLException {
-        String path = tempDir.resolve("player.sqlite").toAbsolutePath().toString();
+    void unknownPlayerIsEmpty() throws SQLException {
         try (PlayerDatabaseAdapter adapter = new PlayerDatabaseAdapter()) {
-            adapter.init(path);
+            adapter.init(dbFile.toAbsolutePath().toString());
             PlayerData data = adapter.getPlayerData(UUID.randomUUID());
             Assertions.assertTrue(data.diseases().isEmpty());
             Assertions.assertTrue(data.treatmentSideEffects().isEmpty());
@@ -82,15 +90,14 @@ class PlayerDatabaseAdapterTest {
     }
 
     @Test
-    void saveAndLoadRoundTrip(@TempDir Path tempDir) throws SQLException {
-        String path = tempDir.resolve("player.sqlite").toAbsolutePath().toString();
+    void saveAndLoadRoundTrip() throws SQLException {
         UUID playerId = UUID.randomUUID();
         TestModels models = testModels();
 
         Instant expiry = Instant.parse("2026-06-01T12:00:00Z");
 
         try (PlayerDatabaseAdapter adapter = new PlayerDatabaseAdapter()) {
-            adapter.init(path);
+            adapter.init(dbFile.toAbsolutePath().toString());
             adapter.updateDiseases(List.of(models.disease()));
             adapter.updateSymptoms(List.of(models.symptom()));
             adapter.updateVaccines(List.of(models.vaccine()));
@@ -113,8 +120,7 @@ class PlayerDatabaseAdapterTest {
     }
 
     @Test
-    void reloadReconnectsToSameFile(@TempDir Path tempDir) throws SQLException {
-        String path = tempDir.resolve("player.sqlite").toAbsolutePath().toString();
+    void reloadReconnectsToSameFile() throws SQLException {
         UUID playerId = UUID.randomUUID();
         TestModels models = testModels();
 
@@ -122,6 +128,7 @@ class PlayerDatabaseAdapterTest {
         written.addDiseaseSymptoms("cold", List.of("sniffles"));
 
         try (PlayerDatabaseAdapter adapter = new PlayerDatabaseAdapter()) {
+            String path = dbFile.toAbsolutePath().toString();
             adapter.init(path);
             adapter.updateDiseases(List.of(models.disease()));
             adapter.updateSymptoms(List.of(models.symptom()));
