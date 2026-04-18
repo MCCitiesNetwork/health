@@ -1,18 +1,12 @@
 package tr.zeltuv.democracy.localization;
 
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
-import org.spongepowered.configurate.ConfigurateException;
-import org.spongepowered.configurate.ConfigurationNode;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -90,58 +84,10 @@ public class MessageContainer {
         return MiniMessage.miniMessage().deserialize(raw, TagResolver.resolver(resolvers));
     }
 
-    public void load(@Nonnull ConfigurationNode root) throws ConfigurateException {
-        Map<String, Component> temp = new HashMap<>();
-        Map<String, String> rawTemp = new HashMap<>();
-        loadInto("", root, temp, rawTemp);
+    public void load(@Nonnull MessageDefinitions definitions) {
         this.messages.clear();
         this.rawMiniMessages.clear();
-        this.messages.putAll(temp);
-        this.rawMiniMessages.putAll(rawTemp);
+        this.messages.putAll(definitions.resolvedComponents());
+        this.rawMiniMessages.putAll(definitions.rawMiniMessageSources());
     }
-
-    public void save(@Nonnull ConfigurationNode root) throws ConfigurateException {
-        for (Map.Entry<String, Component> entry : this.messages.entrySet()) {
-            root.node((Object[]) entry.getKey().split("\\.")).set(entry.getValue());
-        }
-    }
-
-    private void loadInto(String path,
-                          ConfigurationNode root,
-                          Map<String, Component> temp,
-                          Map<String, String> rawTemp) throws ConfigurateException {
-        if (!root.empty()) {
-            if (root.isList()) {
-                List<String> strings = root.getList(String.class, Collections.emptyList());
-                TextComponent.Builder builder = Component.text();
-                var iterator = strings.iterator();
-                while (iterator.hasNext()) {
-                    String line = iterator.next().trim();
-                    if (line.isEmpty()) {
-                        continue;
-                    }
-                    builder.append(MiniMessage.miniMessage().deserialize(line));
-                    if (iterator.hasNext()) {
-                        builder.appendNewline();
-                    }
-                }
-                temp.put(path, builder.build());
-            } else {
-                String raw = root.getString();
-                if (raw != null) {
-                    String trimmed = raw.trim();
-                    rawTemp.put(path, trimmed);
-                    Component component = MiniMessage.miniMessage().deserialize(trimmed);
-                    temp.put(path, component);
-                }
-            }
-        }
-        for (Map.Entry<Object, ? extends ConfigurationNode> entry : root.childrenMap().entrySet()) {
-            String key = entry.getKey().toString();
-            ConfigurationNode node = entry.getValue();
-            String newPath = path.isEmpty() ? key : path + "." + key;
-            loadInto(newPath, node, temp, rawTemp);
-        }
-    }
-
 }

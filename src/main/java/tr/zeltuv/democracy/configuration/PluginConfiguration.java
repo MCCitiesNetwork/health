@@ -2,16 +2,13 @@ package tr.zeltuv.democracy.configuration;
 
 import org.bukkit.plugin.Plugin;
 import org.spongepowered.configurate.ConfigurateException;
-import org.spongepowered.configurate.ConfigurationNode;
-import org.spongepowered.configurate.objectmapping.ObjectMapper;
-import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
 
 import javax.annotation.Nonnull;
 import java.io.File;
 import java.nio.file.Path;
 
 /**
- * Loads {@code configuration.yml} via Configurate into {@link PluginRootConfig}.
+ * Loads {@code configuration.yml} into {@link PluginRootConfig} (Configurate {@code @ConfigSerializable} records).
  */
 public final class PluginConfiguration {
 
@@ -36,12 +33,8 @@ public final class PluginConfiguration {
 
     public void reload() {
         Path path = this.file.toPath();
-        YamlConfigurationLoader loader = YamlConfigurationLoader.builder().path(path).build();
         try {
-            ConfigurationNode node = loader.load();
-            ObjectMapper<PluginRootConfig> mapper =
-                    ObjectMapper.factory().get(PluginRootConfig.class);
-            this.root = mapper.load(node);
+            this.root = YamlMappingLoader.loadPluginRoot(path);
         } catch (ConfigurateException e) {
             throw new IllegalStateException("Failed to load " + FILE_STEM + ".yml", e);
         }

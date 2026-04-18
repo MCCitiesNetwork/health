@@ -12,10 +12,9 @@ import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
-import org.spongepowered.configurate.ConfigurationNode;
-import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
-import tr.zeltuv.democracy.configuration.PluginRootConfig;
 import tr.zeltuv.democracy.configuration.PluginConfiguration;
+import tr.zeltuv.democracy.configuration.PluginRootConfig;
+import tr.zeltuv.democracy.configuration.YamlMappingLoader;
 import tr.zeltuv.democracy.disease.Disease;
 import tr.zeltuv.democracy.disease.ItemTreatment;
 import tr.zeltuv.democracy.disease.Symptom;
@@ -220,13 +219,8 @@ public class DiseaseManager implements IManager {
         try (Stream<Path> stream = Files.walk(dirPath, 1)) {
             stream.filter(Files::isRegularFile)
                     .map(path -> {
-                        var loader = YamlConfigurationLoader.builder()
-                                .source(() -> Files.newBufferedReader(path))
-                                .defaultOptions(options -> options.serializers(Serializers.createDefaults()))
-                                .build();
                         try {
-                            ConfigurationNode root = loader.load();
-                            D modelData = root.get(dataClass);
+                            D modelData = YamlMappingLoader.loadModelData(path, dataClass, Serializers.createDefaults());
                             return modelFactory.apply(modelData);
                         } catch (IOException ex) {
                             logger.warning(() -> "Failed to load " + name + " data at " + path.getFileName());

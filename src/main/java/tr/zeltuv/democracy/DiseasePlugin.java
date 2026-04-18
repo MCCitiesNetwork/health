@@ -1,21 +1,15 @@
 package tr.zeltuv.democracy;
 
 import org.bukkit.plugin.java.JavaPlugin;
-import org.spongepowered.configurate.ConfigurateException;
-import org.spongepowered.configurate.ConfigurationNode;
-import org.spongepowered.configurate.yaml.NodeStyle;
-import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
+import tr.zeltuv.democracy.configuration.DevDummyDataYaml;
 import tr.zeltuv.democracy.database.BlockDatabaseAdapter;
 import tr.zeltuv.democracy.database.PlayerDatabaseAdapter;
 import tr.zeltuv.democracy.disease.Disease;
 import tr.zeltuv.democracy.disease.Symptom;
 import tr.zeltuv.democracy.disease.Vaccine;
-import tr.zeltuv.democracy.disease.VaccineModelData;
-import tr.zeltuv.democracy.disease.model.DiseaseModelData;
-import tr.zeltuv.democracy.disease.model.ItemTreatmentModelData;
-import tr.zeltuv.democracy.disease.model.SymptomModelData;
 import tr.zeltuv.democracy.listener.PlayerListener;
 import tr.zeltuv.democracy.localization.MessageContainer;
+import tr.zeltuv.democracy.localization.MessagesYamlLoader;
 import tr.zeltuv.democracy.manager.IManager;
 import tr.zeltuv.democracy.configuration.PluginConfiguration;
 import tr.zeltuv.democracy.manager.impl.CommandManager;
@@ -28,14 +22,13 @@ import tr.zeltuv.democracy.player.PlayerFactory;
 import tr.zeltuv.democracy.player.SimplePlayerFactory;
 import tr.zeltuv.democracy.temperature.TemperatureModifiers;
 import tr.zeltuv.democracy.utils.ExecutorUtil;
-import tr.zeltuv.democracy.utils.model.Serializers;
-
 import javax.annotation.Nonnull;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.sql.SQLException;
 import java.util.Collection;
 import java.util.List;
@@ -165,13 +158,7 @@ public class DiseasePlugin extends JavaPlugin {
 
     private void reload(@Nonnull PluginState state) {
         this.messageContainer.clear();
-        try {
-            this.messageContainer.load(state.messagesRoot());
-        } catch (ConfigurateException ex) {
-            getLogger().severe("Failed to reload messages!");
-            getServer().getPluginManager().disablePlugin(this);
-            return;
-        }
+        this.messageContainer.load(state.messages());
         try {
             String jdbcUrl = databaseJdbcUrl();
             this.blockDatabaseAdapter.reload(jdbcUrl);
@@ -205,61 +192,28 @@ public class DiseasePlugin extends JavaPlugin {
     }
 
     private PluginState loadState() throws IOException {
-        ConfigurationNode messageRoot = copyDefaultsYaml("messages");
-        return new PluginState(messageRoot);
+        return new PluginState(MessagesYamlLoader.load(resourceYamlPath("messages")));
     }
-
 
     @Nonnull
     private MessageContainer loadMessages() throws IOException {
         MessageContainer container = new MessageContainer();
-        ConfigurationNode existing = copyDefaultsYaml("messages");
-        container.load(existing);
+        container.load(MessagesYamlLoader.load(resourceYamlPath("messages")));
         return container;
     }
 
     private void loadDummyData() {
-        File file = new File(getDataFolder(), "dummy-input.yml");
-        try {
-            var loader = YamlConfigurationLoader.builder().file(file)
-                    .defaultOptions(options -> options.serializers(Serializers.createDefaults()))
-                    .indent(2)
-                    .nodeStyle(NodeStyle.BLOCK)
-                    .build();
-            ConfigurationNode node = loader.load();
-            DiseaseModelData exampleDisease = node.node("example-disease").get(DiseaseModelData.class);
-            ItemTreatmentModelData exampleTreatment = node.node("example-treatment").get(ItemTreatmentModelData.class);
-            SymptomModelData exampleSymptom = node.node("example-symptom").get(SymptomModelData.class);
-            VaccineModelData exampleVaccine = node.node("example-vaccine").get(VaccineModelData.class);
-        } catch (IOException ex) {
-            getLogger().warning("Failed to load dummy data");
-            ex.printStackTrace();
-        }
+        DevDummyDataYaml.loadExamples(new File(getDataFolder(), "dummy-input.yml"), getLogger());
     }
 
     private void saveDummyData() {
-        DiseaseModelData diseaseModelData = DummyData.generateDiseaseData();
-        ItemTreatmentModelData itemTreatmentModelData = DummyData.generateItemTreatmentData();
-        SymptomModelData symptomModelData = DummyData.generateSymptomData();
-        VaccineModelData vaccineModelData = DummyData.generateVaccineData();
-        File file = new File(getDataFolder(), "dummy-data.yml");
-        try {
-            var loader = YamlConfigurationLoader.builder().file(file)
-                    .defaultOptions(options -> options.serializers(Serializers.createDefaults()))
-                    .indent(2)
-                    .nodeStyle(NodeStyle.BLOCK)
-                    .build();
-
-            ConfigurationNode node = loader.createNode();
-            node.node("dummy-disease").set(diseaseModelData);
-            node.node("dummy-symptom").set(symptomModelData);
-            node.node("dummy-item-treatment").set(itemTreatmentModelData);
-            node.node("dummy-vaccine").set(vaccineModelData);
-            loader.save(node);
-        } catch (IOException ex) {
-            getLogger().warning("Failed to write dummy data!");
-            ex.printStackTrace();
-        }
+        DevDummyDataYaml.saveTemplates(
+                new File(getDataFolder(), "dummy-data.yml"),
+                DummyData.generateDiseaseData(),
+                DummyData.generateSymptomData(),
+                DummyData.generateItemTreatmentData(),
+                DummyData.generateVaccineData(),
+                getLogger());
     }
 
     private void initDataFolder() throws IOException {
@@ -269,29 +223,24 @@ public class DiseasePlugin extends JavaPlugin {
         }
     }
 
-    private ConfigurationNode copyDefaultsYaml(@Nonnull String resourceName) throws IOException {
+    /**
+     * Ensures {@code resourceName.yml} exists in the data folder (copy from jar) and returns its path.
+     */
+    @Nonnull
+    private Path resourceYamlPath(@Nonnull String resourceName) throws IOException {
         String fileName = resourceName + ".yml";
         File file = new File(getDataFolder(), fileName);
         if (!file.exists()) {
-           try (FileOutputStream fileOutputStream = new FileOutputStream(file);
-                InputStream inputStream = getResource(fileName)) {
-               if (inputStream == null) {
-                   getLogger().severe("Failed to copy default messages!");
-               } else {
-                   inputStream.transferTo(fileOutputStream);
-               }
-           }
+            try (FileOutputStream fileOutputStream = new FileOutputStream(file);
+                 InputStream inputStream = getResource(fileName)) {
+                if (inputStream == null) {
+                    getLogger().severe("Failed to copy default resource: " + fileName);
+                } else {
+                    inputStream.transferTo(fileOutputStream);
+                }
+            }
         }
-        YamlConfigurationLoader existingLoader = yamlLoader()
-                .file(file)
-                .build();
-        return existingLoader.load();
-    }
-
-    private YamlConfigurationLoader.Builder yamlLoader() {
-        return YamlConfigurationLoader.builder()
-                .defaultOptions(options -> options.serializers(Serializers.createDefaults()))
-                .nodeStyle(NodeStyle.BLOCK);
+        return file.toPath();
     }
 
     /**

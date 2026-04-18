@@ -1,6 +1,7 @@
 package tr.zeltuv.democracy.configuration;
 
 import org.spongepowered.configurate.objectmapping.ConfigSerializable;
+import org.spongepowered.configurate.objectmapping.meta.Required;
 import org.spongepowered.configurate.objectmapping.meta.Setting;
 
 import javax.annotation.Nullable;
@@ -13,16 +14,16 @@ import java.util.Map;
  */
 @ConfigSerializable
 public record PluginRootConfig(
-        @Setting Scope scope,
-        @Setting Placeholders placeholders,
-        @Setting Temperature temperature,
-        @Setting Disease disease
+        @Setting @Required Scope scope,
+        @Setting @Required Placeholders placeholders,
+        @Setting @Required Temperature temperature,
+        @Setting @Required Disease disease
 ) {
 
     @ConfigSerializable
     public record Scope(
-            @Setting List<String> disabledWorlds,
-            @Setting Map<String, List<String>> disabledRegions
+            @Setting @Required List<String> disabledWorlds,
+            @Setting @Required Map<String, List<String>> disabledRegions
     ) {
         public Scope {
             disabledWorlds = disabledWorlds == null ? List.of() : List.copyOf(disabledWorlds);
@@ -32,19 +33,19 @@ public record PluginRootConfig(
 
     @ConfigSerializable
     public record Placeholders(
-            @Setting String none
+            @Setting @Required String none
     ) {
     }
 
     @ConfigSerializable
     public record Temperature(
-            @Setting("default") double defaultTemperature,
-            @Setting boolean actionbar,
-            @Setting Map<String, Double> armor,
-            @Setting("biome-offset") Map<String, Double> biomeOffset,
-            @Setting("biome-stay") Map<String, BiomeStay> biomeStay,
-            @Setting double nether,
-            @Setting Environment environment
+            @Setting("default") @Required double defaultTemperature,
+            @Setting @Required boolean actionbar,
+            @Setting @Required Map<String, Double> armor,
+            @Setting("biome-offset") @Required Map<String, Double> biomeOffset,
+            @Setting("biome-stay") @Required Map<String, BiomeStay> biomeStay,
+            @Setting @Required double nether,
+            @Setting @Required Environment environment
     ) {
         public Temperature {
             armor = armor == null ? Map.of() : Map.copyOf(armor);
@@ -55,43 +56,43 @@ public record PluginRootConfig(
 
     @ConfigSerializable
     public record BiomeStay(
-            @Setting("interval-seconds") int intervalSeconds,
-            @Setting double temperature
+            @Setting("interval-seconds") @Required int intervalSeconds,
+            @Setting @Required double temperature
     ) {
     }
 
     @ConfigSerializable
     public record Environment(
-            @Setting Lava lava,
-            @Setting OutHouseEffect night,
-            @Setting OutHouseEffect rain,
-            @Setting Campfire campfire
+            @Setting @Required Lava lava,
+            @Setting @Required OutHouseEffect night,
+            @Setting @Required OutHouseEffect rain,
+            @Setting @Required Campfire campfire
     ) {
     }
 
     @ConfigSerializable
     public record Lava(
-            @Setting double hold,
-            @Setting double near
+            @Setting @Required double hold,
+            @Setting @Required double near
     ) {
     }
 
     @ConfigSerializable
     public record OutHouseEffect(
-            @Setting("out-house") double outHouse
+            @Setting("out-house") @Required double outHouse
     ) {
     }
 
     @ConfigSerializable
     public record Campfire(
-            @Setting double distance,
-            @Setting double temp
+            @Setting @Required double distance,
+            @Setting @Required double temp
     ) {
     }
 
     @ConfigSerializable
     public record Disease(
-            @Setting("wash-basin-effective-seconds") int washBasinEffectiveSeconds,
+            @Setting("wash-basin-effective-seconds") @Required int washBasinEffectiveSeconds,
             @Setting("general-infection-disease-id") @Nullable String generalInfectionDiseaseId
     ) {
     }

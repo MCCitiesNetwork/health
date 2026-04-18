@@ -1,8 +1,8 @@
 package tr.zeltuv.democracy;
 
-import org.spongepowered.configurate.ConfigurationNode;
+import tr.zeltuv.democracy.localization.MessageDefinitions;
 
 import javax.annotation.Nonnull;
 
-record PluginState(@Nonnull ConfigurationNode messagesRoot) {
+record PluginState(@Nonnull MessageDefinitions messages) {
 }
