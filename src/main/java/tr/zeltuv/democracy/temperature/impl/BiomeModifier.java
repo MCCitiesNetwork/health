@@ -8,8 +8,9 @@ import org.bukkit.Registry;
 import org.bukkit.block.Biome;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
-import tr.zeltuv.democracy.configuration.PluginRootConfig;
+import tr.zeltuv.democracy.configuration.BiomeStay;
 import tr.zeltuv.democracy.configuration.PluginConfiguration;
+import tr.zeltuv.democracy.configuration.Temperature;
 import tr.zeltuv.democracy.player.OnlinePlayer;
 import tr.zeltuv.democracy.temperature.BiomeData;
 import tr.zeltuv.democracy.temperature.TempModifier;
@@ -34,7 +35,7 @@ public class BiomeModifier extends TempModifier {
 
     public BiomeModifier(@Nonnull Plugin plugin, PluginConfiguration configuration) {
         super("biome");
-        PluginRootConfig.Temperature temperature = configuration.root().temperature();
+        Temperature temperature = configuration.root().temperature();
         for (Map.Entry<String, Double> entry : temperature.biomeOffset().entrySet()) {
             String key = entry.getKey();
             Biome biome = resolveConfiguredBiome(key);
@@ -44,9 +45,9 @@ public class BiomeModifier extends TempModifier {
             }
             this.tempPerBiome.put(biome, entry.getValue());
         }
-        for (Map.Entry<String, PluginRootConfig.BiomeStay> entry : temperature.biomeStay().entrySet()) {
+        for (Map.Entry<String, BiomeStay> entry : temperature.biomeStay().entrySet()) {
             String key = entry.getKey();
-            PluginRootConfig.BiomeStay stay = entry.getValue();
+            BiomeStay stay = entry.getValue();
             if (stay.intervalSeconds() <= 0) {
                 continue;
             }

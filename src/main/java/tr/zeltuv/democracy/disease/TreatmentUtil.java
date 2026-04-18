@@ -6,7 +6,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import tr.zeltuv.democracy.basin.WashBasinController;
 import tr.zeltuv.democracy.command.util.CommandUtil;
-import tr.zeltuv.democracy.configuration.PluginRootConfig;
+import tr.zeltuv.democracy.configuration.DiseaseSettings;
 import tr.zeltuv.democracy.configuration.PluginConfiguration;
 import tr.zeltuv.democracy.disease.model.SideEffectCause;
 import tr.zeltuv.democracy.disease.model.SideEffectData;
@@ -52,7 +52,7 @@ public class TreatmentUtil {
 
     /** Reload disease-related options from {@code disease.*} in {@link PluginConfiguration}. */
     public void reloadFromConfiguration() {
-        PluginRootConfig.Disease disease = this.pluginConfiguration.root().disease();
+        DiseaseSettings disease = this.pluginConfiguration.root().disease();
         String raw = disease.generalInfectionDiseaseId();
         this.generalInfection = (raw == null || raw.isBlank()) ? null : raw;
         this.washBasinEffectiveSeconds = disease.washBasinEffectiveSeconds();

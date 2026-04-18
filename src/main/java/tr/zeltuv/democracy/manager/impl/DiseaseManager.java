@@ -13,7 +13,7 @@ import org.bukkit.plugin.PluginManager;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
 import tr.zeltuv.democracy.configuration.PluginConfiguration;
-import tr.zeltuv.democracy.configuration.PluginRootConfig;
+import tr.zeltuv.democracy.configuration.Scope;
 import tr.zeltuv.democracy.configuration.YamlMappingLoader;
 import tr.zeltuv.democracy.disease.Disease;
 import tr.zeltuv.democracy.disease.ItemTreatment;
@@ -131,7 +131,7 @@ public class DiseaseManager implements IManager {
     }
 
     public void loadScopeFromConfiguration() {
-        PluginRootConfig.Scope scope = this.pluginConfiguration.root().scope();
+        Scope scope = this.pluginConfiguration.root().scope();
         this.disabledRegions.clear();
         this.disabledWorlds.clear();
         this.disabledRegions.putAll(scope.disabledRegions());
