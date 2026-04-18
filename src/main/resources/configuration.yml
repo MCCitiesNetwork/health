@@ -1,5 +1,3 @@
-# DemocracyHealth — main plugin configuration
-
 scope:
   disabled-worlds:
     - "world_the_end"
