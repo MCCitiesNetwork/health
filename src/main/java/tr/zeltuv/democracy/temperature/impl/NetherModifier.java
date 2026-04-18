@@ -12,7 +12,7 @@ public class NetherModifier extends TempModifier {
 
     public NetherModifier(PluginConfiguration configuration) {
         super("nether");
-        this.nether = configuration.getDouble("temperature.nether");
+        this.nether = configuration.root().temperature().nether();
     }
 
     @Override

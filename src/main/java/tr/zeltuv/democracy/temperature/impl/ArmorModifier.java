@@ -15,9 +15,8 @@ public class ArmorModifier extends TempModifier {
 
     public ArmorModifier(PluginConfiguration configuration) {
         super("armor");
-        for (String key : configuration.getFileConfiguration().getConfigurationSection("temperature.armor").getKeys(false)) {
-            this.temperaturePerArmor.put(EquipmentSlot.valueOf(key),
-                    configuration.getDouble("temperature.armor." + key));
+        for (Map.Entry<String, Double> entry : configuration.root().temperature().armor().entrySet()) {
+            this.temperaturePerArmor.put(EquipmentSlot.valueOf(entry.getKey()), entry.getValue());
         }
     }
 

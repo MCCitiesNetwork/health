@@ -3,12 +3,12 @@ package tr.zeltuv.democracy.temperature.impl;
 import net.kyori.adventure.key.Key;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
-import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
 import org.bukkit.block.Biome;
-import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
+import org.bukkit.plugin.Plugin;
+import tr.zeltuv.democracy.configuration.PluginRootConfig;
 import tr.zeltuv.democracy.configuration.PluginConfiguration;
 import tr.zeltuv.democracy.player.OnlinePlayer;
 import tr.zeltuv.democracy.temperature.BiomeData;
@@ -32,34 +32,30 @@ public class BiomeModifier extends TempModifier {
     private final Map<Biome, Double> tempPerBiome = new HashMap<>();
     private final Map<Biome, BiomeData> biomeDatas = new HashMap<>();
 
-    public BiomeModifier(PluginConfiguration configuration) {
+    public BiomeModifier(@Nonnull Plugin plugin, PluginConfiguration configuration) {
         super("biome");
-        double temp;
-        for (String key : configuration.getFileConfiguration().getConfigurationSection("temperature.biome-offset").getKeys(false)) {
+        PluginRootConfig.Temperature temperature = configuration.root().temperature();
+        for (Map.Entry<String, Double> entry : temperature.biomeOffset().entrySet()) {
+            String key = entry.getKey();
             Biome biome = resolveConfiguredBiome(key);
             if (biome == null) {
-                Bukkit.getLogger().warning("[DemocracyHealth] Unknown biome in temperature.biome-offset: " + key);
+                plugin.getLogger().warning("Unknown biome in temperature.biome-offset: " + key);
                 continue;
             }
-            temp = configuration.getDouble("temperature.biome-offset." + key);
-            this.tempPerBiome.put(biome, temp);
+            this.tempPerBiome.put(biome, entry.getValue());
         }
-        ConfigurationSection timeBiomeSection = configuration.getFileConfiguration()
-                .getConfigurationSection("temperature.biome-stay");
-        if (timeBiomeSection != null) {
-            for (String key : timeBiomeSection.getKeys(false)) {
-                temp = configuration.getDouble("temperature.biome-stay." + key + ".temperature");
-                int intervalSeconds = configuration.getInt("temperature.biome-stay." + key + ".interval-seconds");
-                if (intervalSeconds <= 0) {
-                    continue;
-                }
-                Biome biome = resolveConfiguredBiome(key);
-                if (biome == null) {
-                    Bukkit.getLogger().warning("[DemocracyHealth] Unknown biome in temperature.biome-stay: " + key);
-                    continue;
-                }
-                this.biomeDatas.put(biome, new BiomeData(intervalSeconds, temp));
+        for (Map.Entry<String, PluginRootConfig.BiomeStay> entry : temperature.biomeStay().entrySet()) {
+            String key = entry.getKey();
+            PluginRootConfig.BiomeStay stay = entry.getValue();
+            if (stay.intervalSeconds() <= 0) {
+                continue;
             }
+            Biome biome = resolveConfiguredBiome(key);
+            if (biome == null) {
+                plugin.getLogger().warning("Unknown biome in temperature.biome-stay: " + key);
+                continue;
+            }
+            this.biomeDatas.put(biome, new BiomeData(stay.intervalSeconds(), stay.temperature()));
         }
     }
 

@@ -6,6 +6,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import tr.zeltuv.democracy.basin.WashBasinController;
 import tr.zeltuv.democracy.command.util.CommandUtil;
+import tr.zeltuv.democracy.configuration.PluginRootConfig;
 import tr.zeltuv.democracy.configuration.PluginConfiguration;
 import tr.zeltuv.democracy.disease.model.SideEffectCause;
 import tr.zeltuv.democracy.disease.model.SideEffectData;
@@ -51,10 +52,10 @@ public class TreatmentUtil {
 
     /** Reload disease-related options from {@code disease.*} in {@link PluginConfiguration}. */
     public void reloadFromConfiguration() {
-        String raw = this.pluginConfiguration.getFileConfiguration().getString("disease.general-infection-disease-id");
+        PluginRootConfig.Disease disease = this.pluginConfiguration.root().disease();
+        String raw = disease.generalInfectionDiseaseId();
         this.generalInfection = (raw == null || raw.isBlank()) ? null : raw;
-        this.washBasinEffectiveSeconds = this.pluginConfiguration.getFileConfiguration()
-                .getInt("disease.wash-basin-effective-seconds", 30);
+        this.washBasinEffectiveSeconds = disease.washBasinEffectiveSeconds();
     }
 
     public void applyTreatment(@Nonnull OnlinePlayer applicator,

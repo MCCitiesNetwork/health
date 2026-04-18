@@ -14,7 +14,7 @@ public class RainModifier extends TempModifier {
 
     public RainModifier(PluginConfiguration configuration) {
         super("rain");
-        this.outHouse = configuration.getDouble("temperature.environment.rain.out-house");
+        this.outHouse = configuration.root().temperature().environment().rain().outHouse();
     }
 
     @Override

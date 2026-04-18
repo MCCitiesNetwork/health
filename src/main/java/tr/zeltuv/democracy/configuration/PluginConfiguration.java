@@ -1,26 +1,28 @@
 package tr.zeltuv.democracy.configuration;
 
-import org.bukkit.configuration.file.FileConfiguration;
-import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.Plugin;
+import org.spongepowered.configurate.ConfigurateException;
+import org.spongepowered.configurate.ConfigurationNode;
+import org.spongepowered.configurate.objectmapping.ObjectMapper;
+import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
 
+import javax.annotation.Nonnull;
 import java.io.File;
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
+import java.nio.file.Path;
 
 /**
- * Loads and exposes {@code configuration.yml} for the plugin instance.
+ * Loads {@code configuration.yml} via Configurate into {@link PluginRootConfig}.
  */
 public final class PluginConfiguration {
 
     private static final String FILE_STEM = "configuration";
 
     private File file;
-    private FileConfiguration config;
+    private PluginRootConfig root;
 
-    public FileConfiguration getFileConfiguration() {
-        return this.config;
+    @Nonnull
+    public PluginRootConfig root() {
+        return this.root;
     }
 
     public void initialize(Plugin plugin) {
@@ -28,55 +30,29 @@ public final class PluginConfiguration {
         if (!this.file.exists()) {
             plugin.saveResource(FILE_STEM + ".yml", false);
         }
-        this.config = YamlConfiguration.loadConfiguration(this.file);
+        reload();
         plugin.getLogger().info(FILE_STEM + ".yml loaded successfully !");
     }
 
-    public void save() {
-        try {
-            this.config.save(this.file);
-        }
-        catch (IOException e) {
-            e.printStackTrace();
-        }
-    }
-
     public void reload() {
-        this.config = YamlConfiguration.loadConfiguration(this.file);
-    }
-
-    public String getString(String path) {
-        return this.getString(path, false);
-    }
-
-    public String getString(String path, boolean replaceAmpersandColor) {
-        String string = this.getFileConfiguration().getString(path);
-        if (replaceAmpersandColor && string != null) {
-            string = string.replace("&", "§");
+        Path path = this.file.toPath();
+        YamlConfigurationLoader loader = YamlConfigurationLoader.builder().path(path).build();
+        try {
+            ConfigurationNode node = loader.load();
+            ObjectMapper<PluginRootConfig> mapper =
+                    ObjectMapper.factory().get(PluginRootConfig.class);
+            this.root = mapper.load(node);
+        } catch (ConfigurateException e) {
+            throw new IllegalStateException("Failed to load " + FILE_STEM + ".yml", e);
         }
-        return string;
     }
 
-    public int getInt(String path) {
-        return this.getFileConfiguration().getInt(path);
-    }
-
-    public double getDouble(String path) {
-        return this.getFileConfiguration().getDouble(path);
-    }
-
-    public boolean getBoolean(String path) {
-        return this.getFileConfiguration().getBoolean(path);
-    }
-
-    public List<String> getStringList(String path, boolean replaceAmpersandColor) {
-        List<String> strings = this.getFileConfiguration().getStringList(path);
-        if (replaceAmpersandColor) {
-            strings = new ArrayList<>();
-            for (String s : this.getFileConfiguration().getStringList(path)) {
-                strings.add(s.replace("&", "§"));
-            }
+    @Nonnull
+    public String coloredPlaceholderNone() {
+        String raw = this.root.placeholders().none();
+        if (raw == null) {
+            return "";
         }
-        return strings;
+        return raw.replace('&', '§');
     }
 }

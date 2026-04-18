@@ -150,7 +150,7 @@ public class OnlinePlayer {
 
     public void tickEnd() {
         checkAndApplyDiseases();
-        if (this.playerManager.pluginConfiguration().getBoolean("temperature.actionbar")) {
+        if (this.playerManager.pluginConfiguration().root().temperature().actionbar()) {
             Component component = this.messageContainer.template("temperature.display",
                     Placeholder.unparsed("temp", Utils.format(this.temperature)));
             this.player.sendActionBar(component);

@@ -14,6 +14,7 @@ import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
+import tr.zeltuv.democracy.configuration.PluginRootConfig;
 import tr.zeltuv.democracy.configuration.PluginConfiguration;
 import tr.zeltuv.democracy.disease.Disease;
 import tr.zeltuv.democracy.disease.ItemTreatment;
@@ -130,11 +131,12 @@ public class DiseaseManager implements IManager {
         this.disabledWorlds.clear();
     }
 
-    public void loadDisableRegions() {
-        for (String key : this.pluginConfiguration.getFileConfiguration().getConfigurationSection("scope.disabled-regions").getKeys(false)) {
-            this.disabledRegions.put(key, this.pluginConfiguration.getFileConfiguration().getStringList("scope.disabled-regions." + key));
-        }
-        this.disabledWorlds.addAll(this.pluginConfiguration.getStringList("scope.disabled-worlds", false));
+    public void loadScopeFromConfiguration() {
+        PluginRootConfig.Scope scope = this.pluginConfiguration.root().scope();
+        this.disabledRegions.clear();
+        this.disabledWorlds.clear();
+        this.disabledRegions.putAll(scope.disabledRegions());
+        this.disabledWorlds.addAll(scope.disabledWorlds());
     }
 
     public boolean isDisabledRegion(Location location) {
@@ -156,10 +158,6 @@ public class DiseaseManager implements IManager {
         return this.disabledWorlds.contains(world.getName());
     }
 
-    public void loadDisableWorlds() {
-        this.disabledWorlds.addAll(this.pluginConfiguration.getStringList("scope.disabled-worlds", false));
-    }
-
     public List<String> getDisabledWorlds() {
         return Collections.unmodifiableList(this.disabledWorlds);
     }
@@ -174,9 +172,7 @@ public class DiseaseManager implements IManager {
                 this::createItemTreatment,
                 this.treatmentRegistry);
         loadModelData(logger, "vaccines", "vaccine", VaccineModelData.class, this::createVaccine, this.vaccineRegistry);
-        // Load legacy
-        this.loadDisableWorlds();
-        this.loadDisableRegions();
+        this.loadScopeFromConfiguration();
     }
 
     @Nonnull

@@ -144,23 +144,23 @@ class PlayerDatabaseAdapterTest extends AbstractSqliteDatabaseTest {
     private static void assertEquivalent(PlayerData expected, PlayerData actual) {
         Assertions.assertEquals(expected.uuid(), actual.uuid());
         Assertions.assertEquals(expected.diseaseData().size(), actual.diseaseData().size());
-        for (Map.Entry<String, SymptomHolderData> e : expected.diseaseData().entrySet()) {
-            SymptomHolderData a = actual.diseaseData().get(e.getKey());
-            Assertions.assertNotNull(a, "missing disease " + e.getKey());
-            Assertions.assertEquals(e.getValue().symptoms(), a.symptoms());
+        for (Map.Entry<String, SymptomHolderData> entry : expected.diseaseData().entrySet()) {
+            SymptomHolderData actualHolder = actual.diseaseData().get(entry.getKey());
+            Assertions.assertNotNull(actualHolder, "missing disease " + entry.getKey());
+            Assertions.assertEquals(entry.getValue().symptoms(), actualHolder.symptoms());
         }
         Assertions.assertEquals(expected.treatmentData().size(), actual.treatmentData().size());
-        for (Map.Entry<String, SymptomHolderData> e : expected.treatmentData().entrySet()) {
-            SymptomHolderData a = actual.treatmentData().get(e.getKey());
-            Assertions.assertNotNull(a, "missing treatment " + e.getKey());
-            Assertions.assertEquals(e.getValue().symptoms(), a.symptoms());
+        for (Map.Entry<String, SymptomHolderData> entry : expected.treatmentData().entrySet()) {
+            SymptomHolderData actualHolder = actual.treatmentData().get(entry.getKey());
+            Assertions.assertNotNull(actualHolder, "missing treatment " + entry.getKey());
+            Assertions.assertEquals(entry.getValue().symptoms(), actualHolder.symptoms());
         }
         Assertions.assertEquals(expected.vaccines().size(), actual.vaccines().size());
-        for (Map.Entry<String, VaccineRecord> e : expected.vaccines().entrySet()) {
-            VaccineRecord r = actual.vaccines().get(e.getKey());
-            Assertions.assertNotNull(r);
-            Assertions.assertEquals(e.getValue().vaccineId(), r.vaccineId());
-            Assertions.assertEquals(e.getValue().protectionExpiry(), r.protectionExpiry());
+        for (Map.Entry<String, VaccineRecord> entry : expected.vaccines().entrySet()) {
+            VaccineRecord actualRecord = actual.vaccines().get(entry.getKey());
+            Assertions.assertNotNull(actualRecord);
+            Assertions.assertEquals(entry.getValue().vaccineId(), actualRecord.vaccineId());
+            Assertions.assertEquals(entry.getValue().protectionExpiry(), actualRecord.protectionExpiry());
         }
     }
 }

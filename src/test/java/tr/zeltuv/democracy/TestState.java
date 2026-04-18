@@ -55,7 +55,7 @@ public final class TestState {
         this.messageContainer = new MessageContainer();
         PluginConfiguration pluginConfiguration = new PluginConfiguration();
         pluginConfiguration.initialize(this.plugin);
-        TemperatureModifiers temperatureModifiers = new TemperatureModifiers(pluginConfiguration);
+        TemperatureModifiers temperatureModifiers = new TemperatureModifiers(this.plugin, pluginConfiguration);
         this.playerManager = new PlayerManager(this.plugin, this.executorUtil, this.playerDatabaseAdapter,
                 pluginConfiguration, temperatureModifiers);
         this.diseaseManager = new DiseaseManager(

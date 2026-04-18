@@ -114,7 +114,7 @@ public class PlayerManager implements IManager {
     }
 
     public void loadConfig() {
-        this.defaultTemp = this.pluginConfiguration.getDouble("temperature.default");
+        this.defaultTemp = this.pluginConfiguration.root().temperature().defaultTemperature();
     }
 
     @Override

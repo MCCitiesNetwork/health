@@ -18,8 +18,8 @@ public class CampfireModifier extends TempModifier {
 
     public CampfireModifier(PluginConfiguration configuration) {
         super("campfire");
-        this.temp = configuration.getDouble("temperature.environment.campfire.temp");
-        this.distance = configuration.getDouble("temperature.environment.campfire.distance");
+        this.temp = configuration.root().temperature().environment().campfire().temp();
+        this.distance = configuration.root().temperature().environment().campfire().distance();
     }
 
     @Override

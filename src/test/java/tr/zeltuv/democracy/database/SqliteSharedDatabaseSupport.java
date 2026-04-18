@@ -65,8 +65,8 @@ public final class SqliteSharedDatabaseSupport {
     private static void loadDriver() throws SQLException {
         try {
             Class.forName(PLAYER_SCHEMA.driverClassName());
-        } catch (ClassNotFoundException e) {
-            throw new SQLException(e);
+        } catch (ClassNotFoundException notFound) {
+            throw new SQLException(notFound);
         }
     }
 

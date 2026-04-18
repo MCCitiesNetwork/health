@@ -12,7 +12,7 @@ public class NightModifier extends TempModifier {
 
     public NightModifier(PluginConfiguration configuration) {
         super("night");
-        this.outHouse = configuration.getDouble("temperature.environment.night.out-house");
+        this.outHouse = configuration.root().temperature().environment().night().outHouse();
     }
 
     @Override

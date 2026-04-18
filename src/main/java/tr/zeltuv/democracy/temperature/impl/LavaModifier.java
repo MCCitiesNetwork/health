@@ -17,8 +17,8 @@ public class LavaModifier extends TempModifier {
 
     public LavaModifier(PluginConfiguration configuration) {
         super("lava");
-        this.holdLava = configuration.getDouble("temperature.environment.lava.hold");
-        this.nearLava = configuration.getDouble("temperature.environment.lava.near");
+        this.holdLava = configuration.root().temperature().environment().lava().hold();
+        this.nearLava = configuration.root().temperature().environment().lava().near();
     }
 
     @Override

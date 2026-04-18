@@ -70,7 +70,7 @@ public class DiseasePlaceholder extends PlaceholderExpansion {
             case "diseases" -> {
                 Collection<Disease> diseases = onlinePlayer.getDiseases().values();
                 if (diseases.isEmpty()) {
-                    yield this.pluginConfiguration.getString("placeholders.none", true);
+                    yield this.pluginConfiguration.coloredPlaceholderNone();
                 }
                 var diseaseNames = diseases.stream().map(Disease::displayName).toList();
                 yield PlainTextComponentSerializer.plainText().serialize(CommandUtil.toCommaSeparated(diseaseNames));
@@ -78,7 +78,7 @@ public class DiseasePlaceholder extends PlaceholderExpansion {
             case "symptoms" -> {
                 Collection<Symptom> symptoms = onlinePlayer.flattenActiveSymptoms();
                 if (symptoms.isEmpty()) {
-                    yield this.pluginConfiguration.getString("placeholders.none", true);
+                    yield this.pluginConfiguration.coloredPlaceholderNone();
                 }
                 var symptomNames = symptoms.stream().map(Symptom::name).toList();
                 yield PlainTextComponentSerializer.plainText().serialize(CommandUtil.toCommaSeparated(symptomNames));
@@ -86,7 +86,7 @@ public class DiseasePlaceholder extends PlaceholderExpansion {
             case "side-effects" -> {
                 Collection<Symptom> symptoms = onlinePlayer.flattenActiveSideEffects();
                 if (symptoms.isEmpty()) {
-                    yield this.pluginConfiguration.getString("placeholders.none", true);
+                    yield this.pluginConfiguration.coloredPlaceholderNone();
                 }
                 var symptomNames = symptoms.stream().map(Symptom::name).toList();
                 yield PlainTextComponentSerializer.plainText().serialize(CommandUtil.toCommaSeparated(symptomNames));
@@ -94,7 +94,7 @@ public class DiseasePlaceholder extends PlaceholderExpansion {
             case "vaccines" -> {
                 Collection<Vaccine> vaccines = onlinePlayer.getVaccines().values();
                 if (vaccines.isEmpty()) {
-                    yield this.pluginConfiguration.getString("placeholders.none", true);
+                    yield this.pluginConfiguration.coloredPlaceholderNone();
                 }
                 var vaccineNames = vaccines.stream().map(Vaccine::name).toList();
                 yield PlainTextComponentSerializer.plainText().serialize(CommandUtil.toCommaSeparated(vaccineNames));

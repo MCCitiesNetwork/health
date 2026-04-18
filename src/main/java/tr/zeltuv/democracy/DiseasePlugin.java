@@ -89,7 +89,7 @@ public class DiseasePlugin extends JavaPlugin {
         this.configurationManager = new ConfigurationManager(this.pluginConfiguration);
         this.configurationManager.load(this);
 
-        TemperatureModifiers temperatureModifiers = new TemperatureModifiers(this.pluginConfiguration);
+        TemperatureModifiers temperatureModifiers = new TemperatureModifiers(this, this.pluginConfiguration);
 
         this.playerManager = new PlayerManager(this, this.executorUtil, this.playerDatabaseAdapter,
                 this.pluginConfiguration, temperatureModifiers);
