@@ -5,6 +5,7 @@ import org.bukkit.entity.Player;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.exception.CommandExecutionException;
 import org.incendo.cloud.parser.flag.CommandFlag;
+import tr.zeltuv.democracy.localization.MessageContainer;
 
 import javax.annotation.Nonnull;
 
@@ -18,7 +19,8 @@ public class PlayerFlagUtil {
     public static Player getOrParsePlayer(
             @Nonnull CommandContext<?> context,
             @Nonnull CommandSender sender,
-            @Nonnull CommandFlag<Player> playerFlag
+            @Nonnull CommandFlag<Player> playerFlag,
+            @Nonnull MessageContainer messageContainer
     ) {
         if (context.flags().contains(playerFlag)) {
             return context.flags().get(playerFlag);
@@ -26,8 +28,8 @@ public class PlayerFlagUtil {
         if (sender instanceof Player player) {
             return player;
         }
-        sender.sendMessage("Please specify a player");
-        throw new CommandExecutionException(new IllegalStateException("Please specify a player"), context);
+        sender.sendMessage(messageContainer.prefixedMessageFor("command.specify-player"));
+        throw new CommandExecutionException(new IllegalStateException("Console must specify a player"), context);
     }
 
 }

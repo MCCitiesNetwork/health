@@ -44,16 +44,18 @@ public class SideEffectsCommand<C extends CommandSourceStack> implements CloudCo
 
     private void handle(@Nonnull CommandContext<C> context) {
         CommandSender sender = context.sender().getSender();
-        Player player = PlayerFlagUtil.getOrParsePlayer(context, sender, FLAG_PLAYER);
+        Player player = PlayerFlagUtil.getOrParsePlayer(context, sender, FLAG_PLAYER, this.messageContainer);
         OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(player);
         if (onlinePlayer == null) {
+            CommandUtil.sendSessionNotReady(this.messageContainer, sender);
             return;
         }
         Collection<Symptom> symptoms = onlinePlayer.flattenActiveSideEffects();
-        Component symptomsHeader = this.messageContainer.messageFor("messages.player-symptoms.header");
+        Component symptomsHeader = CommandUtil.playerTargetSectionHeader(this.messageContainer, sender, player,
+                "messages.player-side-effects.header");
         Component symptomsList;
         if (symptoms.isEmpty()) {
-            symptomsList = this.messageContainer.messageFor("messages.player-symptoms.none");
+            symptomsList = this.messageContainer.messageFor("messages.player-side-effects.none");
         } else {
             symptomsList = CommandUtil.buildListMessage(this.messageContainer,
                     CommandUtil::buildPlayerSymptomsMessage,

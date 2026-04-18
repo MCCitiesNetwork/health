@@ -44,13 +44,15 @@ public class SymptomsCommand<C extends CommandSourceStack> implements CloudComma
 
     private void handle(@Nonnull CommandContext<C> context) {
         CommandSender sender = context.sender().getSender();
-        Player player = PlayerFlagUtil.getOrParsePlayer(context, sender, FLAG_PLAYER);
+        Player player = PlayerFlagUtil.getOrParsePlayer(context, sender, FLAG_PLAYER, this.messageContainer);
         OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(player);
         if (onlinePlayer == null) {
+            CommandUtil.sendSessionNotReady(this.messageContainer, sender);
             return;
         }
         Collection<Symptom> symptoms = onlinePlayer.flattenActiveSymptoms();
-        Component symptomsHeader = this.messageContainer.messageFor("messages.player-symptoms.header");
+        Component symptomsHeader = CommandUtil.playerTargetSectionHeader(this.messageContainer, sender, player,
+                "messages.player-symptoms.header");
         Component symptomsList;
         if (symptoms.isEmpty()) {
             symptomsList = this.messageContainer.messageFor("messages.player-symptoms.none");

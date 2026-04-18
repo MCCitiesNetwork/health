@@ -1,6 +1,7 @@
 package tr.zeltuv.democracy.player;
 
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
@@ -152,9 +153,8 @@ public class OnlinePlayer {
     public void tickEnd() {
         checkAndApplyDiseases();
         if (Configuration.CONFIGURATION.getBoolean("toggle-temp-display")) {
-            Component component = this.messageContainer.messageFor("temperature-display")
-                    .replaceText(b -> b.matchLiteral("%temp%")
-                            .replacement(Utils.format(this.temperature)));
+            Component component = this.messageContainer.template("temperature.display",
+                    Placeholder.unparsed("temp", Utils.format(this.temperature)));
             this.player.sendActionBar(component);
         }
         this.transientKVStore.clear();

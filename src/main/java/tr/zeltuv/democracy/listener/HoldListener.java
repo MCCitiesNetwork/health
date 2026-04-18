@@ -48,14 +48,14 @@ public class HoldListener implements Listener {
                 .map(ItemTreatment.class::cast)
                 .anyMatch(treatment -> treatment.data().nexoId().equals(id));
         if (isTreatment) {
-            Component message = this.messageContainer.prefixedMessageFor("cure-held-message");
+            Component message = this.messageContainer.prefixedMessageFor("hold.cure");
             player.sendActionBar(message);
             return;
         }
         boolean isVaccine = this.vaccineRegistry.values().stream()
                 .anyMatch(vaccine -> vaccine.data().nexoId().equals(id));
         if (isVaccine) {
-            Component message = this.messageContainer.prefixedMessageFor("vaccine-held-message");
+            Component message = this.messageContainer.prefixedMessageFor("hold.vaccine");
             player.sendActionBar(message);
         }
     }

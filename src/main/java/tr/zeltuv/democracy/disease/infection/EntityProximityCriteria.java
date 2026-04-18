@@ -1,7 +1,7 @@
 package tr.zeltuv.democracy.disease.infection;
 
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextReplacementConfig;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Location;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
@@ -23,17 +23,10 @@ import java.util.StringJoiner;
 public class EntityProximityCriteria implements InfectionCriteria {
 
     private final EntityProximityData data;
-
-    private final TextReplacementConfig infoReplacements;
+    private final String entityListText;
 
     public EntityProximityCriteria(@Nonnull EntityProximityData data) {
         this.data = data;
-
-        // Cache the entity type proximity information string as the EntityProximityCriteriaData is immutable.
-        this.infoReplacements = infoReplacementsFor(data);
-    }
-
-    private static TextReplacementConfig infoReplacementsFor(@Nonnull EntityProximityData data) {
         StringJoiner joiner = new StringJoiner(", ");
         for (Map.Entry<EntityType, Integer> entry : data.entityProximities().entrySet()) {
             EntityType entityType = entry.getKey();
@@ -42,10 +35,7 @@ public class EntityProximityCriteria implements InfectionCriteria {
             String text = Utils.toTitleCase(entityTypeName) + " (" + proximity + ") blocks";
             joiner.add(text);
         }
-        return TextReplacementConfig.builder()
-                .matchLiteral("%list%")
-                .replacement(joiner.toString())
-                .build();
+        this.entityListText = joiner.toString();
     }
 
     @Override
@@ -64,6 +54,6 @@ public class EntityProximityCriteria implements InfectionCriteria {
     @Nonnull
     @Override
     public Component buildInfectionMessage(@Nonnull MessageContainer messageContainer) {
-        return messageContainer.messageFor("proximity-method-info").replaceText(this.infoReplacements);
+        return messageContainer.template("infection-method-info.proximity", Placeholder.unparsed("list", this.entityListText));
     }
 }

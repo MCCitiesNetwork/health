@@ -1,7 +1,7 @@
 package tr.zeltuv.democracy.disease.infection;
 
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextReplacementConfig;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.block.Biome;
@@ -19,23 +19,16 @@ import java.util.StringJoiner;
 public class BiomeInfectionCriteria implements InfectionCriteria {
 
     private final BiomeData data;
-    private final TextReplacementConfig replacements;
+    private final String biomeListText;
 
     public BiomeInfectionCriteria(@Nonnull BiomeData data) {
         this.data = data;
-        this.replacements = replacementsFor(data);
-    }
-
-    private static TextReplacementConfig replacementsFor(@Nonnull BiomeData data) {
         StringJoiner stringJoiner = new StringJoiner(", ");
         for (Biome biome : data.allowedBiomes()) {
             String biomeName = biome.name().replace("_", " ").toLowerCase(Locale.ENGLISH);
             stringJoiner.add(Utils.toTitleCase(biomeName));
         }
-        return TextReplacementConfig.builder()
-                .matchLiteral("%list%")
-                .replacement(stringJoiner.toString())
-                .build();
+        this.biomeListText = stringJoiner.toString();
     }
 
     @Override
@@ -50,6 +43,6 @@ public class BiomeInfectionCriteria implements InfectionCriteria {
     @NotNull
     @Override
     public Component buildInfectionMessage(@Nonnull MessageContainer messageContainer) {
-        return messageContainer.messageFor("biome-method-info").replaceText(this.replacements);
+        return messageContainer.template("infection-method-info.biome", Placeholder.unparsed("list", this.biomeListText));
     }
 }

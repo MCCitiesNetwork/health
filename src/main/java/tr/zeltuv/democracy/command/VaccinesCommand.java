@@ -44,18 +44,20 @@ public class VaccinesCommand<C extends CommandSourceStack> implements CloudComma
 
     private void handle(@Nonnull CommandContext<C> context) {
         CommandSender sender = context.sender().getSender();
-        Player player = PlayerFlagUtil.getOrParsePlayer(context, sender, FLAG_PLAYER);
+        Player player = PlayerFlagUtil.getOrParsePlayer(context, sender, FLAG_PLAYER, this.messageContainer);
         OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(player);
         if (onlinePlayer == null) {
+            CommandUtil.sendSessionNotReady(this.messageContainer, sender);
             return;
         }
         Collection<Vaccine> vaccines = onlinePlayer.getVaccines().values();
-        Component header = this.messageContainer.messageFor("messages.player-vaccines.header");
+        Component header = CommandUtil.playerTargetSectionHeader(this.messageContainer, sender, player,
+                "messages.player-vaccines.header");
         Component vaccineList;
         if (vaccines.isEmpty()) {
             vaccineList = this.messageContainer.messageFor("messages.player-vaccines.none");
         } else {
-            vaccineList = CommandUtil.buildListMessage(this.messageContainer, CommandUtil::buildVaccineMessage, vaccines);
+            vaccineList = CommandUtil.buildListMessage(this.messageContainer, CommandUtil::buildVaccineListEntry, vaccines);
         }
         sender.sendMessage(header.appendNewline().append(vaccineList));
     }

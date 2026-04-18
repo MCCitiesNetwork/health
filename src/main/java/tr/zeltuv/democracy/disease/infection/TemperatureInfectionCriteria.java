@@ -1,7 +1,7 @@
 package tr.zeltuv.democracy.disease.infection;
 
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextReplacementConfig;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.jetbrains.annotations.NotNull;
 import tr.zeltuv.democracy.localization.MessageContainer;
 import tr.zeltuv.democracy.player.OnlinePlayer;
@@ -18,20 +18,13 @@ public class TemperatureInfectionCriteria implements InfectionCriteria {
     private static final NumberFormat TEMPERATURE_FORMAT = new DecimalFormat("##.##");
 
     private final TemperatureData data;
-    private final TextReplacementConfig replacements;
+    private final String operatorText;
+    private final String tempText;
 
     public TemperatureInfectionCriteria(@Nonnull TemperatureData data) {
         this.data = data;
-        this.replacements = replacementsFor(data);
-    }
-
-    private static TextReplacementConfig replacementsFor(@Nonnull TemperatureData data) {
-        ComparisonOperator operator = data.comparisonOperator();
-        String temp = TEMPERATURE_FORMAT.format(data.temperature());
-        return TextReplacementConfig.builder()
-                .matchLiteral("%operator%").replacement(operator.operator())
-                .matchLiteral("%temp%").replacement(temp)
-                .build();
+        this.operatorText = data.comparisonOperator().operator();
+        this.tempText = TEMPERATURE_FORMAT.format(data.temperature());
     }
 
     @Override
@@ -51,6 +44,8 @@ public class TemperatureInfectionCriteria implements InfectionCriteria {
     @NotNull
     @Override
     public Component buildInfectionMessage(@Nonnull MessageContainer messageContainer) {
-        return messageContainer.messageFor("temperature-method-info").replaceText(this.replacements);
+        return messageContainer.template("infection-method-info.temperature",
+                Placeholder.unparsed("operator", this.operatorText),
+                Placeholder.unparsed("temp", this.tempText));
     }
 }

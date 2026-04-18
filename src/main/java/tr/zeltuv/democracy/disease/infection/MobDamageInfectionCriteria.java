@@ -2,7 +2,7 @@ package tr.zeltuv.democracy.disease.infection;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
-import net.kyori.adventure.text.TextReplacementConfig;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.EntityType;
 import org.jetbrains.annotations.NotNull;
 import tr.zeltuv.democracy.command.util.CommandUtil;
@@ -27,23 +27,16 @@ public class MobDamageInfectionCriteria implements InfectionCriteria {
             new TypedKey<>(EntityDamageIncident.class, Keys.create("last-entity-damage"));
 
     private final MobDamageData data;
-    private final TextReplacementConfig replacements;
+    private final Component entityListComponent;
 
     public MobDamageInfectionCriteria(@Nonnull MobDamageData data) {
         this.data = data;
-        this.replacements = replacementsFor(data);
-    }
-
-    private static TextReplacementConfig replacementsFor(@Nonnull MobDamageData data) {
         List<TextComponent> entityNames = data.entityTypes().stream().map(EntityType::name)
                 .map(name -> name.replace("_", " ").toLowerCase(Locale.ENGLISH))
                 .map(Utils::toTitleCase)
                 .map(Component::text)
                 .toList();
-        return TextReplacementConfig.builder()
-                .matchLiteral("%entity%")
-                .replacement(CommandUtil.toCommaSeparated(entityNames))
-                .build();
+        this.entityListComponent = CommandUtil.toCommaSeparated(entityNames);
     }
 
     @Override
@@ -63,6 +56,7 @@ public class MobDamageInfectionCriteria implements InfectionCriteria {
     @Nonnull
     @Override
     public Component buildInfectionMessage(@Nonnull MessageContainer messageContainer) {
-        return messageContainer.messageFor("mobdamage-method-info").replaceText(this.replacements);
+        return messageContainer.template("infection-method-info.mobdamage",
+                Placeholder.component("entity", this.entityListComponent));
     }
 }

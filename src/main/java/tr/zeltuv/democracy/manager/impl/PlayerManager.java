@@ -138,6 +138,7 @@ public class PlayerManager implements IManager {
         this.users.remove(player.getUniqueId());
     }
 
+    /** @return session or null while async join load is in progress (not the same as Cloud rejecting an invalid player name). */
     @Nullable
     public OnlinePlayer getOnlinePlayer(@Nonnull Player player) {
         return this.users.get(player.getUniqueId());
@@ -149,7 +150,7 @@ public class PlayerManager implements IManager {
         if (player == null) {
             return Optional.empty();
         }
-        return Optional.of(this.users.get(player.getUniqueId()));
+        return Optional.ofNullable(this.users.get(player.getUniqueId()));
     }
 
     @Nonnull

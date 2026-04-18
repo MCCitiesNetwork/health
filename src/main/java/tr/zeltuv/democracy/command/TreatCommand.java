@@ -2,6 +2,7 @@ package tr.zeltuv.democracy.command;
 
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.incendo.cloud.Command;
@@ -12,8 +13,6 @@ import org.incendo.cloud.parser.flag.CommandFlag;
 import tr.zeltuv.democracy.command.util.CommandUtil;
 import tr.zeltuv.democracy.command.util.RegistryParser;
 import tr.zeltuv.democracy.disease.Disease;
-import tr.zeltuv.democracy.disease.Symptom;
-import tr.zeltuv.democracy.disease.Treatment;
 import tr.zeltuv.democracy.localization.MessageContainer;
 import tr.zeltuv.democracy.manager.impl.PlayerManager;
 import tr.zeltuv.democracy.player.OnlinePlayer;
@@ -60,19 +59,20 @@ public class TreatCommand<C extends CommandSourceStack> implements CloudCommand<
 
     private void handle(@Nonnull CommandContext<C> context) {
         OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(context.get(KEY_PLAYER));
+        CommandSender sender = context.sender().getSender();
         if (onlinePlayer == null) {
+            CommandUtil.sendSessionNotReady(this.messageContainer, sender);
             return;
         }
-        CommandSender sender = context.sender().getSender();
         if (context.flags().isPresent(FLAG_SIDE_EFFECTS)) {
-            Component message;
-            if (onlinePlayer.getTreatments().isEmpty()) {
-                message = this.messageContainer.messageFor("player-cured-side-effects-none");
-            } else {
-                message = this.messageContainer.messageFor("player-cured-side-effects");
-            }
             String name = onlinePlayer.getPlayer().getName();
-            Component finalMessage = message.replaceText(b -> b.matchLiteral("%player%").replacement(name));
+            Component finalMessage;
+            if (onlinePlayer.getTreatments().isEmpty()) {
+                finalMessage = this.messageContainer.template("player-cured.side-effects-none",
+                        Placeholder.component("player", Component.text(name)));
+            } else {
+                finalMessage = this.messageContainer.messageFor("player-cured.side-effects");
+            }
             onlinePlayer.removeAllTreatments();
             sender.sendMessage(finalMessage);
         }
@@ -92,7 +92,7 @@ public class TreatCommand<C extends CommandSourceStack> implements CloudCommand<
             return;
         }
         Collection<Disease> toCure = context.flags().getAll(this.diseaseFlag);
-        Collection<Disease> actuallyCured = new ArrayList<>(toCure);
+        Collection<Disease> actuallyCured = new ArrayList<>();
         for (Disease disease : toCure) {
             if (onlinePlayer.removeDisease(disease)) {
                 actuallyCured.add(disease);
