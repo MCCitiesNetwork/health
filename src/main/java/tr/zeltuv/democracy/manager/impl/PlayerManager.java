@@ -19,7 +19,6 @@ import tr.zeltuv.democracy.utils.ExecutorUtil;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import java.sql.SQLException;
 import java.time.Duration;
 import java.time.temporal.ChronoUnit;
 import java.util.Collection;
@@ -105,12 +104,7 @@ public class PlayerManager implements IManager {
 
     private void blockSaveAllPlayers() {
         var playerData = this.users.values().stream().map(OnlinePlayer::getPlayerData).toList();
-        try {
-            this.databaseAdapter.savePlayerData(playerData);
-        } catch (SQLException ex) {
-            this.plugin.getLogger().severe("Failed to save player data!");
-            ex.printStackTrace();
-        }
+        this.databaseAdapter.savePlayerData(playerData);
     }
 
     public void loadConfig() {

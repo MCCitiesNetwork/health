@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import tr.zeltuv.democracy.database.sqlite.SqliteDatabase;
 import tr.zeltuv.democracy.disease.Disease;
 import tr.zeltuv.democracy.disease.MockInfectionCriteriaData;
 import tr.zeltuv.democracy.disease.Symptom;
@@ -31,6 +32,10 @@ class PlayerDatabaseAdapterTest extends AbstractSqliteDatabaseTest {
     @BeforeAll
     static void initDatabaseFile() throws SQLException {
         prepareDatabase(sharedDbDir, "integration.sqlite");
+    }
+
+    private String jdbcUrl() {
+        return "jdbc:sqlite:" + dbFile.toAbsolutePath();
     }
 
     private record TestModels(Disease disease, Symptom symptom, Vaccine vaccine) {
@@ -79,9 +84,9 @@ class PlayerDatabaseAdapterTest extends AbstractSqliteDatabaseTest {
     }
 
     @Test
-    void unknownPlayerIsEmpty() throws SQLException {
-        try (PlayerDatabaseAdapter adapter = new PlayerDatabaseAdapter()) {
-            adapter.init(dbFile.toAbsolutePath().toString());
+    void unknownPlayerIsEmpty() {
+        try (SqliteDatabase database = new SqliteDatabase(jdbcUrl())) {
+            PlayerDatabaseAdapter adapter = new PlayerDatabaseAdapter(database);
             PlayerData data = adapter.getPlayerData(UUID.randomUUID());
             Assertions.assertTrue(data.diseases().isEmpty());
             Assertions.assertTrue(data.treatmentSideEffects().isEmpty());
@@ -90,14 +95,14 @@ class PlayerDatabaseAdapterTest extends AbstractSqliteDatabaseTest {
     }
 
     @Test
-    void saveAndLoadRoundTrip() throws SQLException {
+    void saveAndLoadRoundTrip() {
         UUID playerId = UUID.randomUUID();
         TestModels models = testModels();
 
         Instant expiry = Instant.parse("2026-06-01T12:00:00Z");
 
-        try (PlayerDatabaseAdapter adapter = new PlayerDatabaseAdapter()) {
-            adapter.init(dbFile.toAbsolutePath().toString());
+        try (SqliteDatabase database = new SqliteDatabase(jdbcUrl())) {
+            PlayerDatabaseAdapter adapter = new PlayerDatabaseAdapter(database);
             adapter.updateDiseases(List.of(models.disease()));
             adapter.updateSymptoms(List.of(models.symptom()));
             adapter.updateVaccines(List.of(models.vaccine()));
@@ -120,23 +125,23 @@ class PlayerDatabaseAdapterTest extends AbstractSqliteDatabaseTest {
     }
 
     @Test
-    void reloadReconnectsToSameFile() throws SQLException {
+    void reopenReadsPreviouslyWrittenData() {
         UUID playerId = UUID.randomUUID();
         TestModels models = testModels();
 
         PlayerData written = new PlayerData(playerId);
         written.addDiseaseSymptoms("cold", List.of("sniffles"));
 
-        try (PlayerDatabaseAdapter adapter = new PlayerDatabaseAdapter()) {
-            String path = dbFile.toAbsolutePath().toString();
-            adapter.init(path);
+        try (SqliteDatabase database = new SqliteDatabase(jdbcUrl())) {
+            PlayerDatabaseAdapter adapter = new PlayerDatabaseAdapter(database);
             adapter.updateDiseases(List.of(models.disease()));
             adapter.updateSymptoms(List.of(models.symptom()));
             adapter.updateVaccines(List.of(models.vaccine()));
             adapter.savePlayerData(written);
+        }
 
-            adapter.reload(path);
-
+        try (SqliteDatabase reopened = new SqliteDatabase(jdbcUrl())) {
+            PlayerDatabaseAdapter adapter = new PlayerDatabaseAdapter(reopened);
             assertEquivalent(written, adapter.getPlayerData(playerId));
         }
     }

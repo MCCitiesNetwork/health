@@ -9,6 +9,8 @@ import org.bukkit.plugin.Plugin;
 import tr.zeltuv.democracy.database.BlockDatabaseAdapter;
 import tr.zeltuv.democracy.database.PlayerData;
 import tr.zeltuv.democracy.database.PlayerDatabaseAdapter;
+import tr.zeltuv.democracy.database.sqlite.SqliteDatabase;
+import tr.zeltuv.democracy.database.sqlite.SqliteSchemaMigrator;
 import tr.zeltuv.democracy.disease.Disease;
 import tr.zeltuv.democracy.disease.Vaccine;
 import tr.zeltuv.democracy.disease.VaccineModelData;
@@ -30,6 +32,10 @@ import tr.zeltuv.democracy.utils.ExecutorUtil;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.sql.SQLException;
 import java.util.Collections;
 import java.util.List;
 
@@ -37,6 +43,8 @@ public final class TestState {
 
     private final ServerMock serverMock;
     private final ExecutorUtil executorUtil;
+    private final Path tempDbFile;
+    private final SqliteDatabase database;
     private final PlayerDatabaseAdapter playerDatabaseAdapter;
     private final BlockDatabaseAdapter blockDatabaseAdapter;
     private final DiseaseManager diseaseManager;
@@ -50,8 +58,21 @@ public final class TestState {
         this.serverMock = MockBukkit.mock();
         this.plugin = MockBukkit.createMockPlugin();
         this.executorUtil = new ExecutorUtil(this.plugin);
-        this.playerDatabaseAdapter = new PlayerDatabaseAdapter();
-        this.blockDatabaseAdapter = new BlockDatabaseAdapter();
+        try {
+            this.tempDbFile = Files.createTempFile("democracyhealth-test-", ".sqlite");
+            String jdbcUrl = "jdbc:sqlite:" + this.tempDbFile.toAbsolutePath();
+            SqliteSchemaMigrator.migrate(
+                    jdbcUrl,
+                    Path.of("sql/migrations"),
+                    SqliteSchemaMigrator.defaultMigrations(),
+                    this.plugin.getLogger()
+            );
+            this.database = new SqliteDatabase(jdbcUrl);
+        } catch (IOException | SQLException ex) {
+            throw new RuntimeException("Failed to initialize test database", ex);
+        }
+        this.playerDatabaseAdapter = new PlayerDatabaseAdapter(this.database);
+        this.blockDatabaseAdapter = new BlockDatabaseAdapter(this.database);
         this.messageContainer = new MessageContainer();
         PluginConfiguration pluginConfiguration = new PluginConfiguration();
         pluginConfiguration.initialize(this.plugin);
@@ -73,6 +94,12 @@ public final class TestState {
     }
 
     public void teardown() {
+        this.database.close();
+        try {
+            Files.deleteIfExists(this.tempDbFile);
+        } catch (IOException ignored) {
+            // best-effort cleanup
+        }
         MockBukkit.unmock();
     }
 

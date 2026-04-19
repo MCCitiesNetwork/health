@@ -1,7 +1,6 @@
 package tr.zeltuv.democracy.database;
 
 import tr.zeltuv.democracy.database.sqlite.SqliteSchemaMigrator;
-import tr.zeltuv.democracy.database.sqlite.SqlitePlayerDatabaseSchema;
 
 import javax.annotation.Nonnull;
 
@@ -16,7 +15,7 @@ import java.util.logging.Logger;
 /** Test helpers: create schema once, clear data between tests without dropping tables. */
 public final class SqliteSharedDatabaseSupport {
 
-    private static final SqlitePlayerDatabaseSchema PLAYER_SCHEMA = new SqlitePlayerDatabaseSchema();
+    private static final String DRIVER_CLASS = "org.sqlite.JDBC";
     private static final Logger LOGGER = Logger.getLogger(SqliteSharedDatabaseSupport.class.getName());
 
     /** Runs the real migration pipeline against the given SQLite file. */
@@ -73,13 +72,14 @@ public final class SqliteSharedDatabaseSupport {
 
     private static void loadDriver() throws SQLException {
         try {
-            Class.forName(PLAYER_SCHEMA.driverClassName());
+            Class.forName(DRIVER_CLASS);
         } catch (ClassNotFoundException notFound) {
             throw new SQLException(notFound);
         }
     }
 
-    private static String jdbcUrl(@Nonnull Path sqliteFile) {
-        return PLAYER_SCHEMA.formatJdbcUrl(sqliteFile.toAbsolutePath().toString());
+    static String jdbcUrl(@Nonnull Path sqliteFile) {
+        String url = sqliteFile.toAbsolutePath().toString();
+        return url.startsWith("jdbc:sqlite:") ? url : "jdbc:sqlite:" + url;
     }
 }

@@ -3,7 +3,9 @@ package tr.zeltuv.democracy;
 import org.bukkit.plugin.java.JavaPlugin;
 import tr.zeltuv.democracy.configuration.DevDummyDataYaml;
 import tr.zeltuv.democracy.database.BlockDatabaseAdapter;
+import tr.zeltuv.democracy.database.Database;
 import tr.zeltuv.democracy.database.PlayerDatabaseAdapter;
+import tr.zeltuv.democracy.database.sqlite.SqliteDatabase;
 import tr.zeltuv.democracy.database.sqlite.SqliteSchemaMigrator;
 import tr.zeltuv.democracy.disease.Disease;
 import tr.zeltuv.democracy.disease.Symptom;
@@ -39,6 +41,7 @@ public class DiseasePlugin extends JavaPlugin {
 
     private final ExecutorUtil executorUtil = new ExecutorUtil(this);
 
+    private Database database;
     private BlockDatabaseAdapter blockDatabaseAdapter;
     private PlayerDatabaseAdapter playerDatabaseAdapter;
     private PlayerManager playerManager;
@@ -65,8 +68,6 @@ public class DiseasePlugin extends JavaPlugin {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
-        this.blockDatabaseAdapter = new BlockDatabaseAdapter();
-        this.playerDatabaseAdapter = new PlayerDatabaseAdapter();
         try {
             String jdbcUrl = databaseJdbcUrl();
             SqliteSchemaMigrator.migrate(
@@ -75,8 +76,9 @@ public class DiseasePlugin extends JavaPlugin {
                     SqliteSchemaMigrator.defaultMigrations(),
                     getLogger()
             );
-            this.blockDatabaseAdapter.init(jdbcUrl);
-            this.playerDatabaseAdapter.init(jdbcUrl);
+            this.database = new SqliteDatabase(jdbcUrl);
+            this.blockDatabaseAdapter = new BlockDatabaseAdapter(this.database);
+            this.playerDatabaseAdapter = new PlayerDatabaseAdapter(this.database);
         } catch (IOException | SQLException ex) {
             getLogger().severe("Failed to load databases!");
             ex.printStackTrace();
@@ -132,7 +134,7 @@ public class DiseasePlugin extends JavaPlugin {
             this.playerDatabaseAdapter.updateDiseases(diseases);
             this.playerDatabaseAdapter.updateSymptoms(symptoms);
             this.playerDatabaseAdapter.updateVaccines(vaccines);
-        } catch (SQLException ex) {
+        } catch (RuntimeException ex) {
             getLogger().severe("Failed to update database to latest game model data!");
             ex.printStackTrace();
         }
@@ -159,23 +161,14 @@ public class DiseasePlugin extends JavaPlugin {
                 manager.unload();
             }
         }
-        this.blockDatabaseAdapter.close();
-        this.playerDatabaseAdapter.close();
+        if (this.database != null) {
+            this.database.close();
+        }
     }
 
     private void reload(@Nonnull PluginState state) {
         this.messageContainer.clear();
         this.messageContainer.load(state.messages());
-        try {
-            String jdbcUrl = databaseJdbcUrl();
-            this.blockDatabaseAdapter.reload(jdbcUrl);
-            this.playerDatabaseAdapter.reload(jdbcUrl);
-        } catch (SQLException ex) {
-            getLogger().severe("Failed to reload database connections");
-            ex.printStackTrace();
-            getServer().getPluginManager().disablePlugin(this);
-            return;
-        }
         this.configurationManager.reload(this);
         this.diseaseManager.reload(this);
         this.executorUtil.runAsync(this::updateDatabaseModel);

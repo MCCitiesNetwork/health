@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import tr.zeltuv.democracy.database.sqlite.SqliteDatabase;
 
 import java.nio.file.Path;
 import java.sql.SQLException;
@@ -21,11 +22,11 @@ class BlockDatabaseAdapterTest extends AbstractSqliteDatabaseTest {
     }
 
     @Test
-    void roundTripInsertQueryAndRemove() throws SQLException {
+    void roundTripInsertQueryAndRemove() {
         UUID world = UUID.randomUUID();
 
-        try (BlockDatabaseAdapter adapter = new BlockDatabaseAdapter()) {
-            adapter.init(dbFile.toAbsolutePath().toString());
+        try (SqliteDatabase database = new SqliteDatabase("jdbc:sqlite:" + dbFile.toAbsolutePath())) {
+            BlockDatabaseAdapter adapter = new BlockDatabaseAdapter(database);
 
             var firstPosition = new DatabaseBlockPosition(world, 1, 2, 3);
             var secondPosition = new DatabaseBlockPosition(world, 4, 5, 6);
