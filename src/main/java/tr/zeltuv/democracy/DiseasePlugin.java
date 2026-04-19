@@ -15,6 +15,7 @@ import tr.zeltuv.democracy.localization.MessageContainer;
 import tr.zeltuv.democracy.localization.MessagesYamlLoader;
 import tr.zeltuv.democracy.manager.IManager;
 import tr.zeltuv.democracy.configuration.PluginConfiguration;
+import tr.zeltuv.democracy.manager.impl.BloodstreamManager;
 import tr.zeltuv.democracy.manager.impl.CommandManager;
 import tr.zeltuv.democracy.manager.impl.ConfigurationManager;
 import tr.zeltuv.democracy.manager.impl.DiseaseManager;
@@ -51,6 +52,7 @@ public class DiseasePlugin extends JavaPlugin {
     private DiseaseManager diseaseManager;
     private PlaceholderManager placeholderManager;
     private WashBasinManager washBasinManager;
+    private BloodstreamManager bloodstreamManager;
     private MessageContainer messageContainer;
     private PluginConfiguration pluginConfiguration;
 
@@ -104,6 +106,13 @@ public class DiseasePlugin extends JavaPlugin {
         this.washBasinManager = new WashBasinManager(this.blockDatabaseAdapter, this.playerManager);
         this.washBasinManager.load(this);
 
+        this.bloodstreamManager = new BloodstreamManager(
+                this.playerManager,
+                this.diseaseManager.treatmentRegistry(),
+                this.pluginConfiguration
+        );
+        this.bloodstreamManager.load(this);
+
         this.placeholderManager = new PlaceholderManager(this.playerManager, this.messageContainer, this.pluginConfiguration);
         this.placeholderManager.load(this);
 
@@ -123,7 +132,8 @@ public class DiseasePlugin extends JavaPlugin {
                 this.diseaseManager,
                 this.commandManager,
                 this.placeholderManager,
-                this.washBasinManager);
+                this.washBasinManager,
+                this.bloodstreamManager);
     }
 
     private void updateDatabaseModel() {
@@ -175,6 +185,7 @@ public class DiseasePlugin extends JavaPlugin {
         this.playerManager.reload(this);
         this.commandManager.reload(this);
         this.washBasinManager.reload(this);
+        this.bloodstreamManager.reload(this);
         this.placeholderManager.reload(this);
         this.reloadTask = null;
         getLogger().info("Reload complete!");

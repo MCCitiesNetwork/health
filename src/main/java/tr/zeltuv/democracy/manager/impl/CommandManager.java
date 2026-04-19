@@ -6,6 +6,7 @@ import org.incendo.cloud.Command;
 import org.incendo.cloud.execution.ExecutionCoordinator;
 import org.incendo.cloud.paper.PaperCommandManager;
 import tr.zeltuv.democracy.DiseasePlugin;
+import tr.zeltuv.democracy.command.BloodtestCommand;
 import tr.zeltuv.democracy.command.CloudCommand;
 import tr.zeltuv.democracy.command.GiveDiseaseCommand;
 import tr.zeltuv.democracy.command.HelpCommand;
@@ -68,6 +69,7 @@ public class CommandManager implements IManager {
                 .with(new SideEffectsCommand<>(messageContainer, playerManager))
                 .with(new TemperatureCommand<>(playerManager, messageContainer))
                 .with(new TreatCommand<>(playerManager, diseaseRegistry, messageContainer))
+                .with(new BloodtestCommand<>(messageContainer, playerManager, treatmentRegistry, playerManager.pluginConfiguration()))
                 .with(this.helpCommand)
                 .with(new ReloadCommand<>(messageContainer, executorUtil, plugin))
                 .with(new GiveDiseaseCommand(diseaseRegistry, playerManager, messageContainer))

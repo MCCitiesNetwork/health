@@ -39,7 +39,8 @@ public final class SqliteSchemaMigrator {
             """;
 
     private static final List<MigrationStep> DEFAULT_MIGRATIONS = List.of(
-            new MigrationStep(1, "initial schema", "V1__initial_schema.sql")
+            new MigrationStep(1, "initial schema", "V1__initial_schema.sql"),
+            new MigrationStep(2, "player bloodstream", "V2__player_bloodstream.sql")
     );
 
     private SqliteSchemaMigrator() {

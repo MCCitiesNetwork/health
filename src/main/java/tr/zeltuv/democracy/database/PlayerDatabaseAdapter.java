@@ -1,10 +1,12 @@
 package tr.zeltuv.democracy.database;
 
 import org.apache.ibatis.session.SqlSession;
+import tr.zeltuv.democracy.database.entity.PlayerBloodstreamRow;
 import tr.zeltuv.democracy.database.entity.PlayerDiseaseRow;
 import tr.zeltuv.democracy.database.entity.PlayerTreatmentRow;
 import tr.zeltuv.democracy.database.entity.VaccinationRecordRow;
 import tr.zeltuv.democracy.database.mapper.DiseaseMapper;
+import tr.zeltuv.democracy.database.mapper.PlayerBloodstreamMapper;
 import tr.zeltuv.democracy.database.mapper.PlayerDiseaseMapper;
 import tr.zeltuv.democracy.database.mapper.PlayerTreatmentMapper;
 import tr.zeltuv.democracy.database.mapper.SymptomMapper;
@@ -104,8 +106,9 @@ public class PlayerDatabaseAdapter {
             List<PlayerDiseaseRow> diseaseRows = wrapper.playerDiseaseMapper().selectByPlayer(playerUuid);
             List<PlayerTreatmentRow> treatmentRows = wrapper.playerTreatmentMapper().selectByPlayer(playerUuid);
             List<VaccinationRecordRow> vaccineRows = wrapper.vaccinationRecordMapper().selectByPlayer(playerUuid);
+            List<PlayerBloodstreamRow> bloodstreamRows = wrapper.playerBloodstreamMapper().selectByPlayer(playerUuid);
             session.commit();
-            return composePlayerData(playerUuid, diseaseRows, treatmentRows, vaccineRows);
+            return composePlayerData(playerUuid, diseaseRows, treatmentRows, vaccineRows, bloodstreamRows);
         }
     }
 
@@ -113,7 +116,8 @@ public class PlayerDatabaseAdapter {
     private static PlayerData composePlayerData(@Nonnull UUID playerUuid,
                                                 @Nonnull List<PlayerDiseaseRow> diseaseRows,
                                                 @Nonnull List<PlayerTreatmentRow> treatmentRows,
-                                                @Nonnull List<VaccinationRecordRow> vaccineRows) {
+                                                @Nonnull List<VaccinationRecordRow> vaccineRows,
+                                                @Nonnull List<PlayerBloodstreamRow> bloodstreamRows) {
         Map<String, SymptomHolderData> diseases = new HashMap<>();
         for (PlayerDiseaseRow row : diseaseRows) {
             diseases.computeIfAbsent(row.diseaseId(), SymptomHolderData::new).addSymptom(row.symptomId());
@@ -126,7 +130,13 @@ public class PlayerDatabaseAdapter {
         for (VaccinationRecordRow row : vaccineRows) {
             vaccines.add(new VaccineRecord(row.vaccineId(), row.vaccineExpiryDate()));
         }
-        return new PlayerData(playerUuid, diseases.values(), treatments.values(), vaccines);
+        Map<String, Integer> bloodstream = HashMap.newHashMap(bloodstreamRows.size());
+        for (PlayerBloodstreamRow row : bloodstreamRows) {
+            if (row.internalAmount() > 0) {
+                bloodstream.put(row.treatmentId(), row.internalAmount());
+            }
+        }
+        return new PlayerData(playerUuid, diseases.values(), treatments.values(), vaccines, bloodstream);
     }
 
     public void savePlayerData(@Nonnull PlayerData playerData) {
@@ -152,10 +162,12 @@ public class PlayerDatabaseAdapter {
         PlayerDiseaseMapper diseaseMapper = wrapper.playerDiseaseMapper();
         PlayerTreatmentMapper treatmentMapper = wrapper.playerTreatmentMapper();
         VaccinationRecordMapper vaccinationMapper = wrapper.vaccinationRecordMapper();
+        PlayerBloodstreamMapper bloodstreamMapper = wrapper.playerBloodstreamMapper();
 
         diseaseMapper.deleteByPlayer(uuid);
         treatmentMapper.deleteByPlayer(uuid);
         vaccinationMapper.deleteByPlayer(uuid);
+        bloodstreamMapper.deleteByPlayer(uuid);
 
         for (SymptomHolderData holder : playerData.diseaseData().values()) {
             for (String symptomId : holder.symptoms()) {
@@ -170,6 +182,9 @@ public class PlayerDatabaseAdapter {
         for (VaccineRecord vaccine : playerData.vaccines().values()) {
             vaccinationMapper.insert(new VaccinationRecordRow(uuid, vaccine.vaccineId(), vaccine.protectionExpiry()));
         }
+        for (Map.Entry<String, Integer> entry : playerData.bloodstream().entrySet()) {
+            bloodstreamMapper.insert(new PlayerBloodstreamRow(uuid, entry.getKey(), entry.getValue()));
+        }
     }
 
     public void removePlayerData(@Nonnull UUID playerUuid) {
@@ -178,6 +193,7 @@ public class PlayerDatabaseAdapter {
             wrapper.playerDiseaseMapper().deleteByPlayer(playerUuid);
             wrapper.playerTreatmentMapper().deleteByPlayer(playerUuid);
             wrapper.vaccinationRecordMapper().deleteByPlayer(playerUuid);
+            wrapper.playerBloodstreamMapper().deleteByPlayer(playerUuid);
             session.commit();
         }
     }

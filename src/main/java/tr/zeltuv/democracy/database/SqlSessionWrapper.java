@@ -4,6 +4,7 @@ import org.apache.ibatis.session.SqlSession;
 import org.jetbrains.annotations.NotNull;
 import tr.zeltuv.democracy.database.mapper.BlockPositionMapper;
 import tr.zeltuv.democracy.database.mapper.DiseaseMapper;
+import tr.zeltuv.democracy.database.mapper.PlayerBloodstreamMapper;
 import tr.zeltuv.democracy.database.mapper.PlayerDiseaseMapper;
 import tr.zeltuv.democracy.database.mapper.PlayerTreatmentMapper;
 import tr.zeltuv.democracy.database.mapper.SymptomMapper;
@@ -41,6 +42,9 @@ public interface SqlSessionWrapper extends Closeable {
 
     @NotNull
     PlayerTreatmentMapper playerTreatmentMapper();
+
+    @NotNull
+    PlayerBloodstreamMapper playerBloodstreamMapper();
 
     @Override
     void close();

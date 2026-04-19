@@ -19,7 +19,9 @@ public record ItemTreatmentModelData(
         @Setting @Nonnull List<SideEffectData> sideEffects,
         @Setting @Nonnull List<String> curedCommands,
         @Setting("self-administerable") @Nullable Boolean selfAdministerableRaw,
-        @Setting("administerable-to-others") @Nullable Boolean administerableToOthersRaw
+        @Setting("administerable-to-others") @Nullable Boolean administerableToOthersRaw,
+        @Setting("treatment-reduction-multiplier") @Nullable Double treatmentReductionMultiplierRaw,
+        @Setting("bloodstream-bonk-units") @Nullable Integer bloodstreamBonkUnitsRaw
 ) {
 
     public ItemTreatmentModelData(
@@ -30,7 +32,9 @@ public record ItemTreatmentModelData(
             @Nullable List<SideEffectData> sideEffects,
             @Nullable List<String> curedCommands,
             @Nullable Boolean selfAdministerableRaw,
-            @Nullable Boolean administerableToOthersRaw
+            @Nullable Boolean administerableToOthersRaw,
+            @Nullable Double treatmentReductionMultiplierRaw,
+            @Nullable Integer bloodstreamBonkUnitsRaw
     ) {
         this.id = id;
         this.name = name;
@@ -40,6 +44,8 @@ public record ItemTreatmentModelData(
         this.curedCommands = curedCommands == null ? Collections.emptyList() : List.copyOf(curedCommands);
         this.selfAdministerableRaw = selfAdministerableRaw;
         this.administerableToOthersRaw = administerableToOthersRaw;
+        this.treatmentReductionMultiplierRaw = treatmentReductionMultiplierRaw;
+        this.bloodstreamBonkUnitsRaw = bloodstreamBonkUnitsRaw;
     }
 
     /**
@@ -54,5 +60,36 @@ public record ItemTreatmentModelData(
      */
     public boolean administerableToOthers() {
         return this.administerableToOthersRaw == null || Boolean.TRUE.equals(this.administerableToOthersRaw);
+    }
+
+    /**
+     * Clamped override for the treatment reduction multiplier. Returns {@code null} when no override is configured so
+     * callers can fall back to the plugin-wide default.
+     */
+    @Nullable
+    public Double treatmentReductionMultiplier() {
+        if (this.treatmentReductionMultiplierRaw == null) {
+            return null;
+        }
+        double value = this.treatmentReductionMultiplierRaw;
+        if (value < 0.0D) {
+            return 0.0D;
+        }
+        if (value > 1.0D) {
+            return 1.0D;
+        }
+        return value;
+    }
+
+    /**
+     * Optional lethal bonk threshold in internal bloodstream units. Returns {@code null} when unset or when a
+     * non-positive value is configured (treated as disabled).
+     */
+    @Nullable
+    public Integer bloodstreamBonkUnits() {
+        if (this.bloodstreamBonkUnitsRaw == null || this.bloodstreamBonkUnitsRaw <= 0) {
+            return null;
+        }
+        return this.bloodstreamBonkUnitsRaw;
     }
 }

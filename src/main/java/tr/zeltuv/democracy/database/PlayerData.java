@@ -14,19 +14,29 @@ public class PlayerData {
     private final Map<String, SymptomHolderData> diseases;
     private final Map<String, SymptomHolderData> treatments;
     private final Map<String, VaccineRecord> vaccines;
+    private final Map<String, Integer> bloodstream;
 
     public PlayerData(@Nonnull UUID uuid) {
-        this(uuid, Collections.emptySet(), Collections.emptySet(), Collections.emptySet());
+        this(uuid, Collections.emptySet(), Collections.emptySet(), Collections.emptySet(), Collections.emptyMap());
     }
 
     public PlayerData(@Nonnull UUID uuid,
                       @Nonnull Collection<SymptomHolderData> diseases,
                       @Nonnull Collection<SymptomHolderData> treatments,
                       @Nonnull Collection<VaccineRecord> vaccines) {
+        this(uuid, diseases, treatments, vaccines, Collections.emptyMap());
+    }
+
+    public PlayerData(@Nonnull UUID uuid,
+                      @Nonnull Collection<SymptomHolderData> diseases,
+                      @Nonnull Collection<SymptomHolderData> treatments,
+                      @Nonnull Collection<VaccineRecord> vaccines,
+                      @Nonnull Map<String, Integer> bloodstream) {
         this.uuid = uuid;
         this.diseases = HashMap.newHashMap(diseases.size());
         this.treatments = HashMap.newHashMap(treatments.size());
         this.vaccines = HashMap.newHashMap(vaccines.size());
+        this.bloodstream = HashMap.newHashMap(bloodstream.size());
         for (VaccineRecord vaccineRecord : vaccines) {
             this.vaccines.put(vaccineRecord.vaccineId(), vaccineRecord);
         }
@@ -35,6 +45,11 @@ public class PlayerData {
         }
         for (SymptomHolderData symptomHolderData : treatments) {
             this.treatments.put(symptomHolderData.modelId(), new SymptomHolderData(symptomHolderData));
+        }
+        for (Map.Entry<String, Integer> entry : bloodstream.entrySet()) {
+            if (entry.getValue() != null && entry.getValue() > 0) {
+                this.bloodstream.put(entry.getKey(), entry.getValue());
+            }
         }
     }
 
@@ -49,6 +64,7 @@ public class PlayerData {
             entry.setValue(new SymptomHolderData(entry.getValue()));
         }
         this.vaccines = new HashMap<>(other.vaccines);
+        this.bloodstream = new HashMap<>(other.bloodstream);
     }
 
     @Nonnull
@@ -158,6 +174,26 @@ public class PlayerData {
         this.vaccines.clear();
     }
 
+    @Nonnull
+    public Map<String, Integer> bloodstream() {
+        return Map.copyOf(this.bloodstream);
+    }
 
+    public int bloodstreamLevel(@Nonnull String treatmentId) {
+        Integer value = this.bloodstream.get(treatmentId);
+        return value == null ? 0 : value;
+    }
+
+    public void setBloodstreamLevel(@Nonnull String treatmentId, int amount) {
+        if (amount <= 0) {
+            this.bloodstream.remove(treatmentId);
+            return;
+        }
+        this.bloodstream.put(treatmentId, amount);
+    }
+
+    public void clearBloodstream() {
+        this.bloodstream.clear();
+    }
 }
 

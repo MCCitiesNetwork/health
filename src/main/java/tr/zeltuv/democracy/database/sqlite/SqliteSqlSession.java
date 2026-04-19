@@ -5,6 +5,7 @@ import org.jetbrains.annotations.NotNull;
 import tr.zeltuv.democracy.database.SqlSessionWrapper;
 import tr.zeltuv.democracy.database.mapper.BlockPositionMapper;
 import tr.zeltuv.democracy.database.mapper.DiseaseMapper;
+import tr.zeltuv.democracy.database.mapper.PlayerBloodstreamMapper;
 import tr.zeltuv.democracy.database.mapper.PlayerDiseaseMapper;
 import tr.zeltuv.democracy.database.mapper.PlayerTreatmentMapper;
 import tr.zeltuv.democracy.database.mapper.SymptomMapper;
@@ -13,6 +14,7 @@ import tr.zeltuv.democracy.database.mapper.VaccinationRecordMapper;
 import tr.zeltuv.democracy.database.mapper.VaccineMapper;
 import tr.zeltuv.democracy.database.sqlite.mapper.SqliteBlockPositionMapper;
 import tr.zeltuv.democracy.database.sqlite.mapper.SqliteDiseaseMapper;
+import tr.zeltuv.democracy.database.sqlite.mapper.SqlitePlayerBloodstreamMapper;
 import tr.zeltuv.democracy.database.sqlite.mapper.SqlitePlayerDiseaseMapper;
 import tr.zeltuv.democracy.database.sqlite.mapper.SqlitePlayerTreatmentMapper;
 import tr.zeltuv.democracy.database.sqlite.mapper.SqliteSymptomMapper;
@@ -60,6 +62,11 @@ public record SqliteSqlSession(@NotNull SqlSession session) implements SqlSessio
     @Override
     public @NotNull PlayerTreatmentMapper playerTreatmentMapper() {
         return this.session.getMapper(SqlitePlayerTreatmentMapper.class);
+    }
+
+    @Override
+    public @NotNull PlayerBloodstreamMapper playerBloodstreamMapper() {
+        return this.session.getMapper(SqlitePlayerBloodstreamMapper.class);
     }
 
     @Override

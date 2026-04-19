@@ -60,3 +60,9 @@ disease:
   wash-basin-effective-seconds: 30
   # Optional: disease id applied after wash basin use (omit or blank to disable)
   # general-infection-disease-id: ""
+  # How often each player's bloodstream decays (seconds between ticks).
+  bloodstream-reduction-interval-seconds: 120
+  # Amount of a treatment added to the bloodstream each time it is consumed.
+  bloodstream-dose-units: 10
+  # Internal bloodstream value is divided by this number for blood test readouts.
+  blood-test-display-divisor: 50.0

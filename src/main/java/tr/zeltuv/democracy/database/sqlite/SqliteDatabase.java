@@ -13,6 +13,7 @@ import tr.zeltuv.democracy.database.Database;
 import tr.zeltuv.democracy.database.SqlSessionWrapper;
 import tr.zeltuv.democracy.database.sqlite.mapper.SqliteBlockPositionMapper;
 import tr.zeltuv.democracy.database.sqlite.mapper.SqliteDiseaseMapper;
+import tr.zeltuv.democracy.database.sqlite.mapper.SqlitePlayerBloodstreamMapper;
 import tr.zeltuv.democracy.database.sqlite.mapper.SqlitePlayerDiseaseMapper;
 import tr.zeltuv.democracy.database.sqlite.mapper.SqlitePlayerTreatmentMapper;
 import tr.zeltuv.democracy.database.sqlite.mapper.SqliteSymptomMapper;
@@ -66,6 +67,7 @@ public class SqliteDatabase implements Database {
         configuration.addMapper(SqliteVaccinationRecordMapper.class);
         configuration.addMapper(SqlitePlayerDiseaseMapper.class);
         configuration.addMapper(SqlitePlayerTreatmentMapper.class);
+        configuration.addMapper(SqlitePlayerBloodstreamMapper.class);
         return new SqlSessionFactoryBuilder().build(configuration);
     }
 
