@@ -309,7 +309,7 @@ public class OnlinePlayer {
     }
 
     public void applyTreatment(@Nonnull Treatment treatment, @Nonnull OnlinePlayer applicator) {
-        if (Bloodstream.resolveMultiplier(treatment) != null) {
+        if (Bloodstream.resolveMultiplier(treatment).isPresent()) {
             int dose = this.playerManager.pluginConfiguration().root().disease().bloodstreamDoseUnits();
             int current = this.playerData.bloodstreamLevel(treatment.id());
             int next = Bloodstream.addDose(current, dose);

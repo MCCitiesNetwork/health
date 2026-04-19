@@ -82,14 +82,14 @@ public class BloodstreamManager implements IManager, Listener {
             String treatmentId = entry.getKey();
             int current = entry.getValue();
             Optional<Treatment> treatment = this.treatmentRegistry.getFor(treatmentId);
-            Double multiplier = Bloodstream.resolveMultiplier(treatment.orElse(null));
-            if (multiplier == null) {
+            var multiplier = Bloodstream.resolveMultiplier(treatment.orElse(null));
+            if (multiplier.isEmpty()) {
                 // Treatment no longer opts into the bloodstream (removed, reloaded without a TRM, or unknown id):
                 // drop the stale entry so it does not linger forever.
                 playerData.setBloodstreamLevel(treatmentId, 0);
                 continue;
             }
-            int next = Bloodstream.decayOnce(current, multiplier);
+            int next = Bloodstream.decayOnce(current, multiplier.getAsDouble());
             playerData.setBloodstreamLevel(treatmentId, next);
         }
     }

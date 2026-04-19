@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.OptionalInt;
 
 class BloodstreamTest {
 
@@ -58,13 +59,13 @@ class BloodstreamTest {
 
     @Test
     void isBonkTriggersAtOrAboveThreshold() {
-        Assertions.assertFalse(Bloodstream.isBonk(49, 50));
-        Assertions.assertTrue(Bloodstream.isBonk(50, 50));
-        Assertions.assertTrue(Bloodstream.isBonk(60, 50));
+        Assertions.assertFalse(Bloodstream.isBonk(49, OptionalInt.of(50)));
+        Assertions.assertTrue(Bloodstream.isBonk(50, OptionalInt.of(50)));
+        Assertions.assertTrue(Bloodstream.isBonk(60, OptionalInt.of(50)));
     }
 
     @Test
-    void isBonkDisabledWhenThresholdNull() {
-        Assertions.assertFalse(Bloodstream.isBonk(Integer.MAX_VALUE, null));
+    void isBonkDisabledWhenThresholdEmpty() {
+        Assertions.assertFalse(Bloodstream.isBonk(Integer.MAX_VALUE, OptionalInt.empty()));
     }
 }

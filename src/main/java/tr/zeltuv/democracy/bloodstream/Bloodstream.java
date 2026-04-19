@@ -5,6 +5,8 @@ import tr.zeltuv.democracy.disease.Treatment;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.util.OptionalDouble;
+import java.util.OptionalInt;
 
 /**
  * Pure-logic helpers for bloodstream tracking: per-tick decay, treatment reduction multiplier resolution, and blood
@@ -33,27 +35,35 @@ public final class Bloodstream {
     }
 
     /**
-     * Resolve the treatment reduction multiplier for a treatment. Returns {@code null} when the treatment does not
-     * configure one, which means it does not participate in the bloodstream at all.
+     * Resolve the treatment reduction multiplier for a treatment. Empty when the treatment does not configure one,
+     * which means it does not participate in the bloodstream at all.
      */
-    @Nullable
-    public static Double resolveMultiplier(@Nullable Treatment treatment) {
+    @Nonnull
+    public static OptionalDouble resolveMultiplier(@Nullable Treatment treatment) {
         if (treatment instanceof ItemTreatment itemTreatment) {
-            return itemTreatment.data().treatmentReductionMultiplier();
+            Double value = itemTreatment.data().treatmentReductionMultiplier();
+            if (value == null) {
+                return OptionalDouble.empty();
+            }
+            return OptionalDouble.of(value);
         }
-        return null;
+        return OptionalDouble.empty();
     }
 
     /**
-     * Resolve the optional per-treatment lethal bonk threshold. Returns {@code null} when unset or when the
-     * treatment does not participate in the bloodstream.
+     * Resolve the optional per-treatment lethal bonk threshold. Empty when unset or when the treatment does not
+     * participate in the bloodstream.
      */
-    @Nullable
-    public static Integer resolveBonkUnits(@Nullable Treatment treatment) {
+    @Nonnull
+    public static OptionalInt resolveBonkUnits(@Nullable Treatment treatment) {
         if (treatment instanceof ItemTreatment itemTreatment) {
-            return itemTreatment.data().bloodstreamBonkUnits();
+            Integer value = itemTreatment.data().bloodstreamBonkUnits();
+            if (value == null) {
+                return OptionalInt.empty();
+            }
+            return OptionalInt.of(value);
         }
-        return null;
+        return OptionalInt.empty();
     }
 
     /**
@@ -65,11 +75,11 @@ public final class Bloodstream {
     }
 
     /**
-     * Whether a prospective internal amount hits the lethal bonk threshold. A {@code null} threshold disables
-     * bonking entirely.
+     * Whether a prospective internal amount hits the lethal bonk threshold. An empty threshold disables bonking
+     * entirely.
      */
-    public static boolean isBonk(int nextAmount, @Nullable Integer bonkUnits) {
-        return bonkUnits != null && nextAmount >= bonkUnits;
+    public static boolean isBonk(int nextAmount, @Nonnull OptionalInt bonkUnits) {
+        return bonkUnits.isPresent() && nextAmount >= bonkUnits.getAsInt();
     }
 
     /**
