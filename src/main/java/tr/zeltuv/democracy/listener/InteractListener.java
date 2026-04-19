@@ -56,7 +56,13 @@ public class InteractListener implements Listener {
         }
         Optional<Treatment> optionalTreatment = findTreatmentByNexoId(id);
         if (optionalTreatment.isPresent()) {
-            Treatment treatment = optionalTreatment.get();
+            ItemTreatment treatment = (ItemTreatment) optionalTreatment.get();
+            if (!treatment.data().selfAdministerable()) {
+                Component message = this.messageContainer.prefixedMessageFor("treatment.self-admin-disabled");
+                player.sendMessage(message);
+                event.setCancelled(true);
+                return;
+            }
             OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(player);
             if (onlinePlayer == null) {
                 CommandUtil.sendSessionNotReady(this.messageContainer, player);
@@ -115,7 +121,13 @@ public class InteractListener implements Listener {
                 event.setCancelled(true);
                 return;
             }
-            Treatment treatment = optionalTreatment.get();
+            ItemTreatment treatment = (ItemTreatment) optionalTreatment.get();
+            if (!treatment.data().administerableToOthers()) {
+                Component message = this.messageContainer.prefixedMessageFor("treatment.other-admin-disabled");
+                player.sendMessage(message);
+                event.setCancelled(true);
+                return;
+            }
             targetPlayer.applyTreatment(treatment, applicator);
             consume(itemStack, player);
             event.setCancelled(true);
@@ -125,13 +137,20 @@ public class InteractListener implements Listener {
         if (optionalVaccine.isEmpty()) {
             return;
         }
+        Vaccine vaccine = optionalVaccine.get();
+        if (!vaccine.data().administerableToOthers()) {
+            Component message = this.messageContainer.prefixedMessageFor("vaccine.other-admin-disabled");
+            player.sendMessage(message);
+            event.setCancelled(true);
+            return;
+        }
         OnlinePlayer targetPlayer = this.playerManager.getOnlinePlayer(target);
         if (targetPlayer == null) {
             CommandUtil.sendSessionNotReady(this.messageContainer, player);
             event.setCancelled(true);
             return;
         }
-        targetPlayer.addVaccine(optionalVaccine.get());
+        targetPlayer.addVaccine(vaccine);
         Component message = this.messageContainer.prefixedTemplate("vaccine.administered-other",
                 Placeholder.unparsed("target", target.getName()));
         player.sendMessage(message);

@@ -75,6 +75,7 @@ class PlayerDatabaseAdapterTest extends AbstractSqliteDatabaseTest {
                         Component.text("Covax"),
                         "nexo-test",
                         true,
+                        true,
                         Collections.emptyList(),
                         100.0,
                         3600L
