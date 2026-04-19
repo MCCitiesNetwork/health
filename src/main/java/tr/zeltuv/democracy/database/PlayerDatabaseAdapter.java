@@ -1,87 +1,184 @@
 package tr.zeltuv.democracy.database;
 
-import com.zaxxer.hikari.HikariDataSource;
-import tr.zeltuv.democracy.DatabaseSettings;
+import org.apache.ibatis.session.SqlSession;
+import tr.zeltuv.democracy.database.entity.PlayerDiseaseRow;
+import tr.zeltuv.democracy.database.entity.PlayerTreatmentRow;
+import tr.zeltuv.democracy.database.entity.VaccinationRecordRow;
+import tr.zeltuv.democracy.database.mapper.DiseaseMapper;
+import tr.zeltuv.democracy.database.mapper.PlayerDiseaseMapper;
+import tr.zeltuv.democracy.database.mapper.PlayerTreatmentMapper;
+import tr.zeltuv.democracy.database.mapper.SymptomMapper;
+import tr.zeltuv.democracy.database.mapper.TreatmentMapper;
+import tr.zeltuv.democracy.database.mapper.VaccinationRecordMapper;
+import tr.zeltuv.democracy.database.mapper.VaccineMapper;
 import tr.zeltuv.democracy.disease.Disease;
 import tr.zeltuv.democracy.disease.Symptom;
+import tr.zeltuv.democracy.disease.Treatment;
 import tr.zeltuv.democracy.disease.Vaccine;
+import tr.zeltuv.democracy.utils.registry.Identifiable;
 
 import javax.annotation.Nonnull;
-import java.io.Closeable;
-import java.sql.Connection;
-import java.sql.SQLException;
 import java.util.Collection;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
-public class PlayerDatabaseAdapter implements Closeable {
+public class PlayerDatabaseAdapter {
 
-    private final PlayerDatabaseSchema schema = new MariaPlayerDatabaseSchema();
-    private HikariDataSource dataSource;
+    private final Database database;
 
-    public void init(@Nonnull DatabaseSettings databaseSettings) throws SQLException {
-        this.dataSource = DatabaseAdapterUtil.initDataSource(databaseSettings, this.schema);
+    public PlayerDatabaseAdapter(@Nonnull Database database) {
+        this.database = database;
     }
 
-    @Override
-    public void close() {
-        if (this.dataSource != null) {
-            this.dataSource.close();
+    public void updateDiseases(@Nonnull Collection<Disease> diseases) {
+        Set<String> ids = diseases.stream().map(Identifiable::id).collect(Collectors.toUnmodifiableSet());
+        try (SqlSessionWrapper wrapper = this.database.openSession();
+             SqlSession session = wrapper.session()) {
+            DiseaseMapper mapper = wrapper.diseaseMapper();
+            syncIds(ids, mapper::selectAllIds, mapper::insert, mapper::deleteById);
+            session.commit();
         }
     }
 
-    public void reload(@Nonnull DatabaseSettings settings) throws SQLException {
-        close();
-        init(settings);
-    }
-
-    public void updateVaccines(@Nonnull Collection<Vaccine> vaccines) throws SQLException {
-        try (Connection connection = this.dataSource.getConnection()) {
-            this.schema.updateVaccines(connection, vaccines);
-            connection.commit();
+    public void updateSymptoms(@Nonnull Collection<Symptom> symptoms) {
+        Set<String> ids = symptoms.stream().map(Identifiable::id).collect(Collectors.toUnmodifiableSet());
+        try (SqlSessionWrapper wrapper = this.database.openSession();
+             SqlSession session = wrapper.session()) {
+            SymptomMapper mapper = wrapper.symptomMapper();
+            syncIds(ids, mapper::selectAllIds, mapper::insert, mapper::deleteById);
+            session.commit();
         }
     }
 
-    public void updateDiseases(@Nonnull Collection<Disease> diseases) throws SQLException {
-        try (Connection connection = this.dataSource.getConnection()) {
-            this.schema.updateDiseases(connection, diseases);
-            connection.commit();
+    public void updateTreatments(@Nonnull Collection<Treatment> treatments) {
+        Set<String> ids = treatments.stream().map(Identifiable::id).collect(Collectors.toUnmodifiableSet());
+        try (SqlSessionWrapper wrapper = this.database.openSession();
+             SqlSession session = wrapper.session()) {
+            TreatmentMapper mapper = wrapper.treatmentMapper();
+            syncIds(ids, mapper::selectAllIds, mapper::insert, mapper::deleteById);
+            session.commit();
         }
     }
 
-    public void updateSymptoms(@Nonnull Collection<Symptom> symptoms) throws SQLException{
-        try (Connection connection = this.dataSource.getConnection()) {
-            this.schema.updateSymptoms(connection, symptoms);
-            connection.commit();
+    public void updateVaccines(@Nonnull Collection<Vaccine> vaccines) {
+        Set<String> ids = vaccines.stream().map(Identifiable::id).collect(Collectors.toUnmodifiableSet());
+        try (SqlSessionWrapper wrapper = this.database.openSession();
+             SqlSession session = wrapper.session()) {
+            VaccineMapper mapper = wrapper.vaccineMapper();
+            syncIds(ids, mapper::selectAllIds, mapper::insert, mapper::deleteById);
+            session.commit();
+        }
+    }
+
+    private static void syncIds(@Nonnull Set<String> desired,
+                                @Nonnull Supplier<List<String>> selectAll,
+                                @Nonnull Consumer<String> insert,
+                                @Nonnull Consumer<String> delete) {
+        Set<String> existing = new HashSet<>(selectAll.get());
+        if (existing.size() == desired.size() && existing.containsAll(desired)) {
+            return;
+        }
+        for (String id : existing) {
+            if (!desired.contains(id)) {
+                delete.accept(id);
+            }
+        }
+        for (String id : desired) {
+            if (!existing.contains(id)) {
+                insert.accept(id);
+            }
         }
     }
 
     @Nonnull
-    public PlayerData getPlayerData(@Nonnull UUID playerUUID) throws SQLException {
-        try (Connection connection = this.dataSource.getConnection()) {
-            var ret = this.schema.getPlayerData(connection, playerUUID);
-            connection.commit();
-            return ret;
+    public PlayerData getPlayerData(@Nonnull UUID playerUuid) {
+        try (SqlSessionWrapper wrapper = this.database.openSession();
+             SqlSession session = wrapper.session()) {
+            List<PlayerDiseaseRow> diseaseRows = wrapper.playerDiseaseMapper().selectByPlayer(playerUuid);
+            List<PlayerTreatmentRow> treatmentRows = wrapper.playerTreatmentMapper().selectByPlayer(playerUuid);
+            List<VaccinationRecordRow> vaccineRows = wrapper.vaccinationRecordMapper().selectByPlayer(playerUuid);
+            session.commit();
+            return composePlayerData(playerUuid, diseaseRows, treatmentRows, vaccineRows);
         }
     }
 
-    public void savePlayerData(@Nonnull PlayerData playerData) throws SQLException {
-        try (Connection connection = this.dataSource.getConnection()) {
-            this.schema.savePlayerData(connection, playerData);
-            connection.commit();
+    @Nonnull
+    private static PlayerData composePlayerData(@Nonnull UUID playerUuid,
+                                                @Nonnull List<PlayerDiseaseRow> diseaseRows,
+                                                @Nonnull List<PlayerTreatmentRow> treatmentRows,
+                                                @Nonnull List<VaccinationRecordRow> vaccineRows) {
+        Map<String, SymptomHolderData> diseases = new HashMap<>();
+        for (PlayerDiseaseRow row : diseaseRows) {
+            diseases.computeIfAbsent(row.diseaseId(), SymptomHolderData::new).addSymptom(row.symptomId());
+        }
+        Map<String, SymptomHolderData> treatments = new HashMap<>();
+        for (PlayerTreatmentRow row : treatmentRows) {
+            treatments.computeIfAbsent(row.treatmentId(), SymptomHolderData::new).addSymptom(row.symptomId());
+        }
+        Set<VaccineRecord> vaccines = new HashSet<>(vaccineRows.size());
+        for (VaccinationRecordRow row : vaccineRows) {
+            vaccines.add(new VaccineRecord(row.vaccineId(), row.vaccineExpiryDate()));
+        }
+        return new PlayerData(playerUuid, diseases.values(), treatments.values(), vaccines);
+    }
+
+    public void savePlayerData(@Nonnull PlayerData playerData) {
+        try (SqlSessionWrapper wrapper = this.database.openSession();
+             SqlSession session = wrapper.session()) {
+            writePlayer(wrapper, playerData);
+            session.commit();
         }
     }
 
-    public void savePlayerData(@Nonnull Collection<PlayerData> playerDatas) throws SQLException {
-        try (Connection connection = this.dataSource.getConnection()) {
-            this.schema.savePlayerData(connection, playerDatas);
-            connection.commit();
+    public void savePlayerData(@Nonnull Collection<PlayerData> players) {
+        try (SqlSessionWrapper wrapper = this.database.openSession();
+             SqlSession session = wrapper.session()) {
+            for (PlayerData playerData : players) {
+                writePlayer(wrapper, playerData);
+            }
+            session.commit();
         }
     }
 
-    public void removePlayerData(@Nonnull UUID player) throws SQLException {
-        try (Connection connection = this.dataSource.getConnection()) {
-            this.schema.deletePlayerData(connection, player);
-            connection.commit();
+    private static void writePlayer(@Nonnull SqlSessionWrapper wrapper, @Nonnull PlayerData playerData) {
+        UUID uuid = playerData.uuid();
+        PlayerDiseaseMapper diseaseMapper = wrapper.playerDiseaseMapper();
+        PlayerTreatmentMapper treatmentMapper = wrapper.playerTreatmentMapper();
+        VaccinationRecordMapper vaccinationMapper = wrapper.vaccinationRecordMapper();
+
+        diseaseMapper.deleteByPlayer(uuid);
+        treatmentMapper.deleteByPlayer(uuid);
+        vaccinationMapper.deleteByPlayer(uuid);
+
+        for (SymptomHolderData holder : playerData.diseaseData().values()) {
+            for (String symptomId : holder.symptoms()) {
+                diseaseMapper.insert(new PlayerDiseaseRow(uuid, holder.modelId(), symptomId));
+            }
+        }
+        for (SymptomHolderData holder : playerData.treatmentData().values()) {
+            for (String symptomId : holder.symptoms()) {
+                treatmentMapper.insert(new PlayerTreatmentRow(uuid, holder.modelId(), symptomId));
+            }
+        }
+        for (VaccineRecord vaccine : playerData.vaccines().values()) {
+            vaccinationMapper.insert(new VaccinationRecordRow(uuid, vaccine.vaccineId(), vaccine.protectionExpiry()));
+        }
+    }
+
+    public void removePlayerData(@Nonnull UUID playerUuid) {
+        try (SqlSessionWrapper wrapper = this.database.openSession();
+             SqlSession session = wrapper.session()) {
+            wrapper.playerDiseaseMapper().deleteByPlayer(playerUuid);
+            wrapper.playerTreatmentMapper().deleteByPlayer(playerUuid);
+            wrapper.vaccinationRecordMapper().deleteByPlayer(playerUuid);
+            session.commit();
         }
     }
 }

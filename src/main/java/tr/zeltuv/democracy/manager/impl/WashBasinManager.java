@@ -3,7 +3,6 @@ package tr.zeltuv.democracy.manager.impl;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
 import org.jetbrains.annotations.NotNull;
-import tr.zeltuv.democracy.Settings;
 import tr.zeltuv.democracy.basin.WashBasinController;
 import tr.zeltuv.democracy.database.BlockDatabaseAdapter;
 import tr.zeltuv.democracy.listener.WashBasinListener;
@@ -23,7 +22,7 @@ public class WashBasinManager implements IManager {
     }
 
     @Override
-    public void load(Plugin plugin, Settings settings) {
+    public void load(Plugin plugin) {
         this.controller = new WashBasinController(plugin, this.databaseAdapter);
         this.controller.loadFromDatabase();
         PluginManager pluginManager = plugin.getServer().getPluginManager();
@@ -43,7 +42,7 @@ public class WashBasinManager implements IManager {
     }
 
     @Override
-    public void reload(@NotNull Plugin plugin, Settings settings) {
+    public void reload(@NotNull Plugin plugin) {
         this.controller.reload();
     }
 }

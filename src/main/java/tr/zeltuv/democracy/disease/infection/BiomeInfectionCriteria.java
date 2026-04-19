@@ -3,6 +3,7 @@ package tr.zeltuv.democracy.disease.infection;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Location;
+import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.block.Biome;
 import org.bukkit.entity.Player;
@@ -25,8 +26,9 @@ public class BiomeInfectionCriteria implements InfectionCriteria {
         this.data = data;
         StringJoiner stringJoiner = new StringJoiner(", ");
         for (Biome biome : data.allowedBiomes()) {
-            String biomeName = biome.name().replace("_", " ").toLowerCase(Locale.ENGLISH);
-            stringJoiner.add(Utils.toTitleCase(biomeName));
+            NamespacedKey key = biome.getKey();
+            String path = key.getKey().replace("_", " ").toLowerCase(Locale.ENGLISH);
+            stringJoiner.add(Utils.toTitleCase(path));
         }
         this.biomeListText = stringJoiner.toString();
     }

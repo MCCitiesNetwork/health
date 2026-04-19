@@ -3,7 +3,7 @@ package tr.zeltuv.democracy.temperature.impl;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
-import tr.zeltuv.democracy.configuration.Configuration;
+import tr.zeltuv.democracy.configuration.PluginConfiguration;
 import tr.zeltuv.democracy.player.OnlinePlayer;
 import tr.zeltuv.democracy.temperature.TempModifier;
 import tr.zeltuv.democracy.utils.Utils;
@@ -12,11 +12,13 @@ import javax.annotation.Nonnull;
 
 public class LavaModifier extends TempModifier {
 
-    private final double holdLava = Configuration.CONFIGURATION.getDouble("lava-modifier.hold-lava");
-    private final double nearLava = Configuration.CONFIGURATION.getDouble("lava-modifier.near-lava");
+    private final double holdLava;
+    private final double nearLava;
 
-    public LavaModifier() {
+    public LavaModifier(PluginConfiguration configuration) {
         super("lava");
+        this.holdLava = configuration.root().temperature().environment().lava().hold();
+        this.nearLava = configuration.root().temperature().environment().lava().near();
     }
 
     @Override

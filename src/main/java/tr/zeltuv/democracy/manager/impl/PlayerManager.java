@@ -4,9 +4,11 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitScheduler;
 import org.bukkit.scheduler.BukkitTask;
+import io.papermc.paper.util.Tick;
 import org.jetbrains.annotations.NotNull;
-import tr.zeltuv.democracy.Settings;
-import tr.zeltuv.democracy.configuration.Configuration;
+import tr.zeltuv.democracy.configuration.PluginConfiguration;
+import tr.zeltuv.democracy.temperature.TempModifier;
+import tr.zeltuv.democracy.temperature.TemperatureModifiers;
 import tr.zeltuv.democracy.database.PlayerData;
 import tr.zeltuv.democracy.database.PlayerDatabaseAdapter;
 import tr.zeltuv.democracy.manager.IManager;
@@ -17,7 +19,8 @@ import tr.zeltuv.democracy.utils.ExecutorUtil;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import java.sql.SQLException;
+import java.time.Duration;
+import java.time.temporal.ChronoUnit;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -30,11 +33,16 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class PlayerManager implements IManager {
 
+    private static final long SAVE_PERIOD_TICKS = Tick.tick()
+            .fromDuration(Duration.of(600, ChronoUnit.SECONDS));
+
     private long saveIntervalTicks;
     private final Plugin plugin;
     private PlayerFactory playerFactory;
     private final ExecutorUtil executorUtil;
     private final PlayerDatabaseAdapter databaseAdapter;
+    private final PluginConfiguration pluginConfiguration;
+    private final TemperatureModifiers temperatureModifiers;
     private final Map<UUID, OnlinePlayer> users = new ConcurrentHashMap<>();
     private double defaultTemp;
     private BukkitTask updateTask;
@@ -43,12 +51,26 @@ public class PlayerManager implements IManager {
     public PlayerManager(
             @Nonnull Plugin plugin,
             @Nonnull ExecutorUtil executorUtil,
-            @Nonnull PlayerDatabaseAdapter databaseAdapter
+            @Nonnull PlayerDatabaseAdapter databaseAdapter,
+            @Nonnull PluginConfiguration pluginConfiguration,
+            @Nonnull TemperatureModifiers temperatureModifiers
     ) {
         this.plugin = plugin;
         this.executorUtil = executorUtil;
         this.playerFactory = new NoOpPlayerFactory();
         this.databaseAdapter = databaseAdapter;
+        this.pluginConfiguration = pluginConfiguration;
+        this.temperatureModifiers = temperatureModifiers;
+    }
+
+    @Nonnull
+    public PluginConfiguration pluginConfiguration() {
+        return this.pluginConfiguration;
+    }
+
+    @Nonnull
+    public List<TempModifier> temperatureModifiers() {
+        return this.temperatureModifiers.modifiers();
     }
 
     public void setPlayerFactory(@Nonnull PlayerFactory playerFactory) {
@@ -56,8 +78,8 @@ public class PlayerManager implements IManager {
     }
 
     @Override
-    public void load(Plugin plugin, Settings settings) {
-        this.saveIntervalTicks = settings.savePeriodTicks();
+    public void load(Plugin plugin) {
+        this.saveIntervalTicks = SAVE_PERIOD_TICKS;
         this.loadConfig();
         if (this.updateTask == null) {
             this.updateTask = new PlayerUpdateTask(this).scheduleTask(plugin);
@@ -82,21 +104,16 @@ public class PlayerManager implements IManager {
 
     private void blockSaveAllPlayers() {
         var playerData = this.users.values().stream().map(OnlinePlayer::getPlayerData).toList();
-        try {
-            this.databaseAdapter.savePlayerData(playerData);
-        } catch (SQLException ex) {
-            this.plugin.getLogger().severe("Failed to save player data!");
-            ex.printStackTrace();
-        }
+        this.databaseAdapter.savePlayerData(playerData);
     }
 
     public void loadConfig() {
-        this.defaultTemp = Configuration.CONFIGURATION.getDouble("default-temp");
+        this.defaultTemp = this.pluginConfiguration.root().temperature().defaultTemperature();
     }
 
     @Override
-    public void reload(@NotNull Plugin plugin, Settings settings) {
-        this.saveIntervalTicks = settings.savePeriodTicks();
+    public void reload(@NotNull Plugin plugin) {
+        this.saveIntervalTicks = SAVE_PERIOD_TICKS;
         loadConfig();
         saveAllPlayers();
         // Reload all online player objects

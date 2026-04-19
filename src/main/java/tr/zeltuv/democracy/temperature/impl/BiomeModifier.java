@@ -1,12 +1,16 @@
 package tr.zeltuv.democracy.temperature.impl;
 
 import net.kyori.adventure.key.Key;
+import io.papermc.paper.registry.RegistryAccess;
+import io.papermc.paper.registry.RegistryKey;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
 import org.bukkit.block.Biome;
-import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
-import tr.zeltuv.democracy.configuration.Configuration;
+import org.bukkit.plugin.Plugin;
+import tr.zeltuv.democracy.configuration.BiomeStay;
+import tr.zeltuv.democracy.configuration.PluginConfiguration;
+import tr.zeltuv.democracy.configuration.Temperature;
 import tr.zeltuv.democracy.player.OnlinePlayer;
 import tr.zeltuv.democracy.temperature.BiomeData;
 import tr.zeltuv.democracy.temperature.TempModifier;
@@ -14,8 +18,11 @@ import tr.zeltuv.democracy.temperature.UserBiomeData;
 import tr.zeltuv.democracy.utils.store.TypedKey;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 
 public class BiomeModifier extends TempModifier {
@@ -26,23 +33,30 @@ public class BiomeModifier extends TempModifier {
     private final Map<Biome, Double> tempPerBiome = new HashMap<>();
     private final Map<Biome, BiomeData> biomeDatas = new HashMap<>();
 
-    public BiomeModifier() {
+    public BiomeModifier(@Nonnull Plugin plugin, PluginConfiguration configuration) {
         super("biome");
-        double temp;
-        for (String key : Configuration.CONFIGURATION.getFileConfiguration().getConfigurationSection("biome-modifier").getKeys(false)) {
-            temp = Configuration.CONFIGURATION.getDouble("biome-modifier." + key);
-            Biome biome = Biome.valueOf(key.toUpperCase());
-            this.tempPerBiome.put(biome, temp);
-        }
-        ConfigurationSection markedTimeSection = Configuration.CONFIGURATION.getFileConfiguration()
-                .getConfigurationSection("markedTime-biome-modifier");
-        if (markedTimeSection != null) {
-            for (String key : markedTimeSection.getKeys(false)) {
-                temp = Configuration.CONFIGURATION.getDouble("markedTime-biome-modifier." + key + ".temperature");
-                int time = Configuration.CONFIGURATION.getInt("markedTime-biome-modifier." + key + ".markedTime");
-                Biome biome = Biome.valueOf(key.toUpperCase());
-                this.biomeDatas.put(biome, new BiomeData(time, temp));
+        Temperature temperature = configuration.root().temperature();
+        for (Map.Entry<String, Double> entry : temperature.biomeOffset().entrySet()) {
+            String key = entry.getKey();
+            Biome biome = resolveConfiguredBiome(key);
+            if (biome == null) {
+                plugin.getLogger().warning("Unknown biome in temperature.biome-offset: " + key);
+                continue;
             }
+            this.tempPerBiome.put(biome, entry.getValue());
+        }
+        for (Map.Entry<String, BiomeStay> entry : temperature.biomeStay().entrySet()) {
+            String key = entry.getKey();
+            BiomeStay stay = entry.getValue();
+            if (stay.intervalSeconds() <= 0) {
+                continue;
+            }
+            Biome biome = resolveConfiguredBiome(key);
+            if (biome == null) {
+                plugin.getLogger().warning("Unknown biome in temperature.biome-stay: " + key);
+                continue;
+            }
+            this.biomeDatas.put(biome, new BiomeData(stay.intervalSeconds(), stay.temperature()));
         }
     }
 
@@ -52,8 +66,8 @@ public class BiomeModifier extends TempModifier {
         double temp = this.tempPerBiome.getOrDefault(biome, 0.0);
         UserBiomeData userBiomeData = markCurrentBiome(player);
         if (this.biomeDatas.containsKey(biome)) {
-            int second = (int) ((System.currentTimeMillis() - userBiomeData.time() / 1000L));
-            int i = second / this.biomeDatas.get(biome).getTime();
+            int secondsSinceEntered = (int) ((System.currentTimeMillis() - userBiomeData.time()) / 1000L);
+            int i = secondsSinceEntered / this.biomeDatas.get(biome).getTime();
             temp += i * this.biomeDatas.get(biome).getTemperature();
         }
         return temp;
@@ -74,6 +88,32 @@ public class BiomeModifier extends TempModifier {
         return biomeData;
     }
 
+    /**
+     * Resolves a config key to a {@link Biome} via {@link RegistryAccess#registryAccess()}
+     * and {@link RegistryKey#BIOME} (replaces deprecated {@link Registry#BIOME}).
+     * Bare keys use the {@code minecraft} namespace (e.g. {@code DESERT} → {@code minecraft:desert}).
+     * Use {@code namespace:id} for custom biomes.
+     */
+    @Nullable
+    private static Biome resolveConfiguredBiome(@Nonnull String rawKey) {
+        String trimmed = rawKey.trim();
+        if (trimmed.isEmpty()) {
+            return null;
+        }
+        String lower = trimmed.toLowerCase(Locale.ROOT);
+        NamespacedKey namespacedKey = lower.indexOf(':') >= 0
+                ? NamespacedKey.fromString(lower)
+                : NamespacedKey.minecraft(lower);
+        if (namespacedKey == null) {
+            return null;
+        }
+        try {
+            Registry<Biome> registry = RegistryAccess.registryAccess().getRegistry(RegistryKey.BIOME);
+            return registry.get(namespacedKey);
+        }
+        catch (IllegalArgumentException | NoSuchElementException ex) {
+            return null;
+        }
+    }
 
 }
-

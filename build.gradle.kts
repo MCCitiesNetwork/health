@@ -43,9 +43,9 @@ dependencies {
     compileOnly("com.nexomc:nexo:0.7.0")
 
     // Spigot library-loader dependencies
-    compileOnly("org.mariadb.jdbc:mariadb-java-client:3.4.0")
+    compileOnly("org.xerial:sqlite-jdbc:3.49.1.0")
     compileOnly("org.apache.commons:commons-lang3:3.12.0")
-    compileOnly("com.zaxxer:HikariCP:5.1.0")
+    compileOnly("org.mybatis:mybatis:3.5.19")
 
     // Other dependencies
     implementation("org.spongepowered:configurate-yaml:4.1.2")
@@ -55,6 +55,8 @@ dependencies {
     testImplementation("org.mockbukkit.mockbukkit:mockbukkit-v1.21:4.3.1")
     testImplementation(platform("org.junit:junit-bom:5.11.0"))
     testImplementation("org.junit.jupiter:junit-jupiter")
+    testImplementation("org.xerial:sqlite-jdbc:3.49.1.0")
+    testImplementation("org.mybatis:mybatis:3.5.19")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 

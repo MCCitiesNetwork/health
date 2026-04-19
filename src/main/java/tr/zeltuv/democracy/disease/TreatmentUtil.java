@@ -6,6 +6,8 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import tr.zeltuv.democracy.basin.WashBasinController;
 import tr.zeltuv.democracy.command.util.CommandUtil;
+import tr.zeltuv.democracy.configuration.DiseaseSettings;
+import tr.zeltuv.democracy.configuration.PluginConfiguration;
 import tr.zeltuv.democracy.disease.model.SideEffectCause;
 import tr.zeltuv.democracy.disease.model.SideEffectData;
 import tr.zeltuv.democracy.player.OnlinePlayer;
@@ -28,23 +30,32 @@ public class TreatmentUtil {
 
     private final GameModelRegistry<Symptom> symptomRegistry;
     private final GameModelRegistry<Disease> diseaseRegistry;
+    private final PluginConfiguration pluginConfiguration;
 
     private final Logger logger;
-    private final String generalInfection;
-    private final int washBasinEffectiveSeconds;
+    @Nullable
+    private String generalInfection;
+    private int washBasinEffectiveSeconds;
 
     public TreatmentUtil(
             @Nonnull GameModelRegistry<Symptom> symptomRegistry,
             @Nonnull GameModelRegistry<Disease> diseaseRegistry,
             @Nonnull Logger logger,
-            @Nullable String generalInfection,
-            int washBasinEffectiveSeconds
+            @Nonnull PluginConfiguration pluginConfiguration
     ) {
         this.symptomRegistry = symptomRegistry;
         this.diseaseRegistry = diseaseRegistry;
         this.logger = logger;
-        this.generalInfection = generalInfection;
-        this.washBasinEffectiveSeconds = washBasinEffectiveSeconds;
+        this.pluginConfiguration = pluginConfiguration;
+        reloadFromConfiguration();
+    }
+
+    /** Reload disease-related options from {@code disease.*} in {@link PluginConfiguration}. */
+    public void reloadFromConfiguration() {
+        DiseaseSettings disease = this.pluginConfiguration.root().disease();
+        String raw = disease.generalInfectionDiseaseId();
+        this.generalInfection = (raw == null || raw.isBlank()) ? null : raw;
+        this.washBasinEffectiveSeconds = disease.washBasinEffectiveSeconds();
     }
 
     public void applyTreatment(@Nonnull OnlinePlayer applicator,

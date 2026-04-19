@@ -1,0 +1,171 @@
+package tr.zeltuv.democracy.database;
+
+import net.kyori.adventure.text.Component;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import tr.zeltuv.democracy.database.sqlite.SqliteDatabase;
+import tr.zeltuv.democracy.disease.Disease;
+import tr.zeltuv.democracy.disease.MockInfectionCriteriaData;
+import tr.zeltuv.democracy.disease.Symptom;
+import tr.zeltuv.democracy.disease.Vaccine;
+import tr.zeltuv.democracy.disease.VaccineModelData;
+import tr.zeltuv.democracy.disease.model.DiseaseModelData;
+import tr.zeltuv.democracy.disease.model.SymptomModelData;
+import tr.zeltuv.democracy.disease.model.infection.InfectionData;
+import tr.zeltuv.democracy.utils.registry.SimpleRegistry;
+
+import java.nio.file.Path;
+import java.sql.SQLException;
+import java.time.Instant;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+class PlayerDatabaseAdapterTest extends AbstractSqliteDatabaseTest {
+
+    @TempDir
+    private static Path sharedDbDir;
+
+    @BeforeAll
+    static void initDatabaseFile() throws SQLException {
+        prepareDatabase(sharedDbDir, "integration.sqlite");
+    }
+
+    private String jdbcUrl() {
+        return "jdbc:sqlite:" + dbFile.toAbsolutePath();
+    }
+
+    private record TestModels(Disease disease, Symptom symptom, Vaccine vaccine) {
+    }
+
+    private static TestModels testModels() {
+        SimpleRegistry<Symptom> symptomRegistry = new SimpleRegistry<>("symptoms");
+        Symptom sniffles = new Symptom(new SymptomModelData(
+                "sniffles",
+                Component.text("Sniffles"),
+                Component.text("msg"),
+                List.of(),
+                List.of()
+        ));
+        symptomRegistry.register(sniffles);
+
+        InfectionData infectionData = new InfectionData(100, List.of(new MockInfectionCriteriaData(false)));
+        DiseaseModelData diseaseModel = new DiseaseModelData(
+                "cold",
+                Component.text("Cold"),
+                Component.text("desc"),
+                Component.text("cure"),
+                Component.text("infect"),
+                infectionData,
+                null,
+                Collections.emptyList()
+        );
+        Disease cold = new Disease(symptomRegistry, diseaseModel);
+
+        SimpleRegistry<Disease> diseaseRegistry = new SimpleRegistry<>("diseases");
+        diseaseRegistry.register(cold);
+
+        Vaccine vaccine = new Vaccine(
+                diseaseRegistry,
+                new VaccineModelData(
+                        "covax",
+                        Component.text("Covax"),
+                        "nexo-test",
+                        true,
+                        Collections.emptyList(),
+                        100.0,
+                        3600L
+                )
+        );
+        return new TestModels(cold, sniffles, vaccine);
+    }
+
+    @Test
+    void unknownPlayerIsEmpty() {
+        try (SqliteDatabase database = new SqliteDatabase(jdbcUrl())) {
+            PlayerDatabaseAdapter adapter = new PlayerDatabaseAdapter(database);
+            PlayerData data = adapter.getPlayerData(UUID.randomUUID());
+            Assertions.assertTrue(data.diseases().isEmpty());
+            Assertions.assertTrue(data.treatmentSideEffects().isEmpty());
+            Assertions.assertTrue(data.vaccines().isEmpty());
+        }
+    }
+
+    @Test
+    void saveAndLoadRoundTrip() {
+        UUID playerId = UUID.randomUUID();
+        TestModels models = testModels();
+
+        Instant expiry = Instant.parse("2026-06-01T12:00:00Z");
+
+        try (SqliteDatabase database = new SqliteDatabase(jdbcUrl())) {
+            PlayerDatabaseAdapter adapter = new PlayerDatabaseAdapter(database);
+            adapter.updateDiseases(List.of(models.disease()));
+            adapter.updateSymptoms(List.of(models.symptom()));
+            adapter.updateVaccines(List.of(models.vaccine()));
+
+            PlayerData written = new PlayerData(playerId);
+            written.addDiseaseSymptoms("cold", List.of("sniffles"));
+            written.addVaccine(new VaccineRecord("covax", expiry));
+
+            adapter.savePlayerData(written);
+
+            PlayerData read = adapter.getPlayerData(playerId);
+            assertEquivalent(written, read);
+
+            adapter.removePlayerData(playerId);
+            PlayerData afterRemove = adapter.getPlayerData(playerId);
+            Assertions.assertTrue(afterRemove.diseases().isEmpty());
+            Assertions.assertTrue(afterRemove.treatmentSideEffects().isEmpty());
+            Assertions.assertTrue(afterRemove.vaccines().isEmpty());
+        }
+    }
+
+    @Test
+    void reopenReadsPreviouslyWrittenData() {
+        UUID playerId = UUID.randomUUID();
+        TestModels models = testModels();
+
+        PlayerData written = new PlayerData(playerId);
+        written.addDiseaseSymptoms("cold", List.of("sniffles"));
+
+        try (SqliteDatabase database = new SqliteDatabase(jdbcUrl())) {
+            PlayerDatabaseAdapter adapter = new PlayerDatabaseAdapter(database);
+            adapter.updateDiseases(List.of(models.disease()));
+            adapter.updateSymptoms(List.of(models.symptom()));
+            adapter.updateVaccines(List.of(models.vaccine()));
+            adapter.savePlayerData(written);
+        }
+
+        try (SqliteDatabase reopened = new SqliteDatabase(jdbcUrl())) {
+            PlayerDatabaseAdapter adapter = new PlayerDatabaseAdapter(reopened);
+            assertEquivalent(written, adapter.getPlayerData(playerId));
+        }
+    }
+
+    private static void assertEquivalent(PlayerData expected, PlayerData actual) {
+        Assertions.assertEquals(expected.uuid(), actual.uuid());
+        Assertions.assertEquals(expected.diseaseData().size(), actual.diseaseData().size());
+        for (Map.Entry<String, SymptomHolderData> entry : expected.diseaseData().entrySet()) {
+            SymptomHolderData actualHolder = actual.diseaseData().get(entry.getKey());
+            Assertions.assertNotNull(actualHolder, "missing disease " + entry.getKey());
+            Assertions.assertEquals(entry.getValue().symptoms(), actualHolder.symptoms());
+        }
+        Assertions.assertEquals(expected.treatmentData().size(), actual.treatmentData().size());
+        for (Map.Entry<String, SymptomHolderData> entry : expected.treatmentData().entrySet()) {
+            SymptomHolderData actualHolder = actual.treatmentData().get(entry.getKey());
+            Assertions.assertNotNull(actualHolder, "missing treatment " + entry.getKey());
+            Assertions.assertEquals(entry.getValue().symptoms(), actualHolder.symptoms());
+        }
+        Assertions.assertEquals(expected.vaccines().size(), actual.vaccines().size());
+        for (Map.Entry<String, VaccineRecord> entry : expected.vaccines().entrySet()) {
+            VaccineRecord actualRecord = actual.vaccines().get(entry.getKey());
+            Assertions.assertNotNull(actualRecord);
+            Assertions.assertEquals(entry.getValue().vaccineId(), actualRecord.vaccineId());
+            Assertions.assertEquals(entry.getValue().protectionExpiry(), actualRecord.protectionExpiry());
+        }
+    }
+}

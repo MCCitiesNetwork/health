@@ -8,7 +8,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import tr.zeltuv.democracy.Permissions;
 import tr.zeltuv.democracy.disease.SymptomHolder;
-import tr.zeltuv.democracy.configuration.Configuration;
 import tr.zeltuv.democracy.database.SymptomHolderData;
 import tr.zeltuv.democracy.database.PlayerData;
 import tr.zeltuv.democracy.disease.Disease;
@@ -19,7 +18,6 @@ import tr.zeltuv.democracy.localization.MessageContainer;
 import tr.zeltuv.democracy.manager.impl.DiseaseManager;
 import tr.zeltuv.democracy.manager.impl.PlayerManager;
 import tr.zeltuv.democracy.temperature.TempModifier;
-import tr.zeltuv.democracy.temperature.TemperatureModifiers;
 import tr.zeltuv.democracy.utils.TaskContainer;
 import tr.zeltuv.democracy.utils.Utils;
 import tr.zeltuv.democracy.utils.registry.GameModelRegistry;
@@ -152,7 +150,7 @@ public class OnlinePlayer {
 
     public void tickEnd() {
         checkAndApplyDiseases();
-        if (Configuration.CONFIGURATION.getBoolean("toggle-temp-display")) {
+        if (this.playerManager.pluginConfiguration().root().temperature().actionbar()) {
             Component component = this.messageContainer.template("temperature.display",
                     Placeholder.unparsed("temp", Utils.format(this.temperature)));
             this.player.sendActionBar(component);
@@ -227,7 +225,7 @@ public class OnlinePlayer {
 
     private void updateTemperature() {
         double temp = this.playerManager.getDefaultTemp();
-        for (TempModifier tempModifier : TemperatureModifiers.modifiers()) {
+        for (TempModifier tempModifier : this.playerManager.temperatureModifiers()) {
             temp += tempModifier.getValue(this);
         }
         this.temperature = temp;

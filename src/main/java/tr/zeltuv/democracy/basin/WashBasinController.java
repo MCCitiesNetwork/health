@@ -10,7 +10,6 @@ import tr.zeltuv.democracy.database.DatabaseBlockPosition;
 import tr.zeltuv.democracy.utils.store.TypedKey;
 
 import javax.annotation.Nonnull;
-import java.sql.SQLException;
 import java.time.Instant;
 import java.util.Collections;
 import java.util.HashMap;
@@ -49,7 +48,7 @@ public class WashBasinController {
             List<DatabaseBlockPosition> positionList;
             try {
                 positionList = this.databaseAdapter.getAllPositions(world.getUID());
-            } catch (SQLException ex) {
+            } catch (RuntimeException ex) {
                 this.plugin.getLogger().warning("Failed to retrieve block positions for world: " + world.getName());
                 ex.printStackTrace();
                 continue;
@@ -69,7 +68,7 @@ public class WashBasinController {
                 List<DatabaseBlockPosition> positionList;
                 try {
                     positionList = this.databaseAdapter.getAllPositions(world);
-                } catch (SQLException ex) {
+                } catch (RuntimeException ex) {
                     this.plugin.getLogger().warning("Failed to retrieve block positions for world: " + world);
                     ex.printStackTrace();
                     continue;
@@ -100,7 +99,7 @@ public class WashBasinController {
         this.scheduler.runTaskAsynchronously(this.plugin, () -> {
             try {
                 this.databaseAdapter.insertBlockPositions(Collections.singletonList(position));
-            } catch (SQLException ex) {
+            } catch (RuntimeException ex) {
                 this.plugin.getLogger().warning("Failed to add block position: " + position);
                 ex.printStackTrace();
             }
@@ -116,7 +115,7 @@ public class WashBasinController {
         this.scheduler.runTaskAsynchronously(this.plugin, () -> {
             try {
                 this.databaseAdapter.removeBlockPositions(Collections.singletonList(position));
-            } catch (SQLException ex) {
+            } catch (RuntimeException ex) {
                 this.plugin.getLogger().warning("Failed to add block position: " + position);
                 ex.printStackTrace();
             }

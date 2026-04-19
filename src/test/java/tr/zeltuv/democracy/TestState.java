@@ -9,6 +9,8 @@ import org.bukkit.plugin.Plugin;
 import tr.zeltuv.democracy.database.BlockDatabaseAdapter;
 import tr.zeltuv.democracy.database.PlayerData;
 import tr.zeltuv.democracy.database.PlayerDatabaseAdapter;
+import tr.zeltuv.democracy.database.sqlite.SqliteDatabase;
+import tr.zeltuv.democracy.database.sqlite.SqliteSchemaMigrator;
 import tr.zeltuv.democracy.disease.Disease;
 import tr.zeltuv.democracy.disease.Vaccine;
 import tr.zeltuv.democracy.disease.VaccineModelData;
@@ -16,6 +18,8 @@ import tr.zeltuv.democracy.disease.model.DiseaseModelData;
 import tr.zeltuv.democracy.disease.model.SymptomData;
 import tr.zeltuv.democracy.disease.model.TransmissionData;
 import tr.zeltuv.democracy.disease.model.infection.InfectionData;
+import tr.zeltuv.democracy.configuration.PluginConfiguration;
+import tr.zeltuv.democracy.temperature.TemperatureModifiers;
 import tr.zeltuv.democracy.localization.MessageContainer;
 import tr.zeltuv.democracy.manager.impl.DiseaseManager;
 import tr.zeltuv.democracy.manager.impl.PlayerManager;
@@ -28,6 +32,10 @@ import tr.zeltuv.democracy.utils.ExecutorUtil;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.sql.SQLException;
 import java.util.Collections;
 import java.util.List;
 
@@ -35,6 +43,8 @@ public final class TestState {
 
     private final ServerMock serverMock;
     private final ExecutorUtil executorUtil;
+    private final Path tempDbFile;
+    private final SqliteDatabase database;
     private final PlayerDatabaseAdapter playerDatabaseAdapter;
     private final BlockDatabaseAdapter blockDatabaseAdapter;
     private final DiseaseManager diseaseManager;
@@ -42,29 +52,39 @@ public final class TestState {
     private final WashBasinManager washBasinManager;
     private final MessageContainer messageContainer;
     private final Plugin plugin;
-    private final Settings settings;
     private final PlayerFactory playerFactory;
 
     public TestState() {
         this.serverMock = MockBukkit.mock();
         this.plugin = MockBukkit.createMockPlugin();
-        this.settings = new Settings(
-                new DatabaseSettings("", "", "", false, false),
-                1,
-                "null",
-                1
-        );
         this.executorUtil = new ExecutorUtil(this.plugin);
-        this.playerDatabaseAdapter = new PlayerDatabaseAdapter();
-        this.blockDatabaseAdapter = new BlockDatabaseAdapter();
+        try {
+            this.tempDbFile = Files.createTempFile("democracyhealth-test-", ".sqlite");
+            String jdbcUrl = "jdbc:sqlite:" + this.tempDbFile.toAbsolutePath();
+            SqliteSchemaMigrator.migrate(
+                    jdbcUrl,
+                    Path.of("sql/migrations"),
+                    SqliteSchemaMigrator.defaultMigrations(),
+                    this.plugin.getLogger()
+            );
+            this.database = new SqliteDatabase(jdbcUrl);
+        } catch (IOException | SQLException ex) {
+            throw new RuntimeException("Failed to initialize test database", ex);
+        }
+        this.playerDatabaseAdapter = new PlayerDatabaseAdapter(this.database);
+        this.blockDatabaseAdapter = new BlockDatabaseAdapter(this.database);
         this.messageContainer = new MessageContainer();
-        this.playerManager = new PlayerManager(this.plugin, this.executorUtil, this.playerDatabaseAdapter);
+        PluginConfiguration pluginConfiguration = new PluginConfiguration();
+        pluginConfiguration.initialize(this.plugin);
+        TemperatureModifiers temperatureModifiers = new TemperatureModifiers(this.plugin, pluginConfiguration);
+        this.playerManager = new PlayerManager(this.plugin, this.executorUtil, this.playerDatabaseAdapter,
+                pluginConfiguration, temperatureModifiers);
         this.diseaseManager = new DiseaseManager(
                 this.plugin.getLogger(),
                 new File(this.plugin.getDataFolder(), "test-data"),
                 this.playerManager,
                 this.messageContainer,
-                this.settings
+                pluginConfiguration
         );
         this.washBasinManager = new WashBasinManager(this.blockDatabaseAdapter, this.playerManager);
         this.playerFactory = new SimplePlayerFactory(this.plugin,
@@ -74,6 +94,12 @@ public final class TestState {
     }
 
     public void teardown() {
+        this.database.close();
+        try {
+            Files.deleteIfExists(this.tempDbFile);
+        } catch (IOException ignored) {
+            // best-effort cleanup
+        }
         MockBukkit.unmock();
     }
 
@@ -111,10 +137,6 @@ public final class TestState {
 
     public Plugin plugin() {
         return plugin;
-    }
-
-    public Settings settings() {
-        return settings;
     }
 
     public Disease createDisease(@Nonnull @KeyPattern String id,

@@ -12,10 +12,9 @@ import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
-import org.spongepowered.configurate.ConfigurationNode;
-import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
-import tr.zeltuv.democracy.Settings;
-import tr.zeltuv.democracy.configuration.Configuration;
+import tr.zeltuv.democracy.configuration.PluginConfiguration;
+import tr.zeltuv.democracy.configuration.Scope;
+import tr.zeltuv.democracy.configuration.YamlMappingLoader;
 import tr.zeltuv.democracy.disease.Disease;
 import tr.zeltuv.democracy.disease.ItemTreatment;
 import tr.zeltuv.democracy.disease.Symptom;
@@ -61,6 +60,7 @@ public class DiseaseManager implements IManager {
     private final GameModelRegistry<Vaccine> vaccineRegistry;
     private final TreatmentUtil treatmentUtil;
     private final MessageContainer messageContainer;
+    private final PluginConfiguration pluginConfiguration;
 
     private final Map<String, List<String>> disabledRegions = new HashMap<>();
     private final List<String> disabledWorlds = new ArrayList<>();
@@ -72,27 +72,21 @@ public class DiseaseManager implements IManager {
             @Nonnull File dataFolder,
             @Nonnull PlayerManager playerManager,
             @Nonnull MessageContainer messageContainer,
-            @Nonnull Settings settings
+            @Nonnull PluginConfiguration pluginConfiguration
     ) {
         this.dataFolder = dataFolder.toPath();
         this.playerManager = playerManager;
         this.messageContainer = messageContainer;
+        this.pluginConfiguration = pluginConfiguration;
         this.treatmentRegistry = new SimpleRegistry<>("democracyhealth:treatments");
         this.diseaseRegistry = new SimpleRegistry<>("democracyhealth:diseases");
         this.symptomRegistry = new SimpleRegistry<>("democracyhealth:symptoms");
         this.vaccineRegistry = new SimpleRegistry<>("democracyhealth:vaccines");
-        this.treatmentUtil = new TreatmentUtil(
-                this.symptomRegistry,
-                this.diseaseRegistry,
-                logger,
-                settings.generalInfectionDiseaseId(),
-                settings.washBasinEffectiveDuration()
-        );
-
+        this.treatmentUtil = new TreatmentUtil(this.symptomRegistry, this.diseaseRegistry, logger, pluginConfiguration);
     }
 
     @Override
-    public void load(Plugin plugin, Settings settings) {
+    public void load(Plugin plugin) {
         try {
             loadData(plugin.getLogger());
         } catch (IOException ex) {
@@ -116,7 +110,8 @@ public class DiseaseManager implements IManager {
     }
 
     @Override
-    public void reload(@NotNull Plugin plugin, Settings settings) {
+    public void reload(@NotNull Plugin plugin) {
+        this.treatmentUtil.reloadFromConfiguration();
         clearData();
         try {
             loadData(plugin.getLogger());
@@ -135,11 +130,12 @@ public class DiseaseManager implements IManager {
         this.disabledWorlds.clear();
     }
 
-    public void loadDisableRegions() {
-        for (String key : Configuration.CONFIGURATION.getFileConfiguration().getConfigurationSection("disabled-regions").getKeys(false)) {
-            this.disabledRegions.put(key, Configuration.CONFIGURATION.getFileConfiguration().getStringList("disabled-regions." + key));
-        }
-        this.disabledWorlds.addAll(Configuration.CONFIGURATION.getStringList("disabled-worlds", false));
+    public void loadScopeFromConfiguration() {
+        Scope scope = this.pluginConfiguration.root().scope();
+        this.disabledRegions.clear();
+        this.disabledWorlds.clear();
+        this.disabledRegions.putAll(scope.disabledRegions());
+        this.disabledWorlds.addAll(scope.disabledWorlds());
     }
 
     public boolean isDisabledRegion(Location location) {
@@ -161,10 +157,6 @@ public class DiseaseManager implements IManager {
         return this.disabledWorlds.contains(world.getName());
     }
 
-    public void loadDisableWorlds() {
-        this.disabledWorlds.addAll(Configuration.CONFIGURATION.getStringList("disabled-worlds", false));
-    }
-
     public List<String> getDisabledWorlds() {
         return Collections.unmodifiableList(this.disabledWorlds);
     }
@@ -179,9 +171,7 @@ public class DiseaseManager implements IManager {
                 this::createItemTreatment,
                 this.treatmentRegistry);
         loadModelData(logger, "vaccines", "vaccine", VaccineModelData.class, this::createVaccine, this.vaccineRegistry);
-        // Load legacy
-        this.loadDisableWorlds();
-        this.loadDisableRegions();
+        this.loadScopeFromConfiguration();
     }
 
     @Nonnull
@@ -229,13 +219,8 @@ public class DiseaseManager implements IManager {
         try (Stream<Path> stream = Files.walk(dirPath, 1)) {
             stream.filter(Files::isRegularFile)
                     .map(path -> {
-                        var loader = YamlConfigurationLoader.builder()
-                                .source(() -> Files.newBufferedReader(path))
-                                .defaultOptions(options -> options.serializers(Serializers.createDefaults()))
-                                .build();
                         try {
-                            ConfigurationNode root = loader.load();
-                            D modelData = root.get(dataClass);
+                            D modelData = YamlMappingLoader.loadModelData(path, dataClass, Serializers.createDefaults());
                             return modelFactory.apply(modelData);
                         } catch (IOException ex) {
                             logger.warning(() -> "Failed to load " + name + " data at " + path.getFileName());
