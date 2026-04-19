@@ -49,6 +49,12 @@ permissions:
       democracyhealth.user.sideeffects.others:
         description: "Permission to view side effects of others"
         default: op
+      democracyhealth.user.bloodtest:
+        description: "Permission to run a blood test on themselves"
+        default: op
+      democracyhealth.user.bloodtest.others:
+        description: "Permission to run a blood test on another player"
+        default: op
       democracyhealth.user.list:
         description: "Permission to list game models"
         default: true

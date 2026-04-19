@@ -60,6 +60,7 @@ public final class SqliteSharedDatabaseSupport {
             "DELETE FROM VACCINATION_RECORD",
             "DELETE FROM PLAYER_DISEASE_LOOKUP",
             "DELETE FROM PLAYER_TREATMENT_LOOKUP",
+            "DELETE FROM PLAYER_BLOODSTREAM",
             "DELETE FROM BLOCK_POSITION",
             "DELETE FROM DISEASE",
             "DELETE FROM SYMPTOM",

@@ -28,6 +28,7 @@ help-message:
   - "<newline><gradient:#ed213a:#ca242f><bold>HEALTH</bold> <dark_gray>» </dark_gray><white>Help Page </white><grey>(1/1)</grey><newline>"
   - ""
   - "<red>/health symptoms</red> <dark_gray>[--player <player>]</dark_gray> <white>- <grey>Show your or another player's symptoms.</grey>"
+  - "<red>/health bloodtest</red> <dark_gray>[--player <player>]</dark_gray> <white>- <grey>Measure treatments in your or another player's bloodstream.</grey>"
   - "<red>/health temperature</red> <dark_gray>[--player <player>]</dark_gray> <white>- <grey>Show your or another player's body temperature.</grey>"
   - "<red>/health list diseases</red> <white>- <grey>List all diseases.</grey>"
   - "<red>/health list symptoms</red> <white>- <grey>List all symptom types.</grey>"
@@ -82,6 +83,11 @@ messages:
     header: "<prefix> <subject> <white>vaccines</white>"
     none: "<white>No <red>active vaccines</red>."
 
+  player-bloodtest:
+    header: "<prefix> <subject> <white>blood test</white>"
+    none: "<white>No <red>treatments</red> in the bloodstream."
+    element: "<bullet> <name> <red>—</red> <white><blood></white> <dark_gray>(<internal>)"
+
   disease-info-symptoms-none: "<white>None"
 
   disease-info: |
@@ -129,6 +135,10 @@ vaccine:
 treatment:
   self-admin-disabled: "<grey>You can’t use this treatment <white>on yourself<grey>."
   other-admin-disabled: "<grey>You can’t use this treatment <white>on another player<grey>."
+  bonk:
+    self: "<prefix> <grey>You bonked on <white><treatment><grey>."
+    victim: "<prefix> <grey>You were bonked on <white><treatment> <grey>by <white><applicator><grey>."
+    applicator: "<prefix> <grey>You bonked <white><target> <grey>on <white><treatment><grey>."
 
 player-cured:
   side-effects: "<grey>Cleared <white>all side effects<grey>."

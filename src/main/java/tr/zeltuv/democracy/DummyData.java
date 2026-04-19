@@ -133,7 +133,9 @@ public class DummyData {
                 generateSideEffectData(),
                 List.of("say %treater% was treated by %player%"),
                 true,
-                true);
+                true,
+                0.7,
+                50);
     }
 
     @Nonnull

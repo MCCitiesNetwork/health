@@ -7,11 +7,14 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import tr.zeltuv.democracy.database.sqlite.SqliteDatabase;
 import tr.zeltuv.democracy.disease.Disease;
+import tr.zeltuv.democracy.disease.ItemTreatment;
 import tr.zeltuv.democracy.disease.MockInfectionCriteriaData;
 import tr.zeltuv.democracy.disease.Symptom;
+import tr.zeltuv.democracy.disease.Treatment;
 import tr.zeltuv.democracy.disease.Vaccine;
 import tr.zeltuv.democracy.disease.VaccineModelData;
 import tr.zeltuv.democracy.disease.model.DiseaseModelData;
+import tr.zeltuv.democracy.disease.model.ItemTreatmentModelData;
 import tr.zeltuv.democracy.disease.model.SymptomModelData;
 import tr.zeltuv.democracy.disease.model.infection.InfectionData;
 import tr.zeltuv.democracy.utils.registry.SimpleRegistry;
@@ -122,6 +125,49 @@ class PlayerDatabaseAdapterTest extends AbstractSqliteDatabaseTest {
             Assertions.assertTrue(afterRemove.diseases().isEmpty());
             Assertions.assertTrue(afterRemove.treatmentSideEffects().isEmpty());
             Assertions.assertTrue(afterRemove.vaccines().isEmpty());
+        }
+    }
+
+    private static Treatment testTreatment(String id, SimpleRegistry<Disease> diseases) {
+        return new ItemTreatment(
+                diseases,
+                new ItemTreatmentModelData(
+                        id,
+                        Component.text(id),
+                        "nexo-test",
+                        Collections.emptyList(),
+                        Collections.emptyList(),
+                        Collections.emptyList(),
+                        true,
+                        true,
+                        0.7,
+                        null
+                )
+        );
+    }
+
+    @Test
+    void bloodstreamRoundTripAndRemoveClears() {
+        UUID playerId = UUID.randomUUID();
+        SimpleRegistry<Disease> diseaseRegistry = new SimpleRegistry<>("diseases");
+        Treatment painkiller = testTreatment("painkiller", diseaseRegistry);
+        Treatment antibiotic = testTreatment("antibiotic", diseaseRegistry);
+
+        try (SqliteDatabase database = new SqliteDatabase(jdbcUrl())) {
+            PlayerDatabaseAdapter adapter = new PlayerDatabaseAdapter(database);
+            adapter.updateTreatments(List.of(painkiller, antibiotic));
+
+            PlayerData written = new PlayerData(playerId);
+            written.setBloodstreamLevel("painkiller", 10);
+            written.setBloodstreamLevel("antibiotic", 3);
+            adapter.savePlayerData(written);
+
+            PlayerData read = adapter.getPlayerData(playerId);
+            Assertions.assertEquals(Map.of("painkiller", 10, "antibiotic", 3), read.bloodstream());
+
+            adapter.removePlayerData(playerId);
+            PlayerData afterRemove = adapter.getPlayerData(playerId);
+            Assertions.assertTrue(afterRemove.bloodstream().isEmpty());
         }
     }
 

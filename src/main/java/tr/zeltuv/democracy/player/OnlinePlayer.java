@@ -7,6 +7,7 @@ import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import tr.zeltuv.democracy.Permissions;
+import tr.zeltuv.democracy.bloodstream.Bloodstream;
 import tr.zeltuv.democracy.disease.SymptomHolder;
 import tr.zeltuv.democracy.database.SymptomHolderData;
 import tr.zeltuv.democracy.database.PlayerData;
@@ -308,8 +309,40 @@ public class OnlinePlayer {
     }
 
     public void applyTreatment(@Nonnull Treatment treatment, @Nonnull OnlinePlayer applicator) {
+        if (Bloodstream.resolveMultiplier(treatment) != null) {
+            int dose = this.playerManager.pluginConfiguration().root().disease().bloodstreamDoseUnits();
+            int current = this.playerData.bloodstreamLevel(treatment.id());
+            int next = Bloodstream.addDose(current, dose);
+            this.playerData.setBloodstreamLevel(treatment.id(), next);
+            if (Bloodstream.isBonk(next, Bloodstream.resolveBonkUnits(treatment))) {
+                bonk(treatment, applicator);
+                return;
+            }
+        }
         addTreatment(treatment);
         this.diseaseManager.treatmentUtil().applyTreatment(applicator, this, treatment);
+    }
+
+    private void bonk(@Nonnull Treatment treatment, @Nonnull OnlinePlayer applicator) {
+        Component treatmentName = treatment.displayName();
+        if (applicator == this) {
+            this.player.sendMessage(this.messageContainer.template(
+                    "treatment.bonk.self",
+                    Placeholder.component("prefix", this.messageContainer.prefix()),
+                    Placeholder.component("treatment", treatmentName)));
+        } else {
+            this.player.sendMessage(this.messageContainer.template(
+                    "treatment.bonk.victim",
+                    Placeholder.component("prefix", this.messageContainer.prefix()),
+                    Placeholder.component("treatment", treatmentName),
+                    Placeholder.unparsed("applicator", applicator.getPlayer().getName())));
+            applicator.getPlayer().sendMessage(this.messageContainer.template(
+                    "treatment.bonk.applicator",
+                    Placeholder.component("prefix", this.messageContainer.prefix()),
+                    Placeholder.component("treatment", treatmentName),
+                    Placeholder.unparsed("target", this.player.getName())));
+        }
+        this.player.setHealth(0.0D);
     }
 
     public void removeTreatmentSymptom(@Nonnull String id, String symptomId) {
