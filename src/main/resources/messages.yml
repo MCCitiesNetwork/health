@@ -121,9 +121,14 @@ hold:
 
 vaccine:
   self-admin-disabled: "<grey>You can’t use this vaccine <white>on yourself<grey>."
+  other-admin-disabled: "<grey>You can’t use this vaccine <white>on another player<grey>."
   administered-self: "<grey>Vaccine <white>applied <grey>to you."
   administered-other: "<grey>Vaccine given to <white><target><grey>."
   received-other: "<grey>Vaccinated by <white><player><grey>."
+
+treatment:
+  self-admin-disabled: "<grey>You can’t use this treatment <white>on yourself<grey>."
+  other-admin-disabled: "<grey>You can’t use this treatment <white>on another player<grey>."
 
 player-cured:
   side-effects: "<grey>Cleared <white>all side effects<grey>."

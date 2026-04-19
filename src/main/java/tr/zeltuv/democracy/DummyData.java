@@ -131,7 +131,9 @@ public class DummyData {
                 "democracyhealth:item-cure",
                 List.of("disease-1", "disease-2"),
                 generateSideEffectData(),
-                List.of("say %treater% was treated by %player%"));
+                List.of("say %treater% was treated by %player%"),
+                true,
+                true);
     }
 
     @Nonnull
@@ -148,6 +150,7 @@ public class DummyData {
                 "dummy-vaccine",
                 Component.text("Dummy Vaccine"),
                 "democracyhealth:dummy-vaccine",
+                true,
                 true,
                 List.of("dummy-disease"),
                 20,
