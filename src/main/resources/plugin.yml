@@ -8,7 +8,7 @@ depend: [WorldEdit,WorldGuard,Nexo]
 libraries:
   - "org.xerial:sqlite-jdbc:3.49.1.0"
   - "org.apache.commons:commons-lang3:3.12.0"
-  - "com.zaxxer:HikariCP:5.1.0"
+  - "org.mybatis:mybatis:3.5.19"
 
 permissions:
   democracyhealth.bypass:

@@ -1,6 +1,7 @@
 package tr.zeltuv.democracy.database;
 
-import com.zaxxer.hikari.HikariDataSource;
+import org.apache.ibatis.datasource.pooled.PooledDataSource;
+import tr.zeltuv.democracy.database.sqlite.SqliteBlockDatabaseSchema;
 
 import javax.annotation.Nonnull;
 import java.io.Closeable;
@@ -13,7 +14,7 @@ import java.util.UUID;
 public class BlockDatabaseAdapter implements Closeable {
 
     private final BlockDatabaseSchema schema = new SqliteBlockDatabaseSchema();
-    private HikariDataSource dataSource;
+    private PooledDataSource dataSource;
 
     public void init(@Nonnull String jdbcUrl) throws SQLException {
         this.dataSource = DatabaseAdapterUtil.initDataSource(jdbcUrl, this.schema);
@@ -22,7 +23,7 @@ public class BlockDatabaseAdapter implements Closeable {
     @Override
     public void close() {
         if (this.dataSource != null) {
-            this.dataSource.close();
+            this.dataSource.forceCloseAll();
         }
     }
 

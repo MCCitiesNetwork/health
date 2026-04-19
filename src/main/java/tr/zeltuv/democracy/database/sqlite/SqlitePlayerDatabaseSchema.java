@@ -1,6 +1,11 @@
-package tr.zeltuv.democracy.database;
+package tr.zeltuv.democracy.database.sqlite;
 
 import org.jetbrains.annotations.NotNull;
+import tr.zeltuv.democracy.database.DatabaseUtil;
+import tr.zeltuv.democracy.database.PlayerData;
+import tr.zeltuv.democracy.database.PlayerDatabaseSchema;
+import tr.zeltuv.democracy.database.SymptomHolderData;
+import tr.zeltuv.democracy.database.VaccineRecord;
 import tr.zeltuv.democracy.disease.Disease;
 import tr.zeltuv.democracy.disease.Symptom;
 import tr.zeltuv.democracy.disease.Treatment;
@@ -12,7 +17,6 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.format.DateTimeParseException;
@@ -381,60 +385,4 @@ public class SqlitePlayerDatabaseSchema extends SqliteSchema implements PlayerDa
         }
     }
 
-    @Override
-    public void initializeSchema(@NotNull Connection connection) throws SQLException {
-        try (Statement statement = connection.createStatement()) {
-            statement.execute("PRAGMA foreign_keys = ON");
-            statement.execute("""
-                    CREATE TABLE IF NOT EXISTS DISEASE (
-                        disease_id TEXT NOT NULL PRIMARY KEY
-                    );
-                    """);
-            statement.execute("""
-                    CREATE TABLE IF NOT EXISTS SYMPTOM (
-                        symptom_id TEXT NOT NULL PRIMARY KEY
-                    );
-                    """);
-            statement.execute("""
-                    CREATE TABLE IF NOT EXISTS TREATMENT (
-                        treatment_id TEXT NOT NULL PRIMARY KEY
-                    );
-                    """);
-            statement.execute("""
-                    CREATE TABLE IF NOT EXISTS VACCINE (
-                        vaccine_id TEXT NOT NULL PRIMARY KEY
-                    );
-                    """);
-            statement.execute("""
-                    CREATE TABLE IF NOT EXISTS VACCINATION_RECORD (
-                        vaccination_record_id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
-                        player_uuid BLOB NOT NULL,
-                        vaccine_id TEXT NOT NULL,
-                        vaccine_expiry_date TEXT NOT NULL,
-                        UNIQUE (player_uuid, vaccine_id, vaccine_expiry_date),
-                        FOREIGN KEY (vaccine_id) REFERENCES VACCINE(vaccine_id) ON DELETE CASCADE
-                    );
-                    """);
-            statement.execute("""
-                    CREATE TABLE IF NOT EXISTS PLAYER_DISEASE_LOOKUP (
-                        player_uuid BLOB NOT NULL,
-                        disease_id TEXT NOT NULL,
-                        symptom_id TEXT NOT NULL,
-                        PRIMARY KEY (player_uuid, disease_id, symptom_id),
-                        FOREIGN KEY (disease_id) REFERENCES DISEASE(disease_id) ON DELETE CASCADE,
-                        FOREIGN KEY (symptom_id) REFERENCES SYMPTOM(symptom_id) ON DELETE CASCADE
-                    );
-                    """);
-            statement.execute("""
-                    CREATE TABLE IF NOT EXISTS PLAYER_TREATMENT_LOOKUP (
-                        player_uuid BLOB NOT NULL,
-                        treatment_id TEXT NOT NULL,
-                        symptom_id TEXT NOT NULL,
-                        PRIMARY KEY (player_uuid, treatment_id, symptom_id),
-                        FOREIGN KEY (treatment_id) REFERENCES TREATMENT(treatment_id) ON DELETE CASCADE,
-                        FOREIGN KEY (symptom_id) REFERENCES SYMPTOM(symptom_id) ON DELETE CASCADE
-                    );
-                    """);
-        }
-    }
 }

@@ -1,10 +1,9 @@
 package tr.zeltuv.democracy.database;
 
-import com.zaxxer.hikari.HikariConfig;
-import com.zaxxer.hikari.HikariDataSource;
+import org.apache.ibatis.datasource.pooled.PooledDataSource;
+
 import javax.annotation.Nonnull;
-import java.sql.Connection;
-import java.sql.SQLException;
+import java.util.Properties;
 
 public class DatabaseAdapterUtil {
 
@@ -12,20 +11,20 @@ public class DatabaseAdapterUtil {
     }
 
     @Nonnull
-    public static HikariDataSource initDataSource(
+    public static PooledDataSource initDataSource(
             @Nonnull String jdbcUrl,
             @Nonnull DatabaseSchema schema
-    ) throws SQLException {
-        HikariConfig config = new HikariConfig();
-        config.setAutoCommit(false);
-        config.setJdbcUrl(schema.formatJdbcUrl(jdbcUrl));
-        config.setDriverClassName(schema.driverClassName());
-        config.setConnectionInitSql("PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL;");
-        HikariDataSource dataSource = new HikariDataSource(config);
-        try (Connection connection = dataSource.getConnection()) {
-            schema.initializeSchema(connection);
-            connection.commit();
-        }
+    ) {
+        Properties props = new Properties();
+        // xerial sqlite-jdbc applies these as PRAGMAs on every new connection.
+        props.setProperty("foreign_keys", "on");
+        props.setProperty("journal_mode", "WAL");
+        PooledDataSource dataSource = new PooledDataSource(
+                schema.driverClassName(),
+                schema.formatJdbcUrl(jdbcUrl),
+                props
+        );
+        dataSource.setDefaultAutoCommit(false);
         return dataSource;
     }
 

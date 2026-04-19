@@ -1,28 +1,37 @@
 package tr.zeltuv.democracy.database;
 
+import tr.zeltuv.democracy.database.sqlite.SqliteSchemaMigrator;
+import tr.zeltuv.democracy.database.sqlite.SqlitePlayerDatabaseSchema;
+
 import javax.annotation.Nonnull;
 
+import java.io.IOException;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.logging.Logger;
 
 /** Test helpers: create schema once, clear data between tests without dropping tables. */
 public final class SqliteSharedDatabaseSupport {
 
     private static final SqlitePlayerDatabaseSchema PLAYER_SCHEMA = new SqlitePlayerDatabaseSchema();
-    private static final SqliteBlockDatabaseSchema BLOCK_SCHEMA = new SqliteBlockDatabaseSchema();
+    private static final Logger LOGGER = Logger.getLogger(SqliteSharedDatabaseSupport.class.getName());
 
-    /** Same DDL as {@link DatabaseAdapterUtil}; call once per test class (e.g. from {@code @BeforeAll}). */
+    /** Runs the real migration pipeline against the given SQLite file. */
     public static void createSchema(@Nonnull Path sqliteFile) throws SQLException {
         loadDriver();
         String jdbcUrl = jdbcUrl(sqliteFile);
-        try (Connection connection = DriverManager.getConnection(jdbcUrl)) {
-            connection.setAutoCommit(false);
-            PLAYER_SCHEMA.initializeSchema(connection);
-            BLOCK_SCHEMA.initializeSchema(connection);
-            connection.commit();
+        try {
+            SqliteSchemaMigrator.migrate(
+                    jdbcUrl,
+                    Path.of("sql/migrations"),
+                    SqliteSchemaMigrator.defaultMigrations(),
+                    LOGGER
+            );
+        } catch (IOException ex) {
+            throw new SQLException(ex);
         }
     }
 

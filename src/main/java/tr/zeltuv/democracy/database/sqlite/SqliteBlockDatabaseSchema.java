@@ -1,13 +1,15 @@
-package tr.zeltuv.democracy.database;
+package tr.zeltuv.democracy.database.sqlite;
 
 import org.jetbrains.annotations.NotNull;
+import tr.zeltuv.democracy.database.BlockDatabaseSchema;
+import tr.zeltuv.democracy.database.DatabaseBlockPosition;
+import tr.zeltuv.democracy.database.DatabaseUtil;
 
 import javax.annotation.Nonnull;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -80,22 +82,6 @@ public class SqliteBlockDatabaseSchema extends SqliteSchema implements BlockData
                 statement.addBatch();
             }
             statement.executeBatch();
-        }
-    }
-
-    @Override
-    public void initializeSchema(@NotNull Connection connection) throws SQLException {
-        try (Statement statement = connection.createStatement()) {
-            statement.execute("PRAGMA foreign_keys = ON");
-            statement.execute("""
-                    CREATE TABLE IF NOT EXISTS BLOCK_POSITION (
-                        block_pos_world BLOB NOT NULL,
-                        block_pos_x INTEGER NOT NULL,
-                        block_pos_y INTEGER NOT NULL,
-                        block_pos_z INTEGER NOT NULL,
-                        PRIMARY KEY (block_pos_world, block_pos_x, block_pos_y, block_pos_z)
-                    );
-                    """);
         }
     }
 

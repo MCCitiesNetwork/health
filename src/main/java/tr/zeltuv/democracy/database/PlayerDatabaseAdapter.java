@@ -1,6 +1,7 @@
 package tr.zeltuv.democracy.database;
 
-import com.zaxxer.hikari.HikariDataSource;
+import org.apache.ibatis.datasource.pooled.PooledDataSource;
+import tr.zeltuv.democracy.database.sqlite.SqlitePlayerDatabaseSchema;
 import tr.zeltuv.democracy.disease.Disease;
 import tr.zeltuv.democracy.disease.Symptom;
 import tr.zeltuv.democracy.disease.Vaccine;
@@ -15,7 +16,7 @@ import java.util.UUID;
 public class PlayerDatabaseAdapter implements Closeable {
 
     private final PlayerDatabaseSchema schema = new SqlitePlayerDatabaseSchema();
-    private HikariDataSource dataSource;
+    private PooledDataSource dataSource;
 
     public void init(@Nonnull String jdbcUrl) throws SQLException {
         this.dataSource = DatabaseAdapterUtil.initDataSource(jdbcUrl, this.schema);
@@ -24,7 +25,7 @@ public class PlayerDatabaseAdapter implements Closeable {
     @Override
     public void close() {
         if (this.dataSource != null) {
-            this.dataSource.close();
+            this.dataSource.forceCloseAll();
         }
     }
 

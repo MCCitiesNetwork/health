@@ -4,6 +4,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import tr.zeltuv.democracy.configuration.DevDummyDataYaml;
 import tr.zeltuv.democracy.database.BlockDatabaseAdapter;
 import tr.zeltuv.democracy.database.PlayerDatabaseAdapter;
+import tr.zeltuv.democracy.database.sqlite.SqliteSchemaMigrator;
 import tr.zeltuv.democracy.disease.Disease;
 import tr.zeltuv.democracy.disease.Symptom;
 import tr.zeltuv.democracy.disease.Vaccine;
@@ -68,9 +69,15 @@ public class DiseasePlugin extends JavaPlugin {
         this.playerDatabaseAdapter = new PlayerDatabaseAdapter();
         try {
             String jdbcUrl = databaseJdbcUrl();
+            SqliteSchemaMigrator.migrate(
+                    jdbcUrl,
+                    Path.of("sql/migrations"),
+                    SqliteSchemaMigrator.defaultMigrations(),
+                    getLogger()
+            );
             this.blockDatabaseAdapter.init(jdbcUrl);
             this.playerDatabaseAdapter.init(jdbcUrl);
-        } catch (SQLException ex) {
+        } catch (IOException | SQLException ex) {
             getLogger().severe("Failed to load databases!");
             ex.printStackTrace();
             getServer().getPluginManager().disablePlugin(this);
