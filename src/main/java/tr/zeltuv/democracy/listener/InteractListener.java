@@ -10,11 +10,13 @@ import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
+import tr.zeltuv.democracy.Permissions;
 import tr.zeltuv.democracy.disease.ItemTreatment;
 import tr.zeltuv.democracy.disease.Treatment;
 import tr.zeltuv.democracy.command.util.CommandUtil;
 import tr.zeltuv.democracy.disease.Vaccine;
 import tr.zeltuv.democracy.localization.MessageContainer;
+import tr.zeltuv.democracy.manager.impl.DiseaseManager;
 import tr.zeltuv.democracy.manager.impl.PlayerManager;
 import tr.zeltuv.democracy.player.OnlinePlayer;
 import tr.zeltuv.democracy.utils.registry.GameModelRegistry;
@@ -26,17 +28,20 @@ public class InteractListener implements Listener {
     private final PlayerManager playerManager;
     private final GameModelRegistry<Treatment> treatmentRegistry;
     private final GameModelRegistry<Vaccine> vaccineRegistry;
+    private final DiseaseManager diseaseManager;
     private final MessageContainer messageContainer;
 
     public InteractListener(
             @Nonnull PlayerManager playerManager,
             @Nonnull GameModelRegistry<Treatment> treatmentRegistry,
             @Nonnull GameModelRegistry<Vaccine> vaccineRegistry,
+            @Nonnull DiseaseManager diseaseManager,
             @Nonnull MessageContainer messageContainer
     ) {
         this.playerManager = playerManager;
         this.treatmentRegistry = treatmentRegistry;
         this.vaccineRegistry = vaccineRegistry;
+        this.diseaseManager = diseaseManager;
         this.messageContainer = messageContainer;
     }
 
@@ -122,6 +127,11 @@ public class InteractListener implements Listener {
                 return;
             }
             ItemTreatment treatment = (ItemTreatment) optionalTreatment.get();
+            if (!player.hasPermission(Permissions.BYPASS_TREATMENT_REGION_PERMISSION)
+                    && this.diseaseManager.isTreatmentDisabledForOthers(treatment, target.getLocation())) {
+                event.setCancelled(true);
+                return;
+            }
             if (!treatment.data().administerableToOthers()) {
                 Component message = this.messageContainer.prefixedMessageFor("treatment.other-admin-disabled");
                 player.sendMessage(message);
