@@ -135,7 +135,8 @@ public class DummyData {
                 true,
                 true,
                 0.7,
-                50);
+                50,
+                Map.of());
     }
 
     @Nonnull

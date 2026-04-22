@@ -9,6 +9,8 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @ConfigSerializable
 public record ItemTreatmentModelData(
@@ -21,7 +23,9 @@ public record ItemTreatmentModelData(
         @Setting("self-administerable") @Nullable Boolean selfAdministerableRaw,
         @Setting("administerable-to-others") @Nullable Boolean administerableToOthersRaw,
         @Setting("treatment-reduction-multiplier") @Nullable Double treatmentReductionMultiplierRaw,
-        @Setting("bloodstream-bonk-units") @Nullable Integer bloodstreamBonkUnitsRaw
+        @Setting("bloodstream-bonk-units") @Nullable Integer bloodstreamBonkUnitsRaw,
+        @Setting("disabled-administerable-to-others-regions") @Nonnull
+        Map<String, List<String>> disabledAdministerableToOthersRegions
 ) {
 
     public ItemTreatmentModelData(
@@ -34,7 +38,8 @@ public record ItemTreatmentModelData(
             @Nullable Boolean selfAdministerableRaw,
             @Nullable Boolean administerableToOthersRaw,
             @Nullable Double treatmentReductionMultiplierRaw,
-            @Nullable Integer bloodstreamBonkUnitsRaw
+            @Nullable Integer bloodstreamBonkUnitsRaw,
+            @Nullable Map<String, List<String>> disabledAdministerableToOthersRegions
     ) {
         this.id = id;
         this.name = name;
@@ -46,6 +51,11 @@ public record ItemTreatmentModelData(
         this.administerableToOthersRaw = administerableToOthersRaw;
         this.treatmentReductionMultiplierRaw = treatmentReductionMultiplierRaw;
         this.bloodstreamBonkUnitsRaw = bloodstreamBonkUnitsRaw;
+        this.disabledAdministerableToOthersRegions = disabledAdministerableToOthersRegions == null
+                ? Map.of()
+                : disabledAdministerableToOthersRegions.entrySet()
+                .stream()
+                .collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, entry -> List.copyOf(entry.getValue())));
     }
 
     /**
@@ -91,5 +101,10 @@ public record ItemTreatmentModelData(
             return null;
         }
         return this.bloodstreamBonkUnitsRaw;
+    }
+
+    @Nonnull
+    public Map<String, List<String>> disabledAdministerableToOthersRegions() {
+        return this.disabledAdministerableToOthersRegions;
     }
 }

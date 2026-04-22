@@ -101,6 +101,7 @@ public class DiseaseManager implements IManager {
                 this.playerManager,
                 this.treatmentRegistry,
                 this.vaccineRegistry,
+                this,
                 this.messageContainer
         ), plugin);
     }
@@ -155,6 +156,27 @@ public class DiseaseManager implements IManager {
 
     public boolean isDisabledWorld(@Nonnull World world) {
         return this.disabledWorlds.contains(world.getName());
+    }
+
+    public boolean isTreatmentDisabledForOthers(@Nonnull ItemTreatment treatment, @Nonnull Location location) {
+        Map<String, List<String>> regionConfig = treatment.data().disabledAdministerableToOthersRegions();
+        if (regionConfig.isEmpty()) {
+            return false;
+        }
+        World world = location.getWorld();
+        List<String> worldRegions = regionConfig.get(world.getName());
+        if (worldRegions == null || worldRegions.isEmpty()) {
+            return false;
+        }
+        RegionContainer container = WorldGuard.getInstance().getPlatform().getRegionContainer();
+        RegionQuery query = container.createQuery();
+        ApplicableRegionSet set = query.getApplicableRegions(BukkitAdapter.adapt(location));
+        for (ProtectedRegion region : set.getRegions()) {
+            if (worldRegions.contains(region.getId())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public List<String> getDisabledWorlds() {

@@ -14,6 +14,9 @@ permissions:
   democracyhealth.bypass:
     description: "Set to true to become invulnerable to all diseases"
     default: op
+  democracyhealth.bypass.treatment-regions:
+    description: "Bypass treatment-disabled regions when treating others"
+    default: op
   democracyhealth.admin:
     description: "Admin permission"
     default: op
