@@ -9,6 +9,7 @@ import tr.zeltuv.democracy.database.sqlite.SqliteDatabase;
 import tr.zeltuv.democracy.database.sqlite.SqliteSchemaMigrator;
 import tr.zeltuv.democracy.disease.Disease;
 import tr.zeltuv.democracy.disease.Symptom;
+import tr.zeltuv.democracy.disease.Treatment;
 import tr.zeltuv.democracy.disease.Vaccine;
 import tr.zeltuv.democracy.listener.PlayerListener;
 import tr.zeltuv.democracy.localization.MessageContainer;
@@ -139,10 +140,12 @@ public class DiseasePlugin extends JavaPlugin {
     private void updateDatabaseModel() {
         Collection<Disease> diseases = this.diseaseManager.diseaseRegistry().values();
         Collection<Symptom> symptoms = this.diseaseManager.symptomRegistry().values();
+        Collection<Treatment> treatments = this.diseaseManager.treatmentRegistry().values();
         Collection<Vaccine> vaccines = this.diseaseManager.vaccineRegistry().values();
         try {
             this.playerDatabaseAdapter.updateDiseases(diseases);
             this.playerDatabaseAdapter.updateSymptoms(symptoms);
+            this.playerDatabaseAdapter.updateTreatments(treatments);
             this.playerDatabaseAdapter.updateVaccines(vaccines);
         } catch (RuntimeException ex) {
             getLogger().severe("Failed to update database to latest game model data!");
