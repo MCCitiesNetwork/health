@@ -18,6 +18,7 @@ reload:
 admin:
   give-disease:
     success: "<grey>Gave <white><disease> <grey>to <white><target><grey>."
+    failed: "<red>Could not give <white><disease> <red>to <white><target><red>. They may already have it or be immune."
 
 placeholder:
   loading: "<grey>Loading…"

@@ -13,6 +13,7 @@ import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 
 public class GlowAction extends Action {
 
@@ -73,6 +74,20 @@ public class GlowAction extends Action {
 
     public int getPriority() {
         return this.priority;
+    }
+
+    public static Optional<NamedTextColor> activeColour(@Nonnull OnlinePlayer onlinePlayer) {
+        Player player = onlinePlayer.getPlayer();
+        if (!player.isGlowing()) {
+            return Optional.empty();
+        }
+        Scoreboard scoreboard = Bukkit.getScoreboardManager().getMainScoreboard();
+        Team team = scoreboard.getEntryTeam(player.getName());
+        if (team == null || !team.getName().startsWith(TEAM_PREFIX)) {
+            return Optional.empty();
+        }
+        String colourKey = team.getName().substring(TEAM_PREFIX.length());
+        return Optional.ofNullable(NamedTextColor.NAMES.value(colourKey));
     }
 
     private static void applyHighestPriority(Player player, List<GlowEntry> entries) {
