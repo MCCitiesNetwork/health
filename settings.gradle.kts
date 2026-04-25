@@ -1,2 +1,2 @@
-rootProject.name = "DemocracyHealth"
+rootProject.name = "Health"
 

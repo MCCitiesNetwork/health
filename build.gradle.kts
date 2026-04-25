@@ -4,7 +4,7 @@ plugins {
     id("xyz.jpenilla.run-paper") version "2.3.0"
 }
 
-group = "tr.zeltuv"
+group = "com.minecraftcitiesnetwork"
 version = "1.0"
 
 repositories {
@@ -63,7 +63,7 @@ dependencies {
 tasks {
 
     shadowJar {
-        val packageName = "tr.zeltuv.democracy.libraries."
+        val packageName = "com.minecraftcitiesnetwork.health.libraries."
         relocate("org.spongepowered", packageName + "spongepowered")
         relocate("org.yaml", packageName + "yaml")
         relocate("io.leangen.geantyref", packageName + "geantyref")
