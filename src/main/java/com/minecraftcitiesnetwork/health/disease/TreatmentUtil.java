@@ -1,0 +1,143 @@
+package com.minecraftcitiesnetwork.health.disease;
+
+import io.papermc.paper.util.Tick;
+import net.kyori.adventure.util.Ticks;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
+import com.minecraftcitiesnetwork.health.basin.WashBasinController;
+import com.minecraftcitiesnetwork.health.command.util.CommandUtil;
+import com.minecraftcitiesnetwork.health.configuration.DiseaseSettings;
+import com.minecraftcitiesnetwork.health.configuration.PluginConfiguration;
+import com.minecraftcitiesnetwork.health.disease.model.SideEffectCause;
+import com.minecraftcitiesnetwork.health.disease.model.SideEffectData;
+import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
+import com.minecraftcitiesnetwork.health.utils.Utils;
+import com.minecraftcitiesnetwork.health.utils.registry.GameModelRegistry;
+import com.minecraftcitiesnetwork.health.utils.store.KeyValueStore;
+
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.TimeUnit;
+import java.util.logging.Logger;
+
+public class TreatmentUtil {
+
+    private final GameModelRegistry<Symptom> symptomRegistry;
+    private final GameModelRegistry<Disease> diseaseRegistry;
+    private final PluginConfiguration pluginConfiguration;
+
+    private final Logger logger;
+    @Nullable
+    private String generalInfection;
+    private int washBasinEffectiveSeconds;
+
+    public TreatmentUtil(
+            @Nonnull GameModelRegistry<Symptom> symptomRegistry,
+            @Nonnull GameModelRegistry<Disease> diseaseRegistry,
+            @Nonnull Logger logger,
+            @Nonnull PluginConfiguration pluginConfiguration
+    ) {
+        this.symptomRegistry = symptomRegistry;
+        this.diseaseRegistry = diseaseRegistry;
+        this.logger = logger;
+        this.pluginConfiguration = pluginConfiguration;
+        reloadFromConfiguration();
+    }
+
+    /** Reload disease-related options from {@code disease.*} in {@link PluginConfiguration}. */
+    public void reloadFromConfiguration() {
+        DiseaseSettings disease = this.pluginConfiguration.root().disease();
+        String raw = disease.generalInfectionDiseaseId();
+        this.generalInfection = (raw == null || raw.isBlank()) ? null : raw;
+        this.washBasinEffectiveSeconds = disease.washBasinEffectiveSeconds();
+    }
+
+    public void applyTreatment(@Nonnull OnlinePlayer applicator,
+                               @Nonnull OnlinePlayer target,
+                               @Nonnull Treatment treatment) {
+        boolean misdiagnosis = applyTreatment(target, treatment);
+
+        applySideEffects(target, treatment, misdiagnosis);
+        tryApplyGeneralInfection(applicator, target);
+        if (misdiagnosis) {
+            return;
+        }
+        Map<String, String> placeholders = Map.of(
+                "%player%", target.getPlayer().getName(),
+                "%treater%", applicator.getPlayer().getName());
+        treatment.curedCommands()
+                .forEach(command -> Bukkit.getServer().dispatchCommand(Bukkit.getConsoleSender(),
+                        CommandUtil.doReplacements(command, placeholders)));
+    }
+
+    public boolean applyTreatment(@Nonnull OnlinePlayer target, @Nonnull Treatment treatment) {
+        Player player = target.getPlayer();
+        var curedDiseases = treatment.curedDiseases().stream().filter(target::removeDisease).toList();
+        curedDiseases.stream()
+                .map(disease -> disease.data().cureMessage())
+                .forEach(player::sendMessage);
+        return curedDiseases.isEmpty();
+    }
+
+    public void applySideEffects(@Nonnull OnlinePlayer target, @Nonnull Treatment treatment, boolean misdiagnosis) {
+        Collection<SideEffectData> sideEffects = treatment.sideEffects();
+        Collection<Symptom> toApply = new ArrayList<>();
+        for (SideEffectData sideEffectData : sideEffects) {
+            boolean shouldApply;
+            if (sideEffectData.cause() == SideEffectCause.UNAVOIDABLE
+            || (misdiagnosis && sideEffectData.cause() == SideEffectCause.MISDIAGNOSIS)) {
+                shouldApply = true;
+            } else {
+                shouldApply = Utils.shouldRollPercent(sideEffectData.chancePercent());
+            }
+            if (!shouldApply) {
+                continue;
+            }
+            String symptomId = sideEffectData.symptomId();
+            Optional<Symptom> optionalSymptom = this.symptomRegistry.getFor(symptomId);
+            if (optionalSymptom.isEmpty()) {
+                this.logger.warning(() -> "Could not apply side effect symptom! Missing symptom with id: " + symptomId);
+                continue;
+            }
+            Symptom symptom = optionalSymptom.get();
+            toApply.add(symptom);
+            int duration = Tick.tick().fromDuration(Duration.ofSeconds(sideEffectData.duration()));
+            target.getTaskContainer(treatment)
+                    .scheduleTask(() -> treatment.removeSymptom(target, symptom), duration);
+        }
+        treatment.applySymptoms(target, toApply);
+        treatment.applyEffects(target);
+    }
+
+    private void tryApplyGeneralInfection(
+            @Nonnull OnlinePlayer applicator,
+            @Nonnull OnlinePlayer target
+    ) {
+        if (this.generalInfection == null) {
+            return;
+        }
+        Optional<Disease> optionalDisease = this.diseaseRegistry.getFor(this.generalInfection);
+        if (optionalDisease.isEmpty()) {
+            this.logger.warning(() -> "Failed to apply general infection! Missing disease with id: " + this.generalInfection);
+            return;
+        }
+        Disease disease = optionalDisease.get();
+        KeyValueStore valueStore = applicator.keyValueStore();
+        Optional<Instant> optionalWashBasinInteraction = valueStore.value(WashBasinController.WASH_BASIN_LAST_INTERACTION);
+        if (optionalWashBasinInteraction.isEmpty()) {
+            return;
+        }
+        Instant instant = optionalWashBasinInteraction.get();
+        if (Instant.now().isAfter(instant.plusSeconds(this.washBasinEffectiveSeconds))) {
+            return;
+        }
+        target.addDisease(disease);
+    }
+
+}

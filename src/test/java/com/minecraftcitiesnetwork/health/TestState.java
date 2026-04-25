@@ -1,0 +1,198 @@
+package com.minecraftcitiesnetwork.health;
+
+import org.mockbukkit.mockbukkit.MockBukkit;
+import org.mockbukkit.mockbukkit.ServerMock;
+import org.mockbukkit.mockbukkit.entity.PlayerMock;
+import net.kyori.adventure.key.KeyPattern;
+import net.kyori.adventure.text.Component;
+import org.bukkit.plugin.Plugin;
+import com.minecraftcitiesnetwork.health.database.BlockDatabaseAdapter;
+import com.minecraftcitiesnetwork.health.database.PlayerData;
+import com.minecraftcitiesnetwork.health.database.PlayerDatabaseAdapter;
+import com.minecraftcitiesnetwork.health.database.sqlite.SqliteDatabase;
+import com.minecraftcitiesnetwork.health.database.sqlite.SqliteSchemaMigrator;
+import com.minecraftcitiesnetwork.health.disease.Disease;
+import com.minecraftcitiesnetwork.health.disease.Vaccine;
+import com.minecraftcitiesnetwork.health.disease.VaccineModelData;
+import com.minecraftcitiesnetwork.health.disease.model.DiseaseModelData;
+import com.minecraftcitiesnetwork.health.disease.model.SymptomData;
+import com.minecraftcitiesnetwork.health.disease.model.TransmissionData;
+import com.minecraftcitiesnetwork.health.disease.model.infection.InfectionData;
+import com.minecraftcitiesnetwork.health.configuration.PluginConfiguration;
+import com.minecraftcitiesnetwork.health.temperature.TemperatureModifiers;
+import com.minecraftcitiesnetwork.health.localization.MessageContainer;
+import com.minecraftcitiesnetwork.health.manager.impl.DiseaseManager;
+import com.minecraftcitiesnetwork.health.manager.impl.PlayerManager;
+import com.minecraftcitiesnetwork.health.manager.impl.WashBasinManager;
+import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
+import com.minecraftcitiesnetwork.health.player.PlayerFactory;
+import com.minecraftcitiesnetwork.health.player.SimplePlayerFactory;
+import com.minecraftcitiesnetwork.health.utils.ExecutorUtil;
+
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.sql.SQLException;
+import java.util.Collections;
+import java.util.List;
+
+public final class TestState {
+
+    private final ServerMock serverMock;
+    private final ExecutorUtil executorUtil;
+    private final Path tempDbFile;
+    private final SqliteDatabase database;
+    private final PlayerDatabaseAdapter playerDatabaseAdapter;
+    private final BlockDatabaseAdapter blockDatabaseAdapter;
+    private final DiseaseManager diseaseManager;
+    private final PlayerManager playerManager;
+    private final WashBasinManager washBasinManager;
+    private final MessageContainer messageContainer;
+    private final Plugin plugin;
+    private final PlayerFactory playerFactory;
+
+    public TestState() {
+        this.serverMock = MockBukkit.mock();
+        this.plugin = MockBukkit.createMockPlugin();
+        this.executorUtil = new ExecutorUtil(this.plugin);
+        try {
+            this.tempDbFile = Files.createTempFile("health-test-", ".sqlite");
+            String jdbcUrl = "jdbc:sqlite:" + this.tempDbFile.toAbsolutePath();
+            SqliteSchemaMigrator.migrate(
+                    jdbcUrl,
+                    Path.of("sql/migrations"),
+                    SqliteSchemaMigrator.defaultMigrations(),
+                    this.plugin.getLogger()
+            );
+            this.database = new SqliteDatabase(jdbcUrl);
+        } catch (IOException | SQLException ex) {
+            throw new RuntimeException("Failed to initialize test database", ex);
+        }
+        this.playerDatabaseAdapter = new PlayerDatabaseAdapter(this.database);
+        this.blockDatabaseAdapter = new BlockDatabaseAdapter(this.database);
+        this.messageContainer = new MessageContainer();
+        PluginConfiguration pluginConfiguration = new PluginConfiguration();
+        pluginConfiguration.initialize(this.plugin);
+        TemperatureModifiers temperatureModifiers = new TemperatureModifiers(this.plugin, pluginConfiguration);
+        this.playerManager = new PlayerManager(this.plugin, this.executorUtil, this.playerDatabaseAdapter,
+                pluginConfiguration, temperatureModifiers);
+        this.diseaseManager = new DiseaseManager(
+                this.plugin.getLogger(),
+                new File(this.plugin.getDataFolder(), "test-data"),
+                this.playerManager,
+                this.messageContainer,
+                pluginConfiguration
+        );
+        this.washBasinManager = new WashBasinManager(this.blockDatabaseAdapter, this.playerManager);
+        this.playerFactory = new SimplePlayerFactory(this.plugin,
+                this.diseaseManager,
+                this.playerManager,
+                this.messageContainer);
+    }
+
+    public void teardown() {
+        this.database.close();
+        try {
+            Files.deleteIfExists(this.tempDbFile);
+        } catch (IOException ignored) {
+            // best-effort cleanup
+        }
+        MockBukkit.unmock();
+    }
+
+    public ServerMock server() {
+        return serverMock;
+    }
+
+    public ExecutorUtil executorUtil() {
+        return executorUtil;
+    }
+
+    public PlayerDatabaseAdapter playerDatabaseAdapter() {
+        return playerDatabaseAdapter;
+    }
+
+    public BlockDatabaseAdapter blockDatabaseAdapter() {
+        return blockDatabaseAdapter;
+    }
+
+    public DiseaseManager diseaseManager() {
+        return diseaseManager;
+    }
+
+    public PlayerManager playerManager() {
+        return playerManager;
+    }
+
+    public WashBasinManager washBasinManager() {
+        return washBasinManager;
+    }
+
+    public MessageContainer messageContainer() {
+        return messageContainer;
+    }
+
+    public Plugin plugin() {
+        return plugin;
+    }
+
+    public Disease createDisease(@Nonnull @KeyPattern String id,
+                                 @Nonnull InfectionData infectionData) {
+        return createDisease(id, infectionData, null, Collections.emptyList());
+    }
+
+    public Disease createDisease(
+            @Nonnull @KeyPattern String id,
+            @Nonnull InfectionData infectionData,
+            @Nullable TransmissionData transmissionData,
+            @Nonnull List<SymptomData> symptoms
+    ) {
+        DiseaseModelData modelData = new DiseaseModelData(
+                id,
+                Component.text(id),
+                Component.text("description"),
+                Component.text("cure-message"),
+                Component.text("infection-message"),
+                infectionData,
+                transmissionData,
+                symptoms
+        );
+        return new Disease(
+                this.diseaseManager.symptomRegistry(),
+                modelData
+        );
+    }
+
+    public Vaccine createVaccine(@Nonnull @KeyPattern String id,
+                                 @Nonnull List<String> protectedDiseases,
+                                 double protectionRatePercent,
+                                 long protectionLength) {
+        VaccineModelData modelData = new VaccineModelData(
+                id,
+                Component.text(id),
+                "null-id",
+                true,
+                true,
+                protectedDiseases,
+                protectionRatePercent,
+                protectionLength
+        );
+        return new Vaccine(this.diseaseManager.diseaseRegistry(), modelData);
+    }
+
+    public OnlinePlayer createOnlinePlayer() {
+        PlayerMock player = this.serverMock.addPlayer();
+        PlayerData playerData = new PlayerData(player.getUniqueId());
+        return new OnlinePlayer(
+                this.plugin,
+                this.diseaseManager,
+                this.playerManager,
+                this.messageContainer,
+                player,
+                playerData
+        );
+    }
+}

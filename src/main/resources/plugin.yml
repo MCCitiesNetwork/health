@@ -1,7 +1,7 @@
-name: DemocracyHealth
-author: Zeltuv
+name: Health
+authors: [md5sha256, Technofied, zeltuv]
 version: 4.0
-main: tr.zeltuv.democracy.DiseasePlugin
+main: com.minecraftcitiesnetwork.health.DiseasePlugin
 api-version: 1.20
 softdepend: [PlaceholderAPI]
 depend: [WorldEdit,WorldGuard,Nexo]
@@ -11,60 +11,71 @@ libraries:
   - "org.mybatis:mybatis:3.5.19"
 
 permissions:
-  democracyhealth.bypass:
+  health.bypass:
     description: "Set to true to become invulnerable to all diseases"
     default: op
-  democracyhealth.bypass.treatment-regions:
+  health.bypass.treatment-regions:
     description: "Bypass treatment-disabled regions when treating others"
     default: op
-  democracyhealth.admin:
+  health.admin:
     description: "Admin permission"
     default: op
     children:
-      democracyhealth.admin.treat:
+      health.admin.treat:
         description: "Permission to treat themselves"
         default: op
-      democracyhealth.admin.treat.others:
+      health.admin.treat.others:
         description: "Permission to treat others"
         default: op
-      democracyhealth.admin.givedisease:
+      health.admin.givedisease:
         description: "Permission to give themselves a disease"
         default: op
-      democracyhealth.admin.givedisease.others:
+      health.admin.givedisease.others:
         description: "Permission to give a player a disease"
         default: op
-      democracyhealth.admin.setbasin:
+      health.admin.setbasin:
         description: "Permission to use the setbasin command"
         default: op
-  democracyhealth.user:
+      health.admin.reload:
+        description: "Permission to reload the plugin"
+        default: op
+  health.user:
     description: "User permissions"
     default: true
     children:
-      democracyhealth.user.symptoms:
+      health.user.symptoms:
         description: "Permission to view symptoms of themselves"
         default: true
-      democracyhealth.user.symptoms.others:
+      health.user.symptoms.others:
         description: "Permission to view symptoms of others"
         default: op
-      democracyhealth.user.sideeffects:
+      health.user.sideeffects:
         description: "Permission to view side effects of themselves"
         default: true
-      democracyhealth.user.sideeffects.others:
+      health.user.sideeffects.others:
         description: "Permission to view side effects of others"
         default: op
-      democracyhealth.user.bloodtest:
+      health.user.bloodtest:
         description: "Permission to run a blood test on themselves"
         default: op
-      democracyhealth.user.bloodtest.others:
+      health.user.bloodtest.others:
         description: "Permission to run a blood test on another player"
         default: op
-      democracyhealth.user.list:
+      health.user.vaccines:
+        description: "Permission to view vaccines of themselves"
+        default: true
+      health.user.vaccines.others:
+        description: "Permission to view vaccines of others"
+        default: op
+      health.user.list:
         description: "Permission to list game models"
         default: true
         children:
-          democracyhealth.user.list.diseases:
+          health.user.list.diseases:
             default: true
-          democracyhealth.user.list.symptoms:
+          health.user.list.symptoms:
             default: true
-          democracyhealth.user.list.treatments:
+          health.user.list.treatments:
+            default: true
+          health.user.list.vaccines:
             default: true
