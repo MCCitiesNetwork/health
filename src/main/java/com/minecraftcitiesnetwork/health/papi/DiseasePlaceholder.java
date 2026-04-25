@@ -1,6 +1,7 @@
 package com.minecraftcitiesnetwork.health.papi;
 
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
+import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.entity.Player;
@@ -11,6 +12,7 @@ import com.minecraftcitiesnetwork.health.configuration.PluginConfiguration;
 import com.minecraftcitiesnetwork.health.disease.Disease;
 import com.minecraftcitiesnetwork.health.disease.Symptom;
 import com.minecraftcitiesnetwork.health.disease.Vaccine;
+import com.minecraftcitiesnetwork.health.disease.model.action.GlowAction;
 import com.minecraftcitiesnetwork.health.localization.MessageContainer;
 import com.minecraftcitiesnetwork.health.manager.impl.PlayerManager;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
@@ -19,8 +21,28 @@ import com.minecraftcitiesnetwork.health.utils.Utils;
 import javax.annotation.Nonnull;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 
 public class DiseasePlaceholder extends PlaceholderExpansion {
+
+    private static final Map<NamedTextColor, String> LEGACY_COLOUR_CODES = Map.ofEntries(
+            Map.entry(NamedTextColor.BLACK, "&0"),
+            Map.entry(NamedTextColor.DARK_BLUE, "&1"),
+            Map.entry(NamedTextColor.DARK_GREEN, "&2"),
+            Map.entry(NamedTextColor.DARK_AQUA, "&3"),
+            Map.entry(NamedTextColor.DARK_RED, "&4"),
+            Map.entry(NamedTextColor.DARK_PURPLE, "&5"),
+            Map.entry(NamedTextColor.GOLD, "&6"),
+            Map.entry(NamedTextColor.GRAY, "&7"),
+            Map.entry(NamedTextColor.DARK_GRAY, "&8"),
+            Map.entry(NamedTextColor.BLUE, "&9"),
+            Map.entry(NamedTextColor.GREEN, "&a"),
+            Map.entry(NamedTextColor.AQUA, "&b"),
+            Map.entry(NamedTextColor.RED, "&c"),
+            Map.entry(NamedTextColor.LIGHT_PURPLE, "&d"),
+            Map.entry(NamedTextColor.YELLOW, "&e"),
+            Map.entry(NamedTextColor.WHITE, "&f")
+    );
 
     private final PlayerManager playerManager;
     private final MessageContainer messageContainer;
@@ -41,7 +63,7 @@ public class DiseasePlaceholder extends PlaceholderExpansion {
 
     @Override
     public @NotNull List<String> getPlaceholders() {
-        return List.of("temp", "temperature", "diseases", "symptoms", "vaccines");
+        return List.of("temp", "temperature", "diseases", "symptoms", "vaccines", "team_colour");
     }
 
     @NotNull
@@ -60,13 +82,20 @@ public class DiseasePlaceholder extends PlaceholderExpansion {
         if (player == null) {
             return null;
         }
+        String normalizedParams = params.toLowerCase();
         OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(player);
         if (onlinePlayer == null) {
+            if (isTeamColourPlaceholder(normalizedParams)) {
+                return "";
+            }
             return PlainTextComponentSerializer.plainText()
                     .serialize(this.messageContainer.messageFor("placeholder.loading"));
         }
-        return switch (params.toLowerCase()) {
+        return switch (normalizedParams) {
             case "temp", "temperature" -> Utils.format(onlinePlayer.getTemperature());
+            case "team_colour", "health_team_colour" -> GlowAction.activeColour(onlinePlayer)
+                    .map(DiseasePlaceholder::toLegacyColourCode)
+                    .orElse("");
             case "diseases" -> {
                 Collection<Disease> diseases = onlinePlayer.getDiseases().values();
                 if (diseases.isEmpty()) {
@@ -103,6 +132,16 @@ public class DiseasePlaceholder extends PlaceholderExpansion {
                     .serialize(this.messageContainer.template("placeholder.unknown",
                             Placeholder.unparsed("params", params.toLowerCase())));
         };
+    }
+
+    private static boolean isTeamColourPlaceholder(String params) {
+        return params.equals("team_colour") || params.equals("health_team_colour");
+    }
+
+    @Nonnull
+    private static String toLegacyColourCode(@Nonnull NamedTextColor colour) {
+        String legacyCode = LEGACY_COLOUR_CODES.get(colour);
+        return legacyCode == null ? "" : legacyCode;
     }
 }
 

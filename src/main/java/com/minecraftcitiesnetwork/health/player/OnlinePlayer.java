@@ -32,7 +32,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -256,13 +255,14 @@ public class OnlinePlayer {
         return this.playerManager.getDefaultTemp();
     }
 
-    public void addDisease(@Nonnull Disease disease) {
+    public boolean addDisease(@Nonnull Disease disease) {
         if (this.diseases.containsKey(disease.id()) || !isVulnerableTo(disease)) {
-            return;
+            return false;
         }
         this.diseases.put(disease.id(), disease);
         disease.applyTo(this);
         disease.applyEffects(this);
+        return true;
     }
 
     public boolean removeDisease(@Nonnull Disease disease) {

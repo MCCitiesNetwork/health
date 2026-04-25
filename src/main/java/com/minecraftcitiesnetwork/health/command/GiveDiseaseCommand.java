@@ -64,7 +64,12 @@ public class GiveDiseaseCommand implements CloudCommand<CommandSourceStack> {
             CommandUtil.sendSessionNotReady(this.messageContainer, sender);
             return;
         }
-        onlinePlayer.addDisease(disease);
+        if (!onlinePlayer.addDisease(disease)) {
+            sender.sendMessage(this.messageContainer.prefixedTemplate("admin.give-disease.failed",
+                    Placeholder.component("disease", disease.displayName()),
+                    Placeholder.component("target", Component.text(player.getName()))));
+            return;
+        }
         sender.sendMessage(this.messageContainer.prefixedTemplate("admin.give-disease.success",
                 Placeholder.component("disease", disease.displayName()),
                 Placeholder.component("target", Component.text(player.getName()))));
