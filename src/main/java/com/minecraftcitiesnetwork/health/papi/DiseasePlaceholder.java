@@ -21,8 +21,28 @@ import com.minecraftcitiesnetwork.health.utils.Utils;
 import javax.annotation.Nonnull;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 
 public class DiseasePlaceholder extends PlaceholderExpansion {
+
+    private static final Map<NamedTextColor, String> LEGACY_COLOUR_CODES = Map.ofEntries(
+            Map.entry(NamedTextColor.BLACK, "&0"),
+            Map.entry(NamedTextColor.DARK_BLUE, "&1"),
+            Map.entry(NamedTextColor.DARK_GREEN, "&2"),
+            Map.entry(NamedTextColor.DARK_AQUA, "&3"),
+            Map.entry(NamedTextColor.DARK_RED, "&4"),
+            Map.entry(NamedTextColor.DARK_PURPLE, "&5"),
+            Map.entry(NamedTextColor.GOLD, "&6"),
+            Map.entry(NamedTextColor.GRAY, "&7"),
+            Map.entry(NamedTextColor.DARK_GRAY, "&8"),
+            Map.entry(NamedTextColor.BLUE, "&9"),
+            Map.entry(NamedTextColor.GREEN, "&a"),
+            Map.entry(NamedTextColor.AQUA, "&b"),
+            Map.entry(NamedTextColor.RED, "&c"),
+            Map.entry(NamedTextColor.LIGHT_PURPLE, "&d"),
+            Map.entry(NamedTextColor.YELLOW, "&e"),
+            Map.entry(NamedTextColor.WHITE, "&f")
+    );
 
     private final PlayerManager playerManager;
     private final MessageContainer messageContainer;
@@ -120,55 +140,8 @@ public class DiseasePlaceholder extends PlaceholderExpansion {
 
     @Nonnull
     private static String toLegacyColourCode(@Nonnull NamedTextColor colour) {
-        if (colour.equals(NamedTextColor.BLACK)) {
-            return "&0";
-        }
-        if (colour.equals(NamedTextColor.DARK_BLUE)) {
-            return "&1";
-        }
-        if (colour.equals(NamedTextColor.DARK_GREEN)) {
-            return "&2";
-        }
-        if (colour.equals(NamedTextColor.DARK_AQUA)) {
-            return "&3";
-        }
-        if (colour.equals(NamedTextColor.DARK_RED)) {
-            return "&4";
-        }
-        if (colour.equals(NamedTextColor.DARK_PURPLE)) {
-            return "&5";
-        }
-        if (colour.equals(NamedTextColor.GOLD)) {
-            return "&6";
-        }
-        if (colour.equals(NamedTextColor.GRAY)) {
-            return "&7";
-        }
-        if (colour.equals(NamedTextColor.DARK_GRAY)) {
-            return "&8";
-        }
-        if (colour.equals(NamedTextColor.BLUE)) {
-            return "&9";
-        }
-        if (colour.equals(NamedTextColor.GREEN)) {
-            return "&a";
-        }
-        if (colour.equals(NamedTextColor.AQUA)) {
-            return "&b";
-        }
-        if (colour.equals(NamedTextColor.RED)) {
-            return "&c";
-        }
-        if (colour.equals(NamedTextColor.LIGHT_PURPLE)) {
-            return "&d";
-        }
-        if (colour.equals(NamedTextColor.YELLOW)) {
-            return "&e";
-        }
-        if (colour.equals(NamedTextColor.WHITE)) {
-            return "&f";
-        }
-        return "";
+        String legacyCode = LEGACY_COLOUR_CODES.get(colour);
+        return legacyCode == null ? "" : legacyCode;
     }
 }
 
