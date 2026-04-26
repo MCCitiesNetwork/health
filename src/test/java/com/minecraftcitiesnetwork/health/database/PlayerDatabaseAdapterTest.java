@@ -21,6 +21,7 @@ import com.minecraftcitiesnetwork.health.utils.registry.SimpleRegistry;
 
 import java.nio.file.Path;
 import java.sql.SQLException;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Collections;
 import java.util.List;
@@ -81,7 +82,7 @@ class PlayerDatabaseAdapterTest extends AbstractSqliteDatabaseTest {
                         true,
                         Collections.emptyList(),
                         100.0,
-                        "1h"
+                        Duration.ofHours(1)
                 )
         );
         return new TestModels(cold, sniffles, vaccine);

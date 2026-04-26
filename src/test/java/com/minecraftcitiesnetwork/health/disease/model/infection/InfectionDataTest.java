@@ -16,32 +16,20 @@ class InfectionDataTest {
     }
 
     @Test
-    void parsesDurationStringIntervals() {
-        InfectionData seconds = new InfectionData(50.0, "10s", List.of());
+    void usesProvidedCheckInterval() {
+        InfectionData seconds = new InfectionData(50.0, Duration.ofSeconds(10), List.of());
         Assertions.assertEquals(Duration.ofSeconds(10), seconds.checkInterval());
 
-        InfectionData mixed = new InfectionData(50.0, "1m30s", List.of());
+        InfectionData mixed = new InfectionData(50.0, Duration.ofSeconds(90), List.of());
         Assertions.assertEquals(Duration.ofSeconds(90), mixed.checkInterval());
 
-        InfectionData ticks = new InfectionData(50.0, "20t", List.of());
+        InfectionData ticks = new InfectionData(50.0, Duration.ofMillis(1000), List.of());
         Assertions.assertEquals(Duration.ofSeconds(1), ticks.checkInterval());
     }
 
     @Test
-    void rejectsBareNumericIntervalsAtAccessorTime() {
-        InfectionData bareNumber = new InfectionData(50.0, "30", List.of());
-        Assertions.assertThrows(IllegalArgumentException.class, bareNumber::checkInterval);
-    }
-
-    @Test
-    void rejectsInvalidIntervalsAtAccessorTime() {
-        InfectionData bad = new InfectionData(50.0, "bogus", List.of());
-        Assertions.assertThrows(IllegalArgumentException.class, bad::checkInterval);
-    }
-
-    @Test
     void infectionChanceIsAccessibleAsConfigured() {
-        InfectionData data = new InfectionData(7.5, "5s", List.of());
+        InfectionData data = new InfectionData(7.5, Duration.ofSeconds(5), List.of());
         Assertions.assertEquals(7.5, data.infectionChancePercent());
     }
 }

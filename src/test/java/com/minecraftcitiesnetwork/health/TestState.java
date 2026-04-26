@@ -36,6 +36,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.SQLException;
+import java.time.Duration;
 import java.util.Collections;
 import java.util.List;
 
@@ -169,7 +170,7 @@ public final class TestState {
     public Vaccine createVaccine(@Nonnull @KeyPattern String id,
                                  @Nonnull List<String> protectedDiseases,
                                  double protectionRatePercent,
-                                 @Nonnull String protectionLength) {
+                                 @Nonnull Duration protectionLength) {
         VaccineModelData modelData = new VaccineModelData(
                 id,
                 Component.text(id),

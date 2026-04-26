@@ -19,21 +19,10 @@ class DiseaseSettingsTest {
     }
 
     @Test
-    void durationStringsAreParsed() {
-        DiseaseSettings settings = new DiseaseSettings("45s", null, "5m", null, null);
+    void providedDurationsOverrideDefaults() {
+        DiseaseSettings settings = new DiseaseSettings(
+                Duration.ofSeconds(45), null, Duration.ofMinutes(5), null, null);
         Assertions.assertEquals(Duration.ofSeconds(45), settings.washBasinEffective());
         Assertions.assertEquals(Duration.ofMinutes(5), settings.bloodstreamReductionInterval());
-    }
-
-    @Test
-    void invalidDurationStringsAreRejected() {
-        DiseaseSettings settings = new DiseaseSettings("nonsense", null, null, null, null);
-        Assertions.assertThrows(IllegalArgumentException.class, settings::washBasinEffective);
-    }
-
-    @Test
-    void bareNumericValuesAreRejected() {
-        DiseaseSettings settings = new DiseaseSettings("120", null, null, null, null);
-        Assertions.assertThrows(IllegalArgumentException.class, settings::washBasinEffective);
     }
 }

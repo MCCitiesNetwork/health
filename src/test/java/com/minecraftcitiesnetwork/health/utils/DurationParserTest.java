@@ -60,15 +60,6 @@ class DurationParserTest {
     }
 
     @Test
-    void parseOrFallbackUsesFallbackWhenAbsent() {
-        Duration fallback = Duration.ofMinutes(10);
-        Assertions.assertEquals(fallback, DurationParser.parseOrFallback(null, fallback));
-        Assertions.assertEquals(fallback, DurationParser.parseOrFallback("", fallback));
-        Assertions.assertEquals(fallback, DurationParser.parseOrFallback("   ", fallback));
-        Assertions.assertEquals(Duration.ofSeconds(5), DurationParser.parseOrFallback("5s", fallback));
-    }
-
-    @Test
     void rejectsBareNumbers() {
         Assertions.assertThrows(IllegalArgumentException.class, () -> DurationParser.parse("100"));
         Assertions.assertThrows(IllegalArgumentException.class, () -> DurationParser.parse("0"));

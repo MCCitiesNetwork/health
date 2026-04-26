@@ -3,7 +3,6 @@ package com.minecraftcitiesnetwork.health.utils;
 import io.papermc.paper.util.Tick;
 import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nullable;
 import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -102,23 +101,6 @@ public final class DurationParser {
         }
 
         return Duration.ofMillis(totalMillis);
-    }
-
-    /**
-     * Parse {@code input} when present (non-null and non-blank), otherwise return {@code fallback}.
-     */
-    public static @NotNull Duration parseOrFallback(@Nullable String input, @NotNull Duration fallback) {
-        if (input == null || input.isBlank()) {
-            return fallback;
-        }
-        return parse(input.trim());
-    }
-
-    /**
-     * Convenience wrapper that returns the parsed duration in whole seconds.
-     */
-    public static long parseToSeconds(@NotNull String input) {
-        return parse(input).getSeconds();
     }
 
     /**

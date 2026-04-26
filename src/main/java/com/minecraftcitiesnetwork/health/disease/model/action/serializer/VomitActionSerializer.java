@@ -8,9 +8,9 @@ import org.spongepowered.configurate.serialize.SerializationException;
 import org.spongepowered.configurate.serialize.TypeSerializer;
 import com.minecraftcitiesnetwork.health.disease.model.action.ActionType;
 import com.minecraftcitiesnetwork.health.disease.model.action.VomitAction;
-import com.minecraftcitiesnetwork.health.utils.DurationParser;
 
 import java.lang.reflect.Type;
+import java.time.Duration;
 import java.util.List;
 
 public class VomitActionSerializer implements TypeSerializer<VomitAction> {
@@ -21,6 +21,7 @@ public class VomitActionSerializer implements TypeSerializer<VomitAction> {
 
     private static final int DEFAULT_COUNT = 15;
     private static final int DEFAULT_DESPAWN_TICKS = 40;
+    private static final long MILLIS_PER_TICK = 50L;
 
     @Override
     public VomitAction deserialize(Type type, ConfigurationNode node) throws SerializationException {
@@ -40,22 +41,18 @@ public class VomitActionSerializer implements TypeSerializer<VomitAction> {
 
     private static int readDespawnTicks(ConfigurationNode node) throws SerializationException {
         ConfigurationNode despawnNode = node.node(KEY_DESPAWN);
-        String stringValue = despawnNode.getString();
-        if (stringValue == null || stringValue.isBlank()) {
+        if (despawnNode.virtual() || despawnNode.isNull()) {
             return DEFAULT_DESPAWN_TICKS;
         }
-        try {
-            int ticks = Tick.tick().fromDuration(DurationParser.parse(stringValue.trim()));
-            if (ticks < 0) {
-                throw new SerializationException("Invalid despawn duration: " + stringValue);
-            }
-            return ticks;
-        } catch (IllegalArgumentException ex) {
-            SerializationException wrapped = new SerializationException(
-                    "Invalid despawn '" + stringValue + "'. Use a duration string like '2s' or '40t'.");
-            wrapped.initCause(ex);
-            throw wrapped;
+        Duration duration = despawnNode.get(Duration.class);
+        if (duration == null) {
+            return DEFAULT_DESPAWN_TICKS;
         }
+        int ticks = Tick.tick().fromDuration(duration);
+        if (ticks < 0) {
+            throw new SerializationException("Invalid despawn duration: " + duration);
+        }
+        return ticks;
     }
 
     @Override
@@ -68,6 +65,7 @@ public class VomitActionSerializer implements TypeSerializer<VomitAction> {
         ActionSerializer.serialize(obj, node);
         node.node(KEY_ITEMS).setList(Material.class, obj.getItems());
         node.node(KEY_COUNT).set(obj.getCount());
-        node.node(KEY_DESPAWN).set(obj.getDespawnTicks() + "t");
+        node.node(KEY_DESPAWN).set(Duration.class,
+                Duration.ofMillis(obj.getDespawnTicks() * MILLIS_PER_TICK));
     }
 }

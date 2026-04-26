@@ -2,16 +2,15 @@ package com.minecraftcitiesnetwork.health.configuration;
 
 import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 import org.spongepowered.configurate.objectmapping.meta.Setting;
-import com.minecraftcitiesnetwork.health.utils.DurationParser;
 
 import javax.annotation.Nullable;
 import java.time.Duration;
 
 @ConfigSerializable
 public record DiseaseSettings(
-        @Setting("wash-basin-effective") @Nullable String washBasinEffectiveRaw,
+        @Setting("wash-basin-effective") @Nullable Duration washBasinEffectiveSetting,
         @Setting("general-infection-disease-id") @Nullable String generalInfectionDiseaseId,
-        @Setting("bloodstream-reduction-interval") @Nullable String bloodstreamReductionIntervalRaw,
+        @Setting("bloodstream-reduction-interval") @Nullable Duration bloodstreamReductionIntervalSetting,
         @Setting("bloodstream-dose-units") @Nullable Integer bloodstreamDoseUnitsRaw,
         @Setting("blood-test-display-divisor") @Nullable Double bloodTestDisplayDivisorRaw
 ) {
@@ -29,12 +28,15 @@ public record DiseaseSettings(
     public static final double DEFAULT_BLOOD_TEST_DISPLAY_DIVISOR = 50.0D;
 
     public Duration washBasinEffective() {
-        return DurationParser.parseOrFallback(this.washBasinEffectiveRaw, DEFAULT_WASH_BASIN_EFFECTIVE);
+        return this.washBasinEffectiveSetting == null
+                ? DEFAULT_WASH_BASIN_EFFECTIVE
+                : this.washBasinEffectiveSetting;
     }
 
     public Duration bloodstreamReductionInterval() {
-        return DurationParser.parseOrFallback(this.bloodstreamReductionIntervalRaw,
-                DEFAULT_BLOODSTREAM_REDUCTION_INTERVAL);
+        return this.bloodstreamReductionIntervalSetting == null
+                ? DEFAULT_BLOODSTREAM_REDUCTION_INTERVAL
+                : this.bloodstreamReductionIntervalSetting;
     }
 
     public int bloodstreamDoseUnits() {

@@ -4,7 +4,6 @@ import org.checkerframework.checker.nullness.qual.Nullable;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.serialize.SerializationException;
 import org.spongepowered.configurate.serialize.TypeSerializer;
-import com.minecraftcitiesnetwork.health.utils.DurationParser;
 
 import java.lang.reflect.Type;
 import java.time.Duration;
@@ -22,7 +21,10 @@ public class SideEffectDataSerializer implements TypeSerializer<SideEffectData> 
         if (symptomId == null) {
             throw new SerializationException("Missing symptom id!");
         }
-        Duration duration = readDuration(node);
+        Duration duration = node.node(KEY_DURATION).get(Duration.class);
+        if (duration == null) {
+            throw new SerializationException("Missing duration!");
+        }
         SideEffectCause cause = node.node(KEY_CAUSE).get(SideEffectCause.class);
         if (cause == null) {
             throw new SerializationException("missing cause!");
@@ -41,22 +43,6 @@ public class SideEffectDataSerializer implements TypeSerializer<SideEffectData> 
         return new SideEffectData(symptomId, duration, chance, cause);
     }
 
-    private static Duration readDuration(ConfigurationNode node) throws SerializationException {
-        ConfigurationNode durationNode = node.node(KEY_DURATION);
-        String stringValue = durationNode.getString();
-        if (stringValue == null || stringValue.isBlank()) {
-            throw new SerializationException("Missing duration!");
-        }
-        try {
-            return DurationParser.parse(stringValue.trim());
-        } catch (IllegalArgumentException ex) {
-            SerializationException wrapped = new SerializationException(
-                    "Invalid duration: " + stringValue);
-            wrapped.initCause(ex);
-            throw wrapped;
-        }
-    }
-
     @Override
     public void serialize(Type type,
                           @Nullable SideEffectData obj,
@@ -70,7 +56,7 @@ public class SideEffectDataSerializer implements TypeSerializer<SideEffectData> 
         }
         node.removeChild(KEY_CHANCE_PERCENT);
         node.node(KEY_SYMPTOM_ID).set(String.class, obj.symptomId());
-        node.node(KEY_DURATION).set(String.class, obj.duration().getSeconds() + "s");
+        node.node(KEY_DURATION).set(Duration.class, obj.duration());
         node.node(KEY_CAUSE).set(SideEffectCause.class, obj.cause());
         if (obj.cause() == SideEffectCause.MISDIAGNOSIS) {
             node.node(KEY_CHANCE_PERCENT).set(Double.class, obj.chancePercent());

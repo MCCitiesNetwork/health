@@ -335,7 +335,7 @@ public class CommandUtil {
     private static Component buildVaccineDetailBody(@Nonnull MessageContainer messageContainer,
                                                     @Nonnull Vaccine vaccine) {
         var diseaseNames = vaccine.protectedDiseases().stream().map(Disease::displayName).toList();
-        String protectionLength = Utils.formatDuration(vaccine.data().protectionLengthDuration());
+        String protectionLength = Utils.formatDuration(vaccine.data().protectionLength());
         Component protectedDiseases = toCommaSeparated(diseaseNames);
         String protectionRate = NumberFormat.getPercentInstance().format(vaccine.data().protectionRatePercent() / 100);
         return messageContainer.template("messages.vaccine-info",

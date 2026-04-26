@@ -3,7 +3,6 @@ package com.minecraftcitiesnetwork.health.disease.model.infection;
 import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 import org.spongepowered.configurate.objectmapping.meta.Required;
 import org.spongepowered.configurate.objectmapping.meta.Setting;
-import com.minecraftcitiesnetwork.health.utils.DurationParser;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -26,7 +25,7 @@ import java.util.List;
 @ConfigSerializable
 public record InfectionData(
         @Setting @Required double infectionChancePercent,
-        @Setting("check-interval") @Nullable String checkIntervalRaw,
+        @Setting("check-interval") @Nullable Duration checkIntervalSetting,
         @Setting @Required @Nonnull List<InfectionCriteriaData> infectionCriterion) {
 
     /**
@@ -37,14 +36,14 @@ public record InfectionData(
     public static final Duration DEFAULT_CHECK_INTERVAL = Duration.ofSeconds(1);
 
     public InfectionData(double infectionChancePercent,
-                         @Nullable String checkIntervalRaw,
+                         @Nullable Duration checkIntervalSetting,
                          @Nonnull List<InfectionCriteriaData> infectionCriterion) {
         this.infectionChancePercent = infectionChancePercent;
-        this.checkIntervalRaw = checkIntervalRaw;
+        this.checkIntervalSetting = checkIntervalSetting;
         this.infectionCriterion = List.copyOf(infectionCriterion);
     }
 
-    /** Convenience constructor that defaults {@code checkIntervalRaw} to {@code null}. */
+    /** Convenience constructor that defaults the check interval to {@code null}. */
     public InfectionData(double infectionChancePercent,
                          @Nonnull List<InfectionCriteriaData> infectionCriterion) {
         this(infectionChancePercent, null, infectionCriterion);
@@ -56,7 +55,7 @@ public record InfectionData(
      */
     @Nonnull
     public Duration checkInterval() {
-        return DurationParser.parseOrFallback(this.checkIntervalRaw, DEFAULT_CHECK_INTERVAL);
+        return this.checkIntervalSetting == null ? DEFAULT_CHECK_INTERVAL : this.checkIntervalSetting;
     }
 
 }
