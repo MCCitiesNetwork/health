@@ -4,6 +4,7 @@ import org.spongepowered.configurate.ConfigurateException;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.serialize.TypeSerializerCollection;
 import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
+import com.minecraftcitiesnetwork.health.utils.model.Serializers;
 
 import javax.annotation.Nonnull;
 import java.io.IOException;
@@ -20,7 +21,10 @@ public final class YamlMappingLoader {
 
     @Nonnull
     public static PluginRootConfig loadPluginRoot(@Nonnull Path yamlFile) throws ConfigurateException {
-        YamlConfigurationLoader loader = YamlConfigurationLoader.builder().path(yamlFile).build();
+        YamlConfigurationLoader loader = YamlConfigurationLoader.builder()
+                .path(yamlFile)
+                .defaultOptions(options -> options.serializers(Serializers.createDefaults()))
+                .build();
         ConfigurationNode root = loader.load();
         return Objects.requireNonNull(root.get(PluginRootConfig.class), "configuration.yml root");
     }

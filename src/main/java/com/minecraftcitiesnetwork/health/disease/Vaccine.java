@@ -77,7 +77,7 @@ public class Vaccine implements Identifiable {
     }
 
     public void applyTo(@Nonnull OnlinePlayer player) {
-        Instant expiry = Instant.now().plus(this.data.protectionLengthDuration());
+        Instant expiry = Instant.now().plus(this.data.protectionLength());
         VaccineProfile vaccineProfile = new VaccineProfile(expiry);
         KeyValueStore profileStore = player.keyValueStore().getOrCreate(KEY_PROFILE_STORE, KeyValueStore::new);
         profileStore.value(this.profileKey, vaccineProfile);

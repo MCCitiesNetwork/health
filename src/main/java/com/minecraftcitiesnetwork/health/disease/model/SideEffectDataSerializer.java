@@ -6,6 +6,7 @@ import org.spongepowered.configurate.serialize.SerializationException;
 import org.spongepowered.configurate.serialize.TypeSerializer;
 
 import java.lang.reflect.Type;
+import java.time.Duration;
 
 public class SideEffectDataSerializer implements TypeSerializer<SideEffectData> {
 
@@ -20,10 +21,10 @@ public class SideEffectDataSerializer implements TypeSerializer<SideEffectData> 
         if (symptomId == null) {
             throw new SerializationException("Missing symptom id!");
         }
-        if (node.node(KEY_DURATION).isNull()) {
+        Duration duration = node.node(KEY_DURATION).get(Duration.class);
+        if (duration == null) {
             throw new SerializationException("Missing duration!");
         }
-        int duration = node.node(KEY_DURATION).getInt();
         SideEffectCause cause = node.node(KEY_CAUSE).get(SideEffectCause.class);
         if (cause == null) {
             throw new SerializationException("missing cause!");
@@ -55,7 +56,7 @@ public class SideEffectDataSerializer implements TypeSerializer<SideEffectData> 
         }
         node.removeChild(KEY_CHANCE_PERCENT);
         node.node(KEY_SYMPTOM_ID).set(String.class, obj.symptomId());
-        node.node(KEY_DURATION).set(Integer.class, obj.duration());
+        node.node(KEY_DURATION).set(Duration.class, obj.duration());
         node.node(KEY_CAUSE).set(SideEffectCause.class, obj.cause());
         if (obj.cause() == SideEffectCause.MISDIAGNOSIS) {
             node.node(KEY_CHANCE_PERCENT).set(Double.class, obj.chancePercent());

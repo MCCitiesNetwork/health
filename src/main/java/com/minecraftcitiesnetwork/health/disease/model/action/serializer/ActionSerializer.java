@@ -1,11 +1,13 @@
 package com.minecraftcitiesnetwork.health.disease.model.action.serializer;
 
+import io.papermc.paper.util.Tick;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.serialize.SerializationException;
 import org.spongepowered.configurate.serialize.TypeSerializer;
 import com.minecraftcitiesnetwork.health.disease.model.action.Action;
 import com.minecraftcitiesnetwork.health.disease.model.action.ActionType;
+import com.minecraftcitiesnetwork.health.utils.DurationParser;
 
 import javax.annotation.Nonnull;
 import java.lang.reflect.Type;
@@ -37,24 +39,49 @@ public class ActionSerializer implements TypeSerializer<Action> {
 
 
     /**
-     * Returns the interval in ticks. -1 allows the action to run once on apply, not on a repeating timer.
+     * Returns the interval in ticks. The string sentinel {@code "-1"} (or numeric {@code -1})
+     * marks a one-shot action that runs once on apply rather than on a repeating timer; any
+     * other interval must be supplied as a duration string parsed via {@link DurationParser}
+     * (e.g. {@code "5s"}, {@code "20t"}).
      */
     public static int getInterval(@Nonnull ConfigurationNode node) throws SerializationException {
         ConfigurationNode intervalNode = node.node(KEY_INTERVAL);
         if (intervalNode.virtual()) {
             throw new SerializationException("Missing interval!");
         }
-        int interval = intervalNode.getInt();
-        if (interval == 0 || interval < -1) {
-            throw new SerializationException("Invalid interval: " + interval + ". Use a positive number for repeating, or -1 for a one-shot apply.");
+        Object raw = intervalNode.raw();
+        if (raw instanceof Number number && number.intValue() == -1) {
+            return -1;
         }
-        return interval;
+        String stringValue = intervalNode.getString();
+        if (stringValue == null || stringValue.isBlank()) {
+            throw new SerializationException("Missing interval!");
+        }
+        String trimmed = stringValue.trim();
+        if (trimmed.equals("-1")) {
+            return -1;
+        }
+        try {
+            int ticks = Tick.tick().fromDuration(DurationParser.parse(trimmed));
+            if (ticks <= 0) {
+                throw new SerializationException("Invalid interval duration: " + trimmed);
+            }
+            return ticks;
+        } catch (IllegalArgumentException ex) {
+            SerializationException wrapped = new SerializationException(
+                    "Invalid interval '" + stringValue
+                            + "'. Use a duration string like '1s' or '-1' for one-shot.");
+            wrapped.initCause(ex);
+            throw wrapped;
+        }
     }
 
 
     public static void serialize(@Nonnull Action action, @Nonnull ConfigurationNode node)
             throws SerializationException {
-        node.node(KEY_INTERVAL).set(action.getInterval());
+        int interval = action.getInterval();
+        Object out = interval == -1 ? "-1" : interval + "t";
+        node.node(KEY_INTERVAL).set(out);
         node.node(KEY_ACTION_TYPE).set(action.getActionType());
     }
 

@@ -12,6 +12,8 @@ import com.minecraftcitiesnetwork.health.disease.model.action.serializer.ActionS
 import com.minecraftcitiesnetwork.health.disease.model.infection.InfectionCriteriaData;
 import com.minecraftcitiesnetwork.health.disease.model.infection.serializer.InfectionCriteriaDataSerializer;
 
+import java.time.Duration;
+
 public class Serializers {
 
     private Serializers() {
@@ -24,6 +26,7 @@ public class Serializers {
                 .register(Component.class, ComponentSerializer.MINI_MESSAGE)
                 .registerExact(new ComparisonOperatorSerializer())
                 .registerExact(new PotionEffectTypeSerializer())
+                .registerExact(Duration.class, new DurationSerializer())
                 .registerExact(SideEffectData.class, new SideEffectDataSerializer())
                 .register(Sound.class, RegistrySerializer.create(RegistryKey.SOUND_EVENT))
                 .register(Biome.class, RegistrySerializer.create(RegistryKey.BIOME))

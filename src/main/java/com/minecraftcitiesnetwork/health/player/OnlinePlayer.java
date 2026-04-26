@@ -25,6 +25,8 @@ import com.minecraftcitiesnetwork.health.utils.registry.GameModelRegistry;
 import com.minecraftcitiesnetwork.health.utils.store.KeyValueStore;
 
 import javax.annotation.Nonnull;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -56,6 +58,11 @@ public class OnlinePlayer {
 
     private final Plugin plugin;
     private final Map<Object, TaskContainer> taskContainers = new HashMap<>();
+    /**
+     * Tracks the next allowed infection check time per disease id so each disease can have its
+     * own configured {@code check-interval} without spawning a Bukkit task per disease.
+     */
+    private final Map<String, Instant> nextInfectionCheck = new HashMap<>();
 
     public OnlinePlayer(
             @Nonnull Plugin plugin,
@@ -79,6 +86,7 @@ public class OnlinePlayer {
         this.vaccines.clear();
         this.keyValueStore.clear();
         this.transientKVStore.clear();
+        this.nextInfectionCheck.clear();
         mapDiseases(this.diseaseManager.diseaseRegistry(), this.diseaseManager.symptomRegistry());
         mapTreatments(this.diseaseManager.treatmentRegistry(),
                 this.diseaseManager.symptomRegistry());
@@ -216,11 +224,31 @@ public class OnlinePlayer {
 
     public void checkAndApplyDiseases() {
         Collection<Disease> allDiseases = this.diseaseManager.diseaseRegistry().values();
+        Instant now = Instant.now();
         for (Disease disease : allDiseases) {
+            if (!isInfectionCheckDue(disease, now)) {
+                continue;
+            }
             if (disease.canInfect(this) && Utils.shouldRollPercent(disease.getInfectionChance())) {
                 addDisease(disease);
             }
+            scheduleNextInfectionCheck(disease, now);
         }
+    }
+
+    /**
+     * Whether the per-disease {@code check-interval} has elapsed since the last evaluation. Returns
+     * {@code true} on the first call for a disease so it is checked immediately on join.
+     */
+    private boolean isInfectionCheckDue(@Nonnull Disease disease, @Nonnull Instant now) {
+        Instant nextDue = this.nextInfectionCheck.get(disease.getId());
+        return nextDue == null || !now.isBefore(nextDue);
+    }
+
+    /** Advances the next due time for {@code disease} by its configured check interval. */
+    private void scheduleNextInfectionCheck(@Nonnull Disease disease, @Nonnull Instant now) {
+        Duration interval = disease.getCheckInterval();
+        this.nextInfectionCheck.put(disease.getId(), now.plus(interval));
     }
 
     private void updateTemperature() {

@@ -10,6 +10,7 @@ import com.minecraftcitiesnetwork.health.disease.model.infection.InfectionData;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 
 import javax.annotation.Nonnull;
+import java.time.Duration;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -70,7 +71,7 @@ public class DiseaseTestUtil {
             @Nonnull TestState testState,
             @Nonnull @KeyPattern String id,
             @Nonnull List<String> protectedDiseases) {
-        return testState.createVaccine(id, protectedDiseases, 100, 100);
+        return testState.createVaccine(id, protectedDiseases, 100, Duration.ofSeconds(100));
     }
 
     public static Disease mockDisease(

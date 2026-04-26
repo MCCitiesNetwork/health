@@ -1,7 +1,6 @@
 package com.minecraftcitiesnetwork.health.disease;
 
 import io.papermc.paper.util.Tick;
-import net.kyori.adventure.util.Ticks;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import com.minecraftcitiesnetwork.health.basin.WashBasinController;
@@ -23,7 +22,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.TimeUnit;
 import java.util.logging.Logger;
 
 public class TreatmentUtil {
@@ -35,7 +33,7 @@ public class TreatmentUtil {
     private final Logger logger;
     @Nullable
     private String generalInfection;
-    private int washBasinEffectiveSeconds;
+    private Duration washBasinEffective;
 
     public TreatmentUtil(
             @Nonnull GameModelRegistry<Symptom> symptomRegistry,
@@ -55,7 +53,7 @@ public class TreatmentUtil {
         DiseaseSettings disease = this.pluginConfiguration.root().disease();
         String raw = disease.generalInfectionDiseaseId();
         this.generalInfection = (raw == null || raw.isBlank()) ? null : raw;
-        this.washBasinEffectiveSeconds = disease.washBasinEffectiveSeconds();
+        this.washBasinEffective = disease.washBasinEffective();
     }
 
     public void applyTreatment(@Nonnull OnlinePlayer applicator,
@@ -107,9 +105,9 @@ public class TreatmentUtil {
             }
             Symptom symptom = optionalSymptom.get();
             toApply.add(symptom);
-            int duration = Tick.tick().fromDuration(Duration.ofSeconds(sideEffectData.duration()));
+            int durationTicks = Tick.tick().fromDuration(sideEffectData.duration());
             target.getTaskContainer(treatment)
-                    .scheduleTask(() -> treatment.removeSymptom(target, symptom), duration);
+                    .scheduleTask(() -> treatment.removeSymptom(target, symptom), durationTicks);
         }
         treatment.applySymptoms(target, toApply);
         treatment.applyEffects(target);
@@ -134,7 +132,7 @@ public class TreatmentUtil {
             return;
         }
         Instant instant = optionalWashBasinInteraction.get();
-        if (Instant.now().isAfter(instant.plusSeconds(this.washBasinEffectiveSeconds))) {
+        if (Instant.now().isAfter(instant.plus(this.washBasinEffective))) {
             return;
         }
         target.addDisease(disease);

@@ -38,6 +38,7 @@ import com.minecraftcitiesnetwork.health.utils.model.PotionData;
 import com.minecraftcitiesnetwork.health.utils.model.SoundData;
 
 import javax.annotation.Nonnull;
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -83,8 +84,8 @@ public class DummyData {
 
     @Nonnull
     public static List<SoundData> generateSounds() {
-        SoundData s1 = new SoundData(3, Sound.BLOCK_LAVA_AMBIENT, 0.5f, 0.5f);
-        SoundData s2 = new SoundData(5, Sound.BLOCK_LAVA_POP, 0.0f, 0.0f);
+        SoundData s1 = new SoundData(Duration.ofMillis(150), Sound.BLOCK_LAVA_AMBIENT, 0.5f, 0.5f);
+        SoundData s2 = new SoundData(Duration.ofMillis(250), Sound.BLOCK_LAVA_POP, 0.0f, 0.0f);
         return List.of(s1, s2);
     }
 
@@ -104,7 +105,7 @@ public class DummyData {
     }
 
     public static @Nonnull InfectionData generateInfectionData() {
-        return new InfectionData(12.5, generateCriteriaData());
+        return new InfectionData(12.5, Duration.ofSeconds(1), generateCriteriaData());
     }
 
     @Nonnull
@@ -120,7 +121,12 @@ public class DummyData {
 
     @Nonnull
     public static PotionData generatePotionData() {
-        return new PotionData(Registry.POTION_EFFECT_TYPE.get(NamespacedKey.minecraft("nausea")), 4, 5, true);
+        return new PotionData(
+                Registry.POTION_EFFECT_TYPE.get(NamespacedKey.minecraft("nausea")),
+                Duration.ofSeconds(4),
+                5,
+                true
+        );
     }
 
     @Nonnull
@@ -142,8 +148,8 @@ public class DummyData {
     @Nonnull
     public static List<SideEffectData> generateSideEffectData() {
         return List.of(
-                new SideEffectData("dummy-symptom", 1, 2.5, SideEffectCause.MISDIAGNOSIS),
-                new SideEffectData("dummy-symptom", 1, 2.5, SideEffectCause.UNAVOIDABLE)
+                new SideEffectData("dummy-symptom", Duration.ofSeconds(1), 2.5, SideEffectCause.MISDIAGNOSIS),
+                new SideEffectData("dummy-symptom", Duration.ofSeconds(1), 2.5, SideEffectCause.UNAVOIDABLE)
         );
     }
 
@@ -157,7 +163,7 @@ public class DummyData {
                 true,
                 List.of("dummy-disease"),
                 20,
-                1000
+                Duration.ofSeconds(1000)
         );
     }
 

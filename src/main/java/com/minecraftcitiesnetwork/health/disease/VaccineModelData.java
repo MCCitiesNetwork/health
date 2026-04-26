@@ -20,7 +20,7 @@ public record VaccineModelData(
         @Setting("administerable-to-others") @Nullable Boolean administerableToOthersRaw,
         @Setting @Required @Nonnull List<String> protectedDiseases,
         @Setting @Required double protectionRatePercent,
-        @Setting @Required long protectionLength
+        @Setting("protection-length") @Required @Nonnull Duration protectionLength
 ) {
 
     public VaccineModelData(@KeyPattern @Nonnull String id,
@@ -30,7 +30,7 @@ public record VaccineModelData(
                             @Nullable Boolean administerableToOthersRaw,
                             @Nonnull List<String> protectedDiseases,
                             double protectionRatePercent,
-                            long protectionLength) {
+                            @Nonnull Duration protectionLength) {
         this.id = id;
         this.name = name;
         this.nexoId = nexoId;
@@ -54,10 +54,4 @@ public record VaccineModelData(
     public boolean administerableToOthers() {
         return this.administerableToOthersRaw == null || Boolean.TRUE.equals(this.administerableToOthersRaw);
     }
-
-    @Nonnull
-    public Duration protectionLengthDuration() {
-        return Duration.ofSeconds(this.protectionLength);
-    }
-
 }

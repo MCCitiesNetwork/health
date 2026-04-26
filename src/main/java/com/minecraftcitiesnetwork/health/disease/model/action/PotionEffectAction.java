@@ -9,6 +9,7 @@
  */
 package com.minecraftcitiesnetwork.health.disease.model.action;
 
+import io.papermc.paper.util.Tick;
 import org.bukkit.potion.PotionEffect;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import com.minecraftcitiesnetwork.health.utils.model.PotionData;
@@ -22,9 +23,14 @@ public class PotionEffectAction extends Action {
     public PotionEffectAction(int interval, @Nonnull PotionData data) {
         super(ActionType.POTION_EFFECT, interval);
         this.data = data;
+        int durationTicks = Tick.tick().fromDuration(data.duration());
+        if (durationTicks <= 0) {
+            throw new IllegalArgumentException(
+                    "Potion effect duration must be positive (got " + durationTicks + " ticks)");
+        }
         this.potionEffect = new PotionEffect(
                 data.potionEffectType(),
-                data.durationSeconds() * 20,
+                durationTicks,
                 data.amplifier() - 1,
                 true,
                 data.particles()
