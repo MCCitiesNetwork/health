@@ -38,6 +38,7 @@ import com.minecraftcitiesnetwork.health.utils.model.PotionData;
 import com.minecraftcitiesnetwork.health.utils.model.SoundData;
 
 import javax.annotation.Nonnull;
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -147,8 +148,8 @@ public class DummyData {
     @Nonnull
     public static List<SideEffectData> generateSideEffectData() {
         return List.of(
-                new SideEffectData("dummy-symptom", java.time.Duration.ofSeconds(1), 2.5, SideEffectCause.MISDIAGNOSIS),
-                new SideEffectData("dummy-symptom", java.time.Duration.ofSeconds(1), 2.5, SideEffectCause.UNAVOIDABLE)
+                new SideEffectData("dummy-symptom", Duration.ofSeconds(1), 2.5, SideEffectCause.MISDIAGNOSIS),
+                new SideEffectData("dummy-symptom", Duration.ofSeconds(1), 2.5, SideEffectCause.UNAVOIDABLE)
         );
     }
 
