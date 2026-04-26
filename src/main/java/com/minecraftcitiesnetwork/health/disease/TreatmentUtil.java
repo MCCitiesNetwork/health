@@ -1,7 +1,6 @@
 package com.minecraftcitiesnetwork.health.disease;
 
 import io.papermc.paper.util.Tick;
-import net.kyori.adventure.util.Ticks;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import com.minecraftcitiesnetwork.health.basin.WashBasinController;
@@ -17,12 +16,12 @@ import com.minecraftcitiesnetwork.health.utils.store.KeyValueStore;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.TimeUnit;
 import java.util.logging.Logger;
 
 public class TreatmentUtil {
@@ -34,7 +33,7 @@ public class TreatmentUtil {
     private final Logger logger;
     @Nullable
     private String generalInfection;
-    private java.time.Duration washBasinEffective;
+    private Duration washBasinEffective;
 
     public TreatmentUtil(
             @Nonnull GameModelRegistry<Symptom> symptomRegistry,
