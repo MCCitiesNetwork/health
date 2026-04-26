@@ -169,7 +169,7 @@ public final class TestState {
     public Vaccine createVaccine(@Nonnull @KeyPattern String id,
                                  @Nonnull List<String> protectedDiseases,
                                  double protectionRatePercent,
-                                 long protectionLength) {
+                                 @Nonnull String protectionLength) {
         VaccineModelData modelData = new VaccineModelData(
                 id,
                 Component.text(id),

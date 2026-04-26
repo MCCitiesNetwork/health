@@ -17,7 +17,6 @@ import com.minecraftcitiesnetwork.health.utils.store.KeyValueStore;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -35,7 +34,7 @@ public class TreatmentUtil {
     private final Logger logger;
     @Nullable
     private String generalInfection;
-    private int washBasinEffectiveSeconds;
+    private java.time.Duration washBasinEffective;
 
     public TreatmentUtil(
             @Nonnull GameModelRegistry<Symptom> symptomRegistry,
@@ -55,7 +54,7 @@ public class TreatmentUtil {
         DiseaseSettings disease = this.pluginConfiguration.root().disease();
         String raw = disease.generalInfectionDiseaseId();
         this.generalInfection = (raw == null || raw.isBlank()) ? null : raw;
-        this.washBasinEffectiveSeconds = disease.washBasinEffectiveSeconds();
+        this.washBasinEffective = disease.washBasinEffective();
     }
 
     public void applyTreatment(@Nonnull OnlinePlayer applicator,
@@ -107,9 +106,9 @@ public class TreatmentUtil {
             }
             Symptom symptom = optionalSymptom.get();
             toApply.add(symptom);
-            int duration = Tick.tick().fromDuration(Duration.ofSeconds(sideEffectData.duration()));
+            int durationTicks = Tick.tick().fromDuration(sideEffectData.duration());
             target.getTaskContainer(treatment)
-                    .scheduleTask(() -> treatment.removeSymptom(target, symptom), duration);
+                    .scheduleTask(() -> treatment.removeSymptom(target, symptom), durationTicks);
         }
         treatment.applySymptoms(target, toApply);
         treatment.applyEffects(target);
@@ -134,7 +133,7 @@ public class TreatmentUtil {
             return;
         }
         Instant instant = optionalWashBasinInteraction.get();
-        if (Instant.now().isAfter(instant.plusSeconds(this.washBasinEffectiveSeconds))) {
+        if (Instant.now().isAfter(instant.plus(this.washBasinEffective))) {
             return;
         }
         target.addDisease(disease);

@@ -48,7 +48,8 @@ public class BiomeModifier extends TempModifier {
         for (Map.Entry<String, BiomeStay> entry : temperature.biomeStay().entrySet()) {
             String key = entry.getKey();
             BiomeStay stay = entry.getValue();
-            if (stay.intervalSeconds() <= 0) {
+            int intervalSeconds = stay.intervalSeconds();
+            if (intervalSeconds <= 0) {
                 continue;
             }
             Biome biome = resolveConfiguredBiome(key);
@@ -56,7 +57,7 @@ public class BiomeModifier extends TempModifier {
                 plugin.getLogger().warning("Unknown biome in temperature.biome-stay: " + key);
                 continue;
             }
-            this.biomeDatas.put(biome, new BiomeData(stay.intervalSeconds(), stay.temperature()));
+            this.biomeDatas.put(biome, new BiomeData(intervalSeconds, stay.temperature()));
         }
     }
 

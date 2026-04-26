@@ -5,6 +5,7 @@ import net.kyori.adventure.text.Component;
 import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 import org.spongepowered.configurate.objectmapping.meta.Required;
 import org.spongepowered.configurate.objectmapping.meta.Setting;
+import com.minecraftcitiesnetwork.health.utils.DurationParser;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -20,7 +21,7 @@ public record VaccineModelData(
         @Setting("administerable-to-others") @Nullable Boolean administerableToOthersRaw,
         @Setting @Required @Nonnull List<String> protectedDiseases,
         @Setting @Required double protectionRatePercent,
-        @Setting @Required long protectionLength
+        @Setting("protection-length") @Required @Nonnull String protectionLengthRaw
 ) {
 
     public VaccineModelData(@KeyPattern @Nonnull String id,
@@ -30,7 +31,7 @@ public record VaccineModelData(
                             @Nullable Boolean administerableToOthersRaw,
                             @Nonnull List<String> protectedDiseases,
                             double protectionRatePercent,
-                            long protectionLength) {
+                            @Nonnull String protectionLengthRaw) {
         this.id = id;
         this.name = name;
         this.nexoId = nexoId;
@@ -38,7 +39,7 @@ public record VaccineModelData(
         this.administerableToOthersRaw = administerableToOthersRaw;
         this.protectedDiseases = List.copyOf(protectedDiseases);
         this.protectionRatePercent = protectionRatePercent;
-        this.protectionLength = protectionLength;
+        this.protectionLengthRaw = protectionLengthRaw;
     }
 
     /**
@@ -57,7 +58,6 @@ public record VaccineModelData(
 
     @Nonnull
     public Duration protectionLengthDuration() {
-        return Duration.ofSeconds(this.protectionLength);
+        return DurationParser.parse(this.protectionLengthRaw);
     }
-
 }

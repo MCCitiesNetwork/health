@@ -81,7 +81,7 @@ class PlayerDatabaseAdapterTest extends AbstractSqliteDatabaseTest {
                         true,
                         Collections.emptyList(),
                         100.0,
-                        3600L
+                        "1h"
                 )
         );
         return new TestModels(cold, sniffles, vaccine);

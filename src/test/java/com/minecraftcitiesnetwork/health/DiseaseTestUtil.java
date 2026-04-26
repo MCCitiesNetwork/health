@@ -70,7 +70,7 @@ public class DiseaseTestUtil {
             @Nonnull TestState testState,
             @Nonnull @KeyPattern String id,
             @Nonnull List<String> protectedDiseases) {
-        return testState.createVaccine(id, protectedDiseases, 100, 100);
+        return testState.createVaccine(id, protectedDiseases, 100, "100s");
     }
 
     public static Disease mockDisease(

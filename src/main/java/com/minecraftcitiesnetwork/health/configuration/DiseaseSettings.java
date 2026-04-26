@@ -1,22 +1,26 @@
 package com.minecraftcitiesnetwork.health.configuration;
 
 import org.spongepowered.configurate.objectmapping.ConfigSerializable;
-import org.spongepowered.configurate.objectmapping.meta.Required;
 import org.spongepowered.configurate.objectmapping.meta.Setting;
+import com.minecraftcitiesnetwork.health.utils.DurationParser;
 
 import javax.annotation.Nullable;
+import java.time.Duration;
 
 @ConfigSerializable
 public record DiseaseSettings(
-        @Setting("wash-basin-effective-seconds") @Required int washBasinEffectiveSeconds,
+        @Setting("wash-basin-effective") @Nullable String washBasinEffectiveRaw,
         @Setting("general-infection-disease-id") @Nullable String generalInfectionDiseaseId,
-        @Setting("bloodstream-reduction-interval-seconds") @Nullable Integer bloodstreamReductionIntervalSecondsRaw,
+        @Setting("bloodstream-reduction-interval") @Nullable String bloodstreamReductionIntervalRaw,
         @Setting("bloodstream-dose-units") @Nullable Integer bloodstreamDoseUnitsRaw,
         @Setting("blood-test-display-divisor") @Nullable Double bloodTestDisplayDivisorRaw
 ) {
 
-    /** Default seconds between decay ticks when the option is absent from config. */
-    public static final int DEFAULT_BLOODSTREAM_REDUCTION_INTERVAL_SECONDS = 120;
+    /** Default duration the wash basin remains effective when the option is absent from config. */
+    public static final Duration DEFAULT_WASH_BASIN_EFFECTIVE = Duration.ofSeconds(30);
+
+    /** Default duration between bloodstream decay ticks when the option is absent from config. */
+    public static final Duration DEFAULT_BLOODSTREAM_REDUCTION_INTERVAL = Duration.ofSeconds(120);
 
     /** Default dose set in the bloodstream each time a treatment is consumed. */
     public static final int DEFAULT_BLOODSTREAM_DOSE_UNITS = 10;
@@ -24,11 +28,13 @@ public record DiseaseSettings(
     /** Default divisor applied when displaying bloodstream readings in blood tests. */
     public static final double DEFAULT_BLOOD_TEST_DISPLAY_DIVISOR = 50.0D;
 
-    public int bloodstreamReductionIntervalSeconds() {
-        if (this.bloodstreamReductionIntervalSecondsRaw == null || this.bloodstreamReductionIntervalSecondsRaw <= 0) {
-            return DEFAULT_BLOODSTREAM_REDUCTION_INTERVAL_SECONDS;
-        }
-        return this.bloodstreamReductionIntervalSecondsRaw;
+    public Duration washBasinEffective() {
+        return DurationParser.parseOrFallback(this.washBasinEffectiveRaw, DEFAULT_WASH_BASIN_EFFECTIVE);
+    }
+
+    public Duration bloodstreamReductionInterval() {
+        return DurationParser.parseOrFallback(this.bloodstreamReductionIntervalRaw,
+                DEFAULT_BLOODSTREAM_REDUCTION_INTERVAL);
     }
 
     public int bloodstreamDoseUnits() {

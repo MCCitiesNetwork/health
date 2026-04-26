@@ -8,6 +8,7 @@ import com.minecraftcitiesnetwork.health.disease.infection.InfectionCriteria;
 import com.minecraftcitiesnetwork.health.disease.model.DiseaseModelData;
 import com.minecraftcitiesnetwork.health.disease.model.TransmissionData;
 import com.minecraftcitiesnetwork.health.disease.model.infection.InfectionCriteriaData;
+import com.minecraftcitiesnetwork.health.disease.model.infection.InfectionData;
 import com.minecraftcitiesnetwork.health.manager.impl.DiseaseManager;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import com.minecraftcitiesnetwork.health.utils.Utils;
@@ -16,6 +17,7 @@ import com.minecraftcitiesnetwork.health.utils.registry.Identifiable;
 import com.minecraftcitiesnetwork.health.utils.store.TypedKey;
 
 import javax.annotation.Nonnull;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -160,6 +162,16 @@ public class Disease implements Identifiable, SymptomHolder {
 
     public double getInfectionChance() {
         return this.data.infectionData().infectionChancePercent();
+    }
+
+    /**
+     * Per-disease cadence at which {@code OnlinePlayer} re-evaluates infection criteria and rolls
+     * the {@code infection-chance-percent}. Defaults to {@link InfectionData#DEFAULT_CHECK_INTERVAL}
+     * when not set in the disease config.
+     */
+    @Nonnull
+    public Duration getCheckInterval() {
+        return this.data.infectionData().checkInterval();
     }
 
     public String getId() {

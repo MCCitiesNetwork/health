@@ -1,5 +1,6 @@
 package com.minecraftcitiesnetwork.health.manager.impl;
 
+import io.papermc.paper.util.Tick;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -58,7 +59,8 @@ public class BloodstreamManager implements IManager, Listener {
     }
 
     private void scheduleDecayTask(@Nonnull Plugin plugin) {
-        long intervalTicks = 20L * this.pluginConfiguration.root().disease().bloodstreamReductionIntervalSeconds();
+        int intervalTicks = Tick.tick()
+                .fromDuration(this.pluginConfiguration.root().disease().bloodstreamReductionInterval());
         this.decayTask = plugin.getServer().getScheduler()
                 .runTaskTimer(plugin, this::decayAll, intervalTicks, intervalTicks);
     }
