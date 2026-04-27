@@ -58,6 +58,7 @@ dependencies {
     testImplementation("org.xerial:sqlite-jdbc:3.49.1.0")
     testImplementation("org.mybatis:mybatis:3.5.19")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    testRuntimeOnly("org.slf4j:slf4j-simple:2.0.16")
 }
 
 tasks {
