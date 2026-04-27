@@ -30,7 +30,7 @@ surgery:
         - symptom-id: panic-response
           duration: 30s
           chance-percent: 70.0
-          cause: INTERRUPTED
+          cause: SURGERY_INTERRUPTED
     - nexo-id: scalpel
       window-duration: 15s
       instruction: "<grey>Make incision."
@@ -51,7 +51,7 @@ surgery:
           - symptom-id: stress-response
             duration: 45s
             chance-percent: 60.0
-            cause: INTERRUPTED
+            cause: SURGERY_INTERRUPTED
     - type: MOVEMENT
       distance-threshold: 6.0
       consequence:
@@ -62,7 +62,7 @@ surgery:
           - symptom-id: bleeding
             duration: 2m
             chance-percent: 90.0
-            cause: INTERRUPTED
+            cause: SURGERY_INTERRUPTED
     - type: DAMAGE
       hp-threshold: 1.0
       consequence:
@@ -72,7 +72,7 @@ surgery:
           - symptom-id: stress-response
             duration: 45s
             chance-percent: 60.0
-            cause: INTERRUPTED
+            cause: SURGERY_INTERRUPTED
     - type: DAMAGE
       hp-threshold: 4.0
       consequence:
@@ -83,7 +83,7 @@ surgery:
           - symptom-id: bleeding
             duration: 2m
             chance-percent: 90.0
-            cause: INTERRUPTED
+            cause: SURGERY_INTERRUPTED
     - type: LETHAL_DAMAGE
       consequence:
         severity: CRITICAL
@@ -94,4 +94,4 @@ surgery:
           - symptom-id: septic-shock-risk
             duration: 6m
             chance-percent: 100.0
-            cause: INTERRUPTED
+            cause: SURGERY_INTERRUPTED
