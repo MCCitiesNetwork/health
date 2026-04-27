@@ -16,9 +16,18 @@ import com.minecraftcitiesnetwork.health.disease.model.DiseaseModelData;
 import com.minecraftcitiesnetwork.health.disease.model.ItemTreatmentModelData;
 import com.minecraftcitiesnetwork.health.disease.model.SideEffectCause;
 import com.minecraftcitiesnetwork.health.disease.model.SideEffectData;
+import com.minecraftcitiesnetwork.health.disease.model.DamageInterruptionRule;
+import com.minecraftcitiesnetwork.health.disease.model.LethalDamageInterruptionRule;
+import com.minecraftcitiesnetwork.health.disease.model.MovementInterruptionRule;
+import com.minecraftcitiesnetwork.health.disease.model.SurgeryInterruptionConsequence;
+import com.minecraftcitiesnetwork.health.disease.model.SurgeryInterruptionRule;
+import com.minecraftcitiesnetwork.health.disease.model.SurgeryModelData;
+import com.minecraftcitiesnetwork.health.disease.model.SurgeryProcedure;
+import com.minecraftcitiesnetwork.health.disease.model.SurgeryStep;
 import com.minecraftcitiesnetwork.health.disease.model.SymptomData;
 import com.minecraftcitiesnetwork.health.disease.model.SymptomModelData;
 import com.minecraftcitiesnetwork.health.disease.model.TransmissionData;
+import com.minecraftcitiesnetwork.health.surgery.SurgerySeverity;
 import com.minecraftcitiesnetwork.health.disease.model.action.Action;
 import com.minecraftcitiesnetwork.health.disease.model.action.CommandAction;
 import com.minecraftcitiesnetwork.health.disease.model.action.DamageAction;
@@ -150,6 +159,56 @@ public class DummyData {
         return List.of(
                 new SideEffectData("dummy-symptom", Duration.ofSeconds(1), 2.5, SideEffectCause.MISDIAGNOSIS),
                 new SideEffectData("dummy-symptom", Duration.ofSeconds(1), 2.5, SideEffectCause.UNAVOIDABLE)
+        );
+    }
+
+    @Nonnull
+    public static SurgeryModelData generateSurgeryData() {
+        SurgeryStep step1 = new SurgeryStep(
+                "anesthesia_syringe",
+                Duration.ofSeconds(10),
+                Component.text("Administer anesthesia.", NamedTextColor.GRAY),
+                List.of(new SideEffectData("dummy-symptom", Duration.ofMinutes(1), 0, SideEffectCause.UNAVOIDABLE)),
+                List.of(new SideEffectData("dummy-symptom", Duration.ofSeconds(30), 70.0, SideEffectCause.SURGERY_INTERRUPTED))
+        );
+        SurgeryStep step2 = new SurgeryStep(
+                "scalpel",
+                Duration.ofSeconds(15),
+                Component.text("Make incision.", NamedTextColor.GRAY),
+                List.of(),
+                List.of()
+        );
+        List<SurgeryInterruptionRule> rules = List.of(
+                new MovementInterruptionRule(3.0,
+                        new SurgeryInterruptionConsequence(SurgerySeverity.MINOR, 0.85, false, false, null,
+                                List.of(new SideEffectData("dummy-symptom", Duration.ofSeconds(45), 60.0, SideEffectCause.SURGERY_INTERRUPTED)))),
+                new MovementInterruptionRule(6.0,
+                        new SurgeryInterruptionConsequence(SurgerySeverity.MAJOR, 1.0, true, true, null,
+                                List.of(new SideEffectData("dummy-symptom", Duration.ofMinutes(2), 90.0, SideEffectCause.SURGERY_INTERRUPTED)))),
+                new DamageInterruptionRule(1.0,
+                        new SurgeryInterruptionConsequence(SurgerySeverity.MINOR, 0.85, false, false, null, List.of())),
+                new DamageInterruptionRule(4.0,
+                        new SurgeryInterruptionConsequence(SurgerySeverity.MAJOR, 1.0, true, true, null, List.of())),
+                new LethalDamageInterruptionRule(
+                        new SurgeryInterruptionConsequence(SurgerySeverity.CRITICAL, 1.0, true, true, Duration.ofMinutes(5),
+                                List.of(new SideEffectData("dummy-symptom", Duration.ofMinutes(6), 100.0, SideEffectCause.SURGERY_INTERRUPTED))))
+        );
+        SurgeryProcedure procedure = new SurgeryProcedure(
+                true,
+                3.0,
+                Duration.ofMinutes(2),
+                Duration.ofSeconds(30),
+                List.of(step1, step2),
+                rules
+        );
+        return new SurgeryModelData(
+                "dummy-surgery",
+                Component.text("Dummy Surgery", NamedTextColor.WHITE),
+                List.of("dummy-disease"),
+                generateSideEffectData(),
+                List.of("say %treater% completed dummy surgery on %player%"),
+                false,
+                procedure
         );
     }
 

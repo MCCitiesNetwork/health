@@ -2,14 +2,19 @@ package com.minecraftcitiesnetwork.health.disease.model;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.spongepowered.configurate.CommentedConfigurationNode;
 import org.spongepowered.configurate.serialize.TypeSerializerCollection;
 import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
+import com.minecraftcitiesnetwork.health.DummyData;
 import com.minecraftcitiesnetwork.health.surgery.SurgerySeverity;
 import com.minecraftcitiesnetwork.health.utils.model.Serializers;
 
 import java.io.BufferedReader;
+import java.io.BufferedWriter;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.io.StringReader;
+import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 
@@ -67,5 +72,34 @@ class SurgeryModelDataTest {
         Assertions.assertInstanceOf(LethalDamageInterruptionRule.class, critical);
         Assertions.assertEquals(Duration.ofMinutes(5), critical.consequence().lockoutDuration());
         Assertions.assertTrue(critical.consequence().abort());
+    }
+
+    @Test
+    void dummySurgeryDataRoundTripsThroughSerializers() throws Exception {
+        SurgeryModelData original = DummyData.generateSurgeryData();
+        StringWriter writer = new StringWriter();
+        YamlConfigurationLoader writeLoader = YamlConfigurationLoader.builder()
+                .defaultOptions(opts -> opts.serializers(SERIALIZERS))
+                .sink(() -> new BufferedWriter(writer))
+                .build();
+        CommentedConfigurationNode root = CommentedConfigurationNode.root(writeLoader.defaultOptions());
+        root.set(SurgeryModelData.class, original);
+        writeLoader.save(root);
+
+        YamlConfigurationLoader readLoader = YamlConfigurationLoader.builder()
+                .defaultOptions(opts -> opts.serializers(SERIALIZERS))
+                .source(() -> new BufferedReader(new StringReader(writer.toString())))
+                .build();
+        SurgeryModelData round = readLoader.load().get(SurgeryModelData.class);
+
+        Assertions.assertNotNull(round);
+        Assertions.assertEquals(original.id(), round.id());
+        Assertions.assertEquals(original.surgery().steps().size(), round.surgery().steps().size());
+        Assertions.assertEquals(original.surgery().interruptionRules().size(),
+                round.surgery().interruptionRules().size());
+        Assertions.assertEquals(original.surgery().interruptionRules().stream()
+                        .filter(LethalDamageInterruptionRule.class::isInstance).count(),
+                round.surgery().interruptionRules().stream()
+                        .filter(LethalDamageInterruptionRule.class::isInstance).count());
     }
 }

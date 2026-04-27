@@ -227,6 +227,7 @@ public class DiseasePlugin extends JavaPlugin {
                 DummyData.generateSymptomData(),
                 DummyData.generateItemTreatmentData(),
                 DummyData.generateVaccineData(),
+                DummyData.generateSurgeryData(),
                 getLogger());
     }
 

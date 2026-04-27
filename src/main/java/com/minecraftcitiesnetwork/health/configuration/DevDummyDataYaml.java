@@ -6,6 +6,7 @@ import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
 import com.minecraftcitiesnetwork.health.disease.VaccineModelData;
 import com.minecraftcitiesnetwork.health.disease.model.DiseaseModelData;
 import com.minecraftcitiesnetwork.health.disease.model.ItemTreatmentModelData;
+import com.minecraftcitiesnetwork.health.disease.model.SurgeryModelData;
 import com.minecraftcitiesnetwork.health.disease.model.SymptomModelData;
 import com.minecraftcitiesnetwork.health.utils.model.Serializers;
 
@@ -34,6 +35,7 @@ public final class DevDummyDataYaml {
             root.node("example-treatment").get(ItemTreatmentModelData.class);
             root.node("example-symptom").get(SymptomModelData.class);
             root.node("example-vaccine").get(VaccineModelData.class);
+            root.node("example-surgery").get(SurgeryModelData.class);
         } catch (IOException ex) {
             log.warning("Failed to load dummy data");
             ex.printStackTrace();
@@ -46,6 +48,7 @@ public final class DevDummyDataYaml {
             SymptomModelData symptomModelData,
             ItemTreatmentModelData itemTreatmentModelData,
             VaccineModelData vaccineModelData,
+            SurgeryModelData surgeryModelData,
             Logger log
     ) {
         try {
@@ -60,6 +63,7 @@ public final class DevDummyDataYaml {
             root.node("dummy-symptom").set(symptomModelData);
             root.node("dummy-item-treatment").set(itemTreatmentModelData);
             root.node("dummy-vaccine").set(vaccineModelData);
+            root.node("dummy-surgery").set(surgeryModelData);
             loader.save(root);
         } catch (IOException ex) {
             log.warning("Failed to write dummy data!");
