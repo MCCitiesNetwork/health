@@ -12,6 +12,7 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import com.minecraftcitiesnetwork.health.Permissions;
 import com.minecraftcitiesnetwork.health.disease.ItemTreatment;
+import com.minecraftcitiesnetwork.health.disease.SurgeryTreatment;
 import com.minecraftcitiesnetwork.health.disease.Treatment;
 import com.minecraftcitiesnetwork.health.command.util.CommandUtil;
 import com.minecraftcitiesnetwork.health.disease.Vaccine;
@@ -19,6 +20,8 @@ import com.minecraftcitiesnetwork.health.localization.MessageContainer;
 import com.minecraftcitiesnetwork.health.manager.impl.DiseaseManager;
 import com.minecraftcitiesnetwork.health.manager.impl.PlayerManager;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
+import com.minecraftcitiesnetwork.health.surgery.SurgeryService;
+import com.minecraftcitiesnetwork.health.surgery.SurgerySession;
 import com.minecraftcitiesnetwork.health.utils.registry.GameModelRegistry;
 
 import javax.annotation.Nonnull;
@@ -30,19 +33,22 @@ public class InteractListener implements Listener {
     private final GameModelRegistry<Vaccine> vaccineRegistry;
     private final DiseaseManager diseaseManager;
     private final MessageContainer messageContainer;
+    private final SurgeryService surgeryService;
 
     public InteractListener(
             @Nonnull PlayerManager playerManager,
             @Nonnull GameModelRegistry<Treatment> treatmentRegistry,
             @Nonnull GameModelRegistry<Vaccine> vaccineRegistry,
             @Nonnull DiseaseManager diseaseManager,
-            @Nonnull MessageContainer messageContainer
+            @Nonnull MessageContainer messageContainer,
+            @Nonnull SurgeryService surgeryService
     ) {
         this.playerManager = playerManager;
         this.treatmentRegistry = treatmentRegistry;
         this.vaccineRegistry = vaccineRegistry;
         this.diseaseManager = diseaseManager;
         this.messageContainer = messageContainer;
+        this.surgeryService = surgeryService;
     }
 
     @EventHandler
@@ -117,10 +123,28 @@ public class InteractListener implements Listener {
         if (id == null) {
             return;
         }
+        OnlinePlayer applicator = this.playerManager.getOnlinePlayer(player);
+        OnlinePlayer targetPlayer = this.playerManager.getOnlinePlayer(target);
+        if (applicator != null && targetPlayer != null) {
+            SurgerySession activeSession = this.surgeryService.sessionManager().bySurgeon(player.getUniqueId());
+            if (activeSession != null) {
+                if (this.surgeryService.handleStep(applicator, targetPlayer, activeSession, id)) {
+                    consume(itemStack, player);
+                    event.setCancelled(true);
+                }
+                return;
+            }
+            Optional<SurgeryTreatment> surgeryStart = this.surgeryService.findSurgeryStartingWith(id);
+            if (surgeryStart.isPresent()) {
+                if (this.surgeryService.tryStart(applicator, targetPlayer, surgeryStart.get())) {
+                    consume(itemStack, player);
+                }
+                event.setCancelled(true);
+                return;
+            }
+        }
         Optional<Treatment> optionalTreatment = findTreatmentByNexoId(id);
         if (optionalTreatment.isPresent()) {
-            OnlinePlayer applicator = this.playerManager.getOnlinePlayer(player);
-            OnlinePlayer targetPlayer = this.playerManager.getOnlinePlayer(target);
             if (applicator == null || targetPlayer == null) {
                 CommandUtil.sendSessionNotReady(this.messageContainer, player);
                 event.setCancelled(true);
@@ -154,7 +178,6 @@ public class InteractListener implements Listener {
             event.setCancelled(true);
             return;
         }
-        OnlinePlayer targetPlayer = this.playerManager.getOnlinePlayer(target);
         if (targetPlayer == null) {
             CommandUtil.sendSessionNotReady(this.messageContainer, player);
             event.setCancelled(true);

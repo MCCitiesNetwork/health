@@ -9,9 +9,13 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.inventory.ItemStack;
 import com.minecraftcitiesnetwork.health.disease.ItemTreatment;
+import com.minecraftcitiesnetwork.health.disease.SurgeryTreatment;
 import com.minecraftcitiesnetwork.health.disease.Treatment;
 import com.minecraftcitiesnetwork.health.disease.Vaccine;
+import com.minecraftcitiesnetwork.health.disease.model.SurgeryStep;
 import com.minecraftcitiesnetwork.health.localization.MessageContainer;
+import com.minecraftcitiesnetwork.health.surgery.SurgeryService;
+import com.minecraftcitiesnetwork.health.surgery.SurgerySession;
 import com.minecraftcitiesnetwork.health.utils.registry.GameModelRegistry;
 
 import javax.annotation.Nonnull;
@@ -21,14 +25,17 @@ public class HoldListener implements Listener {
     private final MessageContainer messageContainer;
     private final GameModelRegistry<Treatment> treatmentRegistry;
     private final GameModelRegistry<Vaccine> vaccineRegistry;
+    private final SurgeryService surgeryService;
 
     public HoldListener(
             @Nonnull GameModelRegistry<Treatment> treatmentRegistry,
             @Nonnull GameModelRegistry<Vaccine> vaccineRegistry,
-            @Nonnull MessageContainer messageContainer) {
+            @Nonnull MessageContainer messageContainer,
+            @Nonnull SurgeryService surgeryService) {
         this.treatmentRegistry = treatmentRegistry;
         this.vaccineRegistry = vaccineRegistry;
         this.messageContainer = messageContainer;
+        this.surgeryService = surgeryService;
     }
 
 
@@ -41,6 +48,26 @@ public class HoldListener implements Listener {
         }
         String id = NexoItems.idFromItem(itemStack);
         if (id == null) {
+            return;
+        }
+        SurgerySession session = this.surgeryService.sessionManager().bySurgeon(player.getUniqueId());
+        if (session != null) {
+            SurgeryTreatment surgery = this.surgeryService.surgeryById(session.procedureId());
+            if (surgery != null && session.currentStepIndex() < surgery.procedure().steps().size()) {
+                SurgeryStep step = surgery.procedure().steps().get(session.currentStepIndex());
+                player.sendActionBar(step.instruction());
+                return;
+            }
+        }
+        boolean isSurgeryStart = this.treatmentRegistry.values().stream()
+                .filter(SurgeryTreatment.class::isInstance)
+                .map(SurgeryTreatment.class::cast)
+                .anyMatch(surgery -> {
+                    var steps = surgery.procedure().steps();
+                    return !steps.isEmpty() && steps.getFirst().nexoId().equals(id);
+                });
+        if (isSurgeryStart) {
+            player.sendActionBar(this.messageContainer.prefixedMessageFor("hold.surgery"));
             return;
         }
         boolean isTreatment = this.treatmentRegistry.values().stream()

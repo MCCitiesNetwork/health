@@ -2,5 +2,6 @@ package com.minecraftcitiesnetwork.health.disease.model;
 
 public enum SideEffectCause {
     UNAVOIDABLE,
-    MISDIAGNOSIS
+    MISDIAGNOSIS,
+    SURGERY_INTERRUPTED
 }

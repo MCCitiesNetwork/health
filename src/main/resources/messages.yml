@@ -125,6 +125,7 @@ infection-method-info:
 hold:
   cure: "<grey><white>Left-click</white> you · <white>Right-click</white> someone else"
   vaccine: "<grey><white>Left-click</white> you · <white>Right-click</white> someone else"
+  surgery: "<grey><white>Right-click</white> a patient to begin the surgery."
 
 vaccine:
   self-admin-disabled: "<grey>You can’t use this vaccine <white>on yourself<grey>."
@@ -140,6 +141,29 @@ treatment:
     self: "<prefix> <grey>You bonked on <white><treatment><grey>."
     victim: "<prefix> <grey>You were bonked on <white><treatment> <grey>by <white><applicator><grey>."
     applicator: "<prefix> <grey>You bonked <white><target> <grey>on <white><treatment><grey>."
+
+surgery:
+  self-denied: "<grey>You can’t perform surgery <white>on yourself<grey>."
+  busy-surgeon: "<grey>You’re already operating on someone."
+  busy-patient: "<grey>That patient is <white>already in surgery<grey>."
+  wrong-patient: "<grey>You’re mid-surgery on someone else — finish that procedure first."
+  too-far: "<grey>You’re <white>too far <grey>from the patient."
+  basin-required: "<grey>You must <white>wash at a basin <grey>before starting surgery."
+  basin-stale: "<grey>Your hands aren’t fresh — infection risk is elevated."
+  lockout: "<grey>This patient can’t undergo surgery yet — they’re too unstable."
+  started: "<grey>Beginning <surgery> <grey>on <white><target><grey>."
+  received: "<grey><surgeon> <grey>has started <surgery> <grey>on you. Hold still."
+  step-prompt: "<grey>Step <white><step></white> · <instruction>"
+  step-success: "<grey>Step <white><step></white> complete."
+  wrong-item: "<grey>Wrong instrument for this step."
+  step-timeout: "<grey>You missed the timing window."
+  procedure-timeout: "<grey>Procedure window expired."
+  interrupted:
+    minor: "<grey>The surgery was <white>nudged off course<grey>."
+    major: "<grey>The surgery was <white>aborted<grey>."
+    critical: "<grey>The surgery <white>collapsed catastrophically<grey>."
+  completed: "<grey><surgery> <grey>completed."
+  completed-failed: "<grey><surgery> <grey>finished, but the outcome was poor."
 
 player-cured:
   side-effects: "<grey>Cleared <white>all side effects<grey>."

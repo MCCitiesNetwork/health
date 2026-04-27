@@ -30,11 +30,11 @@ public class SideEffectDataSerializer implements TypeSerializer<SideEffectData> 
             throw new SerializationException("missing cause!");
         }
         double chance;
-        if (cause == SideEffectCause.MISDIAGNOSIS) {
+        if (cause == SideEffectCause.MISDIAGNOSIS || cause == SideEffectCause.SURGERY_INTERRUPTED) {
             ConfigurationNode chanceNode = node.node(KEY_CHANCE_PERCENT);
             if (chanceNode.isNull()) {
                 throw new SerializationException(
-                        "Chance-percent must be specified if the SideEffectCause is MISDIAGNOSIS");
+                        "Chance-percent must be specified if the SideEffectCause is " + cause);
             }
             chance = chanceNode.getDouble();
         } else {
@@ -58,7 +58,7 @@ public class SideEffectDataSerializer implements TypeSerializer<SideEffectData> 
         node.node(KEY_SYMPTOM_ID).set(String.class, obj.symptomId());
         node.node(KEY_DURATION).set(Duration.class, obj.duration());
         node.node(KEY_CAUSE).set(SideEffectCause.class, obj.cause());
-        if (obj.cause() == SideEffectCause.MISDIAGNOSIS) {
+        if (obj.cause() == SideEffectCause.MISDIAGNOSIS || obj.cause() == SideEffectCause.SURGERY_INTERRUPTED) {
             node.node(KEY_CHANCE_PERCENT).set(Double.class, obj.chancePercent());
         }
     }

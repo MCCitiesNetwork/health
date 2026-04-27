@@ -7,10 +7,12 @@ import org.bukkit.block.Biome;
 import org.spongepowered.configurate.serialize.TypeSerializerCollection;
 import com.minecraftcitiesnetwork.health.disease.model.SideEffectData;
 import com.minecraftcitiesnetwork.health.disease.model.SideEffectDataSerializer;
+import com.minecraftcitiesnetwork.health.disease.model.SurgeryInterruptionRule;
 import com.minecraftcitiesnetwork.health.disease.model.action.Action;
 import com.minecraftcitiesnetwork.health.disease.model.action.serializer.ActionSerializer;
 import com.minecraftcitiesnetwork.health.disease.model.infection.InfectionCriteriaData;
 import com.minecraftcitiesnetwork.health.disease.model.infection.serializer.InfectionCriteriaDataSerializer;
+import com.minecraftcitiesnetwork.health.disease.model.serializer.SurgeryInterruptionRuleSerializer;
 
 import java.time.Duration;
 
@@ -37,6 +39,10 @@ public class Serializers {
                 // InfectionCriteria
                 .registerExact(InfectionCriteriaData.class,
                         InfectionCriteriaDataSerializer.createDefault())
+
+                // Surgery interruption rules
+                .registerExact(SurgeryInterruptionRule.class,
+                        SurgeryInterruptionRuleSerializer.createDefault())
                 .build();
     }
 

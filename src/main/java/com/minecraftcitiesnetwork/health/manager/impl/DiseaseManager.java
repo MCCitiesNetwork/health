@@ -17,6 +17,7 @@ import com.minecraftcitiesnetwork.health.configuration.Scope;
 import com.minecraftcitiesnetwork.health.configuration.YamlMappingLoader;
 import com.minecraftcitiesnetwork.health.disease.Disease;
 import com.minecraftcitiesnetwork.health.disease.ItemTreatment;
+import com.minecraftcitiesnetwork.health.disease.SurgeryTreatment;
 import com.minecraftcitiesnetwork.health.disease.Symptom;
 import com.minecraftcitiesnetwork.health.disease.Treatment;
 import com.minecraftcitiesnetwork.health.disease.TreatmentUtil;
@@ -24,11 +25,16 @@ import com.minecraftcitiesnetwork.health.disease.Vaccine;
 import com.minecraftcitiesnetwork.health.disease.VaccineModelData;
 import com.minecraftcitiesnetwork.health.disease.model.DiseaseModelData;
 import com.minecraftcitiesnetwork.health.disease.model.ItemTreatmentModelData;
+import com.minecraftcitiesnetwork.health.disease.model.SurgeryModelData;
 import com.minecraftcitiesnetwork.health.disease.model.SymptomModelData;
 import com.minecraftcitiesnetwork.health.listener.ConsumeListener;
 import com.minecraftcitiesnetwork.health.listener.DamageListener;
 import com.minecraftcitiesnetwork.health.listener.HoldListener;
 import com.minecraftcitiesnetwork.health.listener.InteractListener;
+import com.minecraftcitiesnetwork.health.listener.SurgeryMoveListener;
+import com.minecraftcitiesnetwork.health.listener.SurgeryQuitListener;
+import com.minecraftcitiesnetwork.health.surgery.SurgeryService;
+import com.minecraftcitiesnetwork.health.surgery.SurgerySessionManager;
 import com.minecraftcitiesnetwork.health.localization.MessageContainer;
 import com.minecraftcitiesnetwork.health.manager.IManager;
 import com.minecraftcitiesnetwork.health.utils.model.Serializers;
@@ -61,6 +67,9 @@ public class DiseaseManager implements IManager {
     private final TreatmentUtil treatmentUtil;
     private final MessageContainer messageContainer;
     private final PluginConfiguration pluginConfiguration;
+    private final SurgerySessionManager surgerySessionManager;
+    private final Logger logger;
+    private SurgeryService surgeryService;
 
     private final Map<String, List<String>> disabledRegions = new HashMap<>();
     private final List<String> disabledWorlds = new ArrayList<>();
@@ -78,15 +87,25 @@ public class DiseaseManager implements IManager {
         this.playerManager = playerManager;
         this.messageContainer = messageContainer;
         this.pluginConfiguration = pluginConfiguration;
+        this.logger = logger;
         this.treatmentRegistry = new SimpleRegistry<>("health:treatments");
         this.diseaseRegistry = new SimpleRegistry<>("health:diseases");
         this.symptomRegistry = new SimpleRegistry<>("health:symptoms");
         this.vaccineRegistry = new SimpleRegistry<>("health:vaccines");
         this.treatmentUtil = new TreatmentUtil(this.symptomRegistry, this.diseaseRegistry, logger, pluginConfiguration);
+        this.surgerySessionManager = new SurgerySessionManager();
     }
 
     @Override
     public void load(Plugin plugin) {
+        this.surgeryService = new SurgeryService(
+                plugin,
+                this.playerManager,
+                this.surgerySessionManager,
+                this.treatmentUtil,
+                this.treatmentRegistry,
+                this.messageContainer,
+                plugin.getLogger());
         try {
             loadData(plugin.getLogger());
         } catch (IOException ex) {
@@ -95,15 +114,18 @@ public class DiseaseManager implements IManager {
         }
         PluginManager pluginManager = plugin.getServer().getPluginManager();
         pluginManager.registerEvents(new ConsumeListener(this.playerManager), plugin);
-        pluginManager.registerEvents(new DamageListener(this.playerManager), plugin);
-        pluginManager.registerEvents(new HoldListener(this.treatmentRegistry, this.vaccineRegistry, this.messageContainer), plugin);
+        pluginManager.registerEvents(new DamageListener(this.playerManager, this.surgeryService), plugin);
+        pluginManager.registerEvents(new HoldListener(this.treatmentRegistry, this.vaccineRegistry, this.messageContainer, this.surgeryService), plugin);
         pluginManager.registerEvents(new InteractListener(
                 this.playerManager,
                 this.treatmentRegistry,
                 this.vaccineRegistry,
                 this,
-                this.messageContainer
+                this.messageContainer,
+                this.surgeryService
         ), plugin);
+        pluginManager.registerEvents(new SurgeryMoveListener(this.playerManager, this.surgeryService), plugin);
+        pluginManager.registerEvents(new SurgeryQuitListener(this.surgeryService), plugin);
     }
 
     @Override
@@ -192,6 +214,12 @@ public class DiseaseManager implements IManager {
                 ItemTreatmentModelData.class,
                 this::createItemTreatment,
                 this.treatmentRegistry);
+        loadModelData(logger,
+                "surgeries",
+                "surgery",
+                SurgeryModelData.class,
+                this::createSurgery,
+                this.treatmentRegistry);
         loadModelData(logger, "vaccines", "vaccine", VaccineModelData.class, this::createVaccine, this.vaccineRegistry);
         this.loadScopeFromConfiguration();
     }
@@ -204,6 +232,15 @@ public class DiseaseManager implements IManager {
     @Nonnull
     private ItemTreatment createItemTreatment(@Nonnull ItemTreatmentModelData data) {
         return new ItemTreatment(this.diseaseRegistry, data);
+    }
+
+    @Nonnull
+    private SurgeryTreatment createSurgery(@Nonnull SurgeryModelData data) {
+        if (Boolean.TRUE.equals(data.selfAdministerableRaw())) {
+            this.logger.warning(() -> "Surgery '" + data.id()
+                    + "' has self-administerable=true; ignoring self-administerable field (surgery is always other-only).");
+        }
+        return new SurgeryTreatment(this.diseaseRegistry, data);
     }
 
     @Nonnull
@@ -284,6 +321,16 @@ public class DiseaseManager implements IManager {
     @Nonnull
     public TreatmentUtil treatmentUtil() {
         return this.treatmentUtil;
+    }
+
+    @Nonnull
+    public SurgerySessionManager surgerySessionManager() {
+        return this.surgerySessionManager;
+    }
+
+    @Nonnull
+    public SurgeryService surgeryService() {
+        return this.surgeryService;
     }
 }
 

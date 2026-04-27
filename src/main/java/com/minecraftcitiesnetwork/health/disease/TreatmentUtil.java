@@ -84,7 +84,13 @@ public class TreatmentUtil {
     }
 
     public void applySideEffects(@Nonnull OnlinePlayer target, @Nonnull Treatment treatment, boolean misdiagnosis) {
-        Collection<SideEffectData> sideEffects = treatment.sideEffects();
+        applySideEffects(target, treatment, treatment.sideEffects(), misdiagnosis);
+    }
+
+    public void applySideEffects(@Nonnull OnlinePlayer target,
+                                 @Nonnull Treatment treatment,
+                                 @Nonnull Collection<SideEffectData> sideEffects,
+                                 boolean misdiagnosis) {
         Collection<Symptom> toApply = new ArrayList<>();
         for (SideEffectData sideEffectData : sideEffects) {
             boolean shouldApply;

@@ -1,0 +1,97 @@
+id: appendectomy
+name: "<white>Appendectomy"
+curable-diseases:
+  - appendicitis
+
+side-effects:
+  - symptom-id: post-op-pain
+    duration: 4m
+    chance-percent: 85.0
+    cause: MISDIAGNOSIS
+
+cured-commands:
+  - "say %treater% completed appendectomy on %player%"
+
+surgery:
+  requires-basin-proximity: true
+  max-distance-blocks: 3.0
+  max-procedure-window: 2m
+  stale-basin-threshold: 30s
+
+  steps:
+    - nexo-id: anesthesia_syringe
+      window-duration: 10s
+      instruction: "<grey>Administer anesthesia."
+      on-success-side-effects:
+        - symptom-id: sedated
+          duration: 1m30s
+          cause: UNAVOIDABLE
+      on-failure-side-effects:
+        - symptom-id: panic-response
+          duration: 30s
+          chance-percent: 70.0
+          cause: INTERRUPTED
+    - nexo-id: scalpel
+      window-duration: 15s
+      instruction: "<grey>Make incision."
+    - nexo-id: hemostat
+      window-duration: 12s
+      instruction: "<grey>Clamp bleeding."
+    - nexo-id: suture
+      window-duration: 18s
+      instruction: "<grey>Close incision."
+
+  interruption-rules:
+    - type: MOVEMENT
+      distance-threshold: 3.0
+      consequence:
+        severity: MINOR
+        success-chance-multiplier: 0.85
+        side-effects:
+          - symptom-id: stress-response
+            duration: 45s
+            chance-percent: 60.0
+            cause: INTERRUPTED
+    - type: MOVEMENT
+      distance-threshold: 6.0
+      consequence:
+        severity: MAJOR
+        abort: true
+        reset-progress: true
+        side-effects:
+          - symptom-id: bleeding
+            duration: 2m
+            chance-percent: 90.0
+            cause: INTERRUPTED
+    - type: DAMAGE
+      hp-threshold: 1.0
+      consequence:
+        severity: MINOR
+        success-chance-multiplier: 0.85
+        side-effects:
+          - symptom-id: stress-response
+            duration: 45s
+            chance-percent: 60.0
+            cause: INTERRUPTED
+    - type: DAMAGE
+      hp-threshold: 4.0
+      consequence:
+        severity: MAJOR
+        abort: true
+        reset-progress: true
+        side-effects:
+          - symptom-id: bleeding
+            duration: 2m
+            chance-percent: 90.0
+            cause: INTERRUPTED
+    - type: LETHAL_DAMAGE
+      consequence:
+        severity: CRITICAL
+        abort: true
+        reset-progress: true
+        lockout-duration: 5m
+        side-effects:
+          - symptom-id: septic-shock-risk
+            duration: 6m
+            chance-percent: 100.0
+            cause: INTERRUPTED
