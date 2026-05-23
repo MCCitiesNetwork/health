@@ -143,6 +143,7 @@ class PlayerDatabaseAdapterTest extends AbstractSqliteDatabaseTest {
                         true,
                         0.7,
                         null,
+                        null,
                         Collections.emptyMap()
                 )
         );

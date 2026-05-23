@@ -21,4 +21,8 @@ public interface Treatment extends Identifiable, SymptomHolder {
 
     @Nonnull Collection<String> curedCommands();
 
+    default boolean sideEffectDamageFromApplicator() {
+        return false;
+    }
+
 }

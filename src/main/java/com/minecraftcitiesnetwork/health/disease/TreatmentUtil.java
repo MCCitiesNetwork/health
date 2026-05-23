@@ -61,7 +61,7 @@ public class TreatmentUtil {
                                @Nonnull Treatment treatment) {
         boolean misdiagnosis = applyTreatment(target, treatment);
 
-        applySideEffects(target, treatment, misdiagnosis);
+        applySideEffects(target, treatment, misdiagnosis, applicator);
         tryApplyGeneralInfection(applicator, target);
         if (misdiagnosis) {
             return;
@@ -83,7 +83,13 @@ public class TreatmentUtil {
         return curedDiseases.isEmpty();
     }
 
-    public void applySideEffects(@Nonnull OnlinePlayer target, @Nonnull Treatment treatment, boolean misdiagnosis) {
+    public void applySideEffects(
+            @Nonnull OnlinePlayer target,
+            @Nonnull Treatment treatment,
+            boolean misdiagnosis,
+            @Nonnull OnlinePlayer applicator
+    ) {
+        TreatmentDamageAttribution.setApplicator(target, treatment, applicator);
         Collection<SideEffectData> sideEffects = treatment.sideEffects();
         Collection<Symptom> toApply = new ArrayList<>();
         for (SideEffectData sideEffectData : sideEffects) {

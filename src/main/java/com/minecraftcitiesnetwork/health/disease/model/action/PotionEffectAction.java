@@ -1,16 +1,11 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  org.bukkit.entity.LivingEntity
- *  org.bukkit.entity.Player
- *  org.bukkit.potion.PotionEffect
- *  org.bukkit.potion.PotionEffectType
- */
 package com.minecraftcitiesnetwork.health.disease.model.action;
 
 import io.papermc.paper.util.Tick;
+import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffect;
+import com.minecraftcitiesnetwork.health.disease.SymptomHolder;
+import com.minecraftcitiesnetwork.health.disease.Treatment;
+import com.minecraftcitiesnetwork.health.disease.TreatmentDamageAttribution;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import com.minecraftcitiesnetwork.health.utils.model.PotionData;
 
@@ -42,8 +37,17 @@ public class PotionEffectAction extends Action {
     }
 
     @Override
-    public void apply(OnlinePlayer onlinePlayer) {
-        this.potionEffect.apply(onlinePlayer.getPlayer());
+    public void apply(OnlinePlayer onlinePlayer, @Nonnull SymptomHolder holder) {
+        Player player = onlinePlayer.getPlayer();
+        if (holder instanceof Treatment treatment
+                && treatment.sideEffectDamageFromApplicator()
+                && TreatmentDamageAttribution.isInstantHarm(this.data.potionEffectType())
+                && TreatmentDamageAttribution.shouldApplyInstantHarmDirectly(player)) {
+            double amount = TreatmentDamageAttribution.instantHarmAmount(this.potionEffect.getAmplifier());
+            TreatmentDamageAttribution.applyDamage(onlinePlayer, holder, amount);
+            return;
+        }
+        this.potionEffect.apply(player);
     }
 
     @Override
@@ -51,4 +55,3 @@ public class PotionEffectAction extends Action {
         onlinePlayer.getPlayer().removePotionEffect(this.data.potionEffectType());
     }
 }
-

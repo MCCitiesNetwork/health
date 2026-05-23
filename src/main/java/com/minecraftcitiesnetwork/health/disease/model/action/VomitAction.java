@@ -7,6 +7,7 @@ import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Vector;
+import com.minecraftcitiesnetwork.health.disease.SymptomHolder;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 
 import javax.annotation.Nonnull;
@@ -27,7 +28,7 @@ public class VomitAction extends Action {
     }
 
     @Override
-    public void apply(OnlinePlayer onlinePlayer) {
+    public void apply(OnlinePlayer onlinePlayer, @Nonnull SymptomHolder holder) {
         Player player = onlinePlayer.getPlayer();
         for (int i = 0; i < this.count; i++) {
             Bukkit.getScheduler().runTaskLater(onlinePlayer.getPlugin(), () -> dropItem(player), i);

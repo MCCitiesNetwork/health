@@ -24,6 +24,7 @@ public record ItemTreatmentModelData(
         @Setting("administerable-to-others") @Nullable Boolean administerableToOthersRaw,
         @Setting("treatment-reduction-multiplier") @Nullable Double treatmentReductionMultiplierRaw,
         @Setting("bloodstream-bonk-units") @Nullable Integer bloodstreamBonkUnitsRaw,
+        @Setting("side-effect-damage-from-applicator") @Nullable Boolean sideEffectDamageFromApplicatorRaw,
         @Setting("disabled-administerable-to-others-regions") @Nonnull
         Map<String, List<String>> disabledAdministerableToOthersRegions
 ) {
@@ -39,6 +40,7 @@ public record ItemTreatmentModelData(
             @Nullable Boolean administerableToOthersRaw,
             @Nullable Double treatmentReductionMultiplierRaw,
             @Nullable Integer bloodstreamBonkUnitsRaw,
+            @Nullable Boolean sideEffectDamageFromApplicatorRaw,
             @Nullable Map<String, List<String>> disabledAdministerableToOthersRegions
     ) {
         this.id = id;
@@ -51,6 +53,7 @@ public record ItemTreatmentModelData(
         this.administerableToOthersRaw = administerableToOthersRaw;
         this.treatmentReductionMultiplierRaw = treatmentReductionMultiplierRaw;
         this.bloodstreamBonkUnitsRaw = bloodstreamBonkUnitsRaw;
+        this.sideEffectDamageFromApplicatorRaw = sideEffectDamageFromApplicatorRaw;
         this.disabledAdministerableToOthersRegions = disabledAdministerableToOthersRegions == null
                 ? Map.of()
                 : disabledAdministerableToOthersRegions.entrySet()
@@ -101,6 +104,14 @@ public record ItemTreatmentModelData(
             return null;
         }
         return this.bloodstreamBonkUnitsRaw;
+    }
+
+    /**
+     * When {@code true}, side-effect damage dealt to another player counts as coming from the treatment applicator.
+     * Defaults to {@code false} when unset.
+     */
+    public boolean sideEffectDamageFromApplicator() {
+        return Boolean.TRUE.equals(this.sideEffectDamageFromApplicatorRaw);
     }
 
     @Nonnull
