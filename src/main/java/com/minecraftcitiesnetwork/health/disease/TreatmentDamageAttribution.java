@@ -28,7 +28,7 @@ public final class TreatmentDamageAttribution {
             @Nonnull Treatment treatment,
             @Nonnull OnlinePlayer applicator
     ) {
-        if (!treatment.sideEffectDamageFromApplicator() || target == applicator) {
+        if (!treatment.sideEffectDamageFromApplicator() || target.equals(applicator)) {
             return;
         }
         Map<String, UUID> applicators = target.keyValueStore()
