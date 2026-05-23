@@ -371,7 +371,11 @@ public class OnlinePlayer {
                     Placeholder.unparsed("target", this.player.getName())));
         }
         double lethalDamage = Math.max(this.player.getHealth(), 1.0D) + 1000.0D;
-        this.player.damage(lethalDamage, applicator.getPlayer());
+        if (applicator == this) {
+            this.player.damage(lethalDamage);
+        } else {
+            this.player.damage(lethalDamage, applicator.getPlayer());
+        }
     }
 
     public void removeTreatmentSymptom(@Nonnull String id, String symptomId) {
