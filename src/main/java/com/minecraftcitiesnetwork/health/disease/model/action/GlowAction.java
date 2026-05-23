@@ -5,6 +5,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
+import com.minecraftcitiesnetwork.health.disease.SymptomHolder;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import com.minecraftcitiesnetwork.health.utils.Keys;
 import com.minecraftcitiesnetwork.health.utils.store.TypedKey;
@@ -36,7 +37,7 @@ public class GlowAction extends Action {
     }
 
     @Override
-    public void apply(OnlinePlayer onlinePlayer) {
+    public void apply(OnlinePlayer onlinePlayer, @Nonnull SymptomHolder holder) {
         Player player = onlinePlayer.getPlayer();
         List<GlowEntry> entries = onlinePlayer.transientKVStore().getOrCreate(KEY_ACTIVE_GLOWS, ArrayList::new);
         GlowEntry entry = new GlowEntry(this.priority, this.colour);

@@ -6,7 +6,10 @@
  */
 package com.minecraftcitiesnetwork.health.disease.model.action;
 
+import com.minecraftcitiesnetwork.health.disease.SymptomHolder;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
+
+import javax.annotation.Nonnull;
 
 public abstract class Action {
     private final ActionType actionType;
@@ -25,7 +28,7 @@ public abstract class Action {
         return this.interval;
     }
 
-    public abstract void apply(OnlinePlayer onlinePlayer);
+    public abstract void apply(OnlinePlayer onlinePlayer, @Nonnull SymptomHolder holder);
 
     public abstract void remove(OnlinePlayer onlinePlayer);
 }

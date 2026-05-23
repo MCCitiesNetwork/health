@@ -353,7 +353,7 @@ public class OnlinePlayer {
 
     private void bonk(@Nonnull Treatment treatment, @Nonnull OnlinePlayer applicator) {
         Component treatmentName = treatment.displayName();
-        if (applicator == this) {
+        if (this.equals(applicator)) {
             this.player.sendMessage(this.messageContainer.template(
                     "treatment.bonk.self",
                     Placeholder.component("prefix", this.messageContainer.prefix()),
@@ -371,7 +371,7 @@ public class OnlinePlayer {
                     Placeholder.unparsed("target", this.player.getName())));
         }
         double lethalDamage = Math.max(this.player.getHealth(), 1.0D) + 1000.0D;
-        if (applicator == this) {
+        if (this.equals(applicator)) {
             this.player.damage(lethalDamage);
         } else {
             this.player.damage(lethalDamage, applicator.getPlayer());

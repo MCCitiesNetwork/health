@@ -6,7 +6,11 @@
  */
 package com.minecraftcitiesnetwork.health.disease.model.action;
 
+import com.minecraftcitiesnetwork.health.disease.SymptomHolder;
+import com.minecraftcitiesnetwork.health.disease.TreatmentDamageAttribution;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
+
+import javax.annotation.Nonnull;
 
 public class DamageAction extends Action {
     private final double amount;
@@ -17,8 +21,8 @@ public class DamageAction extends Action {
     }
 
     @Override
-    public void apply(OnlinePlayer onlinePlayer) {
-        onlinePlayer.getPlayer().damage(this.amount);
+    public void apply(OnlinePlayer onlinePlayer, @Nonnull SymptomHolder holder) {
+        TreatmentDamageAttribution.applyDamage(onlinePlayer, holder, this.amount);
     }
 
     @Override

@@ -72,6 +72,11 @@ public class ItemTreatment implements Treatment {
     }
 
     @Override
+    public boolean sideEffectDamageFromApplicator() {
+        return this.data.sideEffectDamageFromApplicator();
+    }
+
+    @Override
     public void applySymptoms(@NotNull OnlinePlayer onlinePlayer,
                               @NotNull Collection<Symptom> symptoms) {
         PROFILE_MANAGER.applySymptoms(onlinePlayer, this.profileKey, symptoms);
@@ -84,6 +89,9 @@ public class ItemTreatment implements Treatment {
         onlinePlayer.getPlayerData().removeTreatmentSymptom(this.id(), symptom.id());
         PROFILE_MANAGER.removeSymptom(onlinePlayer, this.profileKey, symptom);
         symptom.removeEffects(onlinePlayer);
+        if (activeSymptoms(onlinePlayer).isEmpty()) {
+            TreatmentDamageAttribution.clearApplicator(onlinePlayer, this.id());
+        }
     }
 
     @Override
@@ -94,11 +102,12 @@ public class ItemTreatment implements Treatment {
     @Override
     public void applyEffects(@Nonnull OnlinePlayer onlinePlayer) {
         List<Symptom> activeSymptoms = PROFILE_MANAGER.getSymptoms(onlinePlayer, this.profileKey);
-        activeSymptoms.forEach(symptom -> symptom.applyEffects(onlinePlayer));
+        activeSymptoms.forEach(symptom -> symptom.applyEffects(onlinePlayer, this));
     }
 
     @Override
     public void removeEffects(@Nonnull OnlinePlayer onlinePlayer) {
+        TreatmentDamageAttribution.clearApplicator(onlinePlayer, this.id());
         onlinePlayer.getPlayerData().clearTreatmentSymptoms(this.id());
         List<Symptom> activeSymptoms = PROFILE_MANAGER.getSymptoms(onlinePlayer, this.profileKey);
         activeSymptoms.forEach(symptom -> symptom.removeEffects(onlinePlayer));

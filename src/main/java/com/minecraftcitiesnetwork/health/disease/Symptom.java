@@ -38,19 +38,19 @@ public class Symptom implements Identifiable {
         return this.data;
     }
 
-    public void applyEffects(@Nonnull OnlinePlayer onlinePlayer) {
+    public void applyEffects(@Nonnull OnlinePlayer onlinePlayer, @Nonnull SymptomHolder holder) {
         Player player = onlinePlayer.getPlayer();
         player.sendMessage(this.data.symptomMessage());
         TaskContainer taskContainer = onlinePlayer.getTaskContainer(this);
         for (Action action : this.data.actions()) {
             if (action.getInterval() == -1) {
                 if (!player.hasPermission(Permissions.BYPASS_PERMISSION)) {
-                    action.apply(onlinePlayer);
+                    action.apply(onlinePlayer, holder);
                 }
             } else {
                 taskContainer.scheduleRepeatingTask(() -> {
                     if (!player.hasPermission(Permissions.BYPASS_PERMISSION)) {
-                        action.apply(onlinePlayer);
+                        action.apply(onlinePlayer, holder);
                     }
                 }, action.getInterval());
             }
