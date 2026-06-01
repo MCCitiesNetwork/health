@@ -49,6 +49,9 @@ public class Symptom implements Identifiable {
                 }
             } else {
                 taskContainer.scheduleRepeatingTask(() -> {
+                    if (onlinePlayer.isAfk()) {
+                        return;
+                    }
                     if (!player.hasPermission(Permissions.BYPASS_PERMISSION)) {
                         action.apply(onlinePlayer, holder);
                     }
@@ -58,7 +61,7 @@ public class Symptom implements Identifiable {
         for (SoundData sound : this.data.sounds()) {
             int interval = sound.intervalTicks();
             taskContainer.scheduleRepeatingTask(() -> {
-                if (player.hasPermission(Permissions.BYPASS_PERMISSION)) {
+                if (onlinePlayer.isAfk() || player.hasPermission(Permissions.BYPASS_PERMISSION)) {
                     return;
                 }
                 World world = player.getWorld();

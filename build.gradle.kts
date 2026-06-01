@@ -17,6 +17,9 @@ repositories {
         url = uri("https://repo.extendedclip.com/content/repositories/placeholderapi/")
     }
     maven {
+        url = uri("https://repo.essentialsx.net/releases/")
+    }
+    maven {
         url = uri("https://maven.enginehub.org/repo/")
     }
     maven("https://repo.papermc.io/repository/maven-public/")
@@ -38,6 +41,7 @@ dependencies {
     // Externals APIs
     compileOnly("net.milkbowl.vault:VaultAPI:1.7")
     compileOnly("me.clip:placeholderapi:2.11.6")
+    compileOnly("net.essentialsx:EssentialsX:2.21.2")
     compileOnly("com.sk89q.worldedit:worldedit-bukkit:7.3.0")
     compileOnly("com.sk89q.worldguard:worldguard-bukkit:7.0.9")
     compileOnly("com.nexomc:nexo:0.7.0")

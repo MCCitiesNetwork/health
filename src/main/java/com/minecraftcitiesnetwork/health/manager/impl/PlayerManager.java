@@ -43,6 +43,7 @@ public class PlayerManager implements IManager {
     private final PlayerDatabaseAdapter databaseAdapter;
     private final PluginConfiguration pluginConfiguration;
     private final TemperatureModifiers temperatureModifiers;
+    private final EssentialsManager essentialsManager;
     private final Map<UUID, OnlinePlayer> users = new ConcurrentHashMap<>();
     private double defaultTemp;
     private BukkitTask updateTask;
@@ -53,7 +54,8 @@ public class PlayerManager implements IManager {
             @Nonnull ExecutorUtil executorUtil,
             @Nonnull PlayerDatabaseAdapter databaseAdapter,
             @Nonnull PluginConfiguration pluginConfiguration,
-            @Nonnull TemperatureModifiers temperatureModifiers
+            @Nonnull TemperatureModifiers temperatureModifiers,
+            @Nonnull EssentialsManager essentialsManager
     ) {
         this.plugin = plugin;
         this.executorUtil = executorUtil;
@@ -61,6 +63,11 @@ public class PlayerManager implements IManager {
         this.databaseAdapter = databaseAdapter;
         this.pluginConfiguration = pluginConfiguration;
         this.temperatureModifiers = temperatureModifiers;
+        this.essentialsManager = essentialsManager;
+    }
+
+    public boolean isAfk(@Nonnull Player player) {
+        return this.essentialsManager.isAfk(player);
     }
 
     @Nonnull
