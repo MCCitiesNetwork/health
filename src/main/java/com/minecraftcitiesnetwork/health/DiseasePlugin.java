@@ -20,6 +20,7 @@ import com.minecraftcitiesnetwork.health.manager.impl.BloodstreamManager;
 import com.minecraftcitiesnetwork.health.manager.impl.CommandManager;
 import com.minecraftcitiesnetwork.health.manager.impl.ConfigurationManager;
 import com.minecraftcitiesnetwork.health.manager.impl.DiseaseManager;
+import com.minecraftcitiesnetwork.health.manager.impl.EssentialsManager;
 import com.minecraftcitiesnetwork.health.manager.impl.PlaceholderManager;
 import com.minecraftcitiesnetwork.health.manager.impl.PlayerManager;
 import com.minecraftcitiesnetwork.health.manager.impl.WashBasinManager;
@@ -51,6 +52,7 @@ public class DiseasePlugin extends JavaPlugin {
     private ConfigurationManager configurationManager;
     private CommandManager commandManager;
     private DiseaseManager diseaseManager;
+    private EssentialsManager essentialsManager;
     private PlaceholderManager placeholderManager;
     private WashBasinManager washBasinManager;
     private BloodstreamManager bloodstreamManager;
@@ -96,8 +98,11 @@ public class DiseasePlugin extends JavaPlugin {
 
         TemperatureModifiers temperatureModifiers = new TemperatureModifiers(this, this.pluginConfiguration);
 
+        this.essentialsManager = new EssentialsManager();
+        this.essentialsManager.load(this);
+
         this.playerManager = new PlayerManager(this, this.executorUtil, this.playerDatabaseAdapter,
-                this.pluginConfiguration, temperatureModifiers);
+                this.pluginConfiguration, temperatureModifiers, this.essentialsManager);
         this.playerManager.load(this);
 
         this.diseaseManager = new DiseaseManager(getLogger(), getDataFolder(), this.playerManager, this.messageContainer,
@@ -129,6 +134,7 @@ public class DiseasePlugin extends JavaPlugin {
 
         this.managers = List.of(
                 this.configurationManager,
+                this.essentialsManager,
                 this.playerManager,
                 this.diseaseManager,
                 this.commandManager,
@@ -190,6 +196,7 @@ public class DiseasePlugin extends JavaPlugin {
         this.washBasinManager.reload(this);
         this.bloodstreamManager.reload(this);
         this.placeholderManager.reload(this);
+        this.essentialsManager.reload(this);
         this.reloadTask = null;
         getLogger().info("Reload complete!");
     }

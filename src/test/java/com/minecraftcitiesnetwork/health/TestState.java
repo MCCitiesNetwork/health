@@ -22,6 +22,7 @@ import com.minecraftcitiesnetwork.health.configuration.PluginConfiguration;
 import com.minecraftcitiesnetwork.health.temperature.TemperatureModifiers;
 import com.minecraftcitiesnetwork.health.localization.MessageContainer;
 import com.minecraftcitiesnetwork.health.manager.impl.DiseaseManager;
+import com.minecraftcitiesnetwork.health.manager.impl.EssentialsManager;
 import com.minecraftcitiesnetwork.health.manager.impl.PlayerManager;
 import com.minecraftcitiesnetwork.health.manager.impl.WashBasinManager;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
@@ -78,8 +79,10 @@ public final class TestState {
         PluginConfiguration pluginConfiguration = new PluginConfiguration();
         pluginConfiguration.initialize(this.plugin);
         TemperatureModifiers temperatureModifiers = new TemperatureModifiers(this.plugin, pluginConfiguration);
+        EssentialsManager essentialsManager = new EssentialsManager();
+        essentialsManager.load(this.plugin);
         this.playerManager = new PlayerManager(this.plugin, this.executorUtil, this.playerDatabaseAdapter,
-                pluginConfiguration, temperatureModifiers);
+                pluginConfiguration, temperatureModifiers, essentialsManager);
         this.diseaseManager = new DiseaseManager(
                 this.plugin.getLogger(),
                 new File(this.plugin.getDataFolder(), "test-data"),

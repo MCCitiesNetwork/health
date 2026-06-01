@@ -263,6 +263,15 @@ public class OnlinePlayer {
         return this.player;
     }
 
+    @Nonnull
+    public PlayerManager getPlayerManager() {
+        return this.playerManager;
+    }
+
+    public boolean isAfk() {
+        return this.playerManager.isAfk(this.player);
+    }
+
     public double getTemperature() {
         return this.temperature;
     }
