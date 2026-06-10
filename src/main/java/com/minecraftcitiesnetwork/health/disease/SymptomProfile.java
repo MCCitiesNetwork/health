@@ -23,9 +23,8 @@ public class SymptomProfile {
 
     @Nonnull
     public Optional<SymptomProfile> withoutSymptom(@Nonnull Symptom symptom) {
-        List<Symptom> newSymptoms = symptoms.stream()
-                .filter(s -> !s.id().equals(symptom.id()))
-                .toList();
+        Collection<Symptom> newSymptoms = new ArrayList<>(this.symptoms);
+        newSymptoms.remove(symptom);
         if (newSymptoms.isEmpty()) {
             return Optional.empty();
         }
