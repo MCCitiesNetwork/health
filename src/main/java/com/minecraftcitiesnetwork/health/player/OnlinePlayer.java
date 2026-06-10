@@ -105,6 +105,8 @@ public class OnlinePlayer {
             this.treatments.put(treatment.id(), treatment);
             treatment.applySymptoms(this, symptoms);
             treatment.applyEffects(this);
+            this.diseaseManager.treatmentUtil()
+                    .scheduleRemovalForRestoredSideEffects(this, treatment, symptoms);
         }
     }
 
