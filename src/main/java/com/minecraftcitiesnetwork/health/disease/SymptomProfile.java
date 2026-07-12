@@ -23,7 +23,7 @@ public class SymptomProfile {
 
     @Nonnull
     public Optional<SymptomProfile> withoutSymptom(@Nonnull Symptom symptom) {
-        Collection<Symptom> newSymptoms = new ArrayList<>(symptoms);
+        Collection<Symptom> newSymptoms = new ArrayList<>(this.symptoms);
         newSymptoms.remove(symptom);
         if (newSymptoms.isEmpty()) {
             return Optional.empty();

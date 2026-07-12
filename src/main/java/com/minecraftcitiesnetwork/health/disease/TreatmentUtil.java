@@ -111,12 +111,47 @@ public class TreatmentUtil {
             }
             Symptom symptom = optionalSymptom.get();
             toApply.add(symptom);
-            int durationTicks = Tick.tick().fromDuration(sideEffectData.duration());
-            target.getTaskContainer(treatment)
-                    .scheduleTask(() -> treatment.removeSymptom(target, symptom), durationTicks);
+            scheduleSideEffectRemoval(target, treatment, symptomId, sideEffectData.duration());
         }
         treatment.applySymptoms(target, toApply);
         treatment.applyEffects(target);
+    }
+
+    public void scheduleSideEffectRemoval(
+            @Nonnull OnlinePlayer target,
+            @Nonnull Treatment treatment,
+            @Nonnull String symptomId,
+            @Nonnull Duration duration
+    ) {
+        int durationTicks = Tick.tick().fromDuration(duration);
+        if (durationTicks <= 0) {
+            this.symptomRegistry.getFor(symptomId)
+                    .ifPresent(symptom -> treatment.removeSymptom(target, symptom));
+            return;
+        }
+        target.getTaskContainer(treatment)
+                .scheduleTask(() -> this.symptomRegistry.getFor(symptomId)
+                        .ifPresent(symptom -> treatment.removeSymptom(target, symptom)), durationTicks);
+    }
+
+    public void scheduleRemovalForRestoredSideEffects(
+            @Nonnull OnlinePlayer target,
+            @Nonnull Treatment treatment,
+            @Nonnull Collection<Symptom> restoredSymptoms
+    ) {
+        for (Symptom symptom : restoredSymptoms) {
+            String symptomId = symptom.id();
+            Optional<SideEffectData> sideEffect = treatment.sideEffects().stream()
+                    .filter(data -> data.symptomId().equals(symptomId))
+                    .findFirst();
+            if (sideEffect.isEmpty()) {
+                this.logger.warning(() ->
+                        "Could not schedule side effect removal for restored symptom '" + symptomId
+                                + "' on treatment '" + treatment.id() + "': no matching side-effect config");
+                continue;
+            }
+            scheduleSideEffectRemoval(target, treatment, symptomId, sideEffect.get().duration());
+        }
     }
 
     private void tryApplyGeneralInfection(

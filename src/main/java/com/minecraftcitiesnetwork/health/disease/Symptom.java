@@ -13,6 +13,7 @@ import com.minecraftcitiesnetwork.health.utils.model.SoundData;
 import com.minecraftcitiesnetwork.health.utils.registry.Identifiable;
 
 import javax.annotation.Nonnull;
+import java.util.Objects;
 
 public class Symptom implements Identifiable {
 
@@ -36,6 +37,22 @@ public class Symptom implements Identifiable {
     @Nonnull
     public SymptomModelData data() {
         return this.data;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        if (this == other) {
+            return true;
+        }
+        if (!(other instanceof Symptom that)) {
+            return false;
+        }
+        return this.id().equals(that.id());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(this.id());
     }
 
     public void applyEffects(@Nonnull OnlinePlayer onlinePlayer, @Nonnull SymptomHolder holder) {
