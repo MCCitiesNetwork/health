@@ -389,17 +389,32 @@ public class OnlinePlayer {
     private void bonk(@Nonnull Treatment treatment, @Nonnull OnlinePlayer applicator) {
         announceTreatment(treatment, applicator,
                 "treatment.bonk.self", "treatment.bonk.victim", "treatment.bonk.applicator");
-        // GENERIC_KILL bypasses armour, effects and invulnerability, so the overdose does not need
-        // a damage value large enough to overwhelm them. Armour durability loss scales with the
-        // damage dealt, which is what previously destroyed the victim's gear.
+        this.player.damage(overdoseDamage(this.player), overdoseSource(this, applicator));
+    }
+
+    /**
+     * {@link DamageType#GENERIC_KILL} bypasses armour, effects and invulnerability, so the overdose
+     * does not need a damage value large enough to overwhelm them — armour durability loss scales
+     * with the damage dealt, which is what previously destroyed the victim's gear.
+     *
+     * <p>When someone else administers the dose they are set as both the causing and the direct
+     * entity: plugins that track combat listen for {@code EntityDamageByEntityEvent}, which the
+     * server only raises for a source carrying a direct entity. Self-inflicted overdoses stay
+     * unattributed — naming the victim as their own damager is what confused those plugins before.
+     */
+    @Nonnull
+    static DamageSource overdoseSource(@Nonnull OnlinePlayer victim, @Nonnull OnlinePlayer applicator) {
         DamageSource.Builder source = DamageSource.builder(DamageType.GENERIC_KILL);
-        if (!this.equals(applicator)) {
-            // Self-inflicted overdoses stay unattributed; naming the victim as their own damager
-            // confuses combat plugins.
-            source = source.withCausingEntity(applicator.getPlayer());
+        if (victim.equals(applicator)) {
+            return source.build();
         }
-        double lethalDamage = Math.max(this.player.getHealth() + this.player.getAbsorptionAmount(), 1.0D);
-        this.player.damage(lethalDamage, source.build());
+        Player applicatorPlayer = applicator.getPlayer();
+        return source.withCausingEntity(applicatorPlayer).withDirectEntity(applicatorPlayer).build();
+    }
+
+    /** Exactly enough to kill through {@link #overdoseSource}, and never a no-op zero. */
+    static double overdoseDamage(@Nonnull Player victim) {
+        return Math.max(victim.getHealth() + victim.getAbsorptionAmount(), 1.0D);
     }
 
     public void removeTreatmentSymptom(@Nonnull String id, String symptomId) {
