@@ -4,6 +4,8 @@ import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.damage.DamageSource;
+import org.bukkit.damage.DamageType;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import com.minecraftcitiesnetwork.health.Permissions;
@@ -387,12 +389,17 @@ public class OnlinePlayer {
     private void bonk(@Nonnull Treatment treatment, @Nonnull OnlinePlayer applicator) {
         announceTreatment(treatment, applicator,
                 "treatment.bonk.self", "treatment.bonk.victim", "treatment.bonk.applicator");
-        double lethalDamage = Math.max(this.player.getHealth(), 1.0D) + 1000.0D;
-        if (this.equals(applicator)) {
-            this.player.damage(lethalDamage);
-        } else {
-            this.player.damage(lethalDamage, applicator.getPlayer());
+        // GENERIC_KILL bypasses armour, effects and invulnerability, so the overdose does not need
+        // a damage value large enough to overwhelm them. Armour durability loss scales with the
+        // damage dealt, which is what previously destroyed the victim's gear.
+        DamageSource.Builder source = DamageSource.builder(DamageType.GENERIC_KILL);
+        if (!this.equals(applicator)) {
+            // Self-inflicted overdoses stay unattributed; naming the victim as their own damager
+            // confuses combat plugins.
+            source = source.withCausingEntity(applicator.getPlayer());
         }
+        double lethalDamage = Math.max(this.player.getHealth() + this.player.getAbsorptionAmount(), 1.0D);
+        this.player.damage(lethalDamage, source.build());
     }
 
     public void removeTreatmentSymptom(@Nonnull String id, String symptomId) {
