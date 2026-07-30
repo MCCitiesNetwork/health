@@ -4,7 +4,6 @@ import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -25,6 +24,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.logging.Logger;
 
 public class DiseasePlaceholder extends PlaceholderExpansion {
 
@@ -50,15 +50,18 @@ public class DiseasePlaceholder extends PlaceholderExpansion {
     private final PlayerManager playerManager;
     private final MessageContainer messageContainer;
     private final PluginConfiguration pluginConfiguration;
+    private final Logger logger;
     /** Names already logged; placeholders are re-evaluated continuously, so warn once each. */
     private final Set<String> warnedUnknownPlaceholders = ConcurrentHashMap.newKeySet();
 
     public DiseasePlaceholder(@Nonnull PlayerManager playerManager,
                               @Nonnull MessageContainer messageContainer,
-                              @Nonnull PluginConfiguration pluginConfiguration) {
+                              @Nonnull PluginConfiguration pluginConfiguration,
+                              @Nonnull Logger logger) {
         this.playerManager = playerManager;
         this.messageContainer = messageContainer;
         this.pluginConfiguration = pluginConfiguration;
+        this.logger = logger;
     }
 
     @NotNull
@@ -140,8 +143,7 @@ public class DiseasePlaceholder extends PlaceholderExpansion {
     @Nonnull
     private String unknownPlaceholder(@Nonnull String params) {
         if (this.warnedUnknownPlaceholders.add(params)) {
-            Bukkit.getLogger().warning(() ->
-                    "[Health] Unknown placeholder requested: %health_" + params + "%");
+            this.logger.warning(() -> "Unknown placeholder requested: %health_" + params + "%");
         }
         return this.messageContainer.plaintextTemplate("placeholder.unknown",
                 Placeholder.unparsed("params", params));
