@@ -25,8 +25,31 @@ public class Utils {
         throw new IllegalStateException("Static Utils class cannot be instantiated");
     }
 
+    /**
+     * Format a duration as a human-readable string such as {@code "1 Day"} or
+     * {@code "2 Hours 30 Minutes"}. Units that are zero are omitted, and durations shorter than a
+     * second fall back to milliseconds.
+     */
     public static String formatDuration(@Nonnull Duration duration) {
-        return new TemporalDuration(duration).toString();
+        if (duration.isZero() || duration.isNegative()) {
+            return "0 Seconds";
+        }
+        StringJoiner joiner = new StringJoiner(" ");
+        appendDurationUnit(joiner, duration.toDays(), "Day");
+        appendDurationUnit(joiner, duration.toHoursPart(), "Hour");
+        appendDurationUnit(joiner, duration.toMinutesPart(), "Minute");
+        appendDurationUnit(joiner, duration.toSecondsPart(), "Second");
+        if (joiner.length() == 0) {
+            appendDurationUnit(joiner, duration.toMillisPart(), "Millisecond");
+        }
+        return joiner.toString();
+    }
+
+    private static void appendDurationUnit(@Nonnull StringJoiner joiner, long amount, @Nonnull String unit) {
+        if (amount == 0) {
+            return;
+        }
+        joiner.add(amount + " " + unit + (amount == 1 ? "" : "s"));
     }
 
     public static boolean shouldRollPercent(double chance) {
