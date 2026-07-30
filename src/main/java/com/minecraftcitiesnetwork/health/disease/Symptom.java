@@ -55,9 +55,13 @@ public class Symptom implements Identifiable {
         return Objects.hashCode(this.id());
     }
 
-    public void applyEffects(@Nonnull OnlinePlayer onlinePlayer, @Nonnull SymptomHolder holder) {
+    public void applyEffects(@Nonnull OnlinePlayer onlinePlayer,
+                             @Nonnull SymptomHolder holder,
+                             @Nonnull EffectSource source) {
         Player player = onlinePlayer.getPlayer();
-        player.sendMessage(this.data.symptomMessage());
+        if (source.announces()) {
+            player.sendMessage(this.data.symptomMessage());
+        }
         TaskContainer taskContainer = onlinePlayer.getTaskContainer(this);
         for (Action action : this.data.actions()) {
             if (action.getInterval() == -1) {

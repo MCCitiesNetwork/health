@@ -1,152 +1,193 @@
-prefix: "<gradient:#ed213a:#ca242f><bold>HEALTH</bold> <red>»</red> <reset>"
+prefix: "<gradient:#ed213a:#ca242f><bold>HEALTH</bold></gradient> <dark_gray>»</dark_gray>"
 
 command:
-  player-only: "<grey>That command must be run by a <white>player<grey>."
-  specify-player: "<grey>From console, include a <white>player <grey>argument."
+  player-only: "<red>That command can only be run by a player."
+  specify-player: "<red>From console you must name a player <dark_gray>·</dark_gray> <grey>add <white>--player <name></white>."
   setbasin:
-    not-cauldron: "<grey>Look at a <white>cauldron <grey>— this block isn’t one."
-    basin-added: "<grey>Wash basin <white>saved <grey>for this location."
+    no-block: "<red>You aren’t looking at a block <dark_gray>·</dark_gray> <grey>aim at a cauldron within 10 blocks."
+    not-cauldron: "<red>That block isn’t a cauldron <dark_gray>·</dark_gray> <grey>wash basins must be placed on cauldrons."
+    basin-added: "<grey>Wash basin <white>registered</white> at this cauldron."
 
 errors:
-  session-not-ready: "<grey>Health data <white>still loading<grey>. Try again in a moment."
+  session-not-ready: "<red>Health data is still loading <dark_gray>·</dark_gray> <grey>try again in a moment."
 
 reload:
-  commencing: "<white>Reloading..."
-  failed: "<red>Reload failed. <grey>Check the console for details."
-  complete: "<green>Reload completed!"
+  commencing: "<grey>Reloading…"
+  failed: "<red>Reload failed <dark_gray>·</dark_gray> <grey>check the console for details."
+  complete: "<green>Reload complete."
 
 admin:
   give-disease:
-    success: "<grey>Gave <white><disease> <grey>to <white><target><grey>."
-    failed: "<red>Could not give <white><disease> <red>to <white><target><red>. They may already have it or be immune."
+    success: "<grey>Gave <white><disease></white> to <white><target></white>."
+    already-infected: "<red><target> already has <white><disease></white>."
+    immune: "<red><target> is immune to <white><disease></white> <dark_gray>·</dark_gray> <grey>vaccinated, or bypassing with <white>health.bypass</white>."
 
 placeholder:
-  loading: "<grey>Loading…"
-  unknown: "<grey>Unknown placeholder <dark_grey>· <white><params>"
+  loading: "..."
+  unknown: "Invalid Placeholder"
 
-help-message:
-  - ""
-  - "<newline><gradient:#ed213a:#ca242f><bold>HEALTH</bold> <dark_gray>» </dark_gray><white>Help Page </white><grey>(1/1)</grey><newline>"
-  - ""
-  - "<red>/health symptoms</red> <dark_gray>[--player <player>]</dark_gray> <white>- <grey>Show your or another player's symptoms.</grey>"
-  - "<red>/health bloodtest</red> <dark_gray>[--player <player>]</dark_gray> <white>- <grey>Measure treatments in your or another player's bloodstream.</grey>"
-  - "<red>/health temperature</red> <dark_gray>[--player <player>]</dark_gray> <white>- <grey>Show your or another player's body temperature.</grey>"
-  - "<red>/health list diseases</red> <white>- <grey>List all diseases.</grey>"
-  - "<red>/health list symptoms</red> <white>- <grey>List all symptom types.</grey>"
-  - "<red>/health list treatments</red> <white>- <grey>List all treatments.</grey>"
-  - "<red>/health list vaccines</red> <white>- <grey>List all vaccines.</grey>"
-  - "<red>/health info <disease|symptom|treatment|vaccine> <id></red> <white>- <grey>Show full details for one entry.</grey>"
-  - "<red>/health treat <player> [--disease/d <disease>]</red> <white>- <grey>Treat a player for diseases (admin).</grey>"
-  - "<red>/health setbasin</red> <white>- <grey>Admin: register a cauldron as a wash basin.</grey>"
-  - ""
+# /health help. Each entry is only shown to players who hold the matching permission,
+# so this list never advertises a command the reader cannot run.
+help:
+  header: "<newline><gradient:#ed213a:#ca242f><bold>HEALTH</bold></gradient> <dark_gray>»</dark_gray> <white>Commands</white>"
+  footer: "<dark_gray>Hover any list entry for details, or click it to open.</dark_gray><newline>"
+  none: "<grey>You don’t have access to any health commands."
+  entry:
+    symptoms: "<red>/health symptoms</red> <dark_gray>[--player <name>]</dark_gray> <dark_gray>·</dark_gray> <grey>Symptoms you or another player currently have."
+    sideeffects: "<red>/health sideeffects</red> <dark_gray>[--player <name>]</dark_gray> <dark_gray>·</dark_gray> <grey>Side effects from recent treatments."
+    vaccines: "<red>/health vaccines</red> <dark_gray>[--player <name>]</dark_gray> <dark_gray>·</dark_gray> <grey>Vaccines currently protecting you."
+    bloodtest: "<red>/health bloodtest</red> <dark_gray>[--player <name>]</dark_gray> <dark_gray>·</dark_gray> <grey>Treatments still in the bloodstream."
+    temperature: "<red>/health temperature</red> <dark_gray>[--player <name>]</dark_gray> <dark_gray>·</dark_gray> <grey>Current body temperature."
+    list: "<red>/health list <diseases|symptoms|treatments|vaccines></red> <dark_gray>·</dark_gray> <grey>Browse everything of one kind."
+    info: "<red>/health info <disease|symptom|treatment|vaccine> <id></red> <dark_gray>[--simple]</dark_gray> <dark_gray>·</dark_gray> <grey>Full details for one entry."
+    treat: "<red>/health treat <player></red> <dark_gray>[--disease <id>] [--sideeffects]</dark_gray> <dark_gray>·</dark_gray> <grey>Cure diseases, or clear side effects only."
+    givedisease: "<red>/health give disease <id></red> <dark_gray>[--player <name>]</dark_gray> <dark_gray>·</dark_gray> <grey>Infect a player."
+    setbasin: "<red>/health setbasin</red> <dark_gray>·</dark_gray> <grey>Register the cauldron you are looking at as a wash basin."
+    reload: "<red>/health reload</red> <dark_gray>·</dark_gray> <grey>Reload configuration and messages from disk."
 
 messages:
   bullet: "<gradient:#ed213a:#ca242f>»</gradient>"
-  id-tooltip: "<white>ID</white> <id>"
+  id-tooltip: "<grey>ID</grey> <white><id>"
+  list-hint: "<dark_gray>Hover an entry for details, or click it to open."
+  not-applicable: "<dark_gray>—"
+  boolean-yes: "<white>Yes"
+  boolean-no: "<white>No"
+
+  # Whose readout this is. subject-self is used when you run the command on yourself.
+  subject-self: "<white>Your"
+  subject-other: "<white><player>’s"
 
   disease-symptom-hover-name: "<name>"
 
-  disease-info-header: "<prefix> <white>Disease</white> <red><name></red>"
-  symptom-info-header: "<prefix> <white>Symptom</white> <red><name></red>"
-  treatment-info-header: "<prefix> <white>Treatment</white> <red><name></red>"
-  vaccine-info-header: "<prefix> <white>Vaccine</white> <red><name></red>"
+  disease-info-header: "<grey>Disease</grey> <white><name>"
+  symptom-info-header: "<grey>Symptom</grey> <white><name>"
+  treatment-info-header: "<grey>Treatment</grey> <white><name>"
+  vaccine-info-header: "<grey>Vaccine</grey> <white><name>"
 
   disease-list:
-    header: "<prefix> <white>List of diseases</white>"
+    header: "<white>Diseases"
     row: "<bullet> <white><name>"
-    element: "<red> ·</red> <name>"
 
   symptom-list:
-    header: "<prefix> <white>List of symptoms</white>"
+    header: "<white>Symptoms"
     row: "<bullet> <white><name>"
-    element: "<red> ·</red> <name>"
 
   treatment-list:
-    header: "<prefix> <white>List of treatments</white>"
+    header: "<white>Treatments"
     row: "<bullet> <white><name>"
-    element: "<red> ·</red> <name>"
 
   vaccine-list:
-    header: "<prefix> <white>List of vaccines</white>"
+    header: "<white>Vaccines"
     row: "<bullet> <white><name>"
-    element: "<red> ·</red> <name>"
 
   player-symptoms:
-    header: "<prefix> <subject> <white>symptoms</white>"
-    none: "<white>No <red>active symptoms</red>."
-    element: "<bullet> <name> <red>—</red> <message>"
+    header: "<subject> <white>symptoms"
+    none: "<grey>No active symptoms."
+    element: "<bullet> <white><name></white> <dark_gray>·</dark_gray> <grey><message>"
 
   player-side-effects:
-    header: "<prefix> <subject> <white>side effects</white>"
-    none: "<white>No <red>active side effects</red>."
+    header: "<subject> <white>side effects"
+    none: "<grey>No active side effects."
 
   player-vaccines:
-    header: "<prefix> <subject> <white>vaccines</white>"
-    none: "<white>No <red>active vaccines</red>."
+    header: "<subject> <white>vaccines"
+    none: "<grey>No active vaccines."
 
   player-bloodtest:
-    header: "<prefix> <subject> <white>blood test</white>"
-    none: "<white>No <red>treatments</red> in the bloodstream."
-    element: "<bullet> <name> <red>—</red> <white><blood></white> <dark_gray>(<internal>)"
+    header: "<subject> <white>blood test"
+    none: "<grey>Nothing in the bloodstream."
+    element: "<bullet> <white><name></white> <dark_gray>·</dark_gray> <grey><blood>"
 
-  disease-info-symptoms-none: "<white>None"
+  disease-info-symptoms-none: "<dark_gray>—"
 
   disease-info: |
-    <bullet> <white>Description:</white> <description>
-    <bullet> <white>Symptoms:</white> <symptoms>
-    <bullet> <white>Infection Chance:</white> <red><infection_chance></red>
-    <bullet> <white>Infectious Radius:</white> <red><transmission_radius></red>
-    <bullet> <white>Transmission Chance:</white> <red><transmission_chance></red>
-    <bullet> <white>Contagious:</white> <red><disease_contagious></red>
-    <bullet> <white>Causes:</white> <infection_method>
+    <bullet> <grey>Description:</grey> <description>
+    <bullet> <grey>Symptoms:</grey> <symptoms>
+    <bullet> <grey>Chance of catching it:</grey> <white><infection_chance>
+    <bullet> <grey>Contagious:</grey> <disease_contagious>
+    <bullet> <grey>Spread range:</grey> <transmission_radius>
+    <bullet> <grey>Chance of spreading:</grey> <transmission_chance>
+    <bullet> <grey>Caught from:</grey> <infection_method>
 
-  symptom-info: "<bullet> <white>Message:</white> <message>"
+  # Substituted into <transmission_radius> and <transmission_chance> above when the disease is
+  # contagious. When it is not, messages.not-applicable is used for both instead.
+  disease-info-radius: "<white><blocks></white> <grey>blocks"
+  disease-info-chance: "<white><chance>"
+
+  symptom-info: "<bullet> <grey>Effect:</grey> <message>"
 
   infection-method-list:
     element: "<message>"
 
-  treatment-info: "<bullet> <white>Cures:</white> <cured_disease>"
-  treatment-cures-none: "<grey>None</grey>"
+  treatment-info: "<bullet> <grey>Cures:</grey> <cured_disease>"
+  treatment-cures-none: "<dark_gray>—"
 
   vaccine-info: |
-    <bullet> <white>Protection:</white> <protection_rate>
-    <bullet> <white>Duration:</white> <protection_length>
-    <bullet> <white>Covers:</white> <protected_diseases>
+    <bullet> <grey>Protection:</grey> <white><protection_rate>
+    <bullet> <grey>Lasts:</grey> <white><protection_length>
+    <bullet> <grey>Covers:</grey> <protected_diseases>
 
 infection-method-info:
-  mobdamage: "<red>Damage from</red> <white><entity>"
-  proximity: "<red>Near</red> <white><list>"
-  biome: "<red>In biome</red> <white><list>"
-  damage: "<red>Damage from</red> <white><list>"
-  consume: "<red>After eating</red> <white><item>"
-  temperature: "<red>Body temp</red> <white><operator> <temp>"
-  bad-treatment: "<red>After</red> <white>the wrong treatment"
+  mobdamage: "<grey>Damage from</grey> <white><entity>"
+  proximity: "<grey>Being near</grey> <white><list>"
+  biome: "<grey>Being in</grey> <white><list>"
+  damage: "<grey>Damage from</grey> <white><list>"
+  consume: "<grey>Eating</grey> <white><item>"
+  temperature: "<grey>Body temperature</grey> <white><operator> <temp>°C"
+  bad-treatment: "<grey>Receiving the wrong treatment"
 
+# Action bar hints shown when you select a health item on your hotbar.
 hold:
-  cure: "<grey><white>Left-click</white> you · <white>Right-click</white> someone else"
-  vaccine: "<grey><white>Left-click</white> you · <white>Right-click</white> someone else"
+  cure: "<white><name></white> <dark_gray>·</dark_gray> <grey>left-click to treat yourself, right-click a player to treat them"
+  cure-self-only: "<white><name></white> <dark_gray>·</dark_gray> <grey>left-click to treat yourself"
+  cure-others-only: "<white><name></white> <dark_gray>·</dark_gray> <grey>right-click a player to treat them"
+  vaccine: "<white><name></white> <dark_gray>·</dark_gray> <grey>left-click to vaccinate yourself, right-click a player to vaccinate them"
+  vaccine-self-only: "<white><name></white> <dark_gray>·</dark_gray> <grey>left-click to vaccinate yourself"
+  vaccine-others-only: "<white><name></white> <dark_gray>·</dark_gray> <grey>right-click a player to vaccinate them"
 
 vaccine:
-  self-admin-disabled: "<grey>You can’t use this vaccine <white>on yourself<grey>."
-  other-admin-disabled: "<grey>You can’t use this vaccine <white>on another player<grey>."
-  administered-self: "<grey>Vaccine <white>applied <grey>to you."
-  administered-other: "<grey>Vaccine given to <white><target><grey>."
-  received-other: "<grey>Vaccinated by <white><player><grey>."
+  self-admin-disabled: "<red><vaccine> can’t be used on yourself <dark_gray>·</dark_gray> <grey>someone else has to administer it."
+  other-admin-disabled: "<red><vaccine> can’t be given to another player <dark_gray>·</dark_gray> <grey>it is self-administered only."
+  administered-self: "<grey>Vaccinated with <white><vaccine></white> <dark_gray>·</dark_gray> <grey>protected for <white><duration></white>."
+  administered-other: "<grey>Vaccinated <white><target></white> with <white><vaccine></white> <dark_gray>·</dark_gray> <grey>protected for <white><duration></white>."
+  received-other: "<grey><actor> vaccinated you with <white><vaccine></white> <dark_gray>·</dark_gray> <grey>protected for <white><duration></white>."
 
 treatment:
-  self-admin-disabled: "<grey>You can’t use this treatment <white>on yourself<grey>."
-  other-admin-disabled: "<grey>You can’t use this treatment <white>on another player<grey>."
+  self-admin-disabled: "<red><treatment> can’t be used on yourself <dark_gray>·</dark_gray> <grey>someone else has to administer it."
+  other-admin-disabled: "<red><treatment> can’t be given to another player <dark_gray>·</dark_gray> <grey>it is self-administered only."
+  region-disabled: "<red>You can’t treat anyone here <dark_gray>·</dark_gray> <grey>try outside this area."
+  administered-self: "<grey>You took <white><treatment></white>."
+  administered-other: "<grey>You treated <white><target></white> with <white><treatment></white>."
+  received-other: "<grey><actor> treated you with <white><treatment></white>."
   bonk:
-    self: "<prefix> <grey>You bonked on <white><treatment><grey>."
-    victim: "<prefix> <grey>You were bonked on <white><treatment> <grey>by <white><applicator><grey>."
-    applicator: "<prefix> <grey>You bonked <white><target> <grey>on <white><treatment><grey>."
+    self: "<red>You overdosed on <white><treatment></white>."
+    victim: "<red><actor> overdosed you on <white><treatment></white>."
+    applicator: "<red>You overdosed <white><target></white> on <white><treatment></white>."
+
+basin:
+  washed: "<grey>Hands <white>washed</white> <dark_gray>·</dark_gray> <grey>safe to treat others for <white><duration></white>."
 
 player-cured:
-  side-effects: "<grey>Cleared <white>all side effects<grey>."
-  side-effects-none: "<grey>No side effects to clear for <white><player><grey>."
-  success: "<grey>You have cured <white><player> <grey>of <white><disease><grey>."
-  none: "<grey>No matching diseases to cure on <white><player><grey>."
+  side-effects: "<grey>Cleared all side effects for <white><target></white>."
+  side-effects-none: "<grey><target> has no side effects to clear."
+  success: "<grey>Cured <white><target></white> of <white><disease></white>."
+  none: "<grey><target> has no matching diseases to cure."
 
 temperature:
-  display: "<white>Temp</white> <temp>°C"
-  line: "<prefix> <subject> temperature is <white><temp>°C</white>"
+  line:
+    cold: "<subject> <grey>temperature is <aqua><temp>°C</aqua> <dark_gray>·</dark_gray> <aqua>cold"
+    normal: "<subject> <grey>temperature is <white><temp>°C</white> <dark_gray>·</dark_gray> <grey>normal"
+    hot: "<subject> <grey>temperature is <gold><temp>°C</gold> <dark_gray>·</dark_gray> <gold>hot"
+
+duration:
+  zero: "0 seconds"
+  day-one: "<amount> day"
+  day-other: "<amount> days"
+  hour-one: "<amount> hour"
+  hour-other: "<amount> hours"
+  minute-one: "<amount> minute"
+  minute-other: "<amount> minutes"
+  second-one: "<amount> second"
+  second-other: "<amount> seconds"
+  millisecond-one: "<amount> millisecond"
+  millisecond-other: "<amount> milliseconds"

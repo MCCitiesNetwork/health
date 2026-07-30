@@ -7,7 +7,9 @@ import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.util.Collections;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class MessageContainer {
@@ -26,6 +28,17 @@ public class MessageContainer {
 
     public Component prefix() {
         return this.messages.getOrDefault("prefix", Component.empty());
+    }
+
+    /** Whether {@code key} is present, as opposed to present with an empty value. */
+    public boolean has(@Nonnull String key) {
+        return this.messages.containsKey(key);
+    }
+
+    /** Every loaded key, in no particular order. */
+    @Nonnull
+    public Set<String> keys() {
+        return Collections.unmodifiableSet(this.messages.keySet());
     }
 
     @Nonnull
@@ -75,13 +88,19 @@ public class MessageContainer {
     @Nonnull
     public Component template(@Nonnull String key, @Nonnull TagResolver... resolvers) {
         String raw = rawMiniMessageFor(key);
-        if (raw == null || raw.isEmpty()) {
-            return Component.text(key);
+        if (raw == null) {
+            return messageFor(key);
         }
         if (resolvers.length == 0) {
             return MiniMessage.miniMessage().deserialize(raw);
         }
         return MiniMessage.miniMessage().deserialize(raw, TagResolver.resolver(resolvers));
+    }
+
+    /** {@link #template} rendered down to plain text, for surfaces that cannot carry formatting. */
+    @Nonnull
+    public String plaintextTemplate(@Nonnull String key, @Nonnull TagResolver... resolvers) {
+        return PlainTextComponentSerializer.plainText().serialize(template(key, resolvers));
     }
 
     public void load(@Nonnull MessageDefinitions definitions) {

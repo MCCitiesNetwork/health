@@ -13,7 +13,8 @@ placeholders:
 # "2h", "1d3hr", "2w5d12h30m10s". A unit suffix is required - bare numbers are rejected.
 temperature:
   default: 17.0
-  actionbar: false
+  cold-below: 10.0
+  hot-above: 30.0
   armor:
     HEAD: 0.0
     CHEST: 1.3

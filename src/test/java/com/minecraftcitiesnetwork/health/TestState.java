@@ -90,7 +90,8 @@ public final class TestState {
                 this.messageContainer,
                 pluginConfiguration
         );
-        this.washBasinManager = new WashBasinManager(this.blockDatabaseAdapter, this.playerManager);
+        this.washBasinManager = new WashBasinManager(this.blockDatabaseAdapter, this.playerManager,
+                this.messageContainer);
         this.playerFactory = new SimplePlayerFactory(this.plugin,
                 this.diseaseManager,
                 this.playerManager,

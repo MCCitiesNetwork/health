@@ -114,7 +114,7 @@ public class TreatmentUtil {
             scheduleSideEffectRemoval(target, treatment, symptomId, sideEffectData.duration());
         }
         treatment.applySymptoms(target, toApply);
-        treatment.applyEffects(target);
+        treatment.applyEffects(target, EffectSource.NEW);
     }
 
     public void scheduleSideEffectRemoval(

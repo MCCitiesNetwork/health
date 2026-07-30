@@ -32,7 +32,8 @@ public class PlaceholderManager implements IManager {
     @Override
     public void load(Plugin plugin) {
         if (papiEnabled(plugin)) {
-            this.diseasePlaceholder = new DiseasePlaceholder(this.playerManager, this.messageContainer, this.pluginConfiguration);
+            this.diseasePlaceholder = new DiseasePlaceholder(this.playerManager, this.messageContainer,
+                    this.pluginConfiguration, plugin.getLogger());
             this.diseasePlaceholder.register();
         }
     }

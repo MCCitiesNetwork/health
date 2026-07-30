@@ -10,6 +10,7 @@ import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.parser.flag.CommandFlag;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import com.minecraftcitiesnetwork.health.command.util.CommandUtil;
+import com.minecraftcitiesnetwork.health.configuration.Temperature;
 import com.minecraftcitiesnetwork.health.command.util.PlayerFlagUtil;
 import com.minecraftcitiesnetwork.health.localization.MessageContainer;
 import com.minecraftcitiesnetwork.health.manager.impl.PlayerManager;
@@ -22,7 +23,7 @@ public class TemperatureCommand<C extends CommandSourceStack> implements CloudCo
     private static final CommandFlag<Player> FLAG_PLAYER = CommandFlag.builder("player")
             .withAliases("p")
             .withComponent(PlayerParser.playerParser())
-            .withPermission("health.user.symptoms.others")
+            .withPermission("health.user.temperature.others")
             .build();
 
     private final PlayerManager playerManager;
@@ -36,7 +37,7 @@ public class TemperatureCommand<C extends CommandSourceStack> implements CloudCo
     @Override
     public Command.Builder<C> configure(Command.Builder<C> builder) {
         return builder.literal("temperature")
-                .permission("health.user.symptoms")
+                .permission("health.user.temperature")
                 .flag(FLAG_PLAYER)
                 .handler(this::handle);
     }
@@ -49,11 +50,17 @@ public class TemperatureCommand<C extends CommandSourceStack> implements CloudCo
             CommandUtil.sendSessionNotReady(this.messageContainer, sender);
             return;
         }
-        String temperature = CommandUtil.formatTemperature(onlinePlayer.getTemperature());
-        Component line = this.messageContainer.template("temperature.line",
-                Placeholder.component("prefix", this.messageContainer.prefix()),
-                Placeholder.component("subject", CommandUtil.possessiveSubject(sender, player)),
-                Placeholder.unparsed("temp", temperature));
+        double raw = onlinePlayer.getTemperature();
+        Temperature settings = this.playerManager.pluginConfiguration().root().temperature();
+        String key = switch (settings.bandFor(raw)) {
+            case COLD -> "temperature.line.cold";
+            case HOT -> "temperature.line.hot";
+            case NORMAL -> "temperature.line.normal";
+        };
+        Component line = this.messageContainer.prefixedTemplate(key,
+                Placeholder.component("subject",
+                        CommandUtil.possessiveSubject(this.messageContainer, sender, player)),
+                Placeholder.unparsed("temp", CommandUtil.formatTemperature(raw)));
         sender.sendMessage(line);
     }
 }

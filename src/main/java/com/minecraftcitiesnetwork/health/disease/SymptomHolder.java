@@ -15,7 +15,10 @@ public interface SymptomHolder {
     @Nonnull
     List<Symptom> activeSymptoms(@Nonnull OnlinePlayer onlinePlayer);
 
-    void applyEffects(@Nonnull OnlinePlayer onlinePlayer);
+    /**
+     * @param source why the effects are being applied; {@link EffectSource#NEW} also messages the player
+     */
+    void applyEffects(@Nonnull OnlinePlayer onlinePlayer, @Nonnull EffectSource source);
 
     void removeEffects(@Nonnull OnlinePlayer onlinePlayer);
 

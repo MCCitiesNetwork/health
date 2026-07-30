@@ -1,7 +1,6 @@
 package com.minecraftcitiesnetwork.health.listener;
 
 import com.nexomc.nexo.api.NexoItems;
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -12,9 +11,11 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import com.minecraftcitiesnetwork.health.Permissions;
 import com.minecraftcitiesnetwork.health.disease.ItemTreatment;
+import com.minecraftcitiesnetwork.health.disease.NexoItemLookup;
 import com.minecraftcitiesnetwork.health.disease.Treatment;
 import com.minecraftcitiesnetwork.health.command.util.CommandUtil;
 import com.minecraftcitiesnetwork.health.disease.Vaccine;
+import com.minecraftcitiesnetwork.health.localization.DurationFormatter;
 import com.minecraftcitiesnetwork.health.localization.MessageContainer;
 import com.minecraftcitiesnetwork.health.manager.impl.DiseaseManager;
 import com.minecraftcitiesnetwork.health.manager.impl.PlayerManager;
@@ -59,12 +60,12 @@ public class InteractListener implements Listener {
         if (id == null) {
             return;
         }
-        Optional<Treatment> optionalTreatment = findTreatmentByNexoId(id);
+        Optional<ItemTreatment> optionalTreatment = NexoItemLookup.treatmentFor(this.treatmentRegistry, id);
         if (optionalTreatment.isPresent()) {
-            ItemTreatment treatment = (ItemTreatment) optionalTreatment.get();
+            ItemTreatment treatment = optionalTreatment.get();
             if (!treatment.data().selfAdministerable()) {
-                Component message = this.messageContainer.prefixedMessageFor("treatment.self-admin-disabled");
-                player.sendMessage(message);
+                player.sendMessage(this.messageContainer.prefixedTemplate("treatment.self-admin-disabled",
+                        Placeholder.component("treatment", treatment.displayName())));
                 event.setCancelled(true);
                 return;
             }
@@ -79,14 +80,14 @@ public class InteractListener implements Listener {
             event.setCancelled(true);
             return;
         }
-        Optional<Vaccine> optionalVaccine = findVaccineByNexoId(id);
+        Optional<Vaccine> optionalVaccine = NexoItemLookup.vaccineFor(this.vaccineRegistry, id);
         if (optionalVaccine.isEmpty()) {
             return;
         }
         Vaccine vaccine = optionalVaccine.get();
         if (!vaccine.data().selfAdministerable()) {
-            Component message = this.messageContainer.prefixedMessageFor("vaccine.self-admin-disabled");
-            player.sendMessage(message);
+            player.sendMessage(this.messageContainer.prefixedTemplate("vaccine.self-admin-disabled",
+                    Placeholder.component("vaccine", vaccine.name())));
             event.setCancelled(true);
             return;
         }
@@ -97,8 +98,9 @@ public class InteractListener implements Listener {
             return;
         }
         onlinePlayer.addVaccine(vaccine);
-        Component message = this.messageContainer.prefixedMessageFor("vaccine.administered-self");
-        player.sendMessage(message);
+        player.sendMessage(this.messageContainer.prefixedTemplate("vaccine.administered-self",
+                Placeholder.component("vaccine", vaccine.name()),
+                Placeholder.unparsed("duration", protectionLength(vaccine))));
         consume(itemStack, player);
         event.setCancelled(true);
     }
@@ -117,7 +119,7 @@ public class InteractListener implements Listener {
         if (id == null) {
             return;
         }
-        Optional<Treatment> optionalTreatment = findTreatmentByNexoId(id);
+        Optional<ItemTreatment> optionalTreatment = NexoItemLookup.treatmentFor(this.treatmentRegistry, id);
         if (optionalTreatment.isPresent()) {
             OnlinePlayer applicator = this.playerManager.getOnlinePlayer(player);
             OnlinePlayer targetPlayer = this.playerManager.getOnlinePlayer(target);
@@ -126,15 +128,16 @@ public class InteractListener implements Listener {
                 event.setCancelled(true);
                 return;
             }
-            ItemTreatment treatment = (ItemTreatment) optionalTreatment.get();
+            ItemTreatment treatment = optionalTreatment.get();
             if (!player.hasPermission(Permissions.BYPASS_TREATMENT_REGION_PERMISSION)
                     && this.diseaseManager.isTreatmentDisabledForOthers(treatment, target.getLocation())) {
+                player.sendMessage(this.messageContainer.prefixedMessageFor("treatment.region-disabled"));
                 event.setCancelled(true);
                 return;
             }
             if (!treatment.data().administerableToOthers()) {
-                Component message = this.messageContainer.prefixedMessageFor("treatment.other-admin-disabled");
-                player.sendMessage(message);
+                player.sendMessage(this.messageContainer.prefixedTemplate("treatment.other-admin-disabled",
+                        Placeholder.component("treatment", treatment.displayName())));
                 event.setCancelled(true);
                 return;
             }
@@ -143,14 +146,14 @@ public class InteractListener implements Listener {
             event.setCancelled(true);
             return;
         }
-        Optional<Vaccine> optionalVaccine = findVaccineByNexoId(id);
+        Optional<Vaccine> optionalVaccine = NexoItemLookup.vaccineFor(this.vaccineRegistry, id);
         if (optionalVaccine.isEmpty()) {
             return;
         }
         Vaccine vaccine = optionalVaccine.get();
         if (!vaccine.data().administerableToOthers()) {
-            Component message = this.messageContainer.prefixedMessageFor("vaccine.other-admin-disabled");
-            player.sendMessage(message);
+            player.sendMessage(this.messageContainer.prefixedTemplate("vaccine.other-admin-disabled",
+                    Placeholder.component("vaccine", vaccine.name())));
             event.setCancelled(true);
             return;
         }
@@ -161,14 +164,22 @@ public class InteractListener implements Listener {
             return;
         }
         targetPlayer.addVaccine(vaccine);
-        Component message = this.messageContainer.prefixedTemplate("vaccine.administered-other",
-                Placeholder.unparsed("target", target.getName()));
-        player.sendMessage(message);
-        Component targetMessage = this.messageContainer.prefixedTemplate("vaccine.received-other",
-                Placeholder.unparsed("player", player.getName()));
-        target.sendMessage(targetMessage);
+        String duration = protectionLength(vaccine);
+        player.sendMessage(this.messageContainer.prefixedTemplate("vaccine.administered-other",
+                Placeholder.component("vaccine", vaccine.name()),
+                Placeholder.component("target", target.name()),
+                Placeholder.unparsed("duration", duration)));
+        target.sendMessage(this.messageContainer.prefixedTemplate("vaccine.received-other",
+                Placeholder.component("vaccine", vaccine.name()),
+                Placeholder.component("actor", player.name()),
+                Placeholder.unparsed("duration", duration)));
         consume(itemStack, player);
         event.setCancelled(true);
+    }
+
+    @Nonnull
+    private String protectionLength(@Nonnull Vaccine vaccine) {
+        return DurationFormatter.format(this.messageContainer, vaccine.data().protectionLength());
     }
 
     private static void consume(@Nonnull ItemStack itemStack, @Nonnull Player player) {
@@ -176,21 +187,6 @@ public class InteractListener implements Listener {
         player.updateInventory();
     }
 
-    @Nonnull
-    private Optional<Treatment> findTreatmentByNexoId(@Nonnull String nexoId) {
-        return this.treatmentRegistry.values().stream()
-                .filter(ItemTreatment.class::isInstance)
-                .map(ItemTreatment.class::cast)
-                .filter(treatment -> treatment.data().nexoId().equals(nexoId))
-                .map(Treatment.class::cast)
-                .findFirst();
-    }
 
-    @Nonnull
-    private Optional<Vaccine> findVaccineByNexoId(@Nonnull String nexoId) {
-        return this.vaccineRegistry.values().stream()
-                .filter(vaccine -> vaccine.data().nexoId().equals(nexoId))
-                .findFirst();
-    }
 }
 

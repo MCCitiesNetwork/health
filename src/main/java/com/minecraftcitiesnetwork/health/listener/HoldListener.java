@@ -2,13 +2,14 @@ package com.minecraftcitiesnetwork.health.listener;
 
 import com.nexomc.nexo.api.NexoItems;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.inventory.ItemStack;
-import com.minecraftcitiesnetwork.health.disease.ItemTreatment;
+import com.minecraftcitiesnetwork.health.disease.NexoItemLookup;
 import com.minecraftcitiesnetwork.health.disease.Treatment;
 import com.minecraftcitiesnetwork.health.disease.Vaccine;
 import com.minecraftcitiesnetwork.health.localization.MessageContainer;
@@ -43,21 +44,33 @@ public class HoldListener implements Listener {
         if (id == null) {
             return;
         }
-        boolean isTreatment = this.treatmentRegistry.values().stream()
-                .filter(ItemTreatment.class::isInstance)
-                .map(ItemTreatment.class::cast)
-                .anyMatch(treatment -> treatment.data().nexoId().equals(id));
-        if (isTreatment) {
-            Component message = this.messageContainer.prefixedMessageFor("hold.cure");
-            player.sendActionBar(message);
+        NexoItemLookup.treatmentFor(this.treatmentRegistry, id).ifPresentOrElse(
+                treatment -> sendHint(player, treatment.displayName(),
+                        treatment.data().selfAdministerable(), treatment.data().administerableToOthers(),
+                        "hold.cure", "hold.cure-self-only", "hold.cure-others-only"),
+                () -> NexoItemLookup.vaccineFor(this.vaccineRegistry, id).ifPresent(
+                        vaccine -> sendHint(player, vaccine.name(),
+                                vaccine.data().selfAdministerable(), vaccine.data().administerableToOthers(),
+                                "hold.vaccine", "hold.vaccine-self-only", "hold.vaccine-others-only")));
+    }
+
+    /** Shows the hint matching the item's administration modes, or nothing if it can be used on nobody. */
+    private void sendHint(
+            @Nonnull Player player,
+            @Nonnull Component itemName,
+            boolean selfAdministerable,
+            boolean toOthers,
+            @Nonnull String bothKey,
+            @Nonnull String selfOnlyKey,
+            @Nonnull String othersOnlyKey
+    ) {
+        if (!selfAdministerable && !toOthers) {
             return;
         }
-        boolean isVaccine = this.vaccineRegistry.values().stream()
-                .anyMatch(vaccine -> vaccine.data().nexoId().equals(id));
-        if (isVaccine) {
-            Component message = this.messageContainer.prefixedMessageFor("hold.vaccine");
-            player.sendActionBar(message);
-        }
+        String key = selfAdministerable
+                ? (toOthers ? bothKey : selfOnlyKey)
+                : othersOnlyKey;
+        player.sendActionBar(this.messageContainer.template(key,
+                Placeholder.component("name", itemName)));
     }
 }
-

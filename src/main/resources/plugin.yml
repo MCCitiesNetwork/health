@@ -55,6 +55,12 @@ permissions:
       health.user.sideeffects.others:
         description: "Permission to view side effects of others"
         default: op
+      health.user.temperature:
+        description: "Permission to view their own body temperature"
+        default: true
+      health.user.temperature.others:
+        description: "Permission to view another player's body temperature"
+        default: op
       health.user.bloodtest:
         description: "Permission to run a blood test on themselves"
         default: op
