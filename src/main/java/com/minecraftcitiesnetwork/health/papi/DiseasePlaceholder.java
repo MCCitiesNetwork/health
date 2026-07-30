@@ -4,6 +4,7 @@ import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -22,6 +23,8 @@ import javax.annotation.Nonnull;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class DiseasePlaceholder extends PlaceholderExpansion {
 
@@ -47,6 +50,8 @@ public class DiseasePlaceholder extends PlaceholderExpansion {
     private final PlayerManager playerManager;
     private final MessageContainer messageContainer;
     private final PluginConfiguration pluginConfiguration;
+    /** Names already logged; placeholders are re-evaluated continuously, so warn once each. */
+    private final Set<String> warnedUnknownPlaceholders = ConcurrentHashMap.newKeySet();
 
     public DiseasePlaceholder(@Nonnull PlayerManager playerManager,
                               @Nonnull MessageContainer messageContainer,
@@ -88,8 +93,7 @@ public class DiseasePlaceholder extends PlaceholderExpansion {
             if (isTeamColourPlaceholder(normalizedParams)) {
                 return "";
             }
-            return PlainTextComponentSerializer.plainText()
-                    .serialize(this.messageContainer.messageFor("placeholder.loading"));
+            return this.messageContainer.plaintextMessageFor("placeholder.loading");
         }
         return switch (normalizedParams) {
             case "temp", "temperature" -> Utils.format(onlinePlayer.getTemperature());
@@ -128,10 +132,19 @@ public class DiseasePlaceholder extends PlaceholderExpansion {
                 var vaccineNames = vaccines.stream().map(Vaccine::name).toList();
                 yield PlainTextComponentSerializer.plainText().serialize(CommandUtil.toCommaSeparated(vaccineNames));
             }
-            default -> PlainTextComponentSerializer.plainText()
-                    .serialize(this.messageContainer.template("placeholder.unknown",
-                            Placeholder.unparsed("params", params.toLowerCase())));
+            default -> unknownPlaceholder(normalizedParams);
         };
+    }
+
+    /** Renders {@code placeholder.unknown} and logs {@code params} once. */
+    @Nonnull
+    private String unknownPlaceholder(@Nonnull String params) {
+        if (this.warnedUnknownPlaceholders.add(params)) {
+            Bukkit.getLogger().warning(() ->
+                    "[Health] Unknown placeholder requested: %health_" + params + "%");
+        }
+        return this.messageContainer.plaintextTemplate("placeholder.unknown",
+                Placeholder.unparsed("params", params));
     }
 
     private static boolean isTeamColourPlaceholder(String params) {

@@ -39,7 +39,7 @@ public class SetBasinCommand<C extends CommandSourceStack> implements CloudComma
         }
         Block block = player.getTargetBlockExact(10, FluidCollisionMode.ALWAYS);
         if (block == null) {
-            player.sendMessage(this.messageContainer.prefixedMessageFor("command.setbasin.not-cauldron"));
+            player.sendMessage(this.messageContainer.prefixedMessageFor("command.setbasin.no-block"));
             return;
         }
         if (block.getType().equals(Material.CAULDRON) || block.getType().equals(Material.WATER_CAULDRON)) {

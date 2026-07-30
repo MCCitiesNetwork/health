@@ -17,16 +17,18 @@ import com.minecraftcitiesnetwork.health.disease.Treatment;
 import com.minecraftcitiesnetwork.health.disease.Vaccine;
 import com.minecraftcitiesnetwork.health.disease.infection.InfectionCriteria;
 import com.minecraftcitiesnetwork.health.disease.model.DiseaseModelData;
+import com.minecraftcitiesnetwork.health.localization.DurationFormatter;
 import com.minecraftcitiesnetwork.health.localization.MessageContainer;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
-import com.minecraftcitiesnetwork.health.utils.Utils;
 
 import javax.annotation.Nonnull;
 import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.text.NumberFormat;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -34,15 +36,17 @@ public class CommandUtil {
 
     private static final NumberFormat TEMPERATURE_FORMAT = new DecimalFormat("##.#");
 
+    /**
+     * Up to two decimal places, so values under 1% do not render as {@code "0%"}. Pinned to
+     * {@link Locale#ROOT} rather than the JVM default so output does not vary by server.
+     */
+    private static final NumberFormat PERCENT_FORMAT =
+            new DecimalFormat("#,##0.##'%'", DecimalFormatSymbols.getInstance(Locale.ROOT));
+
+    private static final NumberFormat INTEGER_FORMAT = NumberFormat.getIntegerInstance(Locale.ROOT);
+
     private CommandUtil() {
 
-    }
-
-    @Nonnull
-    private static Component parseMiniTemplate(@Nonnull MessageContainer messageContainer,
-                                               @Nonnull String templateKey,
-                                               @Nonnull TagResolver... resolvers) {
-        return messageContainer.template(templateKey, resolvers);
     }
 
     /**
@@ -59,7 +63,7 @@ public class CommandUtil {
                                                      @Nonnull Component namePart,
                                                      @Nonnull String infoLiteral) {
         Component tooltip = hoverWithIdAndDetail(messageContainer, id, detailBody);
-        Component visible = parseMiniTemplate(messageContainer, rowTemplateKey,
+        Component visible = messageContainer.template(rowTemplateKey,
                 bulletTag(messageContainer),
                 Placeholder.component("name", namePart));
         return visible.hoverEvent(HoverEvent.showText(tooltip))
@@ -76,60 +80,45 @@ public class CommandUtil {
         return Placeholder.component("bullet", messageContainer.messageFor("messages.bullet"));
     }
 
-    @Nonnull
-    private static TagResolver prefixTag(@Nonnull MessageContainer messageContainer) {
-        return Placeholder.component("prefix", messageContainer.prefix());
-    }
-
     /**
-     * {@code Your} when the sender is the target player; otherwise the target’s display name plus {@code 's}
-     * (e.g. “Your symptoms”, “Steve’s vaccines”).
+     * {@code Your} when the sender is the target, otherwise the target's name in the possessive.
+     * Both forms come from {@code messages.subject-self} and {@code messages.subject-other}.
      */
     @Nonnull
-    public static Component possessiveSubject(@Nonnull CommandSender sender, @Nonnull Player target) {
+    public static Component possessiveSubject(@Nonnull MessageContainer messageContainer,
+                                              @Nonnull CommandSender sender,
+                                              @Nonnull Player target) {
         if (sender instanceof Player senderPlayer && senderPlayer.getUniqueId().equals(target.getUniqueId())) {
-            return Component.text("Your").color(NamedTextColor.WHITE);
+            return messageContainer.messageFor("messages.subject-self");
         }
-        return target.name().append(Component.text("'s"));
+        return messageContainer.template("messages.subject-other",
+                Placeholder.component("player", target.name()));
     }
 
-    /**
-     * Section header with {@code <prefix>}, {@code <bullet>}, and {@code <subject>} ({@link #possessiveSubject}).
-     */
+    /** Section header for a readout about a player, with the prefix prepended. */
     @Nonnull
     public static Component playerTargetSectionHeader(@Nonnull MessageContainer messageContainer,
                                                       @Nonnull CommandSender sender,
                                                       @Nonnull Player target,
                                                       @Nonnull String headerKey) {
-        return parseMiniTemplate(messageContainer, headerKey,
-                prefixTag(messageContainer),
+        return messageContainer.prefixedTemplate(headerKey,
                 bulletTag(messageContainer),
-                Placeholder.component("subject", possessiveSubject(sender, target)));
+                Placeholder.component("subject", possessiveSubject(messageContainer, sender, target)));
     }
 
-    /**
-     * Section title from language file only — include {@code <prefix>} (and optional {@code <bullet>}) in YAML yourself;
-     * no automatic prefix is prepended.
-     */
+    /** Section title for a {@code /health list}, with the prefix prepended. */
     @Nonnull
     public static Component sectionWithPrefix(@Nonnull MessageContainer messageContainer,
                                               @Nonnull String headerKey) {
-        return parseMiniTemplate(messageContainer, headerKey,
-                prefixTag(messageContainer),
-                bulletTag(messageContainer));
+        return messageContainer.prefixedTemplate(headerKey, bulletTag(messageContainer));
     }
 
-    /**
-     * Info command title from language file only — include {@code <prefix>} in YAML; typically
-     * {@code <white>Label</white> <red><name></red>}.
-     */
+    /** Title line for {@code /health info}, with the prefix prepended. */
     @Nonnull
     public static Component infoTitleWithPrefix(@Nonnull MessageContainer messageContainer,
                                                 @Nonnull String headerKey,
                                                 @Nonnull Component name) {
-        return parseMiniTemplate(messageContainer, headerKey,
-                prefixTag(messageContainer),
-                Placeholder.component("name", name));
+        return messageContainer.prefixedTemplate(headerKey, Placeholder.component("name", name));
     }
 
     /** Hover tooltip: {@code messages.bullet} + {@code messages.id-tooltip}, then newline + detail body. */
@@ -204,7 +193,8 @@ public class CommandUtil {
     @Nonnull
     public static Component buildTreatmentMessage(@Nonnull MessageContainer messageContainer,
                                                   @Nonnull Treatment treatment) {
-        return messageContainer.template("messages.treatment-list.element",
+        return messageContainer.template("messages.treatment-list.row",
+                bulletTag(messageContainer),
                 Placeholder.component("name", treatment.displayName()));
     }
 
@@ -220,20 +210,28 @@ public class CommandUtil {
                                                     @Nonnull Disease disease) {
         DiseaseModelData data = disease.data();
         Component description = data.description();
-        String contagious = disease.isContagious() ? "Yes" : "No";
-        String spreadChance = NumberFormat.getPercentInstance().format(disease.getTransmissionChance() / 100);
-        String infectionChance = NumberFormat.getPercentInstance().format(disease.getInfectionChance() / 100);
-        String transmissionRadius = NumberFormat.getIntegerInstance().format(disease.getTransmissionRadius());
+        boolean contagious = disease.isContagious();
+        Component contagiousText = messageContainer.messageFor(
+                contagious ? "messages.boolean-yes" : "messages.boolean-no");
+        // A non-contagious disease has no transmission data, so radius and spread chance are both 0.
+        Component transmissionRadius = contagious
+                ? messageContainer.template("messages.disease-info-radius",
+                        Placeholder.unparsed("blocks", INTEGER_FORMAT.format(disease.getTransmissionRadius())))
+                : messageContainer.messageFor("messages.not-applicable");
+        Component transmissionChance = contagious
+                ? messageContainer.template("messages.disease-info-chance",
+                        Placeholder.unparsed("chance", formatPercent(disease.getTransmissionChance())))
+                : messageContainer.messageFor("messages.not-applicable");
         Component symptoms = buildDiseaseSymptomsInline(messageContainer, disease.symptoms());
         Component infectionMethod = buildInfectionMethodListMessage(messageContainer, disease);
         return messageContainer.template("messages.disease-info",
                 bulletTag(messageContainer),
                 Placeholder.component("description", description),
                 Placeholder.component("symptoms", symptoms),
-                Placeholder.unparsed("disease_contagious", contagious),
-                Placeholder.unparsed("infection_chance", infectionChance),
-                Placeholder.unparsed("transmission_chance", spreadChance),
-                Placeholder.unparsed("transmission_radius", transmissionRadius),
+                Placeholder.component("disease_contagious", contagiousText),
+                Placeholder.unparsed("infection_chance", formatPercent(disease.getInfectionChance())),
+                Placeholder.component("transmission_chance", transmissionChance),
+                Placeholder.component("transmission_radius", transmissionRadius),
                 Placeholder.component("infection_method", infectionMethod));
     }
 
@@ -247,7 +245,8 @@ public class CommandUtil {
 
     @Nonnull
     public static Component buildDiseaseMessage(@Nonnull MessageContainer messageContainer, @Nonnull Disease disease) {
-        return messageContainer.template("messages.disease-list.element",
+        return messageContainer.template("messages.disease-list.row",
+                bulletTag(messageContainer),
                 Placeholder.component("name", disease.displayName()));
     }
 
@@ -269,7 +268,7 @@ public class CommandUtil {
             Symptom symptom = symptoms.get(i);
             Component tooltip = hoverWithIdAndDetail(messageContainer, symptom.id(),
                     buildSymptomDetailBody(messageContainer, symptom));
-            Component visible = parseMiniTemplate(messageContainer, "messages.disease-symptom-hover-name",
+            Component visible = messageContainer.template("messages.disease-symptom-hover-name",
                     Placeholder.component("name", symptom.name()));
             builder.append(visible.hoverEvent(HoverEvent.showText(tooltip))
                     .clickEvent(runHealthInfoCommand("symptom", symptom.id())));
@@ -300,7 +299,7 @@ public class CommandUtil {
         Component symptomMessage = symptom.data().symptomMessage();
         Component tooltip = hoverWithIdAndDetail(messageContainer, symptom.id(),
                 buildSymptomDetailBody(messageContainer, symptom));
-        Component visible = parseMiniTemplate(messageContainer, "messages.player-symptoms.element",
+        Component visible = messageContainer.template("messages.player-symptoms.element",
                 bulletTag(messageContainer),
                 Placeholder.component("name", symptom.name()),
                 Placeholder.component("message", symptomMessage));
@@ -310,7 +309,8 @@ public class CommandUtil {
 
     @Nonnull
     public static Component buildSymptomMessage(@Nonnull MessageContainer messageContainer, @Nonnull Symptom symptom) {
-        return messageContainer.template("messages.symptom-list.element",
+        return messageContainer.template("messages.symptom-list.row",
+                bulletTag(messageContainer),
                 Placeholder.component("name", symptom.name()));
     }
 
@@ -321,7 +321,8 @@ public class CommandUtil {
     }
 
     public static Component buildVaccineMessage(@Nonnull MessageContainer messageContainer, @Nonnull Vaccine vaccine) {
-        return messageContainer.template("messages.vaccine-list.element",
+        return messageContainer.template("messages.vaccine-list.row",
+                bulletTag(messageContainer),
                 Placeholder.component("name", vaccine.name()));
     }
 
@@ -335,14 +336,15 @@ public class CommandUtil {
     private static Component buildVaccineDetailBody(@Nonnull MessageContainer messageContainer,
                                                     @Nonnull Vaccine vaccine) {
         var diseaseNames = vaccine.protectedDiseases().stream().map(Disease::displayName).toList();
-        String protectionLength = Utils.formatDuration(vaccine.data().protectionLength());
-        Component protectedDiseases = toCommaSeparated(diseaseNames);
-        String protectionRate = NumberFormat.getPercentInstance().format(vaccine.data().protectionRatePercent() / 100);
+        String protectionLength = DurationFormatter.format(messageContainer, vaccine.data().protectionLength());
+        Component protectedDiseases = diseaseNames.isEmpty()
+                ? messageContainer.messageFor("messages.not-applicable")
+                : toCommaSeparated(diseaseNames);
         return messageContainer.template("messages.vaccine-info",
                 bulletTag(messageContainer),
                 Placeholder.unparsed("protection_length", protectionLength),
                 Placeholder.component("protected_diseases", protectedDiseases),
-                Placeholder.unparsed("protection_rate", protectionRate));
+                Placeholder.unparsed("protection_rate", formatPercent(vaccine.data().protectionRatePercent())));
     }
 
     @Nonnull
@@ -363,6 +365,9 @@ public class CommandUtil {
                                                              @Nonnull Disease disease) {
         TextComponent.Builder messageBuilder = Component.text();
         Iterator<InfectionCriteria> iterator = disease.infectionCriteria().iterator();
+        if (!iterator.hasNext()) {
+            return messageContainer.messageFor("messages.not-applicable");
+        }
         while (iterator.hasNext()) {
             InfectionCriteria criteria = iterator.next();
             Component infectionMessage = criteria.buildInfectionMessage(messageContainer);
@@ -379,6 +384,12 @@ public class CommandUtil {
     @Nonnull
     public static String formatTemperature(double temp) {
         return TEMPERATURE_FORMAT.format(temp);
+    }
+
+    /** Formats a 0–100 percentage for display, keeping up to two decimals. See {@link #PERCENT_FORMAT}. */
+    @Nonnull
+    public static String formatPercent(double percent) {
+        return PERCENT_FORMAT.format(percent);
     }
 
     public static Component toCommaSeparated(@Nonnull Collection<? extends Component> components) {
@@ -398,18 +409,15 @@ public class CommandUtil {
     public static Component getCureMessage(@Nonnull MessageContainer messageContainer,
                                            @Nonnull OnlinePlayer onlinePlayer,
                                            @Nonnull Collection<Component> cured) {
-        Component message;
         Component playerName = onlinePlayer.getPlayer().name();
         if (cured.isEmpty()) {
-            message = messageContainer.template("player-cured.none",
-                    Placeholder.component("player", playerName));
-        } else {
-            Component diseases = CommandUtil.toCommaSeparated(cured);
-            message = messageContainer.template("player-cured.success",
-                    Placeholder.component("player", playerName),
-                    Placeholder.component("disease", diseases));
+            return messageContainer.prefixedTemplate("player-cured.none",
+                    Placeholder.component("target", playerName));
         }
-        return message;
+        Component diseases = CommandUtil.toCommaSeparated(cured);
+        return messageContainer.prefixedTemplate("player-cured.success",
+                Placeholder.component("target", playerName),
+                Placeholder.component("disease", diseases));
     }
 
 }

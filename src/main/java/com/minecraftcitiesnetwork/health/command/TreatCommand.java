@@ -65,16 +65,14 @@ public class TreatCommand<C extends CommandSourceStack> implements CloudCommand<
             return;
         }
         if (context.flags().isPresent(FLAG_SIDE_EFFECTS)) {
-            String name = onlinePlayer.getPlayer().getName();
-            Component finalMessage;
-            if (onlinePlayer.getTreatments().isEmpty()) {
-                finalMessage = this.messageContainer.template("player-cured.side-effects-none",
-                        Placeholder.component("player", Component.text(name)));
-            } else {
-                finalMessage = this.messageContainer.messageFor("player-cured.side-effects");
-            }
+            String key = onlinePlayer.getTreatments().isEmpty()
+                    ? "player-cured.side-effects-none"
+                    : "player-cured.side-effects";
+            Component finalMessage = this.messageContainer.prefixedTemplate(key,
+                    Placeholder.component("target", onlinePlayer.getPlayer().name()));
             onlinePlayer.removeAllTreatments();
             sender.sendMessage(finalMessage);
+            return;
         }
         if (!context.flags().contains(this.diseaseFlag)) {
             // cure all

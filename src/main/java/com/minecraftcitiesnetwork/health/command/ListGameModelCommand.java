@@ -51,7 +51,8 @@ public class ListGameModelCommand<C extends CommandSourceStack, T extends Identi
         Component listMessage = CommandUtil.buildListMessage(this.messageContainer,
                 this.listEntryProvider,
                 this.registry.values());
-        sender.sendMessage(headerMessage.appendNewline().append(listMessage));
+        Component hint = this.messageContainer.messageFor("messages.list-hint");
+        sender.sendMessage(headerMessage.appendNewline().append(listMessage).appendNewline().append(hint));
     }
 
 }

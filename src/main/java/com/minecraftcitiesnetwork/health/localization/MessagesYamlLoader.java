@@ -1,18 +1,21 @@
 package com.minecraftcitiesnetwork.health.localization;
 
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.spongepowered.configurate.ConfigurateException;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.yaml.NodeStyle;
 import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
 
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
-import java.util.Collections;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -20,61 +23,61 @@ import java.util.Map;
  */
 public final class MessagesYamlLoader {
 
+    /**
+     * The prefix is prepended by the sending code, so a {@code <prefix>} written into a message —
+     * as every pre-4.1 {@code messages.yml} does — resolves to nothing and is dropped here rather
+     * than rendering as literal text.
+     */
+    private static final String LEGACY_PREFIX_TAG = "<prefix>";
+
     private MessagesYamlLoader() {
     }
 
-    public static MessageDefinitions load(Path yamlFile) throws IOException {
+    /**
+     * Loads {@code yamlFile} on top of {@code bundledDefaults}, so keys absent from the former take
+     * their value from the latter.
+     *
+     * @param bundledDefaults may be {@code null}, in which case only {@code yamlFile} is read
+     */
+    public static MessageDefinitions load(@Nonnull Path yamlFile, @Nullable InputStream bundledDefaults)
+            throws IOException {
+        Map<String, String> raw = new HashMap<>();
+        if (bundledDefaults != null) {
+            try (BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(bundledDefaults, StandardCharsets.UTF_8))) {
+                collect(YamlConfigurationLoader.builder().source(() -> reader), "bundled messages.yml", raw);
+            }
+        }
+        collect(YamlConfigurationLoader.builder().path(yamlFile), yamlFile.toString(), raw);
+        Map<String, Component> components = new HashMap<>(raw.size());
+        raw.forEach((key, value) -> components.put(key, MiniMessage.miniMessage().deserialize(value)));
+        return new MessageDefinitions(Map.copyOf(components), Map.copyOf(raw));
+    }
+
+    private static void collect(
+            @Nonnull YamlConfigurationLoader.Builder builder,
+            @Nonnull String source,
+            @Nonnull Map<String, String> raw
+    ) throws IOException {
         try {
-            YamlConfigurationLoader loader = YamlConfigurationLoader.builder()
-                    .path(yamlFile)
-                    .nodeStyle(NodeStyle.BLOCK)
-                    .build();
-            ConfigurationNode root = loader.load();
-            Map<String, Component> components = new HashMap<>();
-            Map<String, String> raw = new HashMap<>();
-            loadInto("", root, components, raw);
-            return new MessageDefinitions(Map.copyOf(components), Map.copyOf(raw));
+            loadInto("", builder.nodeStyle(NodeStyle.BLOCK).build().load(), raw);
         } catch (ConfigurateException e) {
-            throw new IOException("Failed to load messages from " + yamlFile, e);
+            throw new IOException("Failed to load messages from " + source, e);
         }
     }
 
-    private static void loadInto(
-            String path,
-            ConfigurationNode root,
-            Map<String, Component> components,
-            Map<String, String> raw
-    ) throws ConfigurateException {
-        if (!root.empty()) {
-            if (root.isList()) {
-                List<String> strings = root.getList(String.class, Collections.emptyList());
-                TextComponent.Builder builder = Component.text();
-                var iterator = strings.iterator();
-                while (iterator.hasNext()) {
-                    String line = iterator.next().trim();
-                    if (line.isEmpty()) {
-                        continue;
-                    }
-                    builder.append(MiniMessage.miniMessage().deserialize(line));
-                    if (iterator.hasNext()) {
-                        builder.appendNewline();
-                    }
-                }
-                components.put(path, builder.build());
-            } else {
-                String str = root.getString();
-                if (str != null) {
-                    String trimmed = str.trim();
-                    raw.put(path, trimmed);
-                    components.put(path, MiniMessage.miniMessage().deserialize(trimmed));
-                }
+    private static void loadInto(String path, ConfigurationNode root, Map<String, String> raw) {
+        if (!root.isMap() && !root.isList()) {
+            // Configurate reports a node holding the empty string as empty(), so scalars are
+            // detected via rawScalar to keep keys deliberately set to "".
+            Object scalar = root.rawScalar();
+            if (scalar != null) {
+                raw.put(path, String.valueOf(scalar).trim().replace(LEGACY_PREFIX_TAG, "").trim());
             }
         }
         for (Map.Entry<Object, ? extends ConfigurationNode> entry : root.childrenMap().entrySet()) {
-            String key = entry.getKey().toString();
-            ConfigurationNode child = entry.getValue();
-            String newPath = path.isEmpty() ? key : path + "." + key;
-            loadInto(newPath, child, components, raw);
+            String newPath = path.isEmpty() ? entry.getKey().toString() : path + "." + entry.getKey();
+            loadInto(newPath, entry.getValue(), raw);
         }
     }
 }

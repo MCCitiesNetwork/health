@@ -13,6 +13,7 @@ import com.minecraftcitiesnetwork.health.disease.Treatment;
 import com.minecraftcitiesnetwork.health.disease.Vaccine;
 import com.minecraftcitiesnetwork.health.listener.PlayerListener;
 import com.minecraftcitiesnetwork.health.localization.MessageContainer;
+import com.minecraftcitiesnetwork.health.localization.MessageDefinitions;
 import com.minecraftcitiesnetwork.health.localization.MessagesYamlLoader;
 import com.minecraftcitiesnetwork.health.manager.IManager;
 import com.minecraftcitiesnetwork.health.configuration.PluginConfiguration;
@@ -109,7 +110,8 @@ public class DiseasePlugin extends JavaPlugin {
                 this.pluginConfiguration);
         this.diseaseManager.load(this);
 
-        this.washBasinManager = new WashBasinManager(this.blockDatabaseAdapter, this.playerManager);
+        this.washBasinManager = new WashBasinManager(this.blockDatabaseAdapter, this.playerManager,
+                this.messageContainer);
         this.washBasinManager.load(this);
 
         this.bloodstreamManager = new BloodstreamManager(
@@ -213,14 +215,23 @@ public class DiseasePlugin extends JavaPlugin {
     }
 
     private PluginState loadState() throws IOException {
-        return new PluginState(MessagesYamlLoader.load(resourceYamlPath("messages")));
+        return new PluginState(loadMessageDefinitions());
     }
 
     @Nonnull
     private MessageContainer loadMessages() throws IOException {
         MessageContainer container = new MessageContainer();
-        container.load(MessagesYamlLoader.load(resourceYamlPath("messages")));
+        container.load(loadMessageDefinitions());
         return container;
+    }
+
+    /** Loads the data folder's {@code messages.yml} over the bundled copy, which supplies absent keys. */
+    @Nonnull
+    private MessageDefinitions loadMessageDefinitions() throws IOException {
+        Path path = resourceYamlPath("messages");
+        try (InputStream defaults = getResource("messages.yml")) {
+            return MessagesYamlLoader.load(path, defaults);
+        }
     }
 
     private void loadDummyData() {

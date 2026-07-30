@@ -100,9 +100,9 @@ public class ItemTreatment implements Treatment {
     }
 
     @Override
-    public void applyEffects(@Nonnull OnlinePlayer onlinePlayer) {
+    public void applyEffects(@Nonnull OnlinePlayer onlinePlayer, @Nonnull EffectSource source) {
         List<Symptom> activeSymptoms = PROFILE_MANAGER.getSymptoms(onlinePlayer, this.profileKey);
-        activeSymptoms.forEach(symptom -> symptom.applyEffects(onlinePlayer, this));
+        activeSymptoms.forEach(symptom -> symptom.applyEffects(onlinePlayer, this, source));
     }
 
     @Override

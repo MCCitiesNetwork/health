@@ -1,7 +1,7 @@
 package com.minecraftcitiesnetwork.health.player;
 
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
@@ -12,6 +12,7 @@ import com.minecraftcitiesnetwork.health.disease.SymptomHolder;
 import com.minecraftcitiesnetwork.health.database.SymptomHolderData;
 import com.minecraftcitiesnetwork.health.database.PlayerData;
 import com.minecraftcitiesnetwork.health.disease.Disease;
+import com.minecraftcitiesnetwork.health.disease.EffectSource;
 import com.minecraftcitiesnetwork.health.disease.Symptom;
 import com.minecraftcitiesnetwork.health.disease.Treatment;
 import com.minecraftcitiesnetwork.health.disease.Vaccine;
@@ -104,7 +105,7 @@ public class OnlinePlayer {
             Treatment treatment = optionalTreatment.get();
             this.treatments.put(treatment.id(), treatment);
             treatment.applySymptoms(this, symptoms);
-            treatment.applyEffects(this);
+            treatment.applyEffects(this, EffectSource.RESTORED);
             this.diseaseManager.treatmentUtil()
                     .scheduleRemovalForRestoredSideEffects(this, treatment, symptoms);
         }
@@ -121,7 +122,7 @@ public class OnlinePlayer {
             Disease disease = optionalDisease.get();
             this.diseases.put(disease.getId(), disease);
             disease.applySymptoms(this, symptoms);
-            disease.applyEffects(this);
+            disease.applyEffects(this, EffectSource.RESTORED);
         }
     }
 
@@ -160,11 +161,6 @@ public class OnlinePlayer {
 
     public void tickEnd() {
         checkAndApplyDiseases();
-        if (this.playerManager.pluginConfiguration().root().temperature().actionbar()) {
-            Component component = this.messageContainer.template("temperature.display",
-                    Placeholder.unparsed("temp", Utils.format(this.temperature)));
-            this.player.sendActionBar(component);
-        }
         this.transientKVStore.clear();
     }
 
@@ -278,9 +274,9 @@ public class OnlinePlayer {
         return this.temperature;
     }
 
-    public void applyEffects() {
+    public void applyEffects(@Nonnull EffectSource source) {
         for (Disease disease : this.diseases.values()) {
-            disease.applyEffects(this);
+            disease.applyEffects(this, source);
         }
     }
 
@@ -300,7 +296,7 @@ public class OnlinePlayer {
         }
         this.diseases.put(disease.id(), disease);
         disease.applyTo(this);
-        disease.applyEffects(this);
+        disease.applyEffects(this, EffectSource.NEW);
         return true;
     }
 
@@ -360,27 +356,37 @@ public class OnlinePlayer {
         }
         addTreatment(treatment);
         this.diseaseManager.treatmentUtil().applyTreatment(applicator, this, treatment);
+        announceTreatment(treatment, applicator, "treatment.administered-self",
+                "treatment.received-other", "treatment.administered-other");
+    }
+
+    /**
+     * Tells whoever needs to know about {@code treatment}. When this player applied it themselves
+     * only {@code selfKey} is sent; otherwise the recipient gets {@code recipientKey} and the
+     * applicator {@code applicatorKey}. Every key may use {@code <treatment>}, and the two
+     * others-involved keys additionally get {@code <actor>} and {@code <target>} respectively.
+     */
+    private void announceTreatment(
+            @Nonnull Treatment treatment,
+            @Nonnull OnlinePlayer applicator,
+            @Nonnull String selfKey,
+            @Nonnull String recipientKey,
+            @Nonnull String applicatorKey
+    ) {
+        TagResolver treatmentName = Placeholder.component("treatment", treatment.displayName());
+        if (this.equals(applicator)) {
+            this.player.sendMessage(this.messageContainer.prefixedTemplate(selfKey, treatmentName));
+            return;
+        }
+        this.player.sendMessage(this.messageContainer.prefixedTemplate(recipientKey, treatmentName,
+                Placeholder.component("actor", applicator.getPlayer().name())));
+        applicator.getPlayer().sendMessage(this.messageContainer.prefixedTemplate(applicatorKey, treatmentName,
+                Placeholder.component("target", this.player.name())));
     }
 
     private void bonk(@Nonnull Treatment treatment, @Nonnull OnlinePlayer applicator) {
-        Component treatmentName = treatment.displayName();
-        if (this.equals(applicator)) {
-            this.player.sendMessage(this.messageContainer.template(
-                    "treatment.bonk.self",
-                    Placeholder.component("prefix", this.messageContainer.prefix()),
-                    Placeholder.component("treatment", treatmentName)));
-        } else {
-            this.player.sendMessage(this.messageContainer.template(
-                    "treatment.bonk.victim",
-                    Placeholder.component("prefix", this.messageContainer.prefix()),
-                    Placeholder.component("treatment", treatmentName),
-                    Placeholder.unparsed("applicator", applicator.getPlayer().getName())));
-            applicator.getPlayer().sendMessage(this.messageContainer.template(
-                    "treatment.bonk.applicator",
-                    Placeholder.component("prefix", this.messageContainer.prefix()),
-                    Placeholder.component("treatment", treatmentName),
-                    Placeholder.unparsed("target", this.player.getName())));
-        }
+        announceTreatment(treatment, applicator,
+                "treatment.bonk.self", "treatment.bonk.victim", "treatment.bonk.applicator");
         double lethalDamage = Math.max(this.player.getHealth(), 1.0D) + 1000.0D;
         if (this.equals(applicator)) {
             this.player.damage(lethalDamage);

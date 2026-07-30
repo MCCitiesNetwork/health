@@ -96,7 +96,8 @@ public class DiseaseManager implements IManager {
         PluginManager pluginManager = plugin.getServer().getPluginManager();
         pluginManager.registerEvents(new ConsumeListener(this.playerManager), plugin);
         pluginManager.registerEvents(new DamageListener(this.playerManager), plugin);
-        pluginManager.registerEvents(new HoldListener(this.treatmentRegistry, this.vaccineRegistry, this.messageContainer), plugin);
+        pluginManager.registerEvents(new HoldListener(this.treatmentRegistry, this.vaccineRegistry,
+                this.messageContainer), plugin);
         pluginManager.registerEvents(new InteractListener(
                 this.playerManager,
                 this.treatmentRegistry,

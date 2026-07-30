@@ -119,12 +119,14 @@ public class Disease implements Identifiable, SymptomHolder {
     }
 
     @Override
-    public void applyEffects(@Nonnull OnlinePlayer onlinePlayer) {
-        Player player = onlinePlayer.getPlayer();
-        player.sendMessage(this.data.infectionMessage());
+    public void applyEffects(@Nonnull OnlinePlayer onlinePlayer, @Nonnull EffectSource source) {
+        if (source.announces()) {
+            Player player = onlinePlayer.getPlayer();
+            player.sendMessage(this.data.infectionMessage());
+        }
         List<Symptom> activeSymptoms = PROFILE_MANAGER.getSymptoms(onlinePlayer, this.profileKey);
         onlinePlayer.getPlayerData().addDiseaseSymptoms(this.id(), activeSymptoms.stream().map(Symptom::id).toList());
-        activeSymptoms.forEach(symptom -> symptom.applyEffects(onlinePlayer, this));
+        activeSymptoms.forEach(symptom -> symptom.applyEffects(onlinePlayer, this, source));
     }
 
     @Override

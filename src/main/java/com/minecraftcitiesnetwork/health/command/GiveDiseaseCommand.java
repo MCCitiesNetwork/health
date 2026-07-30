@@ -1,7 +1,6 @@
 package com.minecraftcitiesnetwork.health.command;
 
 import io.papermc.paper.command.brigadier.CommandSourceStack;
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -65,13 +64,16 @@ public class GiveDiseaseCommand implements CloudCommand<CommandSourceStack> {
             return;
         }
         if (!onlinePlayer.addDisease(disease)) {
-            sender.sendMessage(this.messageContainer.prefixedTemplate("admin.give-disease.failed",
+            String reasonKey = onlinePlayer.isInfected(disease)
+                    ? "admin.give-disease.already-infected"
+                    : "admin.give-disease.immune";
+            sender.sendMessage(this.messageContainer.prefixedTemplate(reasonKey,
                     Placeholder.component("disease", disease.displayName()),
-                    Placeholder.component("target", Component.text(player.getName()))));
+                    Placeholder.component("target", player.name())));
             return;
         }
         sender.sendMessage(this.messageContainer.prefixedTemplate("admin.give-disease.success",
                 Placeholder.component("disease", disease.displayName()),
-                Placeholder.component("target", Component.text(player.getName()))));
+                Placeholder.component("target", player.name())));
     }
 }
