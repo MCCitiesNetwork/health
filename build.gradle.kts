@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "com.minecraftcitiesnetwork"
-version = "4.1.0"
+version = "4.1.1"
 
 repositories {
     mavenCentral()
@@ -53,8 +53,8 @@ dependencies {
 
     // Other dependencies
     implementation("org.spongepowered:configurate-yaml:4.1.2")
-    implementation("org.incendo:cloud-paper:2.0.0")
-    implementation("org.incendo:cloud-minecraft-extras:2.0.0")
+    implementation("org.incendo:cloud-paper:2.0.1")
+    implementation("org.incendo:cloud-minecraft-extras:2.0.1")
 
     testImplementation("org.mockbukkit.mockbukkit:mockbukkit-v1.21:4.3.1")
     testImplementation(platform("org.junit:junit-bom:5.11.0"))
