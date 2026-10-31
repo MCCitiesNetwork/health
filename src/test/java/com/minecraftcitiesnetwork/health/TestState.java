@@ -88,7 +88,8 @@ public final class TestState {
                 new File(this.plugin.getDataFolder(), "test-data"),
                 this.playerManager,
                 this.messageContainer,
-                pluginConfiguration
+                pluginConfiguration,
+                this.serverMock
         );
         this.washBasinManager = new WashBasinManager(this.blockDatabaseAdapter, this.playerManager,
                 this.messageContainer);

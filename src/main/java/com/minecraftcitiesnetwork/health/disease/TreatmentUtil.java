@@ -1,12 +1,13 @@
 package com.minecraftcitiesnetwork.health.disease;
 
 import io.papermc.paper.util.Tick;
-import org.bukkit.Bukkit;
+import org.bukkit.Server;
 import org.bukkit.entity.Player;
 import com.minecraftcitiesnetwork.health.basin.WashBasinController;
 import com.minecraftcitiesnetwork.health.command.util.CommandUtil;
 import com.minecraftcitiesnetwork.health.configuration.DiseaseSettings;
 import com.minecraftcitiesnetwork.health.configuration.PluginConfiguration;
+import com.minecraftcitiesnetwork.health.api.event.TreatmentCuredEvent;
 import com.minecraftcitiesnetwork.health.disease.model.SideEffectCause;
 import com.minecraftcitiesnetwork.health.disease.model.SideEffectData;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
@@ -29,6 +30,7 @@ public class TreatmentUtil {
     private final GameModelRegistry<Symptom> symptomRegistry;
     private final GameModelRegistry<Disease> diseaseRegistry;
     private final PluginConfiguration pluginConfiguration;
+    private final Server server;
 
     private final Logger logger;
     @Nullable
@@ -39,12 +41,14 @@ public class TreatmentUtil {
             @Nonnull GameModelRegistry<Symptom> symptomRegistry,
             @Nonnull GameModelRegistry<Disease> diseaseRegistry,
             @Nonnull Logger logger,
-            @Nonnull PluginConfiguration pluginConfiguration
+            @Nonnull PluginConfiguration pluginConfiguration,
+            @Nonnull Server server
     ) {
         this.symptomRegistry = symptomRegistry;
         this.diseaseRegistry = diseaseRegistry;
         this.logger = logger;
         this.pluginConfiguration = pluginConfiguration;
+        this.server = server;
         reloadFromConfiguration();
     }
 
@@ -66,11 +70,13 @@ public class TreatmentUtil {
         if (misdiagnosis) {
             return;
         }
+        this.server.getPluginManager().callEvent(new TreatmentCuredEvent(
+                applicator.getPlayer(), target.getPlayer(), treatment.id()));
         Map<String, String> placeholders = Map.of(
                 "%player%", target.getPlayer().getName(),
                 "%treater%", applicator.getPlayer().getName());
         treatment.curedCommands()
-                .forEach(command -> Bukkit.getServer().dispatchCommand(Bukkit.getConsoleSender(),
+                .forEach(command -> this.server.dispatchCommand(this.server.getConsoleSender(),
                         CommandUtil.doReplacements(command, placeholders)));
     }
 

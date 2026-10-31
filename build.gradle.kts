@@ -1,5 +1,6 @@
 plugins {
     java
+    `maven-publish`
     id("io.github.goooler.shadow") version "8.1.8"
     id("xyz.jpenilla.run-paper") version "2.3.0"
 }
@@ -128,6 +129,29 @@ tasks {
             url("https://mediafilez.forgecdn.net/files/5613/179/worldedit-bukkit-7.3.6.jar")
             // WorldGuard 7.0.11-beta1
             url("https://mediafilez.forgecdn.net/files/5477/815/worldguard-bukkit-7.0.11-beta1-dist.jar")
+        }
+    }
+}
+
+// Lets other plugins compile against Health's events. Credentials come from Gradle properties, as in
+// plugin-infrastructure, and snapshots and releases route by version.
+publishing {
+    repositories {
+        maven {
+            name = "deploy"
+            val snapshot = version.toString().endsWith("-SNAPSHOT")
+            val defaultUrl = "https://maven.minecraftcitiesnetwork.com/" + if (snapshot) "snapshots" else "releases"
+            url = uri(providers.gradleProperty("deployUrl").getOrElse(defaultUrl))
+            credentials {
+                username = providers.gradleProperty("deployUsername").orNull
+                password = providers.gradleProperty("deployPassword").orNull
+            }
+        }
+    }
+    publications {
+        create<MavenPublication>("maven") {
+            artifactId = "health"
+            from(components["java"])
         }
     }
 }
