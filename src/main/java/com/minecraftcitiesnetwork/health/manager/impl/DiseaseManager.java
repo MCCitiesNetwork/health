@@ -8,6 +8,7 @@ import com.sk89q.worldguard.protection.regions.RegionContainer;
 import com.sk89q.worldguard.protection.regions.RegionQuery;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.Server;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.util.Vector;
@@ -72,7 +73,8 @@ public class DiseaseManager implements IManager {
             @Nonnull File dataFolder,
             @Nonnull PlayerManager playerManager,
             @Nonnull MessageContainer messageContainer,
-            @Nonnull PluginConfiguration pluginConfiguration
+            @Nonnull PluginConfiguration pluginConfiguration,
+            @Nonnull Server server
     ) {
         this.dataFolder = dataFolder.toPath();
         this.playerManager = playerManager;
@@ -82,7 +84,8 @@ public class DiseaseManager implements IManager {
         this.diseaseRegistry = new SimpleRegistry<>("health:diseases");
         this.symptomRegistry = new SimpleRegistry<>("health:symptoms");
         this.vaccineRegistry = new SimpleRegistry<>("health:vaccines");
-        this.treatmentUtil = new TreatmentUtil(this.symptomRegistry, this.diseaseRegistry, logger, pluginConfiguration);
+        this.treatmentUtil = new TreatmentUtil(this.symptomRegistry, this.diseaseRegistry, logger, pluginConfiguration,
+                server);
     }
 
     @Override
