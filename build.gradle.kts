@@ -133,8 +133,6 @@ tasks {
     }
 }
 
-// Lets other plugins compile against Health's events. Credentials come from Gradle properties, as in
-// plugin-infrastructure, and snapshots and releases route by version.
 publishing {
     repositories {
         maven {
