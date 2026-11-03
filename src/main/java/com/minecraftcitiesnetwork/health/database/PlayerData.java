@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 public class PlayerData {
@@ -160,6 +161,11 @@ public class PlayerData {
 
     public void clearTreatments() {
         this.treatments.clear();
+    }
+
+    @Nonnull
+    public Optional<VaccineRecord> vaccine(@Nonnull String vaccineId) {
+        return Optional.ofNullable(this.vaccines.get(vaccineId));
     }
 
     public void addVaccine(@Nonnull VaccineRecord vaccine) {
