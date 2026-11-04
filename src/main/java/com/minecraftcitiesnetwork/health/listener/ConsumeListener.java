@@ -1,11 +1,13 @@
 package com.minecraftcitiesnetwork.health.listener;
 
+import com.nexomc.nexo.api.NexoItems;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.inventory.ItemStack;
+import com.minecraftcitiesnetwork.health.disease.infection.ConsumedItem;
 import com.minecraftcitiesnetwork.health.disease.infection.ConsumptionInfectionCriteria;
 import com.minecraftcitiesnetwork.health.manager.impl.PlayerManager;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
@@ -29,7 +31,8 @@ public class ConsumeListener implements Listener {
         }
         ItemStack consumed = event.getItem();
         KeyValueStore keyValueStore = onlinePlayer.transientKVStore();
-        keyValueStore.value(ConsumptionInfectionCriteria.KEY_LAST_CONSUMED_ITEM, consumed);
+        ConsumedItem item = new ConsumedItem(consumed.getType(), NexoItems.idFromItem(consumed));
+        keyValueStore.value(ConsumptionInfectionCriteria.KEY_LAST_CONSUMED_ITEM, item);
     }
 }
 

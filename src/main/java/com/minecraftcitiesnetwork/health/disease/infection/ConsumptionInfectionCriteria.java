@@ -1,10 +1,8 @@
 package com.minecraftcitiesnetwork.health.disease.infection;
 
-import com.nexomc.nexo.api.NexoItems;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Material;
-import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import com.minecraftcitiesnetwork.health.localization.MessageContainer;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
@@ -20,8 +18,8 @@ import java.util.StringJoiner;
 
 public class ConsumptionInfectionCriteria implements InfectionCriteria {
 
-    public static final TypedKey<ItemStack> KEY_LAST_CONSUMED_ITEM =
-            new TypedKey<>(ItemStack.class, Keys.create("last-consumed-item"));
+    public static final TypedKey<ConsumedItem> KEY_LAST_CONSUMED_ITEM =
+            new TypedKey<>(ConsumedItem.class, Keys.create("last-consumed-item"));
 
     private final ConsumptionData data;
     private final String itemsText;
@@ -41,16 +39,15 @@ public class ConsumptionInfectionCriteria implements InfectionCriteria {
 
     @Override
     public boolean canInfect(@NotNull OnlinePlayer subject) {
-        Optional<ItemStack> lastConsumed = subject.transientKVStore().value(KEY_LAST_CONSUMED_ITEM);
+        Optional<ConsumedItem> lastConsumed = subject.transientKVStore().value(KEY_LAST_CONSUMED_ITEM);
         if (lastConsumed.isEmpty()) {
             return false;
         }
-        ItemStack itemStack = lastConsumed.get();
-        String nexoId = NexoItems.idFromItem(itemStack);
-        if (nexoId != null) {
-            return this.data.nexoItems().contains(nexoId);
+        ConsumedItem item = lastConsumed.get();
+        if (item.nexoId() != null) {
+            return this.data.nexoItems().contains(item.nexoId());
         }
-        return this.data.items().contains(itemStack.getType());
+        return this.data.items().contains(item.type());
     }
 
     @Nonnull
