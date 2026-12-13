@@ -101,6 +101,12 @@ Columns change from `snake_case` to `camelCase`, for example `player_uuid` to `p
 - `dummy-data.yml` is no longer written and `dummy-input.yml` is no longer read. You can delete both.
   `defaults/examples.yml` shows how to write each kind of disease, symptom, treatment and vaccine.
 
+## Fixes players will notice
+
+- Diseases with a `MOB_DAMAGE` criterion now infect. In 4.x the check looked at the player who was hurt
+  instead of the mob, so listing a mob had no effect. Review their `infection-chance-percent` first.
+- A wash basin works from every side. In 4.x clicks on its top, south and east faces did nothing.
+
 ## Going back to 4.x
 
 4.x cannot read a 5.0 database. Stop the server, delete `database.db`, `database.db-wal` and

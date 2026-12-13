@@ -47,7 +47,7 @@ public class DamageListener implements Listener {
             return;
         }
         double damage = event.getFinalDamage();
-        EntityDamageIncident damageIncident = new EntityDamageIncident(event.getEntity(), damage);
+        EntityDamageIncident damageIncident = new EntityDamageIncident(event.getDamager(), damage);
         onlinePlayer.transientKVStore().value(MobDamageInfectionCriteria.KEY_ENTITY_DAMAGE_INCIDENT, damageIncident);
     }
 }

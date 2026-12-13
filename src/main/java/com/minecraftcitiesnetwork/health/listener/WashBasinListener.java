@@ -1,9 +1,11 @@
 package com.minecraftcitiesnetwork.health.listener;
 
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.block.Block;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import com.minecraftcitiesnetwork.health.basin.WashBasinController;
@@ -38,7 +40,10 @@ public class WashBasinListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlayerInteract(@NotNull PlayerInteractEvent event) {
-        if (event.getInteractionPoint() == null || !this.controller.isWashBasin(event.getInteractionPoint())) {
+        // Not the interaction point: on the top, south and east faces that belongs to the next block.
+        Block block = event.getClickedBlock();
+        if (event.getAction() != Action.RIGHT_CLICK_BLOCK || block == null
+                || !this.controller.isWashBasin(block.getLocation())) {
             return;
         }
         OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(event.getPlayer());
