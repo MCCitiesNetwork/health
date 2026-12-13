@@ -13,6 +13,8 @@ import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.potion.PotionEffect;
 import org.jetbrains.annotations.NotNull;
@@ -31,8 +33,11 @@ public final class ProbePlugin extends JavaPlugin implements Listener {
     /** Patient name to "treater treatment", from Health's public event. */
     private final Map<String, String> cures = new HashMap<>();
 
-    public ProbePlugin() {
-    }
+    /** Player name to the last entity that hurt them. */
+    private final Map<String, String> attackers = new HashMap<>();
+
+    /** Player name to how often they have been hurt. */
+    private final Map<String, Integer> hits = new HashMap<>();
 
     @Override
     public void onEnable() {
@@ -44,6 +49,16 @@ public final class ProbePlugin extends JavaPlugin implements Listener {
     @EventHandler
     public void onCured(@NotNull TreatmentCuredEvent event) {
         this.cures.put(event.getPatient().getName(), event.getTreater().getName() + " " + event.getTreatmentId());
+    }
+
+    @EventHandler
+    public void onDamage(@NotNull EntityDamageEvent event) {
+        this.hits.merge(event.getEntity().getName(), 1, Integer::sum);
+    }
+
+    @EventHandler
+    public void onHurt(@NotNull EntityDamageByEntityEvent event) {
+        this.attackers.put(event.getEntity().getName(), event.getDamager().getName());
     }
 
     private final class ProbeCommand implements BasicCommand {
@@ -65,10 +80,16 @@ public final class ProbePlugin extends JavaPlugin implements Listener {
     @NotNull
     private String run(@NotNull String[] args) {
         if (args.length < 2) {
-            throw new IllegalArgumentException("usage: perm|cured|health|effects|glowing|dropped <player> [value]");
+            throw new IllegalArgumentException("usage: perm|cured|hurtby|hits|health|effects|glowing|dropped <player> [value]");
         }
         if (args[0].equals("cured")) {
             return this.cures.getOrDefault(args[1], "none");
+        }
+        if (args[0].equals("hurtby")) {
+            return this.attackers.getOrDefault(args[1], "none");
+        }
+        if (args[0].equals("hits")) {
+            return String.valueOf(this.hits.getOrDefault(args[1], 0));
         }
         Player player = Bukkit.getPlayerExact(args[1]);
         if (player == null) {

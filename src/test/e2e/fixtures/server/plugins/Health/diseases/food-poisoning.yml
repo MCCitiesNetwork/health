@@ -10,6 +10,8 @@ infection-data:
   - type: CONSUMPTION
     minecraft-items:
     - ROTTEN_FLESH
+    nexo-items:
+    - e2e_pancake
 symptoms:
 - id: cough
   chance-percent: 100.0

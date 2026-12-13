@@ -1,7 +1,9 @@
 import { test, expect } from '@plugwright/runner';
-import { placeholder, plain, waitForSession } from '../support/server.js';
+import { failOnServerErrors, placeholder, plain, waitForSession } from '../support/server.js';
 import { query } from '../support/database.js';
 import { ask } from '../support/player.js';
+
+failOnServerErrors();
 
 test('startup: Health and the plugins it uses are enabled', async ({ server }) => {
     const reply = plain(await server.execute('plugins'));

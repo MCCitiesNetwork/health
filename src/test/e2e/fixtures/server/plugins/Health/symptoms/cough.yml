@@ -9,4 +9,8 @@ actions:
     duration: 600s
     amplifier: 0
     particles: false
-sounds: []
+sounds:
+- interval: 1s
+  sound: minecraft:block.lava.pop
+  yaw: 0.5
+  pitch: 0.5

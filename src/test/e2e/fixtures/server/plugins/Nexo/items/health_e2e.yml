@@ -22,3 +22,9 @@ e2e_nurse_jab:
 e2e_private_jab:
   itemname: E2E private_jab
   material: PAPER
+e2e_tonic:
+  itemname: E2E tonic
+  material: PAPER
+e2e_pancake:
+  itemname: E2E pancake
+  material: APPLE

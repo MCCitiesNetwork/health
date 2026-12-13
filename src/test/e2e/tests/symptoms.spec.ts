@@ -1,6 +1,9 @@
-import { test, expect, waitUntil } from '@plugwright/runner';
-import { infect, placeholder, probe, waitForDiseases, waitForSession } from '../support/server.js';
-import { ask, waitForEffect } from '../support/player.js';
+import { test, expect, waitUntil, type PlayerWrapper } from '@plugwright/runner';
+import { failOnServerErrors, grant, infect, placeholder, probe, waitFor, waitForDiseases, waitForSession, type Server } from '../support/server.js';
+import { ask, count, isBeingHurt, waitForEffect } from '../support/player.js';
+import { BYPASS } from '../support/permissions.js';
+
+failOnServerErrors();
 
 test('symptoms: an infected player is told, and gets the potion effect until treated', async ({ player, server }) => {
     await waitForSession(server, player);
@@ -19,22 +22,50 @@ test('symptoms: an infected player is told, and gets the potion effect until tre
 test('symptoms: damage repeats until the cure', async ({ player, server }) => {
     await waitForSession(server, player);
     await infect(server, player, 'wound');
-    const health = async () => Number(await probe(server, 'health', player.username));
-    await waitUntil(async () => (await health()) <= 16, { timeout: 8000, message: 'the bleeding never hurt twice' });
+    expect(await isBeingHurt(server, player)).toBe(true);
     await server.execute(`health treat ${player.username} --disease wound`);
     await waitForDiseases(server, player);
-    const after = await health();
-    await new Promise(resolve => setTimeout(resolve, 2500));
-    expect(await health()).toBeGreaterThanOrEqual(after);
+    expect(await isBeingHurt(server, player)).toBe(false);
 });
+
+test('symptoms: they pause while a player is AFK in Essentials', { timeout: 60000 }, async ({ player, server }) => {
+    await waitForSession(server, player);
+    await infect(server, player, 'wound');
+    expect(await isBeingHurt(server, player)).toBe(true);
+    await server.execute(`essentials:afk ${player.username}`);
+    expect(await isBeingHurt(server, player)).toBe(false);
+    await server.execute(`essentials:afk ${player.username}`);
+    expect(await isBeingHurt(server, player)).toBe(true);
+});
+
+test('symptoms: they pause for a sick player who gains health.bypass', { timeout: 60000 }, async ({ player, server }) => {
+    await waitForSession(server, player);
+    await infect(server, player, 'wound');
+    expect(await isBeingHurt(server, player)).toBe(true);
+    await grant(server, player, BYPASS);
+    expect(await isBeingHurt(server, player)).toBe(false);
+    await waitForDiseases(server, player, 'Wound');
+});
+
+test('symptoms: a sound plays again and again', async ({ player, server }) => {
+    await waitForSession(server, player);
+    let heard = 0;
+    player.bot.on('soundEffectHeard', name => { if (name.endsWith('block.lava.pop')) heard++; });
+    await infect(server, player, 'flu');
+    await waitUntil(() => heard >= 2, { timeout: 8000, message: 'the cough was not heard twice' });
+});
+
+const waitForGlow = (server: Server, player: PlayerWrapper, glowing: boolean) =>
+    waitFor(`glowing of ${player.username}`, () => probe(server, 'glowing', player.username), value => value === String(glowing));
 
 test('symptoms: glowing, its team colour, and its end', async ({ player, server }) => {
     await waitForSession(server, player);
     await infect(server, player, 'shine');
-    await waitUntil(async () => (await probe(server, 'glowing', player.username)) === 'true', { message: 'never glowed' });
+    await waitForGlow(server, player, true);
     expect(await server.execute(`papi parse ${player.username} [%health_team_colour%]`)).toMatch(/[&§]c/);
     await server.execute(`health treat ${player.username}`);
-    await waitUntil(async () => (await probe(server, 'glowing', player.username)) === 'false', { message: 'still glowing' });
+    await waitForGlow(server, player, false);
+    expect(await placeholder(server, player, 'team_colour')).toBe('');
 });
 
 test('symptoms: commands run with the player\'s name', async ({ player, server }) => {
@@ -43,20 +74,24 @@ test('symptoms: commands run with the player\'s name', async ({ player, server }
     await expect(player).toHaveReceivedMessage(`${player.username} hears voices`);
 });
 
-test('symptoms: vomiting drops items nobody can pick up', async ({ player, server }) => {
+test('symptoms: vomiting drops items nobody can pick up, and they vanish', { timeout: 60000 }, async ({ player, server }) => {
     await waitForSession(server, player);
     await infect(server, player, 'stomach-bug');
-    await waitUntil(async () => Number(await probe(server, 'dropped', player.username, 'soul_sand')) >= 3, {
-        timeout: 8000, message: 'nothing was dropped',
-    });
-    expect(player.bot.inventory.items().filter(i => i.name === 'soul_sand')).toHaveLength(0);
+    const dropped = async () => Number(await probe(server, 'dropped', player.username, 'soul_sand'));
+    await waitFor('dropped items', dropped, n => n >= 3);
+    expect(count(player, 'soul_sand')).toBe(0);
+    await server.execute(`health treat ${player.username}`);
+    await waitFor('dropped items', dropped, n => n === 0, 15000);
 });
 
 test('symptoms: dying does not cure, and the effects return', async ({ player, server }) => {
     await waitForSession(server, player);
     await infect(server, player, 'flu');
     await waitForEffect(server, player, 'slowness');
+    let died = false;
+    player.bot.once('death', () => { died = true; });
     await server.execute(`minecraft:kill ${player.username}`);
+    await waitUntil(() => died, { message: 'the bot never died' });
     await waitForEffect(server, player, 'slowness');
     expect(await placeholder(server, player, 'diseases')).toBe('Flu');
 });

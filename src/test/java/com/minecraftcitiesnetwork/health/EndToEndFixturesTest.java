@@ -34,7 +34,7 @@ class EndToEndFixturesTest {
         Assertions.assertTrue(models.complete());
         Assertions.assertEquals(12, models.diseases().models().size());
         Assertions.assertEquals(6, models.symptoms().models().size());
-        Assertions.assertEquals(4, models.treatments().models().size());
+        Assertions.assertEquals(5, models.treatments().models().size());
         Assertions.assertEquals(4, models.vaccines().models().size());
     }
 }

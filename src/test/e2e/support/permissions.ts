@@ -8,5 +8,6 @@ export const RELOAD = 'health.command.reload';
 export const BLOOD_TEST = 'health.command.bloodtest';
 export const view = (command: string) => `health.command.${command}`;
 export const viewOthers = (command: string) => `health.command.${command}.others`;
+export const ADMIN = 'health.admin';
 export const BYPASS = 'health.bypass';
 export const BYPASS_REGIONS = 'health.bypass.treatment-regions';

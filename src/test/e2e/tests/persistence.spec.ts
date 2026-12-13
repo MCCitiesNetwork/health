@@ -1,8 +1,12 @@
 // What must survive a quit, a reload, a broken file and a restart.
 import { test, expect, sleep } from '@plugwright/runner';
-import { infect, placeholder, readHealthFile, reload, waitForDiseases, waitForPlaceholder, waitForSession, writeHealthFile } from '../support/server.js';
+import { editHealthFile, expectErrors, failOnServerErrors, infect, placeholder, readHealthFile, reload, waitForDiseases, waitForPlaceholder, waitForSession, writeHealthFile } from '../support/server.js';
 import { ask, hold, useOnSelf, waitForEffect } from '../support/player.js';
 import { saved, waitForSaved } from '../support/database.js';
+
+failOnServerErrors();
+
+const BROKEN = 'id: flu\nname: [unclosed';
 
 test('persistence: quitting saves, and rejoining restores the disease and its effect', async ({ player, server }) => {
     await waitForSession(server, player);
@@ -74,14 +78,20 @@ test('reload: a good reload keeps an online player\'s disease and effect', async
     await waitForEffect(server, player, 'slowness');
 });
 
-test('reload: a broken disease file changes nothing and loses nobody\'s data', { timeout: 60000 }, async ({ player, server, cleanup }) => {
+test('reload: a broken disease file changes nothing and loses nobody\'s data', { timeout: 60000 }, async context => {
+    const { player, server } = context;
+    expectErrors();
     await waitForSession(server, player);
     await infect(server, player, 'flu');
-    const original = readHealthFile(server, 'diseases/flu.yml');
-    cleanup(async () => { writeHealthFile(server, 'diseases/flu.yml', original); await reload(server, player); });
-    writeHealthFile(server, 'diseases/flu.yml', 'id: flu\nname: [unclosed');
+    // These two load, so each would show a reload that applied what it could.
+    editHealthFile(context, 'messages.yml', text => text.replace('No active vaccines', 'Edited message'));
+    editHealthFile(context, 'diseases/shine.yml', text => text.replace('Shine description', 'Edited description'));
+    // Last, so it is the first to be put back and the other two reload cleanly.
+    editHealthFile(context, 'diseases/flu.yml', () => BROKEN);
     await reload(server, player, 'Reload failed');
     await waitForDiseases(server, player, 'Flu');
+    await ask(player, '/health vaccines', 'No active vaccines');
+    await ask(player, '/health info disease shine', 'Shine description');
     await player.rejoin();
     await waitForSession(server, player);
     await waitForDiseases(server, player, 'Flu');
@@ -92,7 +102,7 @@ test('reload: a broken disease file at startup keeps the saved rows', { timeout:
     await infect(server, player, 'flu');
     const name = player.username;
     const original = readHealthFile(server, 'diseases/flu.yml');
-    await server.restart({ whileStopped: async () => writeHealthFile(server, 'diseases/flu.yml', 'id: flu\nname: [unclosed') });
+    await server.restart({ whileStopped: async () => writeHealthFile(server, 'diseases/flu.yml', BROKEN) });
     await sleep(1000);
     expect(saved(server, name).diseases).toEqual(['flu']);
     await server.restart({ whileStopped: async () => writeHealthFile(server, 'diseases/flu.yml', original) });
@@ -101,11 +111,12 @@ test('reload: a broken disease file at startup keeps the saved rows', { timeout:
     await waitForDiseases(server, player, 'Flu');
 });
 
-test('reload: an edited file takes effect', async ({ player, server, cleanup }) => {
+test('reload: edited files take effect', async context => {
+    const { player, server } = context;
     await waitForSession(server, player);
-    const original = readHealthFile(server, 'diseases/flu.yml');
-    cleanup(async () => { writeHealthFile(server, 'diseases/flu.yml', original); await reload(server, player); });
-    writeHealthFile(server, 'diseases/flu.yml', original.replace('Flu description', 'Edited description'));
+    editHealthFile(context, 'diseases/flu.yml', text => text.replace('Flu description', 'Edited description'));
+    editHealthFile(context, 'messages.yml', text => text.replace('No active vaccines', 'Edited message'));
     await reload(server, player);
     await ask(player, '/health info disease flu', 'Edited description');
+    await ask(player, '/health vaccines', 'Edited message');
 });

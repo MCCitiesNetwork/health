@@ -1,9 +1,9 @@
 // Reads Health's database file. The SQL is kept here, so a schema change is made in one place.
 import { createHash } from 'node:crypto';
-import { join } from 'node:path';
+import { readFileSync, renameSync, rmSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
-import { waitUntil, type PlayerWrapper } from '@plugwright/runner';
-import type { Server } from './server.js';
+import type { PlayerWrapper } from '@plugwright/runner';
+import { healthFile, waitFor, type Server } from './server.js';
 
 /** The id an offline-mode server gives a name. */
 function offlineId(name: string): Buffer {
@@ -21,7 +21,7 @@ export interface Saved {
 }
 
 export function query(server: Server, sql: string, ...params: (string | Buffer)[]): Record<string, unknown>[] {
-    const database = new DatabaseSync(join(server.directory!, 'plugins', 'Health', 'database.db'), { readOnly: true });
+    const database = new DatabaseSync(healthFile(server, 'database.db'), { readOnly: true });
     try {
         return database.prepare(sql).all(...params) as Record<string, unknown>[];
     } finally {
@@ -47,8 +47,42 @@ export const basins = (server: Server): string[] =>
     query(server, 'SELECT blockPosX AS x, blockPosY AS y, blockPosZ AS z FROM BlockPosition')
         .map(row => `${row.x} ${row.y} ${row.z}`);
 
-export async function waitForSaved(server: Server, player: PlayerWrapper | string, check: (saved: Saved) => boolean): Promise<void> {
-    const name = typeof player === 'string' ? player : player.username;
-    await waitUntil(() => check(saved(server, name)), { message: 'x' })
-        .catch(() => { throw new Error(`saved for ${name}: ${JSON.stringify(saved(server, name))}`); });
+export async function waitForSaved(server: Server, player: PlayerWrapper, check: (saved: Saved) => boolean): Promise<void> {
+    await waitFor(`saved for ${player.username}`, () => saved(server, player.username), check);
+}
+
+/** Turns the database into one Health 4.x would have left, with the same rows. The server must be stopped. */
+export function downgradeTo4(server: Server): void {
+    const current = healthFile(server, 'database.db');
+    const old = healthFile(server, 'database-4.db');
+    const migration = (name: string) =>
+        readFileSync(new URL(`../../../../main/resources/sql/migrations/${name}.sql`, import.meta.url), 'utf8');
+    rmSync(old, { force: true });
+    const database = new DatabaseSync(old);
+    try {
+        database.exec(migration('V1__initial_schema'));
+        database.exec(migration('V2__player_bloodstream'));
+        database.prepare('ATTACH DATABASE ? AS now').run(current);
+        database.exec(`
+            INSERT INTO DISEASE SELECT diseaseId FROM now.Disease;
+            INSERT INTO SYMPTOM SELECT symptomId FROM now.Symptom;
+            INSERT INTO TREATMENT SELECT treatmentId FROM now.Treatment;
+            INSERT INTO VACCINE SELECT vaccineId FROM now.Vaccine;
+            INSERT INTO VACCINATION_RECORD SELECT vaccinationRecordId, playerUuid, vaccineId, vaccineExpiryDate FROM now.VaccinationRecord;
+            INSERT INTO PLAYER_DISEASE_LOOKUP SELECT playerUuid, diseaseId, symptomId FROM now.PlayerDisease;
+            INSERT INTO PLAYER_TREATMENT_LOOKUP SELECT playerUuid, treatmentId, symptomId FROM now.PlayerTreatment;
+            INSERT INTO PLAYER_BLOODSTREAM SELECT playerUuid, treatmentId, internalAmount FROM now.PlayerBloodstream;
+            INSERT INTO BLOCK_POSITION SELECT blockPosWorld, blockPosX, blockPosY, blockPosZ FROM now.BlockPosition;
+            CREATE TABLE schema_version (
+                version INTEGER NOT NULL PRIMARY KEY,
+                description TEXT NOT NULL,
+                applied_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+            );
+            INSERT INTO schema_version (version, description) VALUES (1, 'initial schema'), (2, 'player bloodstream');
+        `);
+    } finally {
+        database.close();
+    }
+    for (const suffix of ['-wal', '-shm']) rmSync(current + suffix, { force: true });
+    renameSync(old, current);
 }

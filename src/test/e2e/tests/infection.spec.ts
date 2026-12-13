@@ -1,34 +1,46 @@
 // Every way to catch a disease, and what stops it.
-import { test, expect, sleep, waitUntil, type PlayerWrapper } from '@plugwright/runner';
-import { changeWorld, grant, infect, probe, waitForDiseases, waitForSession, type Server } from '../support/server.js';
-import { holdVanilla } from '../support/player.js';
+import { test, expect, sleep, waitUntil, type PlayerWrapper, type TestContext } from '@plugwright/runner';
+import { changeWorld, failOnServerErrors, grant, infect, waitForDiseases, waitForSession, type Server } from '../support/server.js';
+import { GROUND, hold, holdVanilla, messages, pair, waitForEffect } from '../support/player.js';
 import { BYPASS } from '../support/permissions.js';
 
-const GROUND = -60;
+failOnServerErrors();
 
 /** Repeats an event until it infects: Health looks at what happened once a second. */
 async function until(server: Server, player: PlayerWrapper, disease: string, event: () => Promise<unknown>): Promise<void> {
     for (let attempt = 0; attempt < 8; attempt++) {
         await event();
-        try {
-            await waitUntil(() => player.messageBuffer.slice().some(m => m.includes(`You caught ${disease}.`)), { timeout: 1500, message: 'x' });
+        const caught = await waitUntil(() => messages(player).some(m => m.includes(`You caught ${disease}.`)), { timeout: 1500 })
+            .then(() => true, () => false);
+        if (caught) {
             await waitForDiseases(server, player, disease);
             return;
-        } catch {
-            await server.execute(`minecraft:effect give ${player.username} minecraft:instant_health 1 5`);
         }
+        await server.execute(`minecraft:effect give ${player.username} minecraft:instant_health 1 5`);
     }
     throw new Error(`${player.username} never caught ${disease}`);
 }
 
+async function eat(server: Server, player: PlayerWrapper): Promise<void> {
+    await server.execute(`minecraft:effect give ${player.username} minecraft:hunger 2 255 true`);
+    await waitUntil(() => player.bot.food < 20, { timeout: 8000, message: 'the bot never got hungry' });
+    await player.bot.consume();
+}
+
 test('infection: eating a listed food', { timeout: 60000 }, async ({ player, server }) => {
     await waitForSession(server, player);
-    await holdVanilla(server, player, 'rotten_flesh', 16);
-    await until(server, player, 'Food Poisoning', async () => {
-        await server.execute(`minecraft:effect give ${player.username} minecraft:hunger 2 255 true`);
-        await waitUntil(() => player.bot.food < 20, { timeout: 8000, message: 'the bot never got hungry' });
-        await player.bot.consume();
-    });
+    await holdVanilla(player, 'rotten_flesh', 16);
+    await until(server, player, 'Food Poisoning', () => eat(server, player));
+});
+
+test('infection: eating a listed Nexo item, but not the plain item it looks like', { timeout: 60000 }, async ({ player, server }) => {
+    await waitForSession(server, player);
+    await holdVanilla(player, 'apple', 2);
+    await eat(server, player);
+    await sleep(2500);
+    await waitForDiseases(server, player);
+    await hold(server, player, 'pancake', 8, 'apple');
+    await until(server, player, 'Food Poisoning', () => eat(server, player));
 });
 
 test('infection: standing in a listed biome', async ({ player, server }) => {
@@ -49,35 +61,47 @@ test('infection: enough damage of a listed kind, and not less', { timeout: 60000
     await until(server, player, 'Concussion', () => server.execute(`minecraft:damage ${player.username} 4 minecraft:fall`));
 });
 
-test('infection: being hurt by a listed mob', { timeout: 60000 }, async ({ player, server, cleanup }) => {
+/** Summons a mob that cannot move beside the player, until the test ends. */
+async function summon({ player, server, cleanup }: TestContext, mob: string, distance: number): Promise<void> {
+    cleanup(async () => { await server.execute('minecraft:kill @e[tag=e2e]'); });
+    await server.execute(`minecraft:execute at ${player.username} run summon minecraft:${mob} ~${distance} ~ ~ {NoAI:1b,Tags:["e2e"]}`);
+}
+
+test('infection: being hurt enough by a listed mob', { timeout: 60000 }, async context => {
+    const { player, server } = context;
     await waitForSession(server, player);
     await player.teleport(430.5, GROUND, 430.5);
-    cleanup(async () => { await server.execute('minecraft:kill @e[tag=e2e]'); });
-    await server.execute(`minecraft:execute at ${player.username} run summon minecraft:wolf ~3 ~ ~ {NoAI:1b,Tags:["e2e"]}`);
-    await until(server, player, 'Rabies', () =>
-        server.execute(`minecraft:damage ${player.username} 3 minecraft:mob_attack by @e[tag=e2e,limit=1]`));
+    await summon(context, 'wolf', 3);
+    const bite = (damage: number) =>
+        server.execute(`minecraft:damage ${player.username} ${damage} minecraft:mob_attack by @e[tag=e2e,limit=1]`);
+    await bite(1);
+    await sleep(2500);
+    await waitForDiseases(server, player);
+    await until(server, player, 'Rabies', () => bite(3));
 });
 
-test('infection: being near a listed mob', async ({ player, server, cleanup }) => {
+test('infection: being near a listed mob, not one further off', async context => {
+    const { player, server } = context;
     await waitForSession(server, player);
     await player.teleport(460.5, GROUND, 460.5);
-    cleanup(async () => { await server.execute('minecraft:kill @e[tag=e2e]'); });
-    await server.execute(`minecraft:execute at ${player.username} run summon minecraft:silverfish ~3 ~ ~ {NoAI:1b,Tags:["e2e"]}`);
+    await summon(context, 'silverfish', 9);
+    await sleep(2500);
+    await waitForDiseases(server, player);
+    await summon(context, 'silverfish', 3);
     await waitForDiseases(server, player, 'Rat Fever');
 });
 
 test('infection: body temperature', async ({ player, server }) => {
     await waitForSession(server, player);
-    await holdVanilla(server, player, 'lava_bucket');
+    await holdVanilla(player, 'lava_bucket');
     await waitForDiseases(server, player, 'Heatstroke');
 });
 
 test('infection: a contagious disease reaches the player beside the sick one, not one further off', async ({ player, server, createPlayer }) => {
     const near = await createPlayer();
     const far = await createPlayer();
-    for (const p of [player, near, far]) await waitForSession(server, p);
-    await player.teleport(500.5, GROUND, 500.5);
-    await near.teleport(503.5, GROUND, 500.5);
+    await waitForSession(server, far);
+    await pair(server, player, near, 500);
     await far.teleport(520.5, GROUND, 500.5);
     await infect(server, player, 'plague');
     await waitForDiseases(server, near, 'Plague');
@@ -87,9 +111,7 @@ test('infection: a contagious disease reaches the player beside the sick one, no
 
 test('infection: a contagious disease does not spread in a disabled region', async ({ player, server, createPlayer }) => {
     const near = await createPlayer();
-    for (const p of [player, near]) await waitForSession(server, p);
-    await player.teleport(245.5, GROUND, 245.5);
-    await near.teleport(247.5, GROUND, 245.5);
+    await pair(server, player, near, 245);
     await infect(server, player, 'plague');
     await sleep(3500);
     await waitForDiseases(server, near);
@@ -106,5 +128,5 @@ test('infection: the same disease is not given twice', async ({ player, server }
     await waitForSession(server, player);
     expect(await infect(server, player, 'flu')).toContain('Gave Flu');
     expect(await infect(server, player, 'flu')).toContain('already has');
-    expect(await probe(server, 'effects', player.username)).toContain('slowness');
+    await waitForEffect(server, player, 'slowness');
 });
