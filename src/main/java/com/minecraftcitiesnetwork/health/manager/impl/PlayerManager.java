@@ -30,6 +30,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.logging.Level;
 
 public class PlayerManager implements IManager {
 
@@ -106,7 +107,16 @@ public class PlayerManager implements IManager {
                 .map(OnlinePlayer::getPlayerData)
                 .map(PlayerData::new)
                 .toList();
-        this.executorUtil.runAsync(() -> this.databaseAdapter.savePlayerData(copy));
+        logFailure(this.executorUtil.runAsync(() -> this.databaseAdapter.savePlayerData(copy)),
+                "Failed to save online players");
+    }
+
+    private void logFailure(@Nonnull CompletableFuture<?> work, @Nonnull String message) {
+        work.whenComplete((unused, exception) -> {
+            if (exception != null) {
+                this.plugin.getLogger().log(Level.SEVERE, message, exception);
+            }
+        });
     }
 
     private void blockSaveAllPlayers() {
@@ -139,18 +149,13 @@ public class PlayerManager implements IManager {
     public void savePlayer(@Nonnull OnlinePlayer player) {
         String playerName = player.getPlayer().getName();
         PlayerData copy = new PlayerData(player.getPlayerData());
-        this.executorUtil.runAsync(() -> this.databaseAdapter.savePlayerData(copy))
-                .whenComplete((unused, exception) -> {
-                    if (exception != null) {
-                        this.plugin.getLogger()
-                                .severe(() -> "Failed to save player data for player: " + playerName);
-                        exception.printStackTrace();
-                    }
-                });
+        logFailure(this.executorUtil.runAsync(() -> this.databaseAdapter.savePlayerData(copy)),
+                "Failed to save player data for player: " + playerName);
     }
 
     public void removePlayer(@Nonnull UUID player) {
-        this.executorUtil.runAsync(() -> this.databaseAdapter.removePlayerData(player));
+        logFailure(this.executorUtil.runAsync(() -> this.databaseAdapter.removePlayerData(player)),
+                "Failed to remove player data for " + player);
     }
 
     public void removeOnlinePlayer(@Nonnull Player player, boolean save) {
@@ -177,39 +182,42 @@ public class PlayerManager implements IManager {
         return Optional.ofNullable(this.users.get(player.getUniqueId()));
     }
 
+    /**
+     * Loads a player's records and starts their session.
+     *
+     * @return fails when the records could not be read or the player left meanwhile. No session is
+     *         created then: an empty one would later be saved over the player's real records.
+     */
     @Nonnull
-    public OnlinePlayer getOrCreateOnlinePlayer(@Nonnull UUID playerUuid) {
-        return this.users.computeIfAbsent(playerUuid, this::createOnlinePlayer);
-    }
-
-    @Nonnull
-    private OnlinePlayer createOnlinePlayer(@Nonnull UUID playerUuid) {
-        return this.playerFactory.createOnlinePlayer(new PlayerData(playerUuid));
-    }
-
     public CompletableFuture<OnlinePlayer> getOrLoadUser(@Nonnull UUID playerUuid, boolean forceLoad) {
         OnlinePlayer existingPlayer = this.users.get(playerUuid);
         if (existingPlayer != null && !forceLoad) {
             return CompletableFuture.completedFuture(existingPlayer);
         }
         CompletableFuture<OnlinePlayer> future = new CompletableFuture<>();
-        this.executorUtil.runAsync(() -> this.databaseAdapter.getPlayerData(playerUuid)).exceptionally(exception -> {
-            if (exception != null) {
-                this.plugin.getLogger().severe(() -> "Failed to load player data for user: " + playerUuid);
-                exception.printStackTrace();
-            }
-            return null;
-        }).thenAccept(playerData -> this.executorUtil.runSync(() -> {
-            OnlinePlayer onlinePlayer;
-            if (playerData == null) {
-                onlinePlayer = createOnlinePlayer(playerUuid);
-            } else {
-                onlinePlayer = this.playerFactory.createOnlinePlayer(playerData);
-            }
-            this.users.put(playerUuid, onlinePlayer);
-            future.complete(onlinePlayer);
-        }));
+        CompletableFuture<PlayerData> load =
+                this.executorUtil.runAsync(() -> this.databaseAdapter.getPlayerData(playerUuid));
+        logFailure(load, "Failed to load player data for " + playerUuid
+                + "; they have no Health session until they rejoin");
+        load.thenAccept(playerData -> this.executorUtil.runSync(() -> startSession(playerData, future)))
+                .exceptionally(exception -> {
+                    future.completeExceptionally(exception);
+                    return null;
+                });
         return future;
+    }
+
+    private void startSession(@Nonnull PlayerData playerData, @Nonnull CompletableFuture<OnlinePlayer> future) {
+        OnlinePlayer onlinePlayer;
+        try {
+            // Throws when the player left while their records were loading.
+            onlinePlayer = this.playerFactory.createOnlinePlayer(playerData);
+        } catch (IllegalArgumentException ex) {
+            future.completeExceptionally(ex);
+            return;
+        }
+        this.users.put(playerData.uuid(), onlinePlayer);
+        future.complete(onlinePlayer);
     }
 
     @Nonnull

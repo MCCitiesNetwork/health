@@ -36,7 +36,10 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.sql.Connection;
+import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.time.Duration;
 import java.util.Collections;
 import java.util.List;
@@ -91,12 +94,34 @@ public final class TestState {
                 pluginConfiguration,
                 this.serverMock
         );
-        this.washBasinManager = new WashBasinManager(this.blockDatabaseAdapter, this.playerManager,
+        this.washBasinManager = new WashBasinManager(this.executorUtil, this.blockDatabaseAdapter, this.playerManager,
                 this.messageContainer);
         this.playerFactory = new SimplePlayerFactory(this.plugin,
                 this.diseaseManager,
                 this.playerManager,
                 this.messageContainer);
+    }
+
+    /** Makes every later query against {@code table} fail, as a damaged database would. */
+    public void dropTable(@Nonnull String table) {
+        try (Connection connection = DriverManager.getConnection("jdbc:sqlite:" + this.tempDbFile.toAbsolutePath());
+             Statement statement = connection.createStatement()) {
+            statement.execute("DROP TABLE " + table);
+        } catch (SQLException ex) {
+            throw new IllegalStateException(ex);
+        }
+    }
+
+    /** Finishes all database work, then runs what it scheduled for the main thread. */
+    public void settle() {
+        if (!this.executorUtil.close(Duration.ofSeconds(5))) {
+            throw new IllegalStateException("database work did not finish");
+        }
+        this.serverMock.getScheduler().performTicks(2);
+    }
+
+    public PlayerFactory playerFactory() {
+        return this.playerFactory;
     }
 
     public void teardown() {

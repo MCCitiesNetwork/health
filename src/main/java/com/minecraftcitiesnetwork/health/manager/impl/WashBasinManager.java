@@ -8,19 +8,23 @@ import com.minecraftcitiesnetwork.health.database.BlockDatabaseAdapter;
 import com.minecraftcitiesnetwork.health.listener.WashBasinListener;
 import com.minecraftcitiesnetwork.health.localization.MessageContainer;
 import com.minecraftcitiesnetwork.health.manager.IManager;
+import com.minecraftcitiesnetwork.health.utils.ExecutorUtil;
 
 import javax.annotation.Nonnull;
 
 public class WashBasinManager implements IManager {
 
     private final PlayerManager playerManager;
+    private final ExecutorUtil executorUtil;
     private final BlockDatabaseAdapter databaseAdapter;
     private final MessageContainer messageContainer;
     private WashBasinController controller;
 
-    public WashBasinManager(@Nonnull BlockDatabaseAdapter databaseAdapter,
+    public WashBasinManager(@Nonnull ExecutorUtil executorUtil,
+                            @Nonnull BlockDatabaseAdapter databaseAdapter,
                             @Nonnull PlayerManager playerManager,
                             @Nonnull MessageContainer messageContainer) {
+        this.executorUtil = executorUtil;
         this.databaseAdapter = databaseAdapter;
         this.playerManager = playerManager;
         this.messageContainer = messageContainer;
@@ -28,7 +32,7 @@ public class WashBasinManager implements IManager {
 
     @Override
     public void load(Plugin plugin) {
-        this.controller = new WashBasinController(plugin, this.databaseAdapter);
+        this.controller = new WashBasinController(plugin, this.executorUtil, this.databaseAdapter);
         this.controller.loadFromDatabase();
         PluginManager pluginManager = plugin.getServer().getPluginManager();
         pluginManager.registerEvents(

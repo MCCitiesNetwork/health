@@ -4,9 +4,9 @@ import net.kyori.adventure.key.Key;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.plugin.Plugin;
-import org.bukkit.scheduler.BukkitScheduler;
 import com.minecraftcitiesnetwork.health.database.BlockDatabaseAdapter;
 import com.minecraftcitiesnetwork.health.database.DatabaseBlockPosition;
+import com.minecraftcitiesnetwork.health.utils.ExecutorUtil;
 import com.minecraftcitiesnetwork.health.utils.store.TypedKey;
 
 import javax.annotation.Nonnull;
@@ -19,6 +19,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.logging.Level;
 
 public class WashBasinController {
 
@@ -26,60 +28,55 @@ public class WashBasinController {
             Key.key("health:wash-basin-last-interaction"));
 
     private final Plugin plugin;
-    private final BukkitScheduler scheduler;
+    private final ExecutorUtil executorUtil;
     private final BlockDatabaseAdapter databaseAdapter;
     private final Map<UUID, Set<DatabaseBlockPosition>> positions = new HashMap<>();
 
 
-    public WashBasinController(@Nonnull Plugin plugin, @Nonnull BlockDatabaseAdapter blockDatabaseAdapter) {
+    public WashBasinController(@Nonnull Plugin plugin, @Nonnull ExecutorUtil executorUtil,
+                               @Nonnull BlockDatabaseAdapter blockDatabaseAdapter) {
         this.plugin = plugin;
-        this.scheduler = plugin.getServer().getScheduler();
+        this.executorUtil = executorUtil;
         this.databaseAdapter = blockDatabaseAdapter;
     }
 
+    /** Re-reads every position. The known ones stay in force until the new ones have loaded. */
     public void reload() {
-        this.positions.clear();
-        loadFromDatabaseAsync();
+        List<UUID> worlds = worldIds();
+        this.executorUtil.runAsync(() -> readPositions(worlds))
+                .thenAccept(loaded -> this.executorUtil.runSync(() -> replacePositions(loaded)))
+                .exceptionally(exception -> {
+                    this.plugin.getLogger().log(Level.WARNING,
+                            "Failed to reload wash basins; keeping the known ones", exception);
+                    return null;
+                });
     }
 
     public void loadFromDatabase() {
-        Map<UUID, Set<DatabaseBlockPosition>> globalPositions = new HashMap<>();
-        for (World world : this.plugin.getServer().getWorlds()) {
-            List<DatabaseBlockPosition> positionList;
-            try {
-                positionList = this.databaseAdapter.getAllPositions(world.getUID());
-            } catch (RuntimeException ex) {
-                this.plugin.getLogger().warning("Failed to retrieve block positions for world: " + world.getName());
-                ex.printStackTrace();
-                continue;
-            }
-            globalPositions.put(world.getUID(), new HashSet<>(positionList));
+        try {
+            replacePositions(readPositions(worldIds()));
+        } catch (RuntimeException ex) {
+            this.plugin.getLogger().log(Level.SEVERE, "Failed to load wash basins", ex);
         }
-        this.positions.clear();
-        this.positions.putAll(globalPositions);
-
     }
 
-    public void loadFromDatabaseAsync() {
-        List<UUID> worlds = this.plugin.getServer().getWorlds().stream().map(World::getUID).toList();
-        this.scheduler.runTaskAsynchronously(this.plugin, () -> {
-            Map<UUID, Set<DatabaseBlockPosition>> globalPositions = new HashMap<>();
-            for (UUID world : worlds) {
-                List<DatabaseBlockPosition> positionList;
-                try {
-                    positionList = this.databaseAdapter.getAllPositions(world);
-                } catch (RuntimeException ex) {
-                    this.plugin.getLogger().warning("Failed to retrieve block positions for world: " + world);
-                    ex.printStackTrace();
-                    continue;
-                }
-                globalPositions.put(world, new HashSet<>(positionList));
-            }
-            this.scheduler.runTask(this.plugin, () -> {
-                this.positions.clear();
-                this.positions.putAll(globalPositions);
-            });
-        });
+    @Nonnull
+    private List<UUID> worldIds() {
+        return this.plugin.getServer().getWorlds().stream().map(World::getUID).toList();
+    }
+
+    @Nonnull
+    private Map<UUID, Set<DatabaseBlockPosition>> readPositions(@Nonnull List<UUID> worlds) {
+        Map<UUID, Set<DatabaseBlockPosition>> loaded = new HashMap<>();
+        for (UUID world : worlds) {
+            loaded.put(world, new HashSet<>(this.databaseAdapter.getAllPositions(world)));
+        }
+        return loaded;
+    }
+
+    private void replacePositions(@Nonnull Map<UUID, Set<DatabaseBlockPosition>> loaded) {
+        this.positions.clear();
+        this.positions.putAll(loaded);
     }
 
     public boolean isWashBasin(@Nonnull Location location) {
@@ -96,14 +93,9 @@ public class WashBasinController {
         if (!positionsForWorld.add(position)) {
             return;
         }
-        this.scheduler.runTaskAsynchronously(this.plugin, () -> {
-            try {
-                this.databaseAdapter.insertBlockPositions(Collections.singletonList(position));
-            } catch (RuntimeException ex) {
-                this.plugin.getLogger().warning("Failed to add block position: " + position);
-                ex.printStackTrace();
-            }
-        });
+        logFailure(this.executorUtil.runAsync(
+                () -> this.databaseAdapter.insertBlockPositions(Collections.singletonList(position))),
+                "Failed to add block position: " + position);
     }
 
     public void removePositionAsync(@Nonnull Location location) {
@@ -112,14 +104,15 @@ public class WashBasinController {
         if (positionsForWorld == null || !positionsForWorld.remove(position)) {
             return;
         }
-        this.scheduler.runTaskAsynchronously(this.plugin, () -> {
-            try {
-                this.databaseAdapter.removeBlockPositions(Collections.singletonList(position));
-            } catch (RuntimeException ex) {
-                this.plugin.getLogger().warning("Failed to add block position: " + position);
-                ex.printStackTrace();
-            }
-        });
+        logFailure(this.executorUtil.runAsync(
+                () -> this.databaseAdapter.removeBlockPositions(Collections.singletonList(position))),
+                "Failed to remove block position: " + position);
     }
 
+    private void logFailure(@Nonnull CompletableFuture<Void> work, @Nonnull String message) {
+        work.exceptionally(exception -> {
+            this.plugin.getLogger().log(Level.WARNING, message, exception);
+            return null;
+        });
+    }
 }

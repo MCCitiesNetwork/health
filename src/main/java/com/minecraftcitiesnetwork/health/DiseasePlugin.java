@@ -107,7 +107,7 @@ public class DiseasePlugin extends JavaPlugin {
                 this.pluginConfiguration, getServer());
         this.diseaseManager.load(this);
 
-        this.washBasinManager = new WashBasinManager(this.blockDatabaseAdapter, this.playerManager,
+        this.washBasinManager = new WashBasinManager(this.executorUtil, this.blockDatabaseAdapter, this.playerManager,
                 this.messageContainer);
         this.washBasinManager.load(this);
 
