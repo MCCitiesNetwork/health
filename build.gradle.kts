@@ -6,7 +6,7 @@ plugins {
 }
 
 group = "com.minecraftcitiesnetwork"
-version = "4.1.2"
+version = "4.1.3"
 
 repositories {
     mavenCentral()
