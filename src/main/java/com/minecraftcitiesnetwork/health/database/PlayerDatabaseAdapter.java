@@ -29,14 +29,32 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import java.util.stream.Collectors;
 
 public class PlayerDatabaseAdapter {
 
     private final Database database;
+    private final Logger logger;
 
-    public PlayerDatabaseAdapter(@Nonnull Database database) {
+    public PlayerDatabaseAdapter(@Nonnull Database database, @Nonnull Logger logger) {
         this.database = database;
+        this.logger = logger;
+    }
+
+    /** The model ids the database holds, which player rows must reference. */
+    private record StoredIds(@Nonnull Set<String> diseases, @Nonnull Set<String> symptoms,
+                             @Nonnull Set<String> treatments, @Nonnull Set<String> vaccines) {
+
+        @Nonnull
+        static StoredIds read(@Nonnull SqlSessionWrapper wrapper) {
+            return new StoredIds(
+                    Set.copyOf(wrapper.diseaseMapper().selectAllIds()),
+                    Set.copyOf(wrapper.symptomMapper().selectAllIds()),
+                    Set.copyOf(wrapper.treatmentMapper().selectAllIds()),
+                    Set.copyOf(wrapper.vaccineMapper().selectAllIds()));
+        }
     }
 
     public void updateDiseases(@Nonnull Collection<Disease> diseases) {
@@ -142,22 +160,24 @@ public class PlayerDatabaseAdapter {
     public void savePlayerData(@Nonnull PlayerData playerData) {
         try (SqlSessionWrapper wrapper = this.database.openSession();
              SqlSession session = wrapper.session()) {
-            writePlayer(wrapper, playerData);
+            writePlayer(wrapper, StoredIds.read(wrapper), playerData);
             session.commit();
         }
     }
 
+    /** Saves each player in their own transaction, so one failure is logged and costs nobody else their save. */
     public void savePlayerData(@Nonnull Collection<PlayerData> players) {
-        try (SqlSessionWrapper wrapper = this.database.openSession();
-             SqlSession session = wrapper.session()) {
-            for (PlayerData playerData : players) {
-                writePlayer(wrapper, playerData);
+        for (PlayerData playerData : players) {
+            try {
+                savePlayerData(playerData);
+            } catch (RuntimeException ex) {
+                this.logger.log(Level.SEVERE, "Failed to save player data for " + playerData.uuid(), ex);
             }
-            session.commit();
         }
     }
 
-    private static void writePlayer(@Nonnull SqlSessionWrapper wrapper, @Nonnull PlayerData playerData) {
+    private void writePlayer(@Nonnull SqlSessionWrapper wrapper, @Nonnull StoredIds stored,
+                             @Nonnull PlayerData playerData) {
         UUID uuid = playerData.uuid();
         PlayerDiseaseMapper diseaseMapper = wrapper.playerDiseaseMapper();
         PlayerTreatmentMapper treatmentMapper = wrapper.playerTreatmentMapper();
@@ -171,20 +191,43 @@ public class PlayerDatabaseAdapter {
 
         for (SymptomHolderData holder : playerData.diseaseData().values()) {
             for (String symptomId : holder.symptoms()) {
-                diseaseMapper.insert(new PlayerDiseaseRow(uuid, holder.modelId(), symptomId));
+                if (isStored(stored.diseases(), "disease", holder.modelId(), uuid)
+                        && isStored(stored.symptoms(), "symptom", symptomId, uuid)) {
+                    diseaseMapper.insert(new PlayerDiseaseRow(uuid, holder.modelId(), symptomId));
+                }
             }
         }
         for (SymptomHolderData holder : playerData.treatmentData().values()) {
             for (String symptomId : holder.symptoms()) {
-                treatmentMapper.insert(new PlayerTreatmentRow(uuid, holder.modelId(), symptomId));
+                if (isStored(stored.treatments(), "treatment", holder.modelId(), uuid)
+                        && isStored(stored.symptoms(), "symptom", symptomId, uuid)) {
+                    treatmentMapper.insert(new PlayerTreatmentRow(uuid, holder.modelId(), symptomId));
+                }
             }
         }
         for (VaccineRecord vaccine : playerData.vaccines().values()) {
-            vaccinationMapper.insert(new VaccinationRecordRow(uuid, vaccine.vaccineId(), vaccine.protectionExpiry()));
+            if (isStored(stored.vaccines(), "vaccine", vaccine.vaccineId(), uuid)) {
+                vaccinationMapper.insert(
+                        new VaccinationRecordRow(uuid, vaccine.vaccineId(), vaccine.protectionExpiry()));
+            }
         }
         for (Map.Entry<String, Integer> entry : playerData.bloodstream().entrySet()) {
-            bloodstreamMapper.insert(new PlayerBloodstreamRow(uuid, entry.getKey(), entry.getValue()));
+            if (isStored(stored.treatments(), "treatment", entry.getKey(), uuid)) {
+                bloodstreamMapper.insert(new PlayerBloodstreamRow(uuid, entry.getKey(), entry.getValue()));
+            }
         }
+    }
+
+    // A model can be removed by a reload while an online player still has it. Inserting its row would
+    // break a foreign key and lose the player's whole save, so only that row is left out.
+    private boolean isStored(@Nonnull Set<String> ids, @Nonnull String kind, @Nonnull String id,
+                             @Nonnull UUID player) {
+        if (ids.contains(id)) {
+            return true;
+        }
+        this.logger.warning(() -> "Not saving " + kind + " '" + id + "' for player " + player
+                + ": it is no longer a known " + kind + ".");
+        return false;
     }
 
     public void removePlayerData(@Nonnull UUID playerUuid) {

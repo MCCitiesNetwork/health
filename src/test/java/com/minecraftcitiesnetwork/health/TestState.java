@@ -73,7 +73,7 @@ public final class TestState {
         } catch (IOException | SQLException ex) {
             throw new RuntimeException("Failed to initialize test database", ex);
         }
-        this.playerDatabaseAdapter = new PlayerDatabaseAdapter(this.database);
+        this.playerDatabaseAdapter = new PlayerDatabaseAdapter(this.database, this.plugin.getLogger());
         this.blockDatabaseAdapter = new BlockDatabaseAdapter(this.database);
         this.messageContainer = new MessageContainer();
         PluginConfiguration pluginConfiguration = new PluginConfiguration();
@@ -100,6 +100,7 @@ public final class TestState {
     }
 
     public void teardown() {
+        this.executorUtil.close(Duration.ofSeconds(5));
         this.database.close();
         try {
             Files.deleteIfExists(this.tempDbFile);

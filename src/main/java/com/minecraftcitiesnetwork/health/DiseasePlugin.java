@@ -84,7 +84,7 @@ public class DiseasePlugin extends JavaPlugin {
             );
             this.database = new SqliteDatabase(jdbcUrl);
             this.blockDatabaseAdapter = new BlockDatabaseAdapter(this.database);
-            this.playerDatabaseAdapter = new PlayerDatabaseAdapter(this.database);
+            this.playerDatabaseAdapter = new PlayerDatabaseAdapter(this.database, getLogger());
         } catch (IOException | SQLException ex) {
             getLogger().severe("Failed to load databases!");
             ex.printStackTrace();
