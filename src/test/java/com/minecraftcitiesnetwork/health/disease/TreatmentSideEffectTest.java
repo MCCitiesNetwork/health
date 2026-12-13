@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import com.minecraftcitiesnetwork.health.TestState;
-import com.minecraftcitiesnetwork.health.disease.model.ItemTreatmentModelData;
+import com.minecraftcitiesnetwork.health.disease.model.TreatmentModelData;
 import com.minecraftcitiesnetwork.health.disease.model.SideEffectCause;
 import com.minecraftcitiesnetwork.health.disease.model.SideEffectData;
 import com.minecraftcitiesnetwork.health.disease.model.SymptomModelData;
@@ -16,7 +16,7 @@ import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import java.time.Duration;
 import java.util.List;
 
-class TreatmentUtilTest {
+class TreatmentSideEffectTest {
 
     private static final String SYMPTOM_ID = "test-bleeding";
     private static final String TREATMENT_ID = "test-iv-fluids";
@@ -82,15 +82,14 @@ class TreatmentUtilTest {
         Symptom symptom = new Symptom(symptomModelData());
         symptomRegistry.register(symptom);
 
-        ItemTreatment treatment = new ItemTreatment(
+        Treatment treatment = new Treatment(
                 diseaseManager.diseaseRegistry(),
                 treatmentModelData()
         );
         treatmentRegistry.register(treatment);
 
         OnlinePlayer onlinePlayer = this.testState.createOnlinePlayer();
-        onlinePlayer.addTreatment(treatment);
-        diseaseManager.treatmentUtil().applySideEffects(onlinePlayer, treatment, false, onlinePlayer);
+        this.testState.treatmentService().administer(treatment, onlinePlayer, onlinePlayer);
         return onlinePlayer;
     }
 
@@ -104,8 +103,8 @@ class TreatmentUtilTest {
         );
     }
 
-    private static ItemTreatmentModelData treatmentModelData() {
-        return new ItemTreatmentModelData(
+    private static TreatmentModelData treatmentModelData() {
+        return new TreatmentModelData(
                 TREATMENT_ID,
                 Component.text("IV Fluids"),
                 "health:iv-fluids",

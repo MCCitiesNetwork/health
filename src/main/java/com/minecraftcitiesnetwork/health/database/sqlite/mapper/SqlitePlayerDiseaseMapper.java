@@ -1,7 +1,5 @@
 package com.minecraftcitiesnetwork.health.database.sqlite.mapper;
 
-import org.apache.ibatis.annotations.Arg;
-import org.apache.ibatis.annotations.ConstructorArgs;
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Param;
@@ -21,11 +19,6 @@ public interface SqlitePlayerDiseaseMapper extends PlayerDiseaseMapper {
             FROM PlayerDisease
             WHERE playerUuid = #{playerUuid}
             """)
-    @ConstructorArgs({
-            @Arg(column = "playerUuid", javaType = UUID.class),
-            @Arg(column = "diseaseId", javaType = String.class),
-            @Arg(column = "symptomId", javaType = String.class)
-    })
     @NotNull
     List<PlayerDiseaseRow> selectByPlayer(@Param("playerUuid") @NotNull UUID playerUuid);
 

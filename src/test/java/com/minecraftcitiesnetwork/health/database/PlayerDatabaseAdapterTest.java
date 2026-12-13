@@ -7,16 +7,16 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import com.minecraftcitiesnetwork.health.database.sqlite.SqliteDatabase;
 import com.minecraftcitiesnetwork.health.disease.Disease;
-import com.minecraftcitiesnetwork.health.disease.ItemTreatment;
+import com.minecraftcitiesnetwork.health.disease.Treatment;
 import com.minecraftcitiesnetwork.health.disease.LoadedModels;
 import com.minecraftcitiesnetwork.health.disease.LoadedModels.Category;
 import com.minecraftcitiesnetwork.health.disease.MockInfectionCriteriaData;
 import com.minecraftcitiesnetwork.health.disease.Symptom;
 import com.minecraftcitiesnetwork.health.disease.Treatment;
 import com.minecraftcitiesnetwork.health.disease.Vaccine;
-import com.minecraftcitiesnetwork.health.disease.VaccineModelData;
+import com.minecraftcitiesnetwork.health.disease.model.VaccineModelData;
 import com.minecraftcitiesnetwork.health.disease.model.DiseaseModelData;
-import com.minecraftcitiesnetwork.health.disease.model.ItemTreatmentModelData;
+import com.minecraftcitiesnetwork.health.disease.model.TreatmentModelData;
 import com.minecraftcitiesnetwork.health.disease.model.SymptomModelData;
 import com.minecraftcitiesnetwork.health.disease.model.infection.InfectionData;
 import com.minecraftcitiesnetwork.health.utils.registry.SimpleRegistry;
@@ -57,7 +57,7 @@ class PlayerDatabaseAdapterTest extends AbstractSqliteDatabaseTest {
     }
 
     private static TestModels testModels() {
-        SimpleRegistry<Symptom> symptomRegistry = new SimpleRegistry<>("symptoms");
+        SimpleRegistry<Symptom> symptomRegistry = new SimpleRegistry<>();
         Symptom sniffles = new Symptom(new SymptomModelData(
                 "sniffles",
                 Component.text("Sniffles"),
@@ -80,7 +80,7 @@ class PlayerDatabaseAdapterTest extends AbstractSqliteDatabaseTest {
         );
         Disease cold = new Disease(symptomRegistry, diseaseModel);
 
-        SimpleRegistry<Disease> diseaseRegistry = new SimpleRegistry<>("diseases");
+        SimpleRegistry<Disease> diseaseRegistry = new SimpleRegistry<>();
         diseaseRegistry.register(cold);
 
         Vaccine vaccine = new Vaccine(
@@ -139,9 +139,9 @@ class PlayerDatabaseAdapterTest extends AbstractSqliteDatabaseTest {
     }
 
     private static Treatment testTreatment(String id, SimpleRegistry<Disease> diseases) {
-        return new ItemTreatment(
+        return new Treatment(
                 diseases,
-                new ItemTreatmentModelData(
+                new TreatmentModelData(
                         id,
                         Component.text(id),
                         "nexo-test",
@@ -161,7 +161,7 @@ class PlayerDatabaseAdapterTest extends AbstractSqliteDatabaseTest {
     @Test
     void bloodstreamRoundTripAndRemoveClears() {
         UUID playerId = UUID.randomUUID();
-        SimpleRegistry<Disease> diseaseRegistry = new SimpleRegistry<>("diseases");
+        SimpleRegistry<Disease> diseaseRegistry = new SimpleRegistry<>();
         Treatment painkiller = testTreatment("painkiller", diseaseRegistry);
         Treatment antibiotic = testTreatment("antibiotic", diseaseRegistry);
 
@@ -211,7 +211,7 @@ class PlayerDatabaseAdapterTest extends AbstractSqliteDatabaseTest {
         try (SqliteDatabase database = new SqliteDatabase(SqliteSharedDatabaseSupport.jdbcUrl(dbFile))) {
             PlayerDatabaseAdapter adapter = new PlayerDatabaseAdapter(database, LOGGER);
             sync(adapter, List.of(models.disease()), List.of(models.symptom()),
-                    List.of(testTreatment("syrup", new SimpleRegistry<>("diseases"))), List.of());
+                    List.of(testTreatment("syrup", new SimpleRegistry<>())), List.of());
             adapter.savePlayerData(failing);
 
             failing.setBloodstreamLevel("syrup", 5);
@@ -290,7 +290,7 @@ class PlayerDatabaseAdapterTest extends AbstractSqliteDatabaseTest {
     }
 
     private static Disease disease(String id) {
-        return new Disease(new SimpleRegistry<>("symptoms"), new DiseaseModelData(id, Component.text(id),
+        return new Disease(new SimpleRegistry<>(), new DiseaseModelData(id, Component.text(id),
                 Component.text("desc"), Component.text("cure"), Component.text("infect"),
                 new InfectionData(100, null, List.of(new MockInfectionCriteriaData(false))), null,
                 Collections.emptyList()));

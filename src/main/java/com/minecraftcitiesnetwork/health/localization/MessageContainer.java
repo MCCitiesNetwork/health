@@ -51,9 +51,9 @@ public class MessageContainer {
     }
 
     /**
-     * Raw MiniMessage string as loaded from config (for templates using {@code <hover>}, {@code Placeholder}, etc.).
+     * The text of {@code key} as written in the file.
      *
-     * @return {@code null} if this key was not a scalar MiniMessage string (e.g. list-only node)
+     * @return {@code null} if there is no such key
      */
     @Nullable
     public String rawMiniMessageFor(@NotNull String key) {
@@ -70,10 +70,7 @@ public class MessageContainer {
         if (raw == null) {
             return messageFor(key);
         }
-        if (resolvers.length == 0) {
-            return MiniMessage.miniMessage().deserialize(raw);
-        }
-        return MiniMessage.miniMessage().deserialize(raw, TagResolver.resolver(resolvers));
+        return MiniMessage.miniMessage().deserialize(raw, resolvers);
     }
 
     /** {@link #template} rendered down to plain text, for surfaces that cannot carry formatting. */

@@ -1,5 +1,6 @@
 package com.minecraftcitiesnetwork.health.database;
 
+import java.util.Set;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
@@ -66,8 +67,22 @@ public class PlayerData {
         return Map.copyOf(this.vaccines);
     }
 
-    public void addDisease(@NotNull String disease) {
-        this.diseases.computeIfAbsent(disease, SymptomHolderData::new);
+    /** Ids of the symptoms the player has from {@code disease}. */
+    @NotNull
+    public Set<String> diseaseSymptoms(@NotNull String disease) {
+        return symptoms(this.diseases, disease);
+    }
+
+    /** Ids of the symptoms the player has from {@code treatment}. */
+    @NotNull
+    public Set<String> treatmentSymptoms(@NotNull String treatment) {
+        return symptoms(this.treatments, treatment);
+    }
+
+    @NotNull
+    private static Set<String> symptoms(@NotNull Map<String, SymptomHolderData> holders, @NotNull String id) {
+        SymptomHolderData holder = holders.get(id);
+        return holder == null ? Set.of() : holder.symptoms();
     }
 
     public void addTreatment(@NotNull String treatment) {
@@ -93,20 +108,6 @@ public class PlayerData {
             if (symptomHolderData.isEmpty()) {
                 this.treatments.remove(treatment);
             }
-        }
-    }
-
-    public void clearDiseaseSymptoms(@NotNull String disease) {
-        SymptomHolderData symptomHolderData = this.diseases.get(disease);
-        if (symptomHolderData != null) {
-            symptomHolderData.clearSymptoms();
-        }
-    }
-
-    public void clearTreatmentSymptoms(@NotNull String treatment) {
-        SymptomHolderData symptomHolderData = this.treatments.get(treatment);
-        if (symptomHolderData != null) {
-            symptomHolderData.clearSymptoms();
         }
     }
 

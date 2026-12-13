@@ -1,5 +1,6 @@
 package com.minecraftcitiesnetwork.health.command.util;
 
+import com.minecraftcitiesnetwork.health.utils.Utils;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
@@ -15,6 +16,7 @@ import com.minecraftcitiesnetwork.health.disease.Symptom;
 import com.minecraftcitiesnetwork.health.disease.Treatment;
 import com.minecraftcitiesnetwork.health.disease.Vaccine;
 import com.minecraftcitiesnetwork.health.disease.model.DiseaseModelData;
+import com.minecraftcitiesnetwork.health.disease.model.TransmissionData;
 import com.minecraftcitiesnetwork.health.localization.DurationFormatter;
 import com.minecraftcitiesnetwork.health.localization.MessageContainer;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
@@ -26,12 +28,12 @@ import java.text.NumberFormat;
 import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Set;
 
 public class CommandUtil {
 
-    private static final NumberFormat TEMPERATURE_FORMAT = new DecimalFormat("##.#");
+    private static final NumberFormat TEMPERATURE_FORMAT =
+            new DecimalFormat("##.#", DecimalFormatSymbols.getInstance(Locale.ROOT));
 
     /**
      * Up to two decimal places, so values under 1% do not render as {@code "0%"}. Pinned to
@@ -89,21 +91,13 @@ public class CommandUtil {
         audience.sendMessage(messageContainer.prefixedMessageFor("errors.session-not-ready"));
     }
 
-    public static String doReplacements(String s, Map<String, String> placeholders) {
-        String ret = s;
-        for (Map.Entry<String, String> entry : placeholders.entrySet()) {
-            ret = ret.replace(entry.getKey(), entry.getValue());
-        }
-        return ret;
-    }
-
     @NotNull
     static Component buildTreatmentDetailBody(@NotNull MessageContainer messageContainer,
                                                       @NotNull Treatment treatment) {
         Set<Disease> curedDiseases = treatment.curedDiseases();
         Component curedDiseasesMsg = curedDiseases.isEmpty()
                 ? messageContainer.messageFor("messages.treatment-cures-none")
-                : toCommaSeparated(curedDiseases.stream().map(Disease::displayName).toList());
+                : Utils.commaSeparated(curedDiseases.stream().map(Disease::name).toList());
         return messageContainer.template("messages.treatment-info",
                 bulletTag(messageContainer),
                 Placeholder.component("cured_disease", curedDiseasesMsg));
@@ -114,17 +108,17 @@ public class CommandUtil {
                                                     @NotNull Disease disease) {
         DiseaseModelData data = disease.data();
         Component description = data.description();
-        boolean contagious = disease.isContagious();
+        TransmissionData transmission = data.transmissionData();
+        boolean contagious = transmission != null;
         Component contagiousText = messageContainer.messageFor(
                 contagious ? "messages.boolean-yes" : "messages.boolean-no");
-        // A non-contagious disease has no transmission data, so radius and spread chance are both 0.
         Component transmissionRadius = contagious
                 ? messageContainer.template("messages.disease-info-radius",
-                        Placeholder.unparsed("blocks", INTEGER_FORMAT.format(disease.getTransmissionRadius())))
+                        Placeholder.unparsed("blocks", INTEGER_FORMAT.format(transmission.radius())))
                 : messageContainer.messageFor("messages.not-applicable");
         Component transmissionChance = contagious
                 ? messageContainer.template("messages.disease-info-chance",
-                        Placeholder.unparsed("chance", formatPercent(disease.getTransmissionChance())))
+                        Placeholder.unparsed("chance", formatPercent(transmission.infectionRatePercent())))
                 : messageContainer.messageFor("messages.not-applicable");
         Component symptoms = buildDiseaseSymptomsInline(messageContainer, disease.symptoms());
         Component infectionMethod = buildInfectionMethodListMessage(messageContainer, disease);
@@ -151,11 +145,11 @@ public class CommandUtil {
     @NotNull
     static Component buildVaccineDetailBody(@NotNull MessageContainer messageContainer,
                                                     @NotNull Vaccine vaccine) {
-        var diseaseNames = vaccine.protectedDiseases().stream().map(Disease::displayName).toList();
+        var diseaseNames = vaccine.protectedDiseases().stream().map(Disease::name).toList();
         String protectionLength = DurationFormatter.format(messageContainer, vaccine.data().protectionLength());
         Component protectedDiseases = diseaseNames.isEmpty()
                 ? messageContainer.messageFor("messages.not-applicable")
-                : toCommaSeparated(diseaseNames);
+                : Utils.commaSeparated(diseaseNames);
         return messageContainer.template("messages.vaccine-info",
                 bulletTag(messageContainer),
                 Placeholder.unparsed("protection_length", protectionLength),
@@ -183,7 +177,7 @@ public class CommandUtil {
             return messageContainer.prefixedTemplate("player-cured.none",
                     Placeholder.component("target", playerName));
         }
-        Component diseases = CommandUtil.toCommaSeparated(cured);
+        Component diseases = Utils.commaSeparated(cured);
         return messageContainer.prefixedTemplate("player-cured.success",
                 Placeholder.component("target", playerName),
                 Placeholder.component("disease", diseases));
@@ -215,11 +209,6 @@ public class CommandUtil {
         return Component.join(JoinConfiguration.newlines(), elements.stream()
                 .map(element -> messageProvider.buildMessage(messageContainer, element))
                 .toList());
-    }
-
-    @NotNull
-    public static Component toCommaSeparated(@NotNull Collection<? extends Component> components) {
-        return Component.join(JoinConfiguration.commas(true), components);
     }
 
     @NotNull

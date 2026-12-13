@@ -1,8 +1,8 @@
 package com.minecraftcitiesnetwork.health.configuration;
 
-import com.minecraftcitiesnetwork.health.disease.VaccineModelData;
+import com.minecraftcitiesnetwork.health.disease.model.VaccineModelData;
 import com.minecraftcitiesnetwork.health.disease.model.DiseaseModelData;
-import com.minecraftcitiesnetwork.health.disease.model.ItemTreatmentModelData;
+import com.minecraftcitiesnetwork.health.disease.model.TreatmentModelData;
 import com.minecraftcitiesnetwork.health.disease.model.SymptomModelData;
 import com.minecraftcitiesnetwork.health.utils.model.Serializers;
 import org.junit.jupiter.api.AfterEach;
@@ -39,7 +39,7 @@ class ExamplesTest {
         SymptomModelData symptom = examples.node("symptom").require(SymptomModelData.class);
         Assertions.assertEquals(6, disease.infectionData().infectionCriterion().size());
         Assertions.assertEquals(5, symptom.actions().size());
-        Assertions.assertNotNull(examples.node("treatment").require(ItemTreatmentModelData.class));
+        Assertions.assertNotNull(examples.node("treatment").require(TreatmentModelData.class));
         Assertions.assertNotNull(examples.node("vaccine").require(VaccineModelData.class));
     }
 }

@@ -9,8 +9,6 @@ import java.util.stream.Stream;
 
 public interface GameModelRegistry<T extends Identifiable> {
 
-    @NotNull String name();
-
     void register(@NotNull T item);
 
     @NotNull

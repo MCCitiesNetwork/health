@@ -2,9 +2,7 @@ package com.minecraftcitiesnetwork.health.database;
 
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Collection;
 import java.util.List;
-import java.util.UUID;
 
 public class BlockDatabaseAdapter {
 
@@ -15,22 +13,22 @@ public class BlockDatabaseAdapter {
     }
 
     @NotNull
-    public List<DatabaseBlockPosition> getAllPositions(@NotNull UUID world) {
+    public List<DatabaseBlockPosition> getAllPositions() {
         try (SqlSessionWrapper session = this.database.openSession()) {
-            return session.blockPositionMapper().selectByWorld(world);
+            return session.blockPositionMapper().selectAll();
         }
     }
 
-    public void insertBlockPositions(@NotNull Collection<DatabaseBlockPosition> positions) {
+    public void insert(@NotNull DatabaseBlockPosition position) {
         try (SqlSessionWrapper session = this.database.openSession()) {
-            positions.forEach(session.blockPositionMapper()::insert);
+            session.blockPositionMapper().insert(position);
             session.commit();
         }
     }
 
-    public void removeBlockPositions(@NotNull Collection<DatabaseBlockPosition> positions) {
+    public void delete(@NotNull DatabaseBlockPosition position) {
         try (SqlSessionWrapper session = this.database.openSession()) {
-            positions.forEach(session.blockPositionMapper()::delete);
+            session.blockPositionMapper().delete(position);
             session.commit();
         }
     }

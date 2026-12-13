@@ -31,7 +31,7 @@ public class PotionEffectAction extends Action {
     public void apply(OnlinePlayer onlinePlayer, @NotNull SymptomHolder holder) {
         Player player = onlinePlayer.getPlayer();
         if (holder instanceof Treatment treatment
-                && treatment.sideEffectDamageFromApplicator()
+                && treatment.data().sideEffectDamageFromApplicator()
                 && TreatmentDamageAttribution.isInstantHarm(this.data.potionEffectType())) {
             double amount = TreatmentDamageAttribution.instantHarmAmount(this.potionEffect.getAmplifier());
             TreatmentDamageAttribution.applyDamage(onlinePlayer, holder, amount);

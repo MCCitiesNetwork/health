@@ -35,7 +35,7 @@ public record BloodReading(@NotNull String treatmentId, int amount) {
     private Component build(@NotNull MessageContainer messageContainer,
                             @NotNull GameModelRegistry<Treatment> treatments,
                             @NotNull PluginConfiguration configuration) {
-        Component name = treatments.getFor(this.treatmentId).map(Treatment::displayName)
+        Component name = treatments.getFor(this.treatmentId).map(Treatment::name)
                 .orElseGet(() -> Component.text(this.treatmentId));
         double displayed = Bloodstream.displayValue(this.amount,
                 configuration.root().disease().bloodTestDisplayDivisor());

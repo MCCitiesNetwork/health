@@ -27,7 +27,7 @@ public final class TreatmentDamageAttribution {
             @NotNull Treatment treatment,
             @NotNull OnlinePlayer applicator
     ) {
-        if (!treatment.sideEffectDamageFromApplicator() || target.equals(applicator)) {
+        if (!treatment.data().sideEffectDamageFromApplicator() || target.equals(applicator)) {
             return;
         }
         Map<String, UUID> applicators = target.keyValueStore()
@@ -72,7 +72,7 @@ public final class TreatmentDamageAttribution {
             @NotNull OnlinePlayer victim,
             @NotNull SymptomHolder holder
     ) {
-        if (!(holder instanceof Treatment treatment) || !treatment.sideEffectDamageFromApplicator()) {
+        if (!(holder instanceof Treatment treatment) || !treatment.data().sideEffectDamageFromApplicator()) {
             return Optional.empty();
         }
         Optional<Map<String, UUID>> optional = victim.keyValueStore().value(KEY_APPLICATORS);

@@ -1,5 +1,7 @@
 package com.minecraftcitiesnetwork.health;
 
+import com.minecraftcitiesnetwork.health.disease.TreatmentService;
+import com.minecraftcitiesnetwork.health.disease.DisabledRegions;
 import com.minecraftcitiesnetwork.health.configuration.BundledFiles;
 import com.minecraftcitiesnetwork.health.database.SqliteSharedDatabaseSupport;
 import org.mockbukkit.mockbukkit.MockBukkit;
@@ -14,7 +16,7 @@ import com.minecraftcitiesnetwork.health.database.PlayerDatabaseAdapter;
 import com.minecraftcitiesnetwork.health.database.sqlite.SqliteDatabase;
 import com.minecraftcitiesnetwork.health.disease.Disease;
 import com.minecraftcitiesnetwork.health.disease.Vaccine;
-import com.minecraftcitiesnetwork.health.disease.VaccineModelData;
+import com.minecraftcitiesnetwork.health.disease.model.VaccineModelData;
 import com.minecraftcitiesnetwork.health.disease.model.DiseaseModelData;
 import com.minecraftcitiesnetwork.health.disease.model.SymptomData;
 import com.minecraftcitiesnetwork.health.disease.model.TransmissionData;
@@ -52,6 +54,7 @@ public final class TestState {
     private final PlayerDatabaseAdapter playerDatabaseAdapter;
     private final BlockDatabaseAdapter blockDatabaseAdapter;
     private final DiseaseManager diseaseManager;
+    private final TreatmentService treatmentService;
     private final PlayerManager playerManager;
     private final PluginConfiguration pluginConfiguration;
     private final MessageContainer messageContainer;
@@ -75,11 +78,14 @@ public final class TestState {
         this.playerDatabaseAdapter = new PlayerDatabaseAdapter(this.database, this.plugin.getLogger());
         this.blockDatabaseAdapter = new BlockDatabaseAdapter(this.database);
         this.messageContainer = new MessageContainer();
-        this.diseaseManager = new DiseaseManager(this.plugin.getLogger(), this.pluginConfiguration, this.serverMock);
+        this.diseaseManager = new DiseaseManager();
+        this.treatmentService = new TreatmentService(this.diseaseManager, this.pluginConfiguration,
+                this.messageContainer, this.serverMock, this.plugin.getLogger());
         this.playerManager = new PlayerManager(this.plugin, this.databaseExecutor, this.mainThreadExecutor,
-                this.playerDatabaseAdapter, this.pluginConfiguration, this.diseaseManager, this.messageContainer,
-                player -> false, TemperatureModifiers.create(this.pluginConfiguration.root().temperature(),
-                        this.plugin.getLogger()));
+                this.playerDatabaseAdapter, this.pluginConfiguration, this.diseaseManager,
+                new DisabledRegions(this.pluginConfiguration), player -> false);
+        this.playerManager.setTemperatureModifiers(TemperatureModifiers.create(
+                this.pluginConfiguration.root().temperature(), this.plugin.getLogger()));
     }
 
     /** Makes every later query against {@code table} fail, as a damaged database would. */
@@ -136,6 +142,14 @@ public final class TestState {
 
     public PlayerManager playerManager() {
         return playerManager;
+    }
+
+    public TreatmentService treatmentService() {
+        return treatmentService;
+    }
+
+    public PluginConfiguration pluginConfiguration() {
+        return pluginConfiguration;
     }
 
     public MessageContainer messageContainer() {
@@ -206,7 +220,6 @@ public final class TestState {
                 this.plugin,
                 this.diseaseManager,
                 this.playerManager,
-                this.messageContainer,
                 player,
                 playerData
         );

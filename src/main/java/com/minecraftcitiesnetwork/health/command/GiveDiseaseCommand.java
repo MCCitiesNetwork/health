@@ -16,7 +16,7 @@ import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import com.minecraftcitiesnetwork.health.utils.registry.GameModelRegistry;
 
 
-public class GiveDiseaseCommand implements CloudCommand<CommandSourceStack> {
+public class GiveDiseaseCommand implements CloudCommand {
 
     private static final CloudKey<Disease> DISEASE_KEY = CloudKey.of("disease", Disease.class);
 
@@ -39,7 +39,8 @@ public class GiveDiseaseCommand implements CloudCommand<CommandSourceStack> {
         return builder.literal("give")
                 .literal("disease")
                 .permission(Permissions.GIVE_DISEASE)
-                .required(DISEASE_KEY, RegistryParser.registryParser(Disease.class, this.diseaseRegistry))
+                .required(DISEASE_KEY, RegistryParser.registryParser(Disease.class, this.diseaseRegistry,
+                        this.messageContainer))
                 .flag(this.target.flag())
                 .handler(context -> this.target.resolve(context).ifPresent(player -> give(context, player)));
     }
@@ -55,7 +56,7 @@ public class GiveDiseaseCommand implements CloudCommand<CommandSourceStack> {
             key = "admin.give-disease.immune";
         }
         context.sender().getSender().sendMessage(this.messageContainer.prefixedTemplate(key,
-                Placeholder.component("disease", disease.displayName()),
+                Placeholder.component("disease", disease.name()),
                 Placeholder.component("target", onlinePlayer.getPlayer().name())));
     }
 }

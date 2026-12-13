@@ -1,30 +1,112 @@
 package com.minecraftcitiesnetwork.health.disease;
 
-import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
-import net.kyori.adventure.text.Component;
 import com.minecraftcitiesnetwork.health.disease.model.SideEffectData;
-import com.minecraftcitiesnetwork.health.utils.registry.Identifiable;
+import com.minecraftcitiesnetwork.health.disease.model.TreatmentModelData;
+import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
+import com.minecraftcitiesnetwork.health.utils.registry.GameModelRegistry;
+import io.papermc.paper.util.Tick;
+import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Collection;
+import java.time.Duration;
+import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
-public interface Treatment extends Identifiable, SymptomHolder {
+/** Its symptoms are the side effects it is currently having on a player. */
+public final class Treatment implements Administerable, SymptomHolder {
 
-    @NotNull
-    Collection<SideEffectData> sideEffects();
+    private final TreatmentModelData data;
+    private final Set<Disease> curedDiseases;
 
-    Set<Disease> curedDiseases();
-
-    @NotNull
-    Component displayName();
-
-    @NotNull Collection<String> curedCommands();
-
-    void removeSymptom(@NotNull OnlinePlayer onlinePlayer, @NotNull Symptom symptom);
-
-    default boolean sideEffectDamageFromApplicator() {
-        return false;
+    public Treatment(@NotNull GameModelRegistry<Disease> diseaseRegistry, @NotNull TreatmentModelData data) {
+        this.data = data;
+        this.curedDiseases = diseaseRegistry.mapIds(data.curableDiseases()).collect(Collectors.toUnmodifiableSet());
     }
 
+    @NotNull
+    public TreatmentModelData data() {
+        return this.data;
+    }
+
+    @NotNull
+    @Override
+    public String id() {
+        return this.data.id();
+    }
+
+    @NotNull
+    @Override
+    public Component name() {
+        return this.data.name();
+    }
+
+    @NotNull
+    @Override
+    public String nexoId() {
+        return this.data.nexoId();
+    }
+
+    @Override
+    public boolean selfAdministerable() {
+        return this.data.selfAdministerable();
+    }
+
+    @Override
+    public boolean administerableToOthers() {
+        return this.data.administerableToOthers();
+    }
+
+    @NotNull
+    public Set<Disease> curedDiseases() {
+        return this.curedDiseases;
+    }
+
+    @NotNull
+    @Override
+    public List<Symptom> activeSymptoms(@NotNull OnlinePlayer onlinePlayer) {
+        return onlinePlayer.symptoms(onlinePlayer.getPlayerData().treatmentSymptoms(this.id()));
+    }
+
+    /** Records a side effect, starts it, and ends it again after {@code duration}. */
+    void startSideEffect(@NotNull OnlinePlayer onlinePlayer, @NotNull Symptom symptom, @NotNull Duration duration) {
+        onlinePlayer.getPlayerData().addTreatmentSymptoms(this.id(), List.of(symptom.id()));
+        symptom.applyEffects(onlinePlayer, this, EffectSource.NEW);
+        scheduleEnd(onlinePlayer, symptom, duration);
+    }
+
+    /** How much of a side effect had passed is not stored, so each one starts its full duration again. */
+    @Override
+    public void restoreEffects(@NotNull OnlinePlayer onlinePlayer) {
+        SymptomHolder.super.restoreEffects(onlinePlayer);
+        for (Symptom symptom : activeSymptoms(onlinePlayer)) {
+            this.data.sideEffects().stream()
+                    .filter(sideEffect -> sideEffect.symptomId().equals(symptom.id()))
+                    .findFirst()
+                    .map(SideEffectData::duration)
+                    .ifPresentOrElse(duration -> scheduleEnd(onlinePlayer, symptom, duration),
+                            () -> onlinePlayer.getPlugin().getLogger().warning("Symptom '" + symptom.id()
+                                    + "' will not end by itself: treatment '" + this.id()
+                                    + "' no longer lists it as a side effect"));
+        }
+    }
+
+    private void scheduleEnd(@NotNull OnlinePlayer onlinePlayer, @NotNull Symptom symptom, @NotNull Duration duration) {
+        onlinePlayer.getTaskContainer(this)
+                .scheduleTask(() -> endSideEffect(onlinePlayer, symptom), Tick.tick().fromDuration(duration));
+    }
+
+    private void endSideEffect(@NotNull OnlinePlayer onlinePlayer, @NotNull Symptom symptom) {
+        onlinePlayer.getPlayerData().removeTreatmentSymptom(this.id(), symptom.id());
+        symptom.removeEffects(onlinePlayer);
+        if (activeSymptoms(onlinePlayer).isEmpty()) {
+            TreatmentDamageAttribution.clearApplicator(onlinePlayer, this.id());
+        }
+    }
+
+    @Override
+    public void removeEffects(@NotNull OnlinePlayer onlinePlayer) {
+        TreatmentDamageAttribution.clearApplicator(onlinePlayer, this.id());
+        SymptomHolder.super.removeEffects(onlinePlayer);
+    }
 }

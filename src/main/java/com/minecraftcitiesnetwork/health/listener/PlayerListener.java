@@ -6,7 +6,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
-import com.minecraftcitiesnetwork.health.disease.EffectSource;
 import com.minecraftcitiesnetwork.health.manager.impl.PlayerManager;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import org.jetbrains.annotations.NotNull;
@@ -26,8 +25,7 @@ public class PlayerListener implements Listener {
         if (onlinePlayer == null) {
             return;
         }
-        onlinePlayer.removeEffects();
-        onlinePlayer.applyEffects(EffectSource.RESTORED);
+        onlinePlayer.restartDiseaseEffects();
     }
 
     @EventHandler

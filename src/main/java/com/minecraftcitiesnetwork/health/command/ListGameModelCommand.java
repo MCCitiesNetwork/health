@@ -13,7 +13,7 @@ import com.minecraftcitiesnetwork.health.utils.registry.Identifiable;
 import org.jetbrains.annotations.NotNull;
 
 
-public class ListGameModelCommand<C extends CommandSourceStack, T extends Identifiable> implements CloudCommand<C> {
+public class ListGameModelCommand<T extends Identifiable> implements CloudCommand {
 
     private final ModelView<T> view;
     private final String permission;
@@ -33,14 +33,14 @@ public class ListGameModelCommand<C extends CommandSourceStack, T extends Identi
     }
 
     @Override
-    public Command.Builder<C> configure(Command.Builder<C> builder) {
+    public Command.Builder<CommandSourceStack> configure(Command.Builder<CommandSourceStack> builder) {
         return builder.literal("list")
                 .literal(this.view.name() + "s")
                 .permission(this.permission)
                 .handler(this::handle);
     }
 
-    private void handle(@NotNull CommandContext<C> context) {
+    private void handle(@NotNull CommandContext<CommandSourceStack> context) {
         context.sender().getSender().sendMessage(Component.join(JoinConfiguration.newlines(),
                 CommandUtil.sectionWithPrefix(this.messageContainer, this.view.listHeaderKey()),
                 CommandUtil.buildListMessage(this.messageContainer, this.view::listEntry, this.registry.values()),

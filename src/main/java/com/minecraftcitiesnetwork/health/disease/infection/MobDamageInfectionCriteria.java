@@ -5,7 +5,6 @@ import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.EntityType;
 import org.jetbrains.annotations.NotNull;
-import com.minecraftcitiesnetwork.health.command.util.CommandUtil;
 import com.minecraftcitiesnetwork.health.localization.MessageContainer;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import com.minecraftcitiesnetwork.health.disease.model.infection.MobDamageData;
@@ -32,7 +31,7 @@ public class MobDamageInfectionCriteria implements InfectionCriteria {
                 .map(Utils::readableName)
                 .map(Component::text)
                 .toList();
-        this.entityListComponent = CommandUtil.toCommaSeparated(entityNames);
+        this.entityListComponent = Utils.commaSeparated(entityNames);
     }
 
     @Override

@@ -1,5 +1,6 @@
 package com.minecraftcitiesnetwork.health.manager.impl;
 
+import com.minecraftcitiesnetwork.health.disease.DisabledRegions;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitScheduler;
@@ -15,7 +16,6 @@ import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import org.jetbrains.annotations.Nullable;
 
 import com.minecraftcitiesnetwork.health.essentials.AfkChecker;
-import com.minecraftcitiesnetwork.health.localization.MessageContainer;
 import com.minecraftcitiesnetwork.health.utils.DatabaseExecutor;
 import java.time.Duration;
 import java.util.Collection;
@@ -36,10 +36,10 @@ public class PlayerManager implements IManager {
     private final PlayerDatabaseAdapter databaseAdapter;
     private final PluginConfiguration pluginConfiguration;
     private final DiseaseManager diseaseManager;
-    private final MessageContainer messageContainer;
+    private final DisabledRegions disabledRegions;
     private final AfkChecker afkChecker;
     private final Map<UUID, OnlinePlayer> users = new ConcurrentHashMap<>();
-    private List<TempModifier> temperatureModifiers;
+    private List<TempModifier> temperatureModifiers = List.of();
     private BukkitTask updateTask;
     private BukkitTask saveTask;
 
@@ -50,9 +50,8 @@ public class PlayerManager implements IManager {
             @NotNull PlayerDatabaseAdapter databaseAdapter,
             @NotNull PluginConfiguration pluginConfiguration,
             @NotNull DiseaseManager diseaseManager,
-            @NotNull MessageContainer messageContainer,
-            @NotNull AfkChecker afkChecker,
-            @NotNull List<TempModifier> temperatureModifiers
+            @NotNull DisabledRegions disabledRegions,
+            @NotNull AfkChecker afkChecker
     ) {
         this.plugin = plugin;
         this.databaseExecutor = databaseExecutor;
@@ -60,9 +59,8 @@ public class PlayerManager implements IManager {
         this.databaseAdapter = databaseAdapter;
         this.pluginConfiguration = pluginConfiguration;
         this.diseaseManager = diseaseManager;
-        this.messageContainer = messageContainer;
+        this.disabledRegions = disabledRegions;
         this.afkChecker = afkChecker;
-        this.temperatureModifiers = temperatureModifiers;
     }
 
     public boolean isAfk(@NotNull Player player) {
@@ -70,8 +68,8 @@ public class PlayerManager implements IManager {
     }
 
     @NotNull
-    public PluginConfiguration pluginConfiguration() {
-        return this.pluginConfiguration;
+    public DisabledRegions disabledRegions() {
+        return this.disabledRegions;
     }
 
     @NotNull
@@ -130,7 +128,6 @@ public class PlayerManager implements IManager {
         if (onlinePlayer == null) {
             return;
         }
-        // Copied first: removing the effects also clears the symptoms from the live data.
         PlayerData copy = new PlayerData(onlinePlayer.getPlayerData());
         this.databaseExecutor.run(() -> this.databaseAdapter.savePlayerData(copy),
                 "Failed to save player data for player: " + player.getName());
@@ -165,8 +162,7 @@ public class PlayerManager implements IManager {
         if (player == null) {
             throw new IllegalStateException("Player left while their records were loading: " + playerData.uuid());
         }
-        OnlinePlayer onlinePlayer = new OnlinePlayer(this.plugin, this.diseaseManager, this, this.messageContainer,
-                player, playerData);
+        OnlinePlayer onlinePlayer = new OnlinePlayer(this.plugin, this.diseaseManager, this, player, playerData);
         this.users.put(playerData.uuid(), onlinePlayer);
         onlinePlayer.reload();
         return onlinePlayer;

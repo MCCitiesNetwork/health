@@ -1,5 +1,6 @@
 package com.minecraftcitiesnetwork.health.disease.infection;
 
+import com.minecraftcitiesnetwork.health.utils.Utils;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.event.entity.EntityDamageEvent;
@@ -10,8 +11,6 @@ import com.minecraftcitiesnetwork.health.disease.model.infection.DamageData;
 import com.minecraftcitiesnetwork.health.utils.Keys;
 import com.minecraftcitiesnetwork.health.utils.store.TypedKey;
 
-import java.text.DecimalFormat;
-import java.text.NumberFormat;
 import java.util.Locale;
 import java.util.Map;
 import java.util.StringJoiner;
@@ -21,8 +20,6 @@ public class DamageInfectionCriteria implements InfectionCriteria {
     public static final TypedKey<Map<EntityDamageEvent.DamageCause, Double>> KEY_RECENT_DAMAGE =
             new TypedKey<>(Keys.create("recent-damage"));
 
-    private static final NumberFormat DAMAGE_FORMAT = new DecimalFormat("##.##");
-
     private final DamageData data;
     private final String damageListText;
 
@@ -31,7 +28,7 @@ public class DamageInfectionCriteria implements InfectionCriteria {
         StringJoiner joiner = new StringJoiner(", ");
         for (Map.Entry<EntityDamageEvent.DamageCause, Double> entry : data.damageCauses().entrySet()) {
             EntityDamageEvent.DamageCause damageCause = entry.getKey();
-            String damage = DAMAGE_FORMAT.format(entry.getValue());
+            String damage = Utils.format(entry.getValue());
             String damageCauseName = damageCause.name().replace("_", " ").toLowerCase(Locale.ENGLISH);
             String text = damageCauseName + " (" + damage + " hp)";
             joiner.add(text);

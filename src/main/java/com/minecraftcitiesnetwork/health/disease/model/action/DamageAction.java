@@ -18,8 +18,4 @@ public class DamageAction extends Action {
     public void apply(OnlinePlayer onlinePlayer, @NotNull SymptomHolder holder) {
         TreatmentDamageAttribution.applyDamage(onlinePlayer, holder, this.amount);
     }
-
-    @Override
-    public void remove(OnlinePlayer onlinePlayer) {
-    }
 }

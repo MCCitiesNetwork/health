@@ -12,7 +12,7 @@ import com.minecraftcitiesnetwork.health.localization.MessageContainer;
 
 import java.util.List;
 
-public class HelpCommand<C extends CommandSourceStack> implements CloudCommand<C> {
+public class HelpCommand implements CloudCommand {
 
     /**
      * One line of {@code /health help}, shown only to senders holding {@code permission}.
@@ -44,11 +44,11 @@ public class HelpCommand<C extends CommandSourceStack> implements CloudCommand<C
 
     @NotNull
     @Override
-    public Command.Builder<C> configure(@NotNull Command.Builder<C> builder) {
+    public Command.Builder<CommandSourceStack> configure(@NotNull Command.Builder<CommandSourceStack> builder) {
         return builder.literal("help").handler(this::handle);
     }
 
-    public void handle(@NotNull CommandContext<C> context) {
+    public void handle(@NotNull CommandContext<CommandSourceStack> context) {
         CommandSender sender = context.sender().getSender();
         List<Component> visible = ENTRIES.stream()
                 .filter(entry -> sender.hasPermission(entry.permission()))

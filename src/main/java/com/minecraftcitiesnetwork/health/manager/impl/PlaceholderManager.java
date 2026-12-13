@@ -23,14 +23,9 @@ public class PlaceholderManager implements IManager {
         this.pluginConfiguration = pluginConfiguration;
     }
 
-    private boolean papiEnabled(Plugin plugin) {
-        Plugin papi = plugin.getServer().getPluginManager().getPlugin("PlaceholderAPI");
-        return papi != null && papi.isEnabled();
-    }
-
     @Override
     public void load(Plugin plugin) {
-        if (papiEnabled(plugin)) {
+        if (plugin.getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) {
             this.diseasePlaceholder = new DiseasePlaceholder(this.playerManager, this.messageContainer,
                     this.pluginConfiguration, plugin.getLogger());
             this.diseasePlaceholder.register();
@@ -43,11 +38,4 @@ public class PlaceholderManager implements IManager {
             this.diseasePlaceholder.unregister();
         }
     }
-
-    @Override
-    public void reload(@NotNull Plugin plugin) {
-        unload();
-        load(plugin);
-    }
 }
-

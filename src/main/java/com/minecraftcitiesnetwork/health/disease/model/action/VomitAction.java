@@ -35,10 +35,6 @@ public class VomitAction extends Action {
         }
     }
 
-    @Override
-    public void remove(OnlinePlayer onlinePlayer) {
-    }
-
     private void dropItem(Player player) {
         if (!player.isOnline() || !player.isValid()) {
             return;

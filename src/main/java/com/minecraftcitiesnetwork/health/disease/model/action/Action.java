@@ -18,6 +18,8 @@ public abstract class Action {
 
     public abstract void apply(OnlinePlayer onlinePlayer, @NotNull SymptomHolder holder);
 
-    public abstract void remove(OnlinePlayer onlinePlayer);
+    /** Undoes whatever outlasts {@link #apply}. Most actions leave nothing behind. */
+    public void remove(OnlinePlayer onlinePlayer) {
+    }
 }
 

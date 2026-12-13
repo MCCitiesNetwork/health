@@ -2,7 +2,8 @@ package com.minecraftcitiesnetwork.health.disease;
 
 import com.minecraftcitiesnetwork.health.configuration.YamlMappingLoader;
 import com.minecraftcitiesnetwork.health.disease.model.DiseaseModelData;
-import com.minecraftcitiesnetwork.health.disease.model.ItemTreatmentModelData;
+import com.minecraftcitiesnetwork.health.disease.model.TreatmentModelData;
+import com.minecraftcitiesnetwork.health.disease.model.VaccineModelData;
 import com.minecraftcitiesnetwork.health.disease.model.SymptomModelData;
 import com.minecraftcitiesnetwork.health.utils.model.Serializers;
 import com.minecraftcitiesnetwork.health.utils.registry.GameModelRegistry;
@@ -37,17 +38,17 @@ public final class GameModelLoader {
 
     public @NotNull LoadedModels load() throws IOException {
         // Diseases look up symptoms, and treatments and vaccines look up diseases, so order matters.
-        GameModelRegistry<Symptom> symptoms = new SimpleRegistry<>("loading:symptoms");
-        GameModelRegistry<Disease> diseases = new SimpleRegistry<>("loading:diseases");
+        GameModelRegistry<Symptom> symptoms = new SimpleRegistry<>();
+        GameModelRegistry<Disease> diseases = new SimpleRegistry<>();
         TypeSerializerCollection serializers = Serializers.createDefaults();
         return new LoadedModels(
                 loadCategory("symptoms", SymptomModelData.class, Symptom::new, symptoms, serializers),
                 loadCategory("diseases", DiseaseModelData.class, data -> new Disease(symptoms, data), diseases,
                         serializers),
-                loadCategory("treatments", ItemTreatmentModelData.class,
-                        data -> new ItemTreatment(diseases, data), new SimpleRegistry<>("loading:treatments"), serializers),
+                loadCategory("treatments", TreatmentModelData.class,
+                        data -> new Treatment(diseases, data), new SimpleRegistry<>(), serializers),
                 loadCategory("vaccines", VaccineModelData.class,
-                        data -> new Vaccine(diseases, data), new SimpleRegistry<>("loading:vaccines"), serializers));
+                        data -> new Vaccine(diseases, data), new SimpleRegistry<>(), serializers));
     }
 
     private <T extends Identifiable, D> LoadedModels.@NotNull Category<T> loadCategory(

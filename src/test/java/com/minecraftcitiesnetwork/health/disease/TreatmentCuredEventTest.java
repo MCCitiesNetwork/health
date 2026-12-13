@@ -2,7 +2,7 @@ package com.minecraftcitiesnetwork.health.disease;
 
 import com.minecraftcitiesnetwork.health.TestState;
 import com.minecraftcitiesnetwork.health.api.event.TreatmentCuredEvent;
-import com.minecraftcitiesnetwork.health.disease.model.ItemTreatmentModelData;
+import com.minecraftcitiesnetwork.health.disease.model.TreatmentModelData;
 import com.minecraftcitiesnetwork.health.disease.model.infection.InfectionData;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import java.util.ArrayList;
@@ -22,7 +22,7 @@ class TreatmentCuredEventTest {
 
     private final List<TreatmentCuredEvent> events = new ArrayList<>();
     private TestState testState;
-    private ItemTreatment treatment;
+    private Treatment treatment;
     private Disease disease;
 
     @BeforeEach
@@ -31,7 +31,7 @@ class TreatmentCuredEventTest {
         var diseaseManager = this.testState.diseaseManager();
         this.disease = this.testState.createDisease(DISEASE_ID, new InfectionData(100, null, List.of()));
         diseaseManager.diseaseRegistry().register(this.disease);
-        this.treatment = new ItemTreatment(diseaseManager.diseaseRegistry(), new ItemTreatmentModelData(
+        this.treatment = new Treatment(diseaseManager.diseaseRegistry(), new TreatmentModelData(
                 TREATMENT_ID, Component.text("Decongestant"), "health:decongestant", List.of(DISEASE_ID),
                 List.of(), List.of(), false, true, null, null, false, null));
         this.testState.server().getPluginManager().registerEvents(new Listener() {
@@ -53,7 +53,7 @@ class TreatmentCuredEventTest {
         OnlinePlayer patient = this.testState.createOnlinePlayer();
         patient.addDisease(this.disease);
 
-        this.testState.diseaseManager().treatmentUtil().applyTreatment(doctor, patient, this.treatment);
+        this.testState.treatmentService().administer(this.treatment, doctor, patient);
 
         Assertions.assertEquals(1, this.events.size());
         TreatmentCuredEvent event = this.events.getFirst();
@@ -67,7 +67,7 @@ class TreatmentCuredEventTest {
         OnlinePlayer doctor = this.testState.createOnlinePlayer();
         OnlinePlayer patient = this.testState.createOnlinePlayer();
 
-        this.testState.diseaseManager().treatmentUtil().applyTreatment(doctor, patient, this.treatment);
+        this.testState.treatmentService().administer(this.treatment, doctor, patient);
 
         Assertions.assertTrue(this.events.isEmpty());
     }

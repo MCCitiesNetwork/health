@@ -30,15 +30,16 @@ class BlockDatabaseAdapterTest extends AbstractSqliteDatabaseTest {
 
             var firstPosition = new DatabaseBlockPosition(world, 1, 2, 3);
             var secondPosition = new DatabaseBlockPosition(world, 4, 5, 6);
-            adapter.insertBlockPositions(List.of(firstPosition, secondPosition));
+            adapter.insert(firstPosition);
+            adapter.insert(secondPosition);
 
-            List<DatabaseBlockPosition> loaded = adapter.getAllPositions(world);
+            List<DatabaseBlockPosition> loaded = adapter.getAllPositions();
             Assertions.assertEquals(2, loaded.size());
             Assertions.assertTrue(loaded.contains(firstPosition));
             Assertions.assertTrue(loaded.contains(secondPosition));
 
-            adapter.removeBlockPositions(List.of(firstPosition));
-            loaded = adapter.getAllPositions(world);
+            adapter.delete(firstPosition);
+            loaded = adapter.getAllPositions();
             Assertions.assertEquals(1, loaded.size());
             Assertions.assertEquals(secondPosition, loaded.getFirst());
         }

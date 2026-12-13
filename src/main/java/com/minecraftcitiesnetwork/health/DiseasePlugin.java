@@ -1,5 +1,7 @@
 package com.minecraftcitiesnetwork.health;
 
+import com.minecraftcitiesnetwork.health.disease.TreatmentService;
+import com.minecraftcitiesnetwork.health.disease.DisabledRegions;
 import com.minecraftcitiesnetwork.health.basin.WashBasinController;
 import com.minecraftcitiesnetwork.health.configuration.BundledFiles;
 import com.minecraftcitiesnetwork.health.configuration.PluginConfiguration;
@@ -74,34 +76,30 @@ public class DiseasePlugin extends JavaPlugin {
         this.modelLoader = new GameModelLoader(getDataFolder().toPath(), getLogger());
         // A model file that does not load is only logged here: the rest of the plugin still works without it.
         PluginState state = loadState();
-        this.messageContainer.load(state.messages());
-        this.pluginConfiguration.apply(state.configuration());
-
         openDatabase();
         syncStoredModels(state.models());
         this.databaseExecutor = new DatabaseExecutor(getLogger());
         Executor mainThreadExecutor = getServer().getScheduler().getMainThreadExecutor(this);
 
-        this.diseaseManager = new DiseaseManager(getLogger(), this.pluginConfiguration, getServer());
-        this.diseaseManager.apply(state.models());
+        this.diseaseManager = new DiseaseManager();
+        DisabledRegions disabledRegions = new DisabledRegions(this.pluginConfiguration);
         this.playerManager = new PlayerManager(this, this.databaseExecutor, mainThreadExecutor,
-                this.playerDatabaseAdapter, this.pluginConfiguration, this.diseaseManager, this.messageContainer,
-                AfkChecker.find(this), state.temperatureModifiers());
-        this.washBasinController = new WashBasinController(this, this.databaseExecutor, mainThreadExecutor,
+                this.playerDatabaseAdapter, this.pluginConfiguration, this.diseaseManager, disabledRegions,
+                AfkChecker.find(this));
+        this.washBasinController = new WashBasinController(this.databaseExecutor, mainThreadExecutor,
                 new BlockDatabaseAdapter(this.database));
-        this.washBasinController.reload();
-        registerListeners();
+        use(state);
 
+        registerListeners(disabledRegions);
         this.managers = List.of(
                 this.playerManager,
                 new BloodstreamManager(this.playerManager, this.diseaseManager.treatmentRegistry(),
                         this.pluginConfiguration),
                 new PlaceholderManager(this.playerManager, this.messageContainer, this.pluginConfiguration));
         this.managers.forEach(manager -> manager.load(this));
-
-        this.reloadPipeline = new ReloadPipeline<>(this::loadCompleteState, this::applyState,
+        this.reloadPipeline = new ReloadPipeline<>(this::loadCompleteState, this::applyReloadedState,
                 this.databaseExecutor, mainThreadExecutor, getLogger());
-        new CommandManager(this, mainThreadExecutor, this.playerManager, this.diseaseManager,
+        new CommandManager(this, mainThreadExecutor, this.pluginConfiguration, this.playerManager, this.diseaseManager,
                 this.washBasinController, this.messageContainer).register();
     }
 
@@ -123,16 +121,18 @@ public class DiseasePlugin extends JavaPlugin {
         }
     }
 
-    private void registerListeners() {
+    private void registerListeners(@NotNull DisabledRegions disabledRegions) {
+        TreatmentService treatmentService = new TreatmentService(this.diseaseManager, this.pluginConfiguration,
+                this.messageContainer, getServer(), getLogger());
         List<Listener> listeners = List.of(
                 new PlayerListener(this.playerManager),
                 new ConsumeListener(this.playerManager),
                 new DamageListener(this.playerManager),
-                new HoldListener(this.diseaseManager.treatmentRegistry(), this.diseaseManager.vaccineRegistry(),
+                new HoldListener(this.diseaseManager, this.messageContainer),
+                new InteractListener(this.playerManager, this.diseaseManager, treatmentService, disabledRegions,
                         this.messageContainer),
-                new InteractListener(this.playerManager, this.diseaseManager.treatmentRegistry(),
-                        this.diseaseManager.vaccineRegistry(), this.diseaseManager, this.messageContainer),
-                new WashBasinListener(this.washBasinController, this.playerManager, this.messageContainer));
+                new WashBasinListener(this.washBasinController, this.playerManager, this.pluginConfiguration,
+                        this.messageContainer));
         listeners.forEach(listener -> getServer().getPluginManager().registerEvents(listener, this));
     }
 
@@ -183,13 +183,18 @@ public class DiseasePlugin extends JavaPlugin {
         return state;
     }
 
-    private void applyState(@NotNull PluginState state) {
+    /** Puts what {@link #loadState} read into effect, at startup and on reload. */
+    private void use(@NotNull PluginState state) {
         this.messageContainer.load(state.messages());
         this.pluginConfiguration.apply(state.configuration());
         this.diseaseManager.apply(state.models());
         this.playerManager.setTemperatureModifiers(state.temperatureModifiers());
-        this.databaseExecutor.execute(() -> syncStoredModels(state.models()));
         this.washBasinController.reload();
+    }
+
+    private void applyReloadedState(@NotNull PluginState state) {
+        use(state);
+        this.databaseExecutor.execute(() -> syncStoredModels(state.models()));
         this.managers.forEach(manager -> manager.reload(this));
         getLogger().info("Reload complete!");
     }

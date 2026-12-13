@@ -1,5 +1,8 @@
 package com.minecraftcitiesnetwork.health.listener;
 
+import com.minecraftcitiesnetwork.health.disease.TreatmentService;
+import com.minecraftcitiesnetwork.health.disease.DisabledRegions;
+import com.minecraftcitiesnetwork.health.disease.Administerable;
 import com.nexomc.nexo.api.NexoItems;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
@@ -12,8 +15,7 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import com.minecraftcitiesnetwork.health.Permissions;
-import com.minecraftcitiesnetwork.health.disease.ItemTreatment;
-import com.minecraftcitiesnetwork.health.disease.NexoItemLookup;
+import com.minecraftcitiesnetwork.health.disease.Treatment;
 import com.minecraftcitiesnetwork.health.disease.Treatment;
 import com.minecraftcitiesnetwork.health.command.util.CommandUtil;
 import com.minecraftcitiesnetwork.health.disease.Vaccine;
@@ -22,29 +24,27 @@ import com.minecraftcitiesnetwork.health.localization.MessageContainer;
 import com.minecraftcitiesnetwork.health.manager.impl.DiseaseManager;
 import com.minecraftcitiesnetwork.health.manager.impl.PlayerManager;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
-import com.minecraftcitiesnetwork.health.utils.registry.GameModelRegistry;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Optional;
 
 public class InteractListener implements Listener {
     private final PlayerManager playerManager;
-    private final GameModelRegistry<Treatment> treatmentRegistry;
-    private final GameModelRegistry<Vaccine> vaccineRegistry;
     private final DiseaseManager diseaseManager;
+    private final TreatmentService treatmentService;
+    private final DisabledRegions disabledRegions;
     private final MessageContainer messageContainer;
 
     public InteractListener(
             @NotNull PlayerManager playerManager,
-            @NotNull GameModelRegistry<Treatment> treatmentRegistry,
-            @NotNull GameModelRegistry<Vaccine> vaccineRegistry,
             @NotNull DiseaseManager diseaseManager,
+            @NotNull TreatmentService treatmentService,
+            @NotNull DisabledRegions disabledRegions,
             @NotNull MessageContainer messageContainer
     ) {
         this.playerManager = playerManager;
-        this.treatmentRegistry = treatmentRegistry;
-        this.vaccineRegistry = vaccineRegistry;
         this.diseaseManager = diseaseManager;
+        this.treatmentService = treatmentService;
+        this.disabledRegions = disabledRegions;
         this.messageContainer = messageContainer;
     }
 
@@ -69,14 +69,14 @@ public class InteractListener implements Listener {
         if (id == null) {
             return;
         }
-        Optional<ItemTreatment> treatment = NexoItemLookup.treatmentFor(this.treatmentRegistry, id);
-        Optional<Vaccine> vaccine = NexoItemLookup.vaccineFor(this.vaccineRegistry, id);
-        if (treatment.isEmpty() && vaccine.isEmpty()) {
+        Administerable item = this.diseaseManager.administerableFor(id).orElse(null);
+        if (item == null) {
             return;
         }
-        boolean used = treatment.isPresent()
-                ? treat(treatment.get(), player, target)
-                : vaccinate(vaccine.get(), player, target);
+        boolean used = switch (item) {
+            case Treatment treatment -> treat(treatment, player, target);
+            case Vaccine vaccine -> vaccinate(vaccine, player, target);
+        };
         if (used) {
             itemStack.setAmount(itemStack.getAmount() - 1);
             player.updateInventory();
@@ -84,17 +84,17 @@ public class InteractListener implements Listener {
         event.setCancelled(true);
     }
 
-    private boolean treat(@NotNull ItemTreatment treatment, @NotNull Player player, @NotNull Player target) {
+    private boolean treat(@NotNull Treatment treatment, @NotNull Player player, @NotNull Player target) {
         boolean self = player.equals(target);
         if (!self && !player.hasPermission(Permissions.BYPASS_TREATMENT_REGION_PERMISSION)
-                && this.diseaseManager.isTreatmentDisabledForOthers(treatment, target.getLocation())) {
+                && this.disabledRegions.isDisabledForOthers(treatment, target.getLocation())) {
             player.sendMessage(this.messageContainer.prefixedMessageFor("treatment.region-disabled"));
             return false;
         }
-        if (!(self ? treatment.data().selfAdministerable() : treatment.data().administerableToOthers())) {
+        if (!(self ? treatment.selfAdministerable() : treatment.administerableToOthers())) {
             player.sendMessage(this.messageContainer.prefixedTemplate(
                     self ? "treatment.self-admin-disabled" : "treatment.other-admin-disabled",
-                    Placeholder.component("treatment", treatment.displayName())));
+                    Placeholder.component("treatment", treatment.name())));
             return false;
         }
         OnlinePlayer applicator = this.playerManager.getOnlinePlayer(player);
@@ -103,14 +103,14 @@ public class InteractListener implements Listener {
             CommandUtil.sendSessionNotReady(this.messageContainer, player);
             return false;
         }
-        patient.applyTreatment(treatment, applicator);
+        this.treatmentService.administer(treatment, applicator, patient);
         return true;
     }
 
     private boolean vaccinate(@NotNull Vaccine vaccine, @NotNull Player player, @NotNull Player target) {
         boolean self = player.equals(target);
         TagResolver name = Placeholder.component("vaccine", vaccine.name());
-        if (!(self ? vaccine.data().selfAdministerable() : vaccine.data().administerableToOthers())) {
+        if (!(self ? vaccine.selfAdministerable() : vaccine.administerableToOthers())) {
             player.sendMessage(this.messageContainer.prefixedTemplate(
                     self ? "vaccine.self-admin-disabled" : "vaccine.other-admin-disabled", name));
             return false;

@@ -22,7 +22,7 @@ class SqliteBlockPositionMapperTest extends AbstractMapperTest {
     }
 
     @Test
-    void insertAndSelectByWorldReturnsOnlyThatWorldsRows() {
+    void insertedPositionsOfEveryWorldAreRead() {
         UUID worldA = UUID.randomUUID();
         UUID worldB = UUID.randomUUID();
         DatabaseBlockPosition a1 = new DatabaseBlockPosition(worldA, 1, 2, 3);
@@ -35,10 +35,8 @@ class SqliteBlockPositionMapperTest extends AbstractMapperTest {
             w.blockPositionMapper().insert(b1);
         });
 
-        List<DatabaseBlockPosition> loaded = inSessionReturning(w -> w.blockPositionMapper().selectByWorld(worldA));
-        Assertions.assertEquals(2, loaded.size());
-        Assertions.assertTrue(loaded.contains(a1));
-        Assertions.assertTrue(loaded.contains(a2));
+        List<DatabaseBlockPosition> loaded = inSessionReturning(w -> w.blockPositionMapper().selectAll());
+        Assertions.assertTrue(loaded.containsAll(List.of(a1, a2, b1)));
     }
 
     @Test
@@ -51,7 +49,7 @@ class SqliteBlockPositionMapperTest extends AbstractMapperTest {
             w.blockPositionMapper().insert(row);
         });
 
-        List<DatabaseBlockPosition> loaded = inSessionReturning(w -> w.blockPositionMapper().selectByWorld(world));
+        List<DatabaseBlockPosition> loaded = positionsIn(world);
         Assertions.assertEquals(1, loaded.size());
     }
 
@@ -67,7 +65,14 @@ class SqliteBlockPositionMapperTest extends AbstractMapperTest {
         });
         inSession(w -> w.blockPositionMapper().delete(remove));
 
-        List<DatabaseBlockPosition> loaded = inSessionReturning(w -> w.blockPositionMapper().selectByWorld(world));
+        List<DatabaseBlockPosition> loaded = positionsIn(world);
         Assertions.assertEquals(List.of(keep), loaded);
+    }
+
+    /** The tests share one database, so each looks only at its own world. */
+    private List<DatabaseBlockPosition> positionsIn(UUID world) {
+        return inSessionReturning(w -> w.blockPositionMapper().selectAll()).stream()
+                .filter(position -> position.worldUID().equals(world))
+                .toList();
     }
 }

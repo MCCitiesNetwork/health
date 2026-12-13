@@ -1,6 +1,6 @@
 package com.minecraftcitiesnetwork.health.temperature.impl;
 
-import net.kyori.adventure.key.Key;
+import com.minecraftcitiesnetwork.health.utils.Keys;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
 import org.bukkit.NamespacedKey;
@@ -23,7 +23,7 @@ import java.util.logging.Logger;
 
 public class BiomeModifier implements TempModifier {
 
-    private static final TypedKey<UserBiomeData> KEY_BIOME_DATA = new TypedKey<>(Key.key("health:biome_data"));
+    private static final TypedKey<UserBiomeData> KEY_BIOME_DATA = new TypedKey<>(Keys.create("biome-data"));
 
     private final Map<Biome, Double> offsets;
     private final Map<Biome, BiomeStay> stays;

@@ -14,7 +14,7 @@ import com.minecraftcitiesnetwork.health.localization.MessageContainer;
 import org.jetbrains.annotations.NotNull;
 
 
-public class SetBasinCommand<C extends CommandSourceStack> implements CloudCommand<C> {
+public class SetBasinCommand implements CloudCommand {
 
     private final MessageContainer messageContainer;
     private final WashBasinController washBasinController;
@@ -26,13 +26,13 @@ public class SetBasinCommand<C extends CommandSourceStack> implements CloudComma
     }
 
     @Override
-    public Command.Builder<C> configure(Command.Builder<C> builder) {
+    public Command.Builder<CommandSourceStack> configure(Command.Builder<CommandSourceStack> builder) {
         return builder.literal("setbasin")
                 .permission(Permissions.SET_BASIN)
                 .handler(this::handleCommand);
     }
 
-    private void handleCommand(@NotNull CommandContext<C> context) {
+    private void handleCommand(@NotNull CommandContext<CommandSourceStack> context) {
         CommandSender sender = context.sender().getSender();
         if (!(sender instanceof Player player)) {
             sender.sendMessage(this.messageContainer.prefixedMessageFor("command.player-only"));

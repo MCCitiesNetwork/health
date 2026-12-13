@@ -1,40 +1,29 @@
 package com.minecraftcitiesnetwork.health.disease;
 
 import com.minecraftcitiesnetwork.health.Permissions;
-import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
-import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import com.minecraftcitiesnetwork.health.disease.infection.InfectionCriteria;
 import com.minecraftcitiesnetwork.health.disease.model.DiseaseModelData;
 import com.minecraftcitiesnetwork.health.disease.model.TransmissionData;
 import com.minecraftcitiesnetwork.health.disease.model.infection.InfectionCriteriaData;
 import com.minecraftcitiesnetwork.health.disease.model.infection.InfectionData;
-import com.minecraftcitiesnetwork.health.manager.impl.DiseaseManager;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import com.minecraftcitiesnetwork.health.utils.Utils;
 import com.minecraftcitiesnetwork.health.utils.registry.GameModelRegistry;
-import com.minecraftcitiesnetwork.health.utils.registry.Identifiable;
-import com.minecraftcitiesnetwork.health.utils.store.TypedKey;
 
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
-public class Disease implements Identifiable, SymptomHolder {
-
-    private static final SymptomProfileManager PROFILE_MANAGER =
-            new SymptomProfileManager(Key.key("health:disease-profile"));
+public class Disease implements SymptomHolder {
 
     private final DiseaseModelData data;
     private final List<InfectionCriteria> infectionCriteria;
     private final List<DiseaseSymptomData> symptoms;
     private final List<Symptom> flattenedSymptoms;
-    private final TypedKey<List<Symptom>> profileKey;
 
     public Disease(@NotNull GameModelRegistry<Symptom> symptomsRegistry, @NotNull DiseaseModelData data) {
         this.data = data;
@@ -49,7 +38,6 @@ public class Disease implements Identifiable, SymptomHolder {
                 .filter(Objects::nonNull)
                 .toList();
         this.flattenedSymptoms = this.symptoms.stream().map(DiseaseSymptomData::symptom).toList();
-        this.profileKey = PROFILE_MANAGER.createKey(this);
     }
 
 
@@ -73,7 +61,7 @@ public class Disease implements Identifiable, SymptomHolder {
     }
 
     public void tryTransmitInfection(
-            @NotNull DiseaseManager diseaseManager,
+            @NotNull DisabledRegions disabledRegions,
             @NotNull Map<OnlinePlayer, Double> distanceMap
     ) {
         TransmissionData transmissionData = this.data.transmissionData();
@@ -83,77 +71,29 @@ public class Disease implements Identifiable, SymptomHolder {
         int radiusSquared = transmissionData.radius() * transmissionData.radius();
         for (Map.Entry<OnlinePlayer, Double> entry : distanceMap.entrySet()) {
             OnlinePlayer player = entry.getKey();
-            if (diseaseManager.isDisabledRegion(player.getPlayer().getLocation())
+            if (disabledRegions.isDisabled(player.getPlayer().getLocation())
                     || player.getPlayer().hasPermission(Permissions.BYPASS_PERMISSION)
                     || player.isInfected(this)
             ) {
                 return;
             }
             double distanceSquared = entry.getValue();
-            if (distanceSquared <= radiusSquared && rollTransmission()) {
+            if (distanceSquared <= radiusSquared
+                    && Utils.shouldRollPercent(transmissionData.infectionRatePercent())) {
                 player.addDisease(this);
             }
         }
     }
 
-    @Override
-    public void applySymptoms(@NotNull OnlinePlayer onlinePlayer, @NotNull Collection<Symptom> symptoms) {
-        onlinePlayer.getPlayerData().addDisease(this.id());
-        PROFILE_MANAGER.applySymptoms(onlinePlayer, this.profileKey, symptoms);
-    }
-
+    /** Rolls which symptoms a newly infected player gets, records them and starts their effects. */
     public void applyTo(@NotNull OnlinePlayer onlinePlayer) {
-        List<Symptom> appliedSymptoms = new ArrayList<>();
-        for (DiseaseSymptomData diseaseSymptomData : this.symptoms) {
-            if (Utils.shouldRollPercent(diseaseSymptomData.symptomData().chancePercent())) {
-                appliedSymptoms.add(diseaseSymptomData.symptom());
-            }
-        }
-        applySymptoms(onlinePlayer, appliedSymptoms);
-    }
-
-    public void removeFrom(@NotNull OnlinePlayer onlinePlayer) {
-        onlinePlayer.getPlayerData().removeDisease(this.id());
-        removeEffects(onlinePlayer);
-        PROFILE_MANAGER.removeSymptoms(onlinePlayer, this.profileKey);
-    }
-
-    @Override
-    public void applyEffects(@NotNull OnlinePlayer onlinePlayer, @NotNull EffectSource source) {
-        if (source.announces()) {
-            Player player = onlinePlayer.getPlayer();
-            player.sendMessage(this.data.infectionMessage());
-        }
-        List<Symptom> activeSymptoms = PROFILE_MANAGER.getSymptoms(onlinePlayer, this.profileKey);
-        onlinePlayer.getPlayerData().addDiseaseSymptoms(this.id(), activeSymptoms.stream().map(Symptom::id).toList());
-        activeSymptoms.forEach(symptom -> symptom.applyEffects(onlinePlayer, this, source));
-    }
-
-    @Override
-    public void removeEffects(@NotNull OnlinePlayer onlinePlayer) {
-        onlinePlayer.getPlayerData().clearDiseaseSymptoms(this.id());
-        List<Symptom> activeSymptoms = PROFILE_MANAGER.getSymptoms(onlinePlayer, this.profileKey);
-        activeSymptoms.forEach(symptom -> symptom.removeEffects(onlinePlayer));
-    }
-
-    public double getTransmissionChance() {
-        TransmissionData transmissionData = this.data.transmissionData();
-        if (transmissionData == null) {
-            return 0D;
-        }
-        return transmissionData.infectionRatePercent();
-    }
-
-    public int getTransmissionRadius() {
-        TransmissionData transmissionData = this.data.transmissionData();
-        if (transmissionData == null) {
-            return 0;
-        }
-        return transmissionData.radius();
-    }
-
-    public boolean rollTransmission() {
-        return Utils.shouldRollPercent(getTransmissionChance());
+        List<Symptom> rolled = this.symptoms.stream()
+                .filter(symptom -> Utils.shouldRollPercent(symptom.symptomData().chancePercent()))
+                .map(DiseaseSymptomData::symptom)
+                .toList();
+        onlinePlayer.getPlayerData().addDiseaseSymptoms(this.id(), rolled.stream().map(Symptom::id).toList());
+        onlinePlayer.getPlayer().sendMessage(this.data.infectionMessage());
+        rolled.forEach(symptom -> symptom.applyEffects(onlinePlayer, this, EffectSource.NEW));
     }
 
     public double getInfectionChance() {
@@ -174,7 +114,9 @@ public class Disease implements Identifiable, SymptomHolder {
         return this.data;
     }
 
-    public Component displayName() {
+    @NotNull
+    @Override
+    public Component name() {
         return this.data.name();
     }
 
@@ -190,7 +132,7 @@ public class Disease implements Identifiable, SymptomHolder {
     @NotNull
     @Override
     public List<Symptom> activeSymptoms(@NotNull OnlinePlayer onlinePlayer) {
-        return PROFILE_MANAGER.getSymptoms(onlinePlayer, this.profileKey);
+        return onlinePlayer.symptoms(onlinePlayer.getPlayerData().diseaseSymptoms(this.id()));
     }
 }
 

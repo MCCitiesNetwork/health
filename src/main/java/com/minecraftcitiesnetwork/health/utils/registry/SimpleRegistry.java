@@ -13,22 +13,10 @@ public class SimpleRegistry<T extends Identifiable> implements GameModelRegistry
 
     private final Map<String, T> items = new HashMap<>();
 
-    private final String registryName;
-
-    public SimpleRegistry(@NotNull String registryName) {
-        this.registryName = registryName;
-    }
-
-    @NotNull
-    @Override
-    public String name() {
-        return this.registryName;
-    }
-
     @Override
     public void register(@NotNull T item) {
         if (this.items.containsKey(item.id())) {
-            throw new IllegalArgumentException("[" + this.registryName + "] Already registered: " + item.id());
+            throw new IllegalArgumentException("Already registered: " + item.id());
         }
         this.items.put(item.id(), item);
     }

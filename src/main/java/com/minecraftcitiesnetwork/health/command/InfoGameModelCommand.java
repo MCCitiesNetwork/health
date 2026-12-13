@@ -14,7 +14,7 @@ import com.minecraftcitiesnetwork.health.utils.registry.Identifiable;
 import org.jetbrains.annotations.NotNull;
 
 
-public class InfoGameModelCommand<C extends CommandSourceStack, T extends Identifiable> implements CloudCommand<C> {
+public class InfoGameModelCommand<T extends Identifiable> implements CloudCommand {
 
     private static final CommandFlag<Void> SIMPLE_FLAG = CommandFlag.builder("simple")
             .withAliases("s")
@@ -24,7 +24,7 @@ public class InfoGameModelCommand<C extends CommandSourceStack, T extends Identi
     private final String permission;
     private final MessageContainer messageContainer;
     private final CloudKey<T> modelKey;
-    private final ParserDescriptor<C, T> registryParser;
+    private final ParserDescriptor<CommandSourceStack, T> registryParser;
 
     public InfoGameModelCommand(
             @NotNull ModelView<T> view,
@@ -35,11 +35,11 @@ public class InfoGameModelCommand<C extends CommandSourceStack, T extends Identi
         this.permission = permission;
         this.messageContainer = messageContainer;
         this.modelKey = CloudKey.of(view.name(), view.type());
-        this.registryParser = RegistryParser.registryParser(view.type(), registry);
+        this.registryParser = RegistryParser.registryParser(view.type(), registry, messageContainer);
     }
 
     @Override
-    public Command.Builder<C> configure(Command.Builder<C> builder) {
+    public Command.Builder<CommandSourceStack> configure(Command.Builder<CommandSourceStack> builder) {
         return builder.literal("info")
                 .literal(this.view.name())
                 .permission(this.permission)
@@ -48,7 +48,7 @@ public class InfoGameModelCommand<C extends CommandSourceStack, T extends Identi
                 .handler(this::handle);
     }
 
-    private void handle(@NotNull CommandContext<C> context) {
+    private void handle(@NotNull CommandContext<CommandSourceStack> context) {
         T model = context.get(this.modelKey);
         context.sender().getSender().sendMessage(context.flags().isPresent(SIMPLE_FLAG)
                 ? this.view.row(this.messageContainer, model)

@@ -16,8 +16,6 @@ import com.minecraftcitiesnetwork.health.manager.IManager;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import com.minecraftcitiesnetwork.health.utils.registry.GameModelRegistry;
 
-import java.util.Map;
-import java.util.Optional;
 
 /**
  * Runs the periodic bloodstream decay task and wipes bloodstream data on death.
@@ -78,21 +76,14 @@ public class BloodstreamManager implements IManager, Listener {
     }
 
     private void decayPlayer(@NotNull PlayerData playerData) {
-        Map<String, Integer> snapshot = playerData.bloodstream();
-        for (Map.Entry<String, Integer> entry : snapshot.entrySet()) {
-            String treatmentId = entry.getKey();
-            int current = entry.getValue();
-            Optional<Treatment> treatment = this.treatmentRegistry.getFor(treatmentId);
-            var multiplier = Bloodstream.resolveMultiplier(treatment.orElse(null));
-            if (multiplier.isEmpty()) {
-                // Treatment no longer opts into the bloodstream (removed, reloaded without a TRM, or unknown id):
-                // drop the stale entry so it does not linger forever.
-                playerData.setBloodstreamLevel(treatmentId, 0);
-                continue;
-            }
-            int next = Bloodstream.decayOnce(current, multiplier.getAsDouble());
-            playerData.setBloodstreamLevel(treatmentId, next);
-        }
+        playerData.bloodstream().forEach((treatmentId, amount) -> {
+            // Gone from the files, or no longer tracked in the blood: what is left must not linger forever.
+            int remaining = this.treatmentRegistry.getFor(treatmentId)
+                    .map(treatment -> treatment.data().treatmentReductionMultiplier())
+                    .map(multiplier -> Bloodstream.decayOnce(amount, multiplier))
+                    .orElse(0);
+            playerData.setBloodstreamLevel(treatmentId, remaining);
+        });
     }
 
     @EventHandler

@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 @ConfigSerializable
-public record ItemTreatmentModelData(
+public record TreatmentModelData(
         @Setting @Required @NotNull String id,
         @Setting @Required @NotNull Component name,
         @Setting("nexo-id") @Required @NotNull String nexoId,
@@ -31,7 +31,7 @@ public record ItemTreatmentModelData(
      * A treatment that does not say who may give it can be given to anyone. Without a reduction multiplier
      * it never enters the bloodstream, and without a positive bonk threshold it cannot be overdosed on.
      */
-    public ItemTreatmentModelData {
+    public TreatmentModelData {
         curableDiseases = curableDiseases == null ? List.of() : List.copyOf(curableDiseases);
         sideEffects = sideEffects == null ? List.of() : List.copyOf(sideEffects);
         curedCommands = curedCommands == null ? List.of() : List.copyOf(curedCommands);

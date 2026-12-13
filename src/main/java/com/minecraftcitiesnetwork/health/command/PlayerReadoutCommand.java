@@ -29,7 +29,7 @@ public record PlayerReadoutCommand<T>(
         @NotNull String noneKey,
         @NotNull Function<OnlinePlayer, Collection<T>> elements,
         @NotNull MessageProvider<T> line
-) implements CloudCommand<CommandSourceStack> {
+) implements CloudCommand {
 
     @Override
     public @NotNull Command.Builder<CommandSourceStack> configure(@NotNull Command.Builder<CommandSourceStack> builder) {

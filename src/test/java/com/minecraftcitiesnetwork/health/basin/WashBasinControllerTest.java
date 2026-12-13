@@ -21,9 +21,8 @@ class WashBasinControllerTest {
     void init() {
         this.testState = new TestState();
         this.location = new Location(this.testState.server().addSimpleWorld("world"), 1, 2, 3);
-        this.controller = new WashBasinController(this.testState.plugin(), this.testState.databaseExecutor(),
-                this.testState.mainThreadExecutor(),
-                this.testState.blockDatabaseAdapter());
+        this.controller = new WashBasinController(this.testState.databaseExecutor(),
+                this.testState.mainThreadExecutor(), this.testState.blockDatabaseAdapter());
     }
 
     @AfterEach
@@ -37,13 +36,12 @@ class WashBasinControllerTest {
         this.testState.databaseExecutor().close(Duration.ofSeconds(5));
 
         Assertions.assertEquals(List.of(DatabaseBlockPosition.of(this.location)),
-                this.testState.blockDatabaseAdapter().getAllPositions(this.location.getWorld().getUID()));
+                this.testState.blockDatabaseAdapter().getAllPositions());
     }
 
     @Test
     void aReloadReadsTheStoredBasins() {
-        this.testState.blockDatabaseAdapter().insertBlockPositions(
-                List.of(DatabaseBlockPosition.of(this.location)));
+        this.testState.blockDatabaseAdapter().insert(DatabaseBlockPosition.of(this.location));
 
         this.controller.reload();
         this.testState.settle();
@@ -53,8 +51,7 @@ class WashBasinControllerTest {
 
     @Test
     void aFailedReloadKeepsTheKnownBasins() {
-        this.testState.blockDatabaseAdapter().insertBlockPositions(
-                List.of(DatabaseBlockPosition.of(this.location)));
+        this.testState.blockDatabaseAdapter().insert(DatabaseBlockPosition.of(this.location));
         this.controller.reload();
         this.testState.settle();
         this.testState.dropTable("BlockPosition");

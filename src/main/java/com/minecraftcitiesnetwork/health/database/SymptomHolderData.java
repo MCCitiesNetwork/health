@@ -44,10 +44,6 @@ public class SymptomHolderData {
         this.symptoms.remove(symptom);
     }
 
-    public void clearSymptoms() {
-        this.symptoms.clear();
-    }
-
     public boolean isEmpty() {
         return this.symptoms.isEmpty();
     }

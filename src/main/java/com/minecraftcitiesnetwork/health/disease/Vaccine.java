@@ -1,17 +1,14 @@
 package com.minecraftcitiesnetwork.health.disease;
 
+import com.minecraftcitiesnetwork.health.disease.model.VaccineModelData;
 import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
-import com.minecraftcitiesnetwork.health.database.VaccineRecord;
-import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import com.minecraftcitiesnetwork.health.utils.registry.GameModelRegistry;
-import com.minecraftcitiesnetwork.health.utils.registry.Identifiable;
 
-import java.time.Instant;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-public class Vaccine implements Identifiable {
+public final class Vaccine implements Administerable {
 
     private final VaccineModelData data;
     private final Set<Disease> protectedDiseases;
@@ -28,8 +25,25 @@ public class Vaccine implements Identifiable {
     }
 
     @NotNull
+    @Override
     public Component name() {
         return this.data.name();
+    }
+
+    @NotNull
+    @Override
+    public String nexoId() {
+        return this.data.nexoId();
+    }
+
+    @Override
+    public boolean selfAdministerable() {
+        return this.data.selfAdministerable();
+    }
+
+    @Override
+    public boolean administerableToOthers() {
+        return this.data.administerableToOthers();
     }
 
     @NotNull
@@ -45,25 +59,4 @@ public class Vaccine implements Identifiable {
     public boolean isProtected(@NotNull Disease disease) {
         return this.protectedDiseases.contains(disease);
     }
-
-    public boolean removeIfInvalid(@NotNull OnlinePlayer player) {
-        Instant now = Instant.now();
-        boolean expired = player.getPlayerData().vaccine(this.id())
-                .map(vaccineRecord -> now.isAfter(vaccineRecord.protectionExpiry()))
-                .orElse(false);
-        if (expired) {
-            removeFrom(player);
-        }
-        return expired;
-    }
-
-    public void applyTo(@NotNull OnlinePlayer player) {
-        Instant expiry = Instant.now().plus(this.data.protectionLength());
-        player.getPlayerData().addVaccine(new VaccineRecord(this.id(), expiry));
-    }
-
-    public void removeFrom(@NotNull OnlinePlayer player) {
-        player.getPlayerData().removeVaccine(this.id());
-    }
-
 }

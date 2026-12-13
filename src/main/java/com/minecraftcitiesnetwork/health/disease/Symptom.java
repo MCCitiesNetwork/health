@@ -29,6 +29,7 @@ public class Symptom implements Identifiable {
     }
 
     @NotNull
+    @Override
     public Component name() {
         return this.data.name();
     }
@@ -94,7 +95,6 @@ public class Symptom implements Identifiable {
     }
 
     public void removeEffects(@NotNull OnlinePlayer onlinePlayer) {
-        Player player = onlinePlayer.getPlayer();
         onlinePlayer.shutdownTasks(this);
         for (Action action : this.data.actions()) {
             action.remove(onlinePlayer);

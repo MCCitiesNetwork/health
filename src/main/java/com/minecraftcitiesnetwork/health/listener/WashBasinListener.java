@@ -1,5 +1,6 @@
 package com.minecraftcitiesnetwork.health.listener;
 
+import com.minecraftcitiesnetwork.health.configuration.PluginConfiguration;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.block.Block;
 import org.bukkit.event.EventHandler;
@@ -13,7 +14,6 @@ import com.minecraftcitiesnetwork.health.localization.DurationFormatter;
 import com.minecraftcitiesnetwork.health.localization.MessageContainer;
 import com.minecraftcitiesnetwork.health.manager.impl.PlayerManager;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
-import com.minecraftcitiesnetwork.health.utils.store.KeyValueStore;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.Duration;
@@ -23,13 +23,16 @@ public class WashBasinListener implements Listener {
 
     private final WashBasinController controller;
     private final PlayerManager playerManager;
+    private final PluginConfiguration pluginConfiguration;
     private final MessageContainer messageContainer;
 
     public WashBasinListener(@NotNull WashBasinController controller,
                              @NotNull PlayerManager playerManager,
+                             @NotNull PluginConfiguration pluginConfiguration,
                              @NotNull MessageContainer messageContainer) {
         this.controller = controller;
         this.playerManager = playerManager;
+        this.pluginConfiguration = pluginConfiguration;
         this.messageContainer = messageContainer;
     }
 
@@ -50,9 +53,8 @@ public class WashBasinListener implements Listener {
         if (onlinePlayer == null) {
             return;
         }
-        KeyValueStore valueStore = onlinePlayer.keyValueStore();
-        valueStore.value(WashBasinController.WASH_BASIN_LAST_INTERACTION, Instant.now());
-        Duration effective = this.playerManager.pluginConfiguration().root().disease().washBasinEffective();
+        onlinePlayer.keyValueStore().value(WashBasinController.WASH_BASIN_LAST_INTERACTION, Instant.now());
+        Duration effective = this.pluginConfiguration.root().disease().washBasinEffective();
         event.getPlayer().sendMessage(this.messageContainer.prefixedTemplate("basin.washed",
                 Placeholder.unparsed("duration",
                         DurationFormatter.format(this.messageContainer, effective))));

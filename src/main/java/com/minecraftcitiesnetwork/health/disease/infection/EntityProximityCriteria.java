@@ -12,9 +12,7 @@ import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import com.minecraftcitiesnetwork.health.disease.model.infection.EntityProximityData;
 import com.minecraftcitiesnetwork.health.utils.Utils;
 
-import java.text.NumberFormat;
 import java.util.Collection;
-import java.util.Locale;
 import java.util.Map;
 import java.util.StringJoiner;
 
@@ -28,7 +26,7 @@ public class EntityProximityCriteria implements InfectionCriteria {
         StringJoiner joiner = new StringJoiner(", ");
         for (Map.Entry<EntityType, Integer> entry : data.entityProximities().entrySet()) {
             EntityType entityType = entry.getKey();
-            String proximity = NumberFormat.getIntegerInstance(Locale.ENGLISH).format(entry.getValue());
+            String proximity = Integer.toString(entry.getValue());
             String text = Utils.readableName(entityType.name()) + " (" + proximity + ") blocks";
             joiner.add(text);
         }

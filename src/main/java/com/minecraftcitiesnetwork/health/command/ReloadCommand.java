@@ -12,7 +12,7 @@ import com.minecraftcitiesnetwork.health.localization.MessageContainer;
 import java.util.concurrent.Executor;
 
 
-public class ReloadCommand<C extends CommandSourceStack> implements CloudCommand<C> {
+public class ReloadCommand implements CloudCommand {
 
     private final MessageContainer messageContainer;
     private final DiseasePlugin plugin;
@@ -28,13 +28,13 @@ public class ReloadCommand<C extends CommandSourceStack> implements CloudCommand
 
     @NotNull
     @Override
-    public Command.Builder<C> configure(@NotNull Command.Builder<C> builder) {
+    public Command.Builder<CommandSourceStack> configure(@NotNull Command.Builder<CommandSourceStack> builder) {
         return builder.literal("reload")
                 .permission(Permissions.RELOAD)
                 .handler(this::handleCommand);
     }
 
-    private void handleCommand(@NotNull CommandContext<C> context) {
+    private void handleCommand(@NotNull CommandContext<CommandSourceStack> context) {
         CommandSender sender = context.sender().getSender();
         sender.sendMessage(this.messageContainer.prefixedMessageFor("reload.commencing"));
         this.plugin.reload().whenComplete((unused, exception) -> notifyReloadResult(sender, exception == null));

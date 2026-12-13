@@ -22,7 +22,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
-public class TreatCommand<C extends CommandSourceStack> implements CloudCommand<C> {
+public class TreatCommand implements CloudCommand {
 
     private static final CloudKey<Player> KEY_PLAYER = CloudKey.of("player", Player.class);
     private static final CommandFlag<Void> FLAG_SIDE_EFFECTS = CommandFlag.builder("sideeffects")
@@ -39,15 +39,15 @@ public class TreatCommand<C extends CommandSourceStack> implements CloudCommand<
     ) {
         this.playerManager = playerManager;
         this.messageContainer = messageContainer;
-        this.diseaseFlag = CommandFlag.builder("disease")
+        this.diseaseFlag = CommandFlag.<CommandSourceStack>builder("disease")
                 .withAliases("d")
                 .asRepeatable()
-                .withComponent(RegistryParser.registryParser(Disease.class, diseaseRegistry))
+                .withComponent(RegistryParser.registryParser(Disease.class, diseaseRegistry, messageContainer))
                 .build();
     }
 
     @Override
-    public Command.Builder<C> configure(Command.Builder<C> builder) {
+    public Command.Builder<CommandSourceStack> configure(Command.Builder<CommandSourceStack> builder) {
         return builder.literal("treat")
                 .permission(Permissions.TREAT)
                 .required(KEY_PLAYER, PlayerParser.playerParser())
@@ -61,7 +61,7 @@ public class TreatCommand<C extends CommandSourceStack> implements CloudCommand<
         return sender.equals(target) || sender.hasPermission(Permissions.TREAT_OTHERS);
     }
 
-    private void handle(@NotNull CommandContext<C> context) {
+    private void handle(@NotNull CommandContext<CommandSourceStack> context) {
         Player target = context.get(KEY_PLAYER);
         CommandSender sender = context.sender().getSender();
         if (!mayTreat(sender, target)) {
@@ -91,7 +91,7 @@ public class TreatCommand<C extends CommandSourceStack> implements CloudCommand<
             onlinePlayer.removeAllDiseases();
         }
         sender.sendMessage(CommandUtil.getCureMessage(this.messageContainer, onlinePlayer,
-                cured.stream().map(Disease::displayName).toList()));
+                cured.stream().map(Disease::name).toList()));
         if (!sender.equals(target)) {
             cured.forEach(disease -> target.sendMessage(disease.data().cureMessage()));
         }

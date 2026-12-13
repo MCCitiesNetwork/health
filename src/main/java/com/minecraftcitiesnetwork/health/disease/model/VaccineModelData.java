@@ -1,4 +1,4 @@
-package com.minecraftcitiesnetwork.health.disease;
+package com.minecraftcitiesnetwork.health.disease.model;
 
 import net.kyori.adventure.key.KeyPattern;
 import net.kyori.adventure.text.Component;

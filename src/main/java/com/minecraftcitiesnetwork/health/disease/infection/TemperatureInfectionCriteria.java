@@ -1,5 +1,6 @@
 package com.minecraftcitiesnetwork.health.disease.infection;
 
+import com.minecraftcitiesnetwork.health.utils.Utils;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.jetbrains.annotations.NotNull;
@@ -8,12 +9,8 @@ import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import com.minecraftcitiesnetwork.health.disease.model.infection.TemperatureData;
 import com.minecraftcitiesnetwork.health.utils.model.ComparisonOperator;
 
-import java.text.DecimalFormat;
-import java.text.NumberFormat;
 
 public class TemperatureInfectionCriteria implements InfectionCriteria {
-
-    private static final NumberFormat TEMPERATURE_FORMAT = new DecimalFormat("##.##");
 
     private final TemperatureData data;
     private final String operatorText;
@@ -22,7 +19,7 @@ public class TemperatureInfectionCriteria implements InfectionCriteria {
     public TemperatureInfectionCriteria(@NotNull TemperatureData data) {
         this.data = data;
         this.operatorText = data.comparisonOperator().operator();
-        this.tempText = TEMPERATURE_FORMAT.format(data.temperature());
+        this.tempText = Utils.format(data.temperature());
     }
 
     @Override

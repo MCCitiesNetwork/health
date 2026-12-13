@@ -3,6 +3,8 @@ prefix: "<gradient:#ed213a:#ca242f><bold>HEALTH</bold></gradient> <dark_gray>»<
 command:
   player-only: "<red>That command can only be run by a player."
   specify-player: "<red>From console you must name a player <dark_gray>·</dark_gray> <grey>add <white>--player <name></white>."
+  # Shown as plain text, so colours have no effect. <id>
+  unknown-id: "Nothing is registered with the id <id>."
   treat:
     others-denied: "<red>You can only treat yourself <dark_gray>·</dark_gray> <grey>treating other players needs another permission."
   setbasin:
