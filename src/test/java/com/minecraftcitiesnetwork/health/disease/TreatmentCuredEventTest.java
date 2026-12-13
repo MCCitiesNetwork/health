@@ -29,11 +29,11 @@ class TreatmentCuredEventTest {
     void init() {
         this.testState = new TestState();
         var diseaseManager = this.testState.diseaseManager();
-        this.disease = this.testState.createDisease(DISEASE_ID, new InfectionData(100, List.of()));
+        this.disease = this.testState.createDisease(DISEASE_ID, new InfectionData(100, null, List.of()));
         diseaseManager.diseaseRegistry().register(this.disease);
         this.treatment = new ItemTreatment(diseaseManager.diseaseRegistry(), new ItemTreatmentModelData(
                 TREATMENT_ID, Component.text("Decongestant"), "health:decongestant", List.of(DISEASE_ID),
-                List.of(), List.of(), false, true, null, null, null, null));
+                List.of(), List.of(), false, true, null, null, false, null));
         this.testState.server().getPluginManager().registerEvents(new Listener() {
             @EventHandler
             public void onCured(TreatmentCuredEvent event) {

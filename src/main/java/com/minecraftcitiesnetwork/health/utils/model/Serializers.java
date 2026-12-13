@@ -4,6 +4,7 @@ import io.papermc.paper.registry.RegistryKey;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Sound;
 import org.bukkit.block.Biome;
+import org.bukkit.potion.PotionEffectType;
 import org.spongepowered.configurate.serialize.TypeSerializerCollection;
 import com.minecraftcitiesnetwork.health.disease.model.SideEffectData;
 import com.minecraftcitiesnetwork.health.disease.model.SideEffectDataSerializer;
@@ -24,19 +25,18 @@ public class Serializers {
         return TypeSerializerCollection.defaults().childBuilder()
                 // POJOs
                 .register(Component.class, new ComponentSerializer())
-                .registerExact(new ComparisonOperatorSerializer())
-                .registerExact(new PotionEffectTypeSerializer())
+                .registerExact(ComparisonOperator.class, new ComparisonOperatorSerializer())
                 .registerExact(Duration.class, new DurationSerializer())
                 .registerExact(SideEffectData.class, new SideEffectDataSerializer())
                 .register(Sound.class, RegistrySerializer.create(RegistryKey.SOUND_EVENT))
+                .register(PotionEffectType.class, RegistrySerializer.create(RegistryKey.MOB_EFFECT))
                 .register(Biome.class, RegistrySerializer.create(RegistryKey.BIOME))
 
                 // Actions
                 .register(Action.class, new ActionSerializer())
 
                 // InfectionCriteria
-                .registerExact(InfectionCriteriaData.class,
-                        new InfectionCriteriaDataSerializer())
+                .registerExact(InfectionCriteriaData.class, new InfectionCriteriaDataSerializer())
                 .build();
     }
 

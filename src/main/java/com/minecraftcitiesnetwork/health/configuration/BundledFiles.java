@@ -2,6 +2,7 @@ package com.minecraftcitiesnetwork.health.configuration;
 
 import org.jetbrains.annotations.NotNull;
 import org.spongepowered.configurate.ConfigurationNode;
+import org.spongepowered.configurate.serialize.TypeSerializerCollection;
 import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
 
 import java.io.IOException;
@@ -33,10 +34,10 @@ public final class BundledFiles {
      */
     @NotNull
     public Path install(@NotNull String name) throws IOException {
-        byte[] bundled = Files.readAllBytes(writeReference(name));
+        Path reference = writeReference(name);
         Path file = this.dataFolder.resolve(name);
         if (Files.notExists(file)) {
-            Files.write(file, bundled);
+            Files.copy(reference, file);
         }
         return file;
     }
@@ -56,36 +57,44 @@ public final class BundledFiles {
     }
 
     /**
-     * Logs one warning naming the keys the bundled file has and the operator's lacks.
+     * Installs and reads a file. A key the operator's copy lacks takes the bundled value in the result,
+     * and one warning names them all.
      *
      * @param operatorDefined paths of maps whose entries the operator chooses, so none is missing
      */
-    public void warnAboutMissingKeys(@NotNull String name, @NotNull Set<String> operatorDefined) throws IOException {
+    @NotNull
+    public ConfigurationNode read(@NotNull String name, @NotNull Set<String> operatorDefined,
+                                  @NotNull TypeSerializerCollection serializers) throws IOException {
+        ConfigurationNode operator = load(install(name), serializers);
         List<String> missing = new ArrayList<>();
-        collectMissing("", load(this.dataFolder.resolve(REFERENCE_FOLDER).resolve(name)),
-                load(this.dataFolder.resolve(name)), operatorDefined, missing);
+        fillMissing("", load(this.dataFolder.resolve(REFERENCE_FOLDER).resolve(name), serializers), operator,
+                operatorDefined, missing);
         if (!missing.isEmpty()) {
             missing.sort(null);
             this.logger.warning(name + " is missing settings: " + missing
-                    + ". See " + REFERENCE_FOLDER + "/" + name + " for their default values.");
+                    + ". Using the values from " + REFERENCE_FOLDER + "/" + name + ".");
         }
+        return operator;
     }
 
     @NotNull
-    private static ConfigurationNode load(@NotNull Path file) throws IOException {
-        return YamlConfigurationLoader.builder().path(file).build().load();
+    private static ConfigurationNode load(@NotNull Path file, @NotNull TypeSerializerCollection serializers)
+            throws IOException {
+        return YamlConfigurationLoader.builder().path(file)
+                .defaultOptions(options -> options.serializers(serializers)).build().load();
     }
 
-    private static void collectMissing(@NotNull String path, @NotNull ConfigurationNode bundled,
-                                       @NotNull ConfigurationNode operator, @NotNull Set<String> operatorDefined,
-                                       @NotNull List<String> missing) {
+    private static void fillMissing(@NotNull String path, @NotNull ConfigurationNode bundled,
+                                    @NotNull ConfigurationNode operator, @NotNull Set<String> operatorDefined,
+                                    @NotNull List<String> missing) {
         if (!bundled.isMap() || operatorDefined.contains(path)) {
             if (operator.virtual()) {
                 missing.add(path);
+                operator.from(bundled);
             }
             return;
         }
-        bundled.childrenMap().forEach((key, child) -> collectMissing(path.isEmpty() ? key.toString() : path + "." + key,
+        bundled.childrenMap().forEach((key, child) -> fillMissing(path.isEmpty() ? key.toString() : path + "." + key,
                 child, operator.node(key), operatorDefined, missing));
     }
 }

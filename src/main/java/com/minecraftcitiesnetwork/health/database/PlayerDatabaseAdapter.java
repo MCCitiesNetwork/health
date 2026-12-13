@@ -100,9 +100,7 @@ public class PlayerDatabaseAdapter {
         }
         Map<String, Integer> bloodstream = HashMap.newHashMap(bloodstreamRows.size());
         for (PlayerBloodstreamRow row : bloodstreamRows) {
-            if (row.internalAmount() > 0) {
-                bloodstream.put(row.treatmentId(), row.internalAmount());
-            }
+            bloodstream.put(row.treatmentId(), row.internalAmount());
         }
         return new PlayerData(playerUuid, diseases.values(), treatments.values(), vaccines, bloodstream);
     }

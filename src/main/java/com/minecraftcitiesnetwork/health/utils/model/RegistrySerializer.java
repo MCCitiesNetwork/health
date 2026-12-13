@@ -2,8 +2,8 @@ package com.minecraftcitiesnetwork.health.utils.model;
 
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
-import net.kyori.adventure.key.Key;
 import org.bukkit.Keyed;
+import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.serialize.SerializationException;
@@ -29,6 +29,11 @@ public class RegistrySerializer<T extends Keyed> extends ReadOnlySerializer<T> {
         if (key == null) {
             return null;
         }
-        return this.registry.get(Key.key(key.toLowerCase(Locale.ENGLISH)));
+        NamespacedKey namespacedKey = NamespacedKey.fromString(key.toLowerCase(Locale.ENGLISH));
+        T value = namespacedKey == null ? null : this.registry.get(namespacedKey);
+        if (value == null) {
+            throw new SerializationException("Unknown " + type.getTypeName() + " key: " + key);
+        }
+        return value;
     }
 }

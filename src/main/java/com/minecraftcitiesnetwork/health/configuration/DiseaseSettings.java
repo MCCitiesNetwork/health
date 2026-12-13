@@ -1,55 +1,32 @@
 package com.minecraftcitiesnetwork.health.configuration;
 
 import org.spongepowered.configurate.objectmapping.ConfigSerializable;
+import org.spongepowered.configurate.objectmapping.meta.Required;
 import org.spongepowered.configurate.objectmapping.meta.Setting;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.time.Duration;
 
 @ConfigSerializable
 public record DiseaseSettings(
-        @Setting("wash-basin-effective") @Nullable Duration washBasinEffectiveSetting,
+        @Setting("wash-basin-effective") @Required @NotNull Duration washBasinEffective,
         @Setting("general-infection-disease-id") @Nullable String generalInfectionDiseaseId,
-        @Setting("bloodstream-reduction-interval") @Nullable Duration bloodstreamReductionIntervalSetting,
-        @Setting("bloodstream-dose-units") @Nullable Integer bloodstreamDoseUnitsRaw,
-        @Setting("blood-test-display-divisor") @Nullable Double bloodTestDisplayDivisorRaw
+        @Setting("bloodstream-reduction-interval") @Required @NotNull Duration bloodstreamReductionInterval,
+        @Setting("bloodstream-dose-units") @Required int bloodstreamDoseUnits,
+        @Setting("blood-test-display-divisor") @Required double bloodTestDisplayDivisor
 ) {
 
-    /** Default duration the wash basin remains effective when the option is absent from config. */
-    public static final Duration DEFAULT_WASH_BASIN_EFFECTIVE = Duration.ofSeconds(30);
-
-    /** Default duration between bloodstream decay ticks when the option is absent from config. */
-    public static final Duration DEFAULT_BLOODSTREAM_REDUCTION_INTERVAL = Duration.ofSeconds(120);
-
-    /** Default dose set in the bloodstream each time a treatment is consumed. */
+    /** Used in place of a dose that is zero or negative. */
     public static final int DEFAULT_BLOODSTREAM_DOSE_UNITS = 10;
 
-    /** Default divisor applied when displaying bloodstream readings in blood tests. */
+    /** Used in place of a divisor that is zero or negative. */
     public static final double DEFAULT_BLOOD_TEST_DISPLAY_DIVISOR = 50.0D;
 
-    public Duration washBasinEffective() {
-        return this.washBasinEffectiveSetting == null
-                ? DEFAULT_WASH_BASIN_EFFECTIVE
-                : this.washBasinEffectiveSetting;
-    }
-
-    public Duration bloodstreamReductionInterval() {
-        return this.bloodstreamReductionIntervalSetting == null
-                ? DEFAULT_BLOODSTREAM_REDUCTION_INTERVAL
-                : this.bloodstreamReductionIntervalSetting;
-    }
-
-    public int bloodstreamDoseUnits() {
-        if (this.bloodstreamDoseUnitsRaw == null || this.bloodstreamDoseUnitsRaw <= 0) {
-            return DEFAULT_BLOODSTREAM_DOSE_UNITS;
-        }
-        return this.bloodstreamDoseUnitsRaw;
-    }
-
-    public double bloodTestDisplayDivisor() {
-        if (this.bloodTestDisplayDivisorRaw == null || this.bloodTestDisplayDivisorRaw <= 0) {
-            return DEFAULT_BLOOD_TEST_DISPLAY_DIVISOR;
-        }
-        return this.bloodTestDisplayDivisorRaw;
+    public DiseaseSettings {
+        bloodstreamDoseUnits = bloodstreamDoseUnits > 0 ? bloodstreamDoseUnits : DEFAULT_BLOODSTREAM_DOSE_UNITS;
+        bloodTestDisplayDivisor = bloodTestDisplayDivisor > 0
+                ? bloodTestDisplayDivisor
+                : DEFAULT_BLOOD_TEST_DISPLAY_DIVISOR;
     }
 }

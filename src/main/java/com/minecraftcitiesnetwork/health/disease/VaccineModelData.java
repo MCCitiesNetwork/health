@@ -6,7 +6,6 @@ import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 import org.spongepowered.configurate.objectmapping.meta.Required;
 import org.spongepowered.configurate.objectmapping.meta.Setting;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.time.Duration;
 import java.util.List;
@@ -16,42 +15,17 @@ public record VaccineModelData(
         @Setting @Required @NotNull @KeyPattern String id,
         @Setting @Required @NotNull Component name,
         @Setting("nexo-id") @Required @NotNull String nexoId,
-        @Setting("self-administerable") @Nullable Boolean selfAdministerableRaw,
-        @Setting("administerable-to-others") @Nullable Boolean administerableToOthersRaw,
+        @Setting("self-administerable") @NotNull Boolean selfAdministerable,
+        @Setting("administerable-to-others") @NotNull Boolean administerableToOthers,
         @Setting @Required @NotNull List<String> protectedDiseases,
         @Setting @Required double protectionRatePercent,
         @Setting("protection-length") @Required @NotNull Duration protectionLength
 ) {
 
-    public VaccineModelData(@KeyPattern @NotNull String id,
-                            @NotNull Component name,
-                            @NotNull String nexoId,
-                            @Nullable Boolean selfAdministerableRaw,
-                            @Nullable Boolean administerableToOthersRaw,
-                            @NotNull List<String> protectedDiseases,
-                            double protectionRatePercent,
-                            @NotNull Duration protectionLength) {
-        this.id = id;
-        this.name = name;
-        this.nexoId = nexoId;
-        this.selfAdministerableRaw = selfAdministerableRaw;
-        this.administerableToOthersRaw = administerableToOthersRaw;
-        this.protectedDiseases = List.copyOf(protectedDiseases);
-        this.protectionRatePercent = protectionRatePercent;
-        this.protectionLength = protectionLength;
-    }
-
-    /**
-     * When {@code null} (missing from config), defaults to {@code true}.
-     */
-    public boolean selfAdministerable() {
-        return this.selfAdministerableRaw == null || Boolean.TRUE.equals(this.selfAdministerableRaw);
-    }
-
-    /**
-     * When {@code null} (missing from config), defaults to {@code true}.
-     */
-    public boolean administerableToOthers() {
-        return this.administerableToOthersRaw == null || Boolean.TRUE.equals(this.administerableToOthersRaw);
+    /** A vaccine that does not say who may give it can be given to anyone. */
+    public VaccineModelData {
+        selfAdministerable = selfAdministerable == null || selfAdministerable;
+        administerableToOthers = administerableToOthers == null || administerableToOthers;
+        protectedDiseases = List.copyOf(protectedDiseases);
     }
 }

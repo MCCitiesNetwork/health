@@ -18,14 +18,9 @@ public class PotionEffectAction extends Action {
     public PotionEffectAction(int interval, @NotNull PotionData data) {
         super(interval);
         this.data = data;
-        int durationTicks = Tick.tick().fromDuration(data.duration());
-        if (durationTicks <= 0) {
-            throw new IllegalArgumentException(
-                    "Potion effect duration must be positive (got " + durationTicks + " ticks)");
-        }
         this.potionEffect = new PotionEffect(
                 data.potionEffectType(),
-                durationTicks,
+                Tick.tick().fromDuration(data.duration()),
                 data.amplifier() - 1,
                 true,
                 data.particles()

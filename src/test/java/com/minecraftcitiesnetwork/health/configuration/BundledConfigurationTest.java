@@ -40,16 +40,6 @@ class BundledConfigurationTest {
     }
 
     @Test
-    void temperatureBandsFallBackWhenThresholdsAreAbsent() throws IOException {
-        String withoutThresholds = bundled().replaceAll("(?m)^ *(cold-below|hot-above):.*$", "");
-        Assertions.assertNotEquals(bundled(), withoutThresholds);
-
-        Temperature temperature = temperatureIn(withoutThresholds);
-        Assertions.assertEquals(Temperature.DEFAULT_COLD_BELOW, temperature.coldBelow());
-        Assertions.assertEquals(Temperature.DEFAULT_HOT_ABOVE, temperature.hotAbove());
-    }
-
-    @Test
     void bandForClassifiesAgainstTheConfiguredThresholds() throws IOException {
         Temperature temperature = temperatureIn(bundled());
         Assertions.assertEquals(Temperature.Band.COLD, temperature.bandFor(9.9D));

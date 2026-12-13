@@ -1,21 +1,28 @@
 package com.minecraftcitiesnetwork.health.disease.model.infection;
 
+import com.minecraftcitiesnetwork.health.disease.infection.BiomeInfectionCriteria;
+import com.minecraftcitiesnetwork.health.disease.infection.InfectionCriteria;
 import org.bukkit.block.Biome;
 import org.jetbrains.annotations.NotNull;
-import com.minecraftcitiesnetwork.health.disease.infection.BiomeInfectionCriteria;
+import org.spongepowered.configurate.objectmapping.ConfigSerializable;
+import org.spongepowered.configurate.objectmapping.meta.Required;
+import org.spongepowered.configurate.objectmapping.meta.Setting;
 
-import java.util.HashSet;
 import java.util.Set;
 
-public record BiomeData(@NotNull Set<Biome> allowedBiomes) implements InfectionCriteriaData {
+@ConfigSerializable
+public record BiomeData(@Setting @Required @NotNull Set<Biome> allowedBiomes) implements InfectionCriteriaData {
 
-    public BiomeData(@NotNull Set<Biome> allowedBiomes) {
-        this.allowedBiomes = Set.copyOf(new HashSet<>(allowedBiomes));
+    public BiomeData {
+        if (allowedBiomes.isEmpty()) {
+            throw new IllegalArgumentException("allowed-biomes is empty");
+        }
+        allowedBiomes = Set.copyOf(allowedBiomes);
     }
 
     @NotNull
     @Override
-    public BiomeInfectionCriteria createCriteria() {
+    public InfectionCriteria createCriteria() {
         return new BiomeInfectionCriteria(this);
     }
 }

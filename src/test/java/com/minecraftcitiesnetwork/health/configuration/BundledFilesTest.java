@@ -12,6 +12,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.logging.Handler;
 import java.util.logging.LogRecord;
 import java.util.logging.Logger;
@@ -81,12 +82,13 @@ class BundledFilesTest {
     }
 
     @Test
-    void missingKeysAreNamedInOneWarning() throws IOException {
+    void missingKeysTakeTheBundledValueAndAreNamedInOneWarning() throws IOException {
         Files.writeString(this.dataFolder.resolve("configuration.yml"), bundled("configuration.yml")
                 .replaceAll("(?m)^  cold-below.*\\R", "").replaceAll("(?m)^  nether.*\\R", ""));
-        this.files.install("configuration.yml");
+        Temperature temperature = new PluginConfiguration(this.files).read().temperature();
 
-        this.files.warnAboutMissingKeys("configuration.yml", PluginConfiguration.OPERATOR_DEFINED);
+        Assertions.assertEquals(10.0D, temperature.coldBelow());
+        Assertions.assertEquals(4.7D, temperature.nether());
 
         Assertions.assertEquals(1, this.logged.size());
         Assertions.assertTrue(this.logged.getFirst().contains("[temperature.cold-below, temperature.nether]"),
@@ -98,10 +100,19 @@ class BundledFilesTest {
         // Removing the river offset is a choice, not an outdated file.
         Files.writeString(this.dataFolder.resolve("configuration.yml"), bundled("configuration.yml")
                 .replaceAll("(?m)^    RIVER.*\\R", "").replaceAll("(?m)^    HEAD.*\\R", ""));
-        this.files.install("configuration.yml");
-
-        this.files.warnAboutMissingKeys("configuration.yml", PluginConfiguration.OPERATOR_DEFINED);
+        Temperature temperature = new PluginConfiguration(this.files).read().temperature();
 
         Assertions.assertEquals(List.of(), this.logged);
+        Assertions.assertFalse(temperature.biomeOffset().containsKey("RIVER"));
+    }
+
+    @Test
+    void anEmptiedMapStaysEmpty() throws IOException {
+        Files.writeString(this.dataFolder.resolve("configuration.yml"), bundled("configuration.yml")
+                .replaceAll("(?m)^  disabled-regions:\\R    world:\\R.*\\R", "  disabled-regions: {}\n"));
+        Scope scope = new PluginConfiguration(this.files).read().scope();
+
+        Assertions.assertEquals(List.of(), this.logged);
+        Assertions.assertEquals(Map.of(), scope.disabledRegions());
     }
 }

@@ -18,11 +18,6 @@ public record SoundData(
 ) {
 
     public int intervalTicks() {
-        int ticks = Tick.tick().fromDuration(this.interval);
-        if (ticks <= 0) {
-            throw new IllegalStateException(
-                    "Sound interval must be positive (got " + ticks + " ticks)");
-        }
-        return ticks;
+        return Tick.tick().fromDuration(this.interval);
     }
 }

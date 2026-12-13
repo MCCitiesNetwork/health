@@ -116,7 +116,7 @@ class TreatmentUtilTest {
                 true,
                 null,
                 null,
-                null,
+                false,
                 null
         );
     }

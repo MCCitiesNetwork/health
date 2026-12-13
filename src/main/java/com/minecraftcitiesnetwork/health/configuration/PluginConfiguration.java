@@ -35,10 +35,8 @@ public final class PluginConfiguration {
     /** Reads the file without putting it into effect. Safe off the main thread. */
     @NotNull
     public PluginRootConfig read() throws IOException {
-        PluginRootConfig loaded = YamlMappingLoader.load(this.files.install(FILE_NAME), PluginRootConfig.class,
-                Serializers.createDefaults());
-        this.files.warnAboutMissingKeys(FILE_NAME, OPERATOR_DEFINED);
-        return loaded;
+        return this.files.read(FILE_NAME, OPERATOR_DEFINED, Serializers.createDefaults())
+                .require(PluginRootConfig.class);
     }
 
     public void apply(@NotNull PluginRootConfig loaded) {
@@ -47,10 +45,6 @@ public final class PluginConfiguration {
 
     @NotNull
     public String coloredPlaceholderNone() {
-        String raw = this.root.placeholders().none();
-        if (raw == null) {
-            return "";
-        }
-        return raw.replace('&', '§');
+        return this.root.placeholders().none().replace('&', '§');
     }
 }

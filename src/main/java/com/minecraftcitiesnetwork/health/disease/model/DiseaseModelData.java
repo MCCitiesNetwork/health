@@ -32,23 +32,7 @@ public record DiseaseModelData(
         List<SymptomData> symptoms
 ) {
 
-    public DiseaseModelData(
-            @NotNull String id,
-            @NotNull Component name,
-            @NotNull Component description,
-            @NotNull Component cureMessage,
-            @NotNull Component infectionMessage,
-            @NotNull InfectionData infectionData,
-            @Nullable TransmissionData transmissionData,
-            @NotNull List<SymptomData> symptoms
-    ) {
-        this.id = id;
-        this.name = name;
-        this.description = description;
-        this.cureMessage = cureMessage;
-        this.infectionMessage = infectionMessage;
-        this.infectionData = infectionData;
-        this.transmissionData = transmissionData;
-        this.symptoms = List.copyOf(symptoms);
+    public DiseaseModelData {
+        symptoms = List.copyOf(symptoms);
     }
 }

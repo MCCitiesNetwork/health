@@ -96,8 +96,8 @@ Columns change from `snake_case` to `camelCase`, for example `player_uuid` to `p
 - Each start writes the shipped `configuration.yml`, `messages.yml` and `examples.yml` to
   `plugins/Health/defaults`. Compare them with your own files to see what a version added. Changes made
   in `defaults` are overwritten.
-- If your `configuration.yml` lacks a setting, the log names it at startup. Health does not edit your
-  file.
+- If your `configuration.yml` lacks a setting, the log names it at startup and the shipped value is used.
+  Health does not edit your file.
 - `dummy-data.yml` is no longer written and `dummy-input.yml` is no longer read. You can delete both.
   `defaults/examples.yml` shows how to write each kind of disease, symptom, treatment and vaccine.
 

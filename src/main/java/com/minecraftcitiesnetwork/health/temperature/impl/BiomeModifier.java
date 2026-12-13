@@ -4,7 +4,6 @@ import net.kyori.adventure.key.Key;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
 import org.bukkit.NamespacedKey;
-import org.bukkit.Registry;
 import org.bukkit.block.Biome;
 import org.bukkit.entity.Player;
 import com.minecraftcitiesnetwork.health.configuration.BiomeStay;
@@ -19,7 +18,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
-import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.logging.Logger;
 
@@ -78,31 +76,13 @@ public class BiomeModifier implements TempModifier {
     }
 
     /**
-     * Resolves a config key to a {@link Biome} via {@link RegistryAccess#registryAccess()}
-     * and {@link RegistryKey#BIOME} (replaces deprecated {@link Registry#BIOME}).
      * Bare keys use the {@code minecraft} namespace (e.g. {@code DESERT} → {@code minecraft:desert}).
      * Use {@code namespace:id} for custom biomes.
      */
     @Nullable
     private static Biome resolveConfiguredBiome(@NotNull String rawKey) {
-        String trimmed = rawKey.trim();
-        if (trimmed.isEmpty()) {
-            return null;
-        }
-        String lower = trimmed.toLowerCase(Locale.ROOT);
-        NamespacedKey namespacedKey = lower.indexOf(':') >= 0
-                ? NamespacedKey.fromString(lower)
-                : NamespacedKey.minecraft(lower);
-        if (namespacedKey == null) {
-            return null;
-        }
-        try {
-            Registry<Biome> registry = RegistryAccess.registryAccess().getRegistry(RegistryKey.BIOME);
-            return registry.get(namespacedKey);
-        }
-        catch (IllegalArgumentException | NoSuchElementException ex) {
-            return null;
-        }
+        NamespacedKey key = NamespacedKey.fromString(rawKey.trim().toLowerCase(Locale.ROOT));
+        return key == null ? null : RegistryAccess.registryAccess().getRegistry(RegistryKey.BIOME).get(key);
     }
 
 }

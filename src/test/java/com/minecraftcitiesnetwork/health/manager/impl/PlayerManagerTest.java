@@ -68,7 +68,7 @@ class PlayerManagerTest {
     void anInfectedPlayerSpreadsDiseasePastPlayersWithoutASession() {
         // A player has no session while their records load, or after a failed load.
         OnlinePlayer infected = this.testState.createOnlinePlayer();
-        Disease disease = this.testState.createDisease("contagious", new InfectionData(0, List.of()),
+        Disease disease = this.testState.createDisease("contagious", new InfectionData(0, null, List.of()),
                 new TransmissionData(100, 10), List.of());
         infected.addDisease(disease);
         this.testState.server().addPlayer();

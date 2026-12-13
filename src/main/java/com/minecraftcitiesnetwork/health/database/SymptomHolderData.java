@@ -22,11 +22,6 @@ public class SymptomHolderData {
         this.symptoms = new HashSet<>();
     }
 
-    public SymptomHolderData(@NotNull String modelId, @NotNull Set<String> symptoms) {
-        this.modelId = modelId;
-        this.symptoms = new HashSet<>(symptoms);
-    }
-
     @NotNull
     public String modelId() {
         return this.modelId;

@@ -10,8 +10,8 @@ import java.util.Map;
 @ConfigSerializable
 public record Temperature(
         @Setting("default") @Required double defaultTemperature,
-        @Setting("cold-below") Double coldBelow,
-        @Setting("hot-above") Double hotAbove,
+        @Setting("cold-below") @Required double coldBelow,
+        @Setting("hot-above") @Required double hotAbove,
         @Setting @Required Map<String, Double> armor,
         @Setting("biome-offset") @Required Map<String, Double> biomeOffset,
         @Setting("biome-stay") @Required Map<String, BiomeStay> biomeStay,
@@ -19,18 +19,10 @@ public record Temperature(
         @Setting @Required Environment environment
 ) {
 
-    /** Readouts strictly below this render as cold when the option is absent from config. */
-    public static final double DEFAULT_COLD_BELOW = 10.0D;
-
-    /** Readouts strictly above this render as hot when the option is absent from config. */
-    public static final double DEFAULT_HOT_ABOVE = 30.0D;
-
     public Temperature {
-        armor = armor == null ? Map.of() : Map.copyOf(armor);
-        biomeOffset = biomeOffset == null ? Map.of() : Map.copyOf(biomeOffset);
-        biomeStay = biomeStay == null ? Map.of() : Map.copyOf(biomeStay);
-        coldBelow = coldBelow == null ? DEFAULT_COLD_BELOW : coldBelow;
-        hotAbove = hotAbove == null ? DEFAULT_HOT_ABOVE : hotAbove;
+        armor = Map.copyOf(armor);
+        biomeOffset = Map.copyOf(biomeOffset);
+        biomeStay = Map.copyOf(biomeStay);
     }
 
     /** Which band {@code temperature} falls in. Overlapping thresholds resolve as cold. */

@@ -67,7 +67,7 @@ class PlayerDatabaseAdapterTest extends AbstractSqliteDatabaseTest {
         ));
         symptomRegistry.register(sniffles);
 
-        InfectionData infectionData = new InfectionData(100, List.of(new MockInfectionCriteriaData(false)));
+        InfectionData infectionData = new InfectionData(100, null, List.of(new MockInfectionCriteriaData(false)));
         DiseaseModelData diseaseModel = new DiseaseModelData(
                 "cold",
                 Component.text("Cold"),
@@ -152,7 +152,7 @@ class PlayerDatabaseAdapterTest extends AbstractSqliteDatabaseTest {
                         true,
                         0.7,
                         null,
-                        null,
+                        false,
                         Collections.emptyMap()
                 )
         );
@@ -292,7 +292,7 @@ class PlayerDatabaseAdapterTest extends AbstractSqliteDatabaseTest {
     private static Disease disease(String id) {
         return new Disease(new SimpleRegistry<>("symptoms"), new DiseaseModelData(id, Component.text(id),
                 Component.text("desc"), Component.text("cure"), Component.text("infect"),
-                new InfectionData(100, List.of(new MockInfectionCriteriaData(false))), null,
+                new InfectionData(100, null, List.of(new MockInfectionCriteriaData(false))), null,
                 Collections.emptyList()));
     }
 

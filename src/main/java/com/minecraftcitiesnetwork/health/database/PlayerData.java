@@ -40,25 +40,11 @@ public class PlayerData {
         for (SymptomHolderData symptomHolderData : treatments) {
             this.treatments.put(symptomHolderData.modelId(), new SymptomHolderData(symptomHolderData));
         }
-        for (Map.Entry<String, Integer> entry : bloodstream.entrySet()) {
-            if (entry.getValue() != null && entry.getValue() > 0) {
-                this.bloodstream.put(entry.getKey(), entry.getValue());
-            }
-        }
+        bloodstream.forEach(this::setBloodstreamLevel);
     }
 
     public PlayerData(@NotNull PlayerData other) {
-        this.uuid = other.uuid();
-        this.diseases = new HashMap<>(other.diseases);
-        this.treatments = new HashMap<>(other.treatments);
-        for (Map.Entry<String, SymptomHolderData> entry : this.diseases.entrySet()) {
-            entry.setValue(new SymptomHolderData(entry.getValue()));
-        }
-        for (Map.Entry<String, SymptomHolderData> entry : this.treatments.entrySet()) {
-            entry.setValue(new SymptomHolderData(entry.getValue()));
-        }
-        this.vaccines = new HashMap<>(other.vaccines);
-        this.bloodstream = new HashMap<>(other.bloodstream);
+        this(other.uuid, other.diseases.values(), other.treatments.values(), other.vaccines.values(), other.bloodstream);
     }
 
     @NotNull
@@ -98,10 +84,6 @@ public class PlayerData {
 
     public void removeDisease(@NotNull String disease) {
         this.diseases.remove(disease);
-    }
-
-    public void removeTreatment(@NotNull String treatment) {
-        this.treatments.remove(treatment);
     }
 
     public void removeTreatmentSymptom(@NotNull String treatment, @NotNull String symptom) {

@@ -4,7 +4,6 @@ import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 import org.spongepowered.configurate.objectmapping.meta.Required;
 import org.spongepowered.configurate.objectmapping.meta.Setting;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.time.Duration;
 import java.util.List;
@@ -25,7 +24,7 @@ import java.util.List;
 @ConfigSerializable
 public record InfectionData(
         @Setting @Required double infectionChancePercent,
-        @Setting("check-interval") @Nullable Duration checkIntervalSetting,
+        @Setting @NotNull Duration checkInterval,
         @Setting @Required @NotNull List<InfectionCriteriaData> infectionCriterion) {
 
     /**
@@ -35,27 +34,8 @@ public record InfectionData(
      */
     public static final Duration DEFAULT_CHECK_INTERVAL = Duration.ofSeconds(1);
 
-    public InfectionData(double infectionChancePercent,
-                         @Nullable Duration checkIntervalSetting,
-                         @NotNull List<InfectionCriteriaData> infectionCriterion) {
-        this.infectionChancePercent = infectionChancePercent;
-        this.checkIntervalSetting = checkIntervalSetting;
-        this.infectionCriterion = List.copyOf(infectionCriterion);
+    public InfectionData {
+        checkInterval = checkInterval == null ? DEFAULT_CHECK_INTERVAL : checkInterval;
+        infectionCriterion = List.copyOf(infectionCriterion);
     }
-
-    /** Convenience constructor that defaults the check interval to {@code null}. */
-    public InfectionData(double infectionChancePercent,
-                         @NotNull List<InfectionCriteriaData> infectionCriterion) {
-        this(infectionChancePercent, null, infectionCriterion);
-    }
-
-    /**
-     * Returns the disease's per-check infection cadence. {@code infection-chance-percent} is
-     * applied each time this interval elapses.
-     */
-    @NotNull
-    public Duration checkInterval() {
-        return this.checkIntervalSetting == null ? DEFAULT_CHECK_INTERVAL : this.checkIntervalSetting;
-    }
-
 }

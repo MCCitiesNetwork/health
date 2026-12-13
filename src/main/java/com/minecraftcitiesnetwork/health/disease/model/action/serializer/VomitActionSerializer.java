@@ -18,8 +18,7 @@ public class VomitActionSerializer extends ReadOnlySerializer<VomitAction> {
     private static final String KEY_DESPAWN = "despawn";
 
     private static final int DEFAULT_COUNT = 15;
-    private static final int DEFAULT_DESPAWN_TICKS = 40;
-    private static final long MILLIS_PER_TICK = 50L;
+    private static final Duration DEFAULT_DESPAWN = Duration.ofSeconds(2);
 
     @Override
     public VomitAction deserialize(Type type, ConfigurationNode node) throws SerializationException {
@@ -31,24 +30,8 @@ public class VomitActionSerializer extends ReadOnlySerializer<VomitAction> {
         if (count <= 0) {
             throw new SerializationException("Invalid count: " + count);
         }
-        int despawnTicks = readDespawnTicks(node);
+        int despawnTicks = Tick.tick().fromDuration(node.node(KEY_DESPAWN).get(Duration.class, DEFAULT_DESPAWN));
         int interval = ActionSerializer.getInterval(node);
         return new VomitAction(interval, items, count, despawnTicks);
-    }
-
-    private static int readDespawnTicks(ConfigurationNode node) throws SerializationException {
-        ConfigurationNode despawnNode = node.node(KEY_DESPAWN);
-        if (despawnNode.virtual() || despawnNode.isNull()) {
-            return DEFAULT_DESPAWN_TICKS;
-        }
-        Duration duration = despawnNode.get(Duration.class);
-        if (duration == null) {
-            return DEFAULT_DESPAWN_TICKS;
-        }
-        int ticks = Tick.tick().fromDuration(duration);
-        if (ticks < 0) {
-            throw new SerializationException("Invalid despawn duration: " + duration);
-        }
-        return ticks;
     }
 }

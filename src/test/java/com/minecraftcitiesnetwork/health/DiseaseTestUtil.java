@@ -74,7 +74,7 @@ public class DiseaseTestUtil {
             boolean infectionAllowed
     ) {
         InfectionCriteriaData infectionCriteriaData = new MockInfectionCriteriaData(infectionAllowed);
-        InfectionData infectionData = new InfectionData(100, Collections.singletonList(infectionCriteriaData));
+        InfectionData infectionData = new InfectionData(100, null, Collections.singletonList(infectionCriteriaData));
         return testState.createDisease(id, infectionData);
     }
 

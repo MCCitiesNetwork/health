@@ -124,7 +124,7 @@ class BonkTest {
                         // all; without one there is no dose to overdose on.
                         0.5D,
                         bonkUnits,
-                        null,
+                        false,
                         null));
         this.testState.diseaseManager().treatmentRegistry().register(treatment);
         return treatment;
