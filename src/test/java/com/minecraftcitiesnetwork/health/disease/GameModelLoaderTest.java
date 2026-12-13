@@ -1,5 +1,6 @@
 package com.minecraftcitiesnetwork.health.disease;
 
+import com.minecraftcitiesnetwork.health.disease.model.infection.InfectionData;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -68,6 +69,39 @@ class GameModelLoaderTest {
 
         Assertions.assertTrue(models.complete());
         Assertions.assertFalse(models.symptoms().safeToPrune());
+    }
+
+    private void diseaseFile(String infectionChance) throws IOException {
+        Path folder = Files.createDirectories(this.dataFolder.resolve("diseases"));
+        Files.writeString(folder.resolve("flu.yml"), """
+                id: flu
+                name: Flu
+                description: Description
+                cure-message: Cured
+                infection-message: Infected
+                infection-data:
+                  infection-chance-percent: %s
+                  infection-criterion: []
+                symptoms: []
+                """.formatted(infectionChance));
+    }
+
+    @Test
+    void anOmittedCheckIntervalTakesItsDefault() throws IOException {
+        diseaseFile("100");
+
+        LoadedModels models = load();
+
+        Assertions.assertTrue(models.complete());
+        Assertions.assertEquals(InfectionData.DEFAULT_CHECK_INTERVAL,
+                models.diseases().models().iterator().next().data().infectionData().checkInterval());
+    }
+
+    @Test
+    void aPercentageOutOfRangeIsRefusedWhenTheFileLoads() throws IOException {
+        diseaseFile("100.5");
+
+        Assertions.assertFalse(load().diseases().safeToPrune());
     }
 
     @Test

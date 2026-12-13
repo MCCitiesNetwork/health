@@ -86,7 +86,7 @@ public class PlayerManager implements IManager {
         BukkitScheduler scheduler = plugin.getServer().getScheduler();
         this.updateTask = scheduler.runTaskTimer(plugin, this::tickPlayers, 0, 20L);
         this.saveTask = scheduler.runTaskTimer(plugin, this::saveAllPlayers, SAVE_PERIOD_TICKS, SAVE_PERIOD_TICKS);
-        plugin.getServer().getOnlinePlayers().forEach(player -> loadUser(player.getUniqueId()));
+        plugin.getServer().getOnlinePlayers().forEach(this::loadUser);
     }
 
     private void tickPlayers() {
@@ -145,29 +145,27 @@ public class PlayerManager implements IManager {
     /**
      * Loads a player's records and starts their session.
      *
-     * @return fails when the records could not be read or the player left meanwhile. No session is
-     *         created then: an empty one would later be saved over the player's real records.
+     * @return fails when the records could not be read or the player left meanwhile, even if they have
+     *         since rejoined: that join loads its own. No session is created then: an empty one would later
+     *         be saved over the player's real records.
      */
     @NotNull
-    public CompletableFuture<OnlinePlayer> loadUser(@NotNull UUID playerUuid) {
+    public CompletableFuture<OnlinePlayer> loadUser(@NotNull Player player) {
+        UUID playerUuid = player.getUniqueId();
         return this.databaseExecutor.supply(() -> this.databaseAdapter.getPlayerData(playerUuid),
                         "Failed to load player data for " + playerUuid
                                 + "; they have no Health session until they rejoin")
-                .thenApplyAsync(this::startSession, this.mainThreadExecutor);
+                .thenApplyAsync(playerData -> startSession(player, playerData), this.mainThreadExecutor);
     }
 
     @NotNull
-    private OnlinePlayer startSession(@NotNull PlayerData playerData) {
-        Player player = this.plugin.getServer().getPlayer(playerData.uuid());
-        if (player == null) {
+    private OnlinePlayer startSession(@NotNull Player player, @NotNull PlayerData playerData) {
+        // After a rejoin the server knows them by another Player.
+        if (this.plugin.getServer().getPlayer(player.getUniqueId()) != player) {
             throw new IllegalStateException("Player left while their records were loading: " + playerData.uuid());
         }
         OnlinePlayer onlinePlayer = new OnlinePlayer(this.plugin, this.diseaseManager, this, player, playerData);
-        OnlinePlayer previous = this.users.put(playerData.uuid(), onlinePlayer);
-        if (previous != null) {
-            // They rejoined before their first load had finished, so nothing ended that session.
-            previous.shutdownTasks();
-        }
+        this.users.put(playerData.uuid(), onlinePlayer);
         onlinePlayer.reload();
         return onlinePlayer;
     }

@@ -119,19 +119,19 @@ public class PlayerDatabaseAdapter {
         vaccinationMapper.deleteByPlayer(uuid);
         bloodstreamMapper.deleteByPlayer(uuid);
 
-        for (SymptomHolderData holder : playerData.diseaseData().values()) {
-            for (String symptomId : holder.symptoms()) {
-                if (isStored(stored.diseases(), "disease", holder.modelId(), uuid)
+        for (Map.Entry<String, Set<String>> disease : playerData.diseaseData().entrySet()) {
+            for (String symptomId : disease.getValue()) {
+                if (isStored(stored.diseases(), "disease", disease.getKey(), uuid)
                         && isStored(stored.symptoms(), "symptom", symptomId, uuid)) {
-                    diseaseMapper.insert(new PlayerDiseaseRow(uuid, holder.modelId(), symptomId));
+                    diseaseMapper.insert(new PlayerDiseaseRow(uuid, disease.getKey(), symptomId));
                 }
             }
         }
-        for (SymptomHolderData holder : playerData.treatmentData().values()) {
-            for (String symptomId : holder.symptoms()) {
-                if (isStored(stored.treatments(), "treatment", holder.modelId(), uuid)
+        for (Map.Entry<String, Set<String>> treatment : playerData.treatmentData().entrySet()) {
+            for (String symptomId : treatment.getValue()) {
+                if (isStored(stored.treatments(), "treatment", treatment.getKey(), uuid)
                         && isStored(stored.symptoms(), "symptom", symptomId, uuid)) {
-                    treatmentMapper.insert(new PlayerTreatmentRow(uuid, holder.modelId(), symptomId));
+                    treatmentMapper.insert(new PlayerTreatmentRow(uuid, treatment.getKey(), symptomId));
                 }
             }
         }

@@ -11,11 +11,9 @@ import com.minecraftcitiesnetwork.health.disease.Vaccine;
 import java.sql.SQLException;
 import java.time.Instant;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.logging.Logger;
-import java.util.stream.Collectors;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -176,14 +174,9 @@ class PlayerDatabaseAdapterTest extends AbstractDatabaseTest {
     private void assertStored(@NotNull PlayerData expected) {
         PlayerData actual = this.adapter.getPlayerData(expected.uuid());
         Assertions.assertEquals(expected.uuid(), actual.uuid());
-        Assertions.assertEquals(symptoms(expected.diseaseData()), symptoms(actual.diseaseData()));
-        Assertions.assertEquals(symptoms(expected.treatmentData()), symptoms(actual.treatmentData()));
+        Assertions.assertEquals(expected.diseaseData(), actual.diseaseData());
+        Assertions.assertEquals(expected.treatmentData(), actual.treatmentData());
         Assertions.assertEquals(expected.vaccines(), actual.vaccines());
         Assertions.assertEquals(expected.bloodstream(), actual.bloodstream());
-    }
-
-    private static Map<String, Set<String>> symptoms(Map<String, SymptomHolderData> holders) {
-        return holders.entrySet().stream()
-                .collect(Collectors.toMap(Map.Entry::getKey, entry -> entry.getValue().symptoms()));
     }
 }

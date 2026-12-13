@@ -1,5 +1,6 @@
 package com.minecraftcitiesnetwork.health.disease.model.infection;
 
+import com.minecraftcitiesnetwork.health.utils.Utils;
 import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 import org.spongepowered.configurate.objectmapping.meta.Required;
 import org.spongepowered.configurate.objectmapping.meta.Setting;
@@ -30,6 +31,7 @@ public record InfectionData(
     public static final Duration DEFAULT_CHECK_INTERVAL = Duration.ofSeconds(1);
 
     public InfectionData {
+        Utils.requirePercent(infectionChancePercent, "infection-chance-percent");
         checkInterval = checkInterval == null ? DEFAULT_CHECK_INTERVAL : checkInterval;
         infectionCriterion = List.copyOf(infectionCriterion);
     }

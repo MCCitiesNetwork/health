@@ -61,7 +61,7 @@ symptom:
     potion-data:
       potion-effect-type: minecraft:nausea
       duration: 4s
-      amplifier: 0
+      amplifier: 1  # 1 is level I, 2 is level II
       particles: true
   - interval: '-1'
     type: GLOW

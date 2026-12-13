@@ -10,8 +10,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 class PlayerManagerTest {
@@ -24,7 +22,7 @@ class PlayerManagerTest {
     void aSuccessfulLoadCreatesASession() {
         PlayerMock player = this.testState.server().addPlayer();
 
-        CompletableFuture<OnlinePlayer> loaded = this.playerManager.loadUser(player.getUniqueId());
+        CompletableFuture<OnlinePlayer> loaded = this.playerManager.loadUser(player);
         this.testState.settle();
 
         Assertions.assertSame(loaded.join(), this.playerManager.getOnlinePlayer(player));
@@ -36,7 +34,7 @@ class PlayerManagerTest {
         PlayerMock player = this.testState.server().addPlayer();
         this.testState.dropTable("PlayerDisease");
 
-        CompletableFuture<OnlinePlayer> loaded = this.playerManager.loadUser(player.getUniqueId());
+        CompletableFuture<OnlinePlayer> loaded = this.playerManager.loadUser(player);
         this.testState.settle();
 
         Assertions.assertNull(this.playerManager.getOnlinePlayer(player));
@@ -47,7 +45,7 @@ class PlayerManagerTest {
     void aPlayerWhoLeftDuringTheLoadFailsTheFuture() {
         PlayerMock player = this.testState.server().addPlayer();
 
-        CompletableFuture<OnlinePlayer> loaded = this.playerManager.loadUser(player.getUniqueId());
+        CompletableFuture<OnlinePlayer> loaded = this.playerManager.loadUser(player);
         player.disconnect();
         this.testState.settle();
 
@@ -55,25 +53,18 @@ class PlayerManagerTest {
     }
 
     @Test
-    void aSecondLoadStopsWhatTheFirstSessionWasRunning() {
-        // As when a player rejoins before their first load has finished.
-        PlayerMock player = this.testState.server().addPlayer();
-        OnlinePlayer first = load(player);
-        List<String> ran = new ArrayList<>();
-        first.getTaskContainer(this).scheduleTask(() -> ran.add("first"), 5);
-
-        OnlinePlayer second = load(player);
-        this.testState.server().getScheduler().performTicks(10);
-
-        Assertions.assertNotSame(first, second);
-        Assertions.assertSame(second, this.playerManager.getOnlinePlayer(player));
-        Assertions.assertEquals(List.of(), ran);
-    }
-
-    private OnlinePlayer load(PlayerMock player) {
-        CompletableFuture<OnlinePlayer> loaded = this.playerManager.loadUser(player.getUniqueId());
+    void aLoadFromBeforeARejoinStartsNoSession() {
+        PlayerMock left = this.testState.server().addPlayer();
+        CompletableFuture<OnlinePlayer> first = this.playerManager.loadUser(left);
+        left.disconnect();
+        PlayerMock rejoined = new PlayerMock(this.testState.server(), left.getName(), left.getUniqueId());
+        this.testState.server().addPlayer(rejoined);
+        CompletableFuture<OnlinePlayer> second = this.playerManager.loadUser(rejoined);
         this.testState.settle();
-        return loaded.join();
+
+        Assertions.assertTrue(first.isCompletedExceptionally());
+        Assertions.assertSame(second.join(), this.playerManager.getOnlinePlayer(rejoined));
+        Assertions.assertSame(rejoined, second.join().getPlayer());
     }
 
     @Test

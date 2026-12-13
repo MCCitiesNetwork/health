@@ -12,10 +12,10 @@ import org.mockbukkit.mockbukkit.MockBukkitExtension;
 import org.spongepowered.configurate.ConfigurateException;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.objectmapping.meta.Setting;
+import org.spongepowered.configurate.util.NamingSchemes;
 import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
 
 import java.lang.reflect.Field;
-import java.util.Locale;
 import java.util.Map;
 
 
@@ -42,7 +42,7 @@ class ExamplesTest {
                 }
                 String key = field.getAnnotation(Setting.class).value();
                 if (key.isEmpty()) {
-                    key = field.getName().replaceAll("([A-Z])", "-$1").toLowerCase(Locale.ROOT);
+                    key = NamingSchemes.LOWER_CASE_DASHED.coerce(field.getName());
                 }
                 Assertions.assertFalse(examples().node(model.getKey(), key).virtual(), model.getKey() + ": " + key);
             }

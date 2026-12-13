@@ -30,7 +30,7 @@ public class PlayerListener implements Listener {
 
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
-        this.playerManager.loadUser(event.getPlayer().getUniqueId());
+        this.playerManager.loadUser(event.getPlayer());
     }
 
     @EventHandler

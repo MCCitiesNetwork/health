@@ -5,14 +5,16 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.UUID;
 
 public class PlayerData {
 
     private final UUID uuid;
-    private final Map<String, SymptomHolderData> diseases = new HashMap<>();
-    private final Map<String, SymptomHolderData> treatments = new HashMap<>();
+    // Model id to the ids of the symptoms the player has from it. A disease may have given them none.
+    private final Map<String, Set<String>> diseases = new HashMap<>();
+    private final Map<String, Set<String>> treatments = new HashMap<>();
     private final Map<String, VaccineRecord> vaccines = new HashMap<>();
     private final Map<String, Integer> bloodstream = new HashMap<>();
 
@@ -23,8 +25,8 @@ public class PlayerData {
     /** A copy that later changes to {@code other} do not reach. */
     public PlayerData(@NotNull PlayerData other) {
         this(other.uuid);
-        other.diseases.forEach((id, holder) -> this.diseases.put(id, new SymptomHolderData(holder)));
-        other.treatments.forEach((id, holder) -> this.treatments.put(id, new SymptomHolderData(holder)));
+        other.diseases.forEach((id, symptoms) -> this.diseases.put(id, new HashSet<>(symptoms)));
+        other.treatments.forEach((id, symptoms) -> this.treatments.put(id, new HashSet<>(symptoms)));
         this.vaccines.putAll(other.vaccines);
         this.bloodstream.putAll(other.bloodstream);
     }
@@ -35,11 +37,12 @@ public class PlayerData {
     }
 
     @NotNull
-    public Map<String, SymptomHolderData> diseaseData() {
+    public Map<String, Set<String>> diseaseData() {
         return Map.copyOf(this.diseases);
     }
 
-    public Map<String, SymptomHolderData> treatmentData() {
+    @NotNull
+    public Map<String, Set<String>> treatmentData() {
         return Map.copyOf(this.treatments);
     }
 
@@ -51,19 +54,13 @@ public class PlayerData {
     /** Ids of the symptoms the player has from {@code disease}. */
     @NotNull
     public Set<String> diseaseSymptoms(@NotNull String disease) {
-        return symptoms(this.diseases, disease);
+        return Set.copyOf(this.diseases.getOrDefault(disease, Set.of()));
     }
 
     /** Ids of the symptoms the player has from {@code treatment}. */
     @NotNull
     public Set<String> treatmentSymptoms(@NotNull String treatment) {
-        return symptoms(this.treatments, treatment);
-    }
-
-    @NotNull
-    private static Set<String> symptoms(@NotNull Map<String, SymptomHolderData> holders, @NotNull String id) {
-        SymptomHolderData holder = holders.get(id);
-        return holder == null ? Set.of() : holder.symptoms();
+        return Set.copyOf(this.treatments.getOrDefault(treatment, Set.of()));
     }
 
     public boolean hasDisease(@NotNull String disease) {
@@ -71,11 +68,11 @@ public class PlayerData {
     }
 
     public void addDiseaseSymptoms(@NotNull String disease, @NotNull Collection<String> symptoms) {
-        this.diseases.computeIfAbsent(disease, SymptomHolderData::new).addSymptoms(symptoms);
+        this.diseases.computeIfAbsent(disease, unused -> new HashSet<>()).addAll(symptoms);
     }
 
     public void addTreatmentSymptoms(@NotNull String treatment, @NotNull Collection<String> symptoms) {
-        this.treatments.computeIfAbsent(treatment, SymptomHolderData::new).addSymptoms(symptoms);
+        this.treatments.computeIfAbsent(treatment, unused -> new HashSet<>()).addAll(symptoms);
     }
 
     public void removeDisease(@NotNull String disease) {
@@ -83,13 +80,10 @@ public class PlayerData {
     }
 
     public void removeTreatmentSymptom(@NotNull String treatment, @NotNull String symptom) {
-        SymptomHolderData symptomHolderData = this.treatments.get(treatment);
-        if (symptomHolderData != null) {
-            symptomHolderData.removeSymptom(symptom);
-            if (symptomHolderData.isEmpty()) {
-                this.treatments.remove(treatment);
-            }
-        }
+        this.treatments.computeIfPresent(treatment, (unused, symptoms) -> {
+            symptoms.remove(symptom);
+            return symptoms.isEmpty() ? null : symptoms;
+        });
     }
 
     public void clearDiseases() {

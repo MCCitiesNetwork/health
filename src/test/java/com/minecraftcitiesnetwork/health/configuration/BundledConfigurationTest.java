@@ -8,10 +8,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.logging.Logger;
 
-/**
- * Object mapping of {@code configuration.yml} is otherwise only exercised at server start, so a
- * record component renamed or removed here fails at runtime rather than in the build.
- */
+/** The shipped temperature settings, and the band each reading falls in. */
 class BundledConfigurationTest {
 
     @TempDir

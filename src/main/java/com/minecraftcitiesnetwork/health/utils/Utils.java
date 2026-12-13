@@ -20,10 +20,14 @@ public class Utils {
         throw new IllegalStateException("Static Utils class cannot be instantiated");
     }
 
-    public static boolean shouldRollPercent(double chance) {
-        if (chance < 0 || chance > 100) {
-            throw new IllegalArgumentException("Invalid percentage: " + chance);
+    /** @throws IllegalArgumentException naming {@code setting} if {@code percent} is not from 0 to 100 */
+    public static void requirePercent(double percent, @NotNull String setting) {
+        if (!(percent >= 0 && percent <= 100)) {
+            throw new IllegalArgumentException(setting + " must be from 0 to 100, not " + percent);
         }
+    }
+
+    public static boolean shouldRollPercent(double chance) {
         if (chance == 100) {
             return true;
         }

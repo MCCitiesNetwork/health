@@ -142,7 +142,7 @@ public final class TestState implements AfterEachCallback {
     /** A player whose records have loaded, as after a real join. */
     public OnlinePlayer joinedPlayer() {
         PlayerMock player = this.serverMock.addPlayer();
-        this.playerManager.loadUser(player.getUniqueId());
+        this.playerManager.loadUser(player);
         settle();
         return this.playerManager.getOnlinePlayer(player);
     }

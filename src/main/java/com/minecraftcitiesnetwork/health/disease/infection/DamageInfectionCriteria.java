@@ -11,7 +11,6 @@ import com.minecraftcitiesnetwork.health.disease.model.infection.DamageData;
 import com.minecraftcitiesnetwork.health.utils.Keys;
 import com.minecraftcitiesnetwork.health.utils.store.TypedKey;
 
-import java.util.Locale;
 import java.util.Map;
 import java.util.StringJoiner;
 
@@ -29,7 +28,7 @@ public class DamageInfectionCriteria implements InfectionCriteria {
         for (Map.Entry<EntityDamageEvent.DamageCause, Double> entry : data.damageCauses().entrySet()) {
             EntityDamageEvent.DamageCause damageCause = entry.getKey();
             String damage = Utils.format(entry.getValue());
-            String damageCauseName = damageCause.name().replace("_", " ").toLowerCase(Locale.ENGLISH);
+            String damageCauseName = Utils.readableName(damageCause.name());
             String text = damageCauseName + " (" + damage + " hp)";
             joiner.add(text);
         }

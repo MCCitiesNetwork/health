@@ -7,6 +7,6 @@ actions:
   potion-data:
     potion-effect-type: minecraft:weakness
     duration: 600s
-    amplifier: 0
+    amplifier: 1
     particles: false
 sounds: []

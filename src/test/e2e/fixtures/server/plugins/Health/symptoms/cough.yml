@@ -7,7 +7,7 @@ actions:
   potion-data:
     potion-effect-type: minecraft:slowness
     duration: 600s
-    amplifier: 0
+    amplifier: 1
     particles: false
 sounds:
 - interval: 1s
