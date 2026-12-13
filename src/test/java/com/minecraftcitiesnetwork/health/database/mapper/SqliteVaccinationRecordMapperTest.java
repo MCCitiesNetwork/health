@@ -20,7 +20,7 @@ class SqliteVaccinationRecordMapperTest extends AbstractDatabaseTest {
 
         inSession(w -> w.vaccineMapper().insert("covax"));
         // Write raw epoch-millis text to simulate legacy rows written by the pre-MyBatis code.
-        TestDatabases.execute(this.jdbcUrl, "INSERT INTO VaccinationRecord(playerUuid, vaccineId, vaccineExpiryDate) VALUES (x'"
+        TestDatabases.execute(this.databaseFile, "INSERT INTO VaccinationRecord(playerUuid, vaccineId, vaccineExpiryDate) VALUES (x'"
                 + player.toString().replace("-", "") + "', 'covax', '" + expiry.toEpochMilli() + "')");
 
         List<VaccinationRecordRow> rows = inSessionReturning(

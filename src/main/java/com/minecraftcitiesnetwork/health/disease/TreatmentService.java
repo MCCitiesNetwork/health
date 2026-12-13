@@ -6,7 +6,6 @@ import com.minecraftcitiesnetwork.health.configuration.DiseaseSettings;
 import com.minecraftcitiesnetwork.health.configuration.PluginConfiguration;
 import com.minecraftcitiesnetwork.health.database.PlayerData;
 import com.minecraftcitiesnetwork.health.disease.model.SideEffectCause;
-import com.minecraftcitiesnetwork.health.disease.model.SideEffectData;
 import com.minecraftcitiesnetwork.health.localization.MessageContainer;
 import com.minecraftcitiesnetwork.health.manager.impl.DiseaseManager;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
@@ -25,7 +24,6 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.logging.Logger;
 
 /** Everything that happens when one player gives a treatment to another, or to themselves. */
 public class TreatmentService {
@@ -34,20 +32,17 @@ public class TreatmentService {
     private final PluginConfiguration pluginConfiguration;
     private final MessageContainer messageContainer;
     private final Server server;
-    private final Logger logger;
 
     public TreatmentService(
             @NotNull DiseaseManager diseaseManager,
             @NotNull PluginConfiguration pluginConfiguration,
             @NotNull MessageContainer messageContainer,
-            @NotNull Server server,
-            @NotNull Logger logger
+            @NotNull Server server
     ) {
         this.diseaseManager = diseaseManager;
         this.pluginConfiguration = pluginConfiguration;
         this.messageContainer = messageContainer;
         this.server = server;
-        this.logger = logger;
     }
 
     /** Cures what the treatment cures and starts its side effects, unless the dose is a lethal one. */
@@ -98,17 +93,13 @@ public class TreatmentService {
             boolean misdiagnosis
     ) {
         TreatmentDamageAttribution.setApplicator(patient, treatment, applicator);
-        for (SideEffectData sideEffect : treatment.data().sideEffects()) {
-            boolean shouldApply = sideEffect.cause() == SideEffectCause.UNAVOIDABLE
+        for (TreatmentSideEffect sideEffect : treatment.sideEffects()) {
+            boolean shouldApply = sideEffect.data().cause() == SideEffectCause.UNAVOIDABLE
                     || misdiagnosis
-                    || Utils.shouldRollPercent(sideEffect.chancePercent());
-            if (!shouldApply) {
-                continue;
+                    || Utils.shouldRollPercent(sideEffect.data().chancePercent());
+            if (shouldApply) {
+                treatment.startSideEffect(patient, sideEffect);
             }
-            this.diseaseManager.symptomRegistry().getFor(sideEffect.symptomId()).ifPresentOrElse(
-                    symptom -> treatment.startSideEffect(patient, symptom, sideEffect.duration()),
-                    () -> this.logger.warning("Could not apply side effect symptom! Missing symptom with id: "
-                            + sideEffect.symptomId()));
         }
     }
 
@@ -117,20 +108,13 @@ public class TreatmentService {
             @NotNull OnlinePlayer target
     ) {
         DiseaseSettings settings = this.pluginConfiguration.root().disease();
-        String generalInfection = settings.generalInfectionDiseaseId();
-        if (generalInfection == null || generalInfection.isBlank()) {
-            return;
-        }
-        Optional<Disease> optionalDisease = this.diseaseManager.diseaseRegistry().getFor(generalInfection);
-        if (optionalDisease.isEmpty()) {
-            this.logger.warning(() -> "Failed to apply general infection! Missing disease with id: " + generalInfection);
-            return;
-        }
         boolean washed = applicator.keyValueStore().value(WashBasinController.WASH_BASIN_LAST_INTERACTION)
                 .filter(washedAt -> !Instant.now().isAfter(washedAt.plus(settings.washBasinEffective())))
                 .isPresent();
         if (washed) {
-            target.addDisease(optionalDisease.get());
+            Optional.ofNullable(settings.generalInfectionDiseaseId())
+                    .flatMap(this.diseaseManager.diseaseRegistry()::getFor)
+                    .ifPresent(target::addDisease);
         }
     }
 

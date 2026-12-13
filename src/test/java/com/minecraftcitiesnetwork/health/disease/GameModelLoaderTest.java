@@ -1,5 +1,6 @@
 package com.minecraftcitiesnetwork.health.disease;
 
+import com.minecraftcitiesnetwork.health.TestLoggers;
 import com.minecraftcitiesnetwork.health.disease.model.infection.InfectionData;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -118,11 +119,8 @@ class GameModelLoaderTest {
                   cause: UNAVOIDABLE
                 """);
         List<String> logged = new ArrayList<>();
-        Logger logger = Logger.getAnonymousLogger();
-        logger.setUseParentHandlers(false);
-        logger.setFilter(record -> logged.add(record.getMessage()));
 
-        LoadedModels models = new GameModelLoader(this.dataFolder, logger).load();
+        LoadedModels models = new GameModelLoader(this.dataFolder, TestLoggers.loggingTo(logged)).load();
 
         Assertions.assertTrue(models.treatments().complete());
         Assertions.assertTrue(logged.containsAll(List.of("treatments/syrup.yml names an unknown disease 'flue'",

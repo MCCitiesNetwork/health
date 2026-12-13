@@ -1,5 +1,6 @@
 package com.minecraftcitiesnetwork.health.configuration;
 
+import com.minecraftcitiesnetwork.health.TestLoggers;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -11,9 +12,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.logging.Handler;
-import java.util.logging.LogRecord;
-import java.util.logging.Logger;
 
 class BundledFilesTest {
 
@@ -25,23 +23,7 @@ class BundledFilesTest {
 
     @BeforeEach
     void init() {
-        Logger logger = Logger.getAnonymousLogger();
-        logger.setUseParentHandlers(false);
-        logger.addHandler(new Handler() {
-            @Override
-            public void publish(LogRecord record) {
-                BundledFilesTest.this.logged.add(record.getMessage());
-            }
-
-            @Override
-            public void flush() {
-            }
-
-            @Override
-            public void close() {
-            }
-        });
-        this.files = new BundledFiles(this.dataFolder, logger);
+        this.files = new BundledFiles(this.dataFolder, TestLoggers.loggingTo(this.logged));
     }
 
     private static String bundled(String name) throws IOException {

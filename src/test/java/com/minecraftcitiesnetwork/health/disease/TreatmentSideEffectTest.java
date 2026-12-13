@@ -19,6 +19,7 @@ class TreatmentSideEffectTest {
 
     @RegisterExtension
     private final TestState testState = new TestState();
+    private Treatment treatment;
 
     @Test
     void sideEffectExpiresAfterConfiguredDuration() {
@@ -58,14 +59,30 @@ class TreatmentSideEffectTest {
         Assertions.assertTrue(onlinePlayer.flattenActiveSideEffects().isEmpty());
     }
 
+    @Test
+    void clearingASideEffectAlsoStopsItsTimer() {
+        OnlinePlayer onlinePlayer = setupAndApplySideEffect();
+        this.testState.server().getScheduler().performTicks(ticksFor(SIDE_EFFECT_DURATION) / 2);
+        onlinePlayer.removeAllTreatments();
+        this.testState.treatmentService().administer(this.treatment, onlinePlayer, onlinePlayer);
+
+        // The first one would have ended by now.
+        this.testState.server().getScheduler().performTicks(ticksFor(SIDE_EFFECT_DURATION) * 3 / 4);
+        Assertions.assertFalse(onlinePlayer.flattenActiveSideEffects().isEmpty());
+
+        this.testState.server().getScheduler().performTicks(ticksFor(SIDE_EFFECT_DURATION) / 2);
+        Assertions.assertTrue(onlinePlayer.flattenActiveSideEffects().isEmpty());
+    }
+
     private OnlinePlayer setupAndApplySideEffect() {
-        this.testState.diseaseManager().symptomRegistry().register(TestModels.symptom(SYMPTOM_ID));
-        Treatment treatment = TestModels.treatment("test-iv-fluids",
+        Symptom symptom = TestModels.symptom(SYMPTOM_ID);
+        this.testState.diseaseManager().symptomRegistry().register(symptom);
+        this.treatment = TestModels.treatment("test-iv-fluids", symptom,
                 new SideEffectData(SYMPTOM_ID, SIDE_EFFECT_DURATION, null, SideEffectCause.UNAVOIDABLE));
-        this.testState.diseaseManager().treatmentRegistry().register(treatment);
+        this.testState.diseaseManager().treatmentRegistry().register(this.treatment);
 
         OnlinePlayer onlinePlayer = this.testState.createOnlinePlayer();
-        this.testState.treatmentService().administer(treatment, onlinePlayer, onlinePlayer);
+        this.testState.treatmentService().administer(this.treatment, onlinePlayer, onlinePlayer);
         return onlinePlayer;
     }
 

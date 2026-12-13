@@ -21,8 +21,7 @@ class WashBasinControllerTest {
     @BeforeEach
     void init() {
         this.location = new Location(this.testState.server().addSimpleWorld("world"), 1, 2, 3);
-        this.controller = new WashBasinController(this.testState.databaseExecutor(),
-                this.testState.mainThreadExecutor(), this.testState.blockDatabaseAdapter());
+        this.controller = new WashBasinController(this.testState.databaseExecutor(), this.testState.blockDatabaseAdapter());
     }
 
     @Test

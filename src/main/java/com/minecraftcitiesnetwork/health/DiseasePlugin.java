@@ -1,5 +1,6 @@
 package com.minecraftcitiesnetwork.health;
 
+import java.nio.file.Path;
 import com.minecraftcitiesnetwork.health.disease.TreatmentService;
 import com.minecraftcitiesnetwork.health.disease.DisabledRegions;
 import com.minecraftcitiesnetwork.health.basin.WashBasinController;
@@ -80,15 +81,15 @@ public class DiseasePlugin extends JavaPlugin {
         PluginState state = loadState();
         openDatabase();
         syncStoredModels(state.models());
-        this.databaseExecutor = new DatabaseExecutor(getLogger());
         Executor mainThreadExecutor = getServer().getScheduler().getMainThreadExecutor(this);
+        this.databaseExecutor = new DatabaseExecutor(mainThreadExecutor, getLogger());
 
         this.diseaseManager = new DiseaseManager();
         DisabledRegions disabledRegions = new DisabledRegions(this.pluginConfiguration);
-        this.playerManager = new PlayerManager(this, this.databaseExecutor, mainThreadExecutor,
-                this.playerDatabaseAdapter, this.pluginConfiguration, this.diseaseManager, disabledRegions,
+        this.playerManager = new PlayerManager(this, this.databaseExecutor, this.playerDatabaseAdapter,
+                this.pluginConfiguration, this.diseaseManager, disabledRegions,
                 AfkChecker.find(this));
-        this.washBasinController = new WashBasinController(this.databaseExecutor, mainThreadExecutor,
+        this.washBasinController = new WashBasinController(this.databaseExecutor,
                 new BlockDatabaseAdapter(this.database));
         use(state);
 
@@ -100,18 +101,18 @@ public class DiseasePlugin extends JavaPlugin {
                 new PlaceholderManager(this.playerManager, this.messageContainer, this.pluginConfiguration));
         this.managers.forEach(manager -> manager.load(this));
         this.reloadPipeline = new ReloadPipeline<>(this::loadCompleteState, this::applyReloadedState,
-                this.databaseExecutor, mainThreadExecutor, getLogger());
+                this.databaseExecutor);
         CommandManager.register(this, mainThreadExecutor, this.pluginConfiguration, this.playerManager,
                 this.diseaseManager, this.washBasinController, this.messageContainer);
     }
 
     private void openDatabase() throws IOException, SQLException {
-        String jdbcUrl = "jdbc:sqlite:" + getDataFolder().toPath().resolve("database.db").toAbsolutePath();
-        if (SqliteSchemaMigrator.migrate(jdbcUrl, getLogger())) {
+        Path file = getDataFolder().toPath().resolve("database.db").toAbsolutePath();
+        if (SqliteSchemaMigrator.migrate(file, getLogger())) {
             getLogger().warning("Upgraded from Health 4.x. Permissions were renamed too, and the old names no "
                     + "longer work: see docs/upgrading-to-5.0.md in the Health repository.");
         }
-        this.database = new SqliteDatabase(jdbcUrl);
+        this.database = new SqliteDatabase(file);
         this.playerDatabaseAdapter = new PlayerDatabaseAdapter(this.database, getLogger());
     }
 
@@ -125,7 +126,7 @@ public class DiseasePlugin extends JavaPlugin {
 
     private void registerListeners(@NotNull DisabledRegions disabledRegions) {
         TreatmentService treatmentService = new TreatmentService(this.diseaseManager, this.pluginConfiguration,
-                this.messageContainer, getServer(), getLogger());
+                this.messageContainer, getServer());
         List<Listener> listeners = List.of(
                 new PlayerListener(this.playerManager),
                 new ConsumeListener(this.playerManager),
@@ -167,12 +168,19 @@ public class DiseasePlugin extends JavaPlugin {
     @NotNull
     private PluginState loadState() throws IOException {
         PluginRootConfig configuration = this.pluginConfiguration.read();
+        LoadedModels models = this.modelLoader.load();
+        String generalInfection = configuration.disease().generalInfectionDiseaseId();
+        if (generalInfection != null && !generalInfection.isBlank()
+                && models.diseases().models().stream().noneMatch(disease -> disease.id().equals(generalInfection))) {
+            getLogger().warning("general-infection-disease-id in configuration.yml names an unknown disease '"
+                    + generalInfection + "'");
+        }
         return new PluginState(
                 MessagesYamlLoader.load(this.bundledFiles.read("messages.yml", Set.of(),
                         TypeSerializerCollection.defaults())),
                 configuration,
                 TemperatureModifiers.create(configuration.temperature(), getLogger()),
-                this.modelLoader.load());
+                models);
     }
 
     @NotNull

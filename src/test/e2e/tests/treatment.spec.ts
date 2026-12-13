@@ -1,6 +1,6 @@
 // Treatment and vaccine items, used by real clicks.
 import { test, expect, sleep, waitUntil, type PlayerWrapper } from '@plugwright/runner';
-import { failOnServerErrors, grant, infect, placeholder, probe, waitFor, waitForDiseases, waitForPlaceholder, waitForSession, type Server } from '../support/server.js';
+import { NOTHING, failOnServerErrors, grant, infect, placeholder, probe, waitFor, waitForDiseases, waitForPlaceholder, waitForSession, type Server } from '../support/server.js';
 import { ask, count, hits, hold, messages, pair, useOn, useOnSelf, waitForEffect, rejoin, take, watchDeath } from '../support/player.js';
 import { BLOOD_TEST, BYPASS_REGIONS } from '../support/permissions.js';
 
@@ -8,9 +8,7 @@ failOnServerErrors();
 
 /** Gives a healthy player a side effect that lasts five seconds. */
 async function giveRash(server: Server, player: PlayerWrapper): Promise<void> {
-    await hold(server, player, 'syrup');
-    useOnSelf(player);
-    await waitForPlaceholder(server, player, 'side-effects', 'Rash');
+    await take(server, player, 'syrup', 'Your skin itches.');
 }
 
 test('treatment: an item cures its user, is used up, and announces it', async ({ player, server }) => {
@@ -36,7 +34,7 @@ test('treatment: the wrong item cures nothing and causes a side effect that ends
     await waitForDiseases(server, player, 'Wound');
     expect(await probe(server, 'cured', player.username)).toBe('none');
     await waitForEffect(server, player, 'weakness', false);
-    await waitForPlaceholder(server, player, 'side-effects', 'nothing');
+    await waitForPlaceholder(server, player, 'side-effects', NOTHING);
 });
 
 test('side effects: one survives a rejoin, then still ends', async ({ player, server }) => {
@@ -44,7 +42,7 @@ test('side effects: one survives a rejoin, then still ends', async ({ player, se
     await giveRash(server, player);
     await rejoin(server, player);
     expect(await placeholder(server, player, 'side-effects')).toBe('Rash');
-    await waitForPlaceholder(server, player, 'side-effects', 'nothing');
+    await waitForPlaceholder(server, player, 'side-effects', NOTHING);
     await waitForEffect(server, player, 'weakness', false);
 });
 
@@ -52,7 +50,7 @@ test('side effects: a command clears them at once', async ({ player, server }) =
     await waitForSession(server, player);
     await giveRash(server, player);
     expect(await server.execute(`health treat ${player.username} --sideeffects`)).toContain('Cleared all side effects');
-    expect(await placeholder(server, player, 'side-effects')).toBe('nothing');
+    expect(await placeholder(server, player, 'side-effects')).toBe(NOTHING);
     await waitForEffect(server, player, 'weakness', false);
 });
 
@@ -173,7 +171,7 @@ test('vaccine: protects its user from the disease until it expires', { timeout: 
     expect(await infect(server, player, 'flu')).toContain('is immune to');
     expect(await infect(server, player, 'wound')).toContain('Gave Wound');
     await server.execute(`health treat ${player.username}`);
-    await waitForPlaceholder(server, player, 'vaccines', 'nothing');
+    await waitForPlaceholder(server, player, 'vaccines', NOTHING);
     expect(await infect(server, player, 'flu')).toContain('Gave Flu');
 });
 
@@ -182,7 +180,7 @@ test('vaccine: one that runs out while its owner is away no longer protects', { 
     await take(server, player, 'short_jab', 'Vaccinated with Short Jab');
     await sleep(3000);
     await rejoin(server, player);
-    await waitForPlaceholder(server, player, 'vaccines', 'nothing');
+    await waitForPlaceholder(server, player, 'vaccines', NOTHING);
     expect(await infect(server, player, 'flu')).toContain('Gave Flu');
 });
 

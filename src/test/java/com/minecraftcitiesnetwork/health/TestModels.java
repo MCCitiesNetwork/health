@@ -1,5 +1,6 @@
 package com.minecraftcitiesnetwork.health;
 
+import com.minecraftcitiesnetwork.health.utils.registry.Identifiable;
 import com.minecraftcitiesnetwork.health.disease.Disease;
 import com.minecraftcitiesnetwork.health.disease.Symptom;
 import com.minecraftcitiesnetwork.health.disease.Treatment;
@@ -46,29 +47,32 @@ public final class TestModels {
     }
 
     public static @NotNull Treatment treatment(@NotNull String id, @NotNull Disease... cures) {
-        return treatment(id, null, null, List.of(), cures);
+        return treatment(id, registry(), null, null, List.of(), cures);
     }
 
     /** A dose enters the bloodstream, and {@code lethalUnits} of it kill. */
     public static @NotNull Treatment drug(@NotNull String id, int lethalUnits) {
-        return treatment(id, 0.5D, lethalUnits, List.of());
+        return treatment(id, registry(), 0.5D, lethalUnits, List.of());
     }
 
-    public static @NotNull Treatment treatment(@NotNull String id, @NotNull SideEffectData sideEffect) {
-        return treatment(id, null, null, List.of(sideEffect));
+    public static @NotNull Treatment treatment(@NotNull String id, @NotNull Symptom symptom,
+                                               @NotNull SideEffectData sideEffect) {
+        return treatment(id, registry(symptom), null, null, List.of(sideEffect));
     }
 
-    private static @NotNull Treatment treatment(@NotNull String id, @Nullable Double reduction,
+    private static @NotNull Treatment treatment(@NotNull String id, @NotNull GameModelRegistry<Symptom> symptoms,
+                                                @Nullable Double reduction,
                                                 @Nullable Integer lethalUnits, @NotNull List<SideEffectData> sideEffects,
                                                 @NotNull Disease... cures) {
-        return new Treatment(registry(cures), new TreatmentModelData(id, Component.text(id), "health:" + id,
+        return new Treatment(registry(cures), symptoms, new TreatmentModelData(id, Component.text(id), "health:" + id,
                 ids(cures), sideEffects, List.of(), true, true, reduction, lethalUnits, false, Map.of()));
     }
 
-    private static @NotNull GameModelRegistry<Disease> registry(@NotNull Disease... diseases) {
-        GameModelRegistry<Disease> registry = new GameModelRegistry<>();
-        for (Disease disease : diseases) {
-            registry.register(disease);
+    @SafeVarargs
+    private static <T extends Identifiable> @NotNull GameModelRegistry<T> registry(@NotNull T... models) {
+        GameModelRegistry<T> registry = new GameModelRegistry<>();
+        for (T model : models) {
+            registry.register(model);
         }
         return registry;
     }

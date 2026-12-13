@@ -21,24 +21,30 @@ import com.minecraftcitiesnetwork.health.database.sqlite.mapper.SqliteVaccinatio
 import com.minecraftcitiesnetwork.health.database.sqlite.mapper.SqliteVaccineMapper;
 
 import javax.sql.DataSource;
+import java.nio.file.Path;
 import java.time.Instant;
 import java.util.Properties;
 import java.util.UUID;
 
 public class SqliteDatabase implements Database {
 
-    private static final String DRIVER_CLASS = "org.sqlite.JDBC";
+    static final String DRIVER_CLASS = "org.sqlite.JDBC";
 
     private final PooledDataSource dataSource;
     private final SqlSessionFactory sessionFactory;
 
-    public SqliteDatabase(@NotNull String jdbcUrl) {
+    public SqliteDatabase(@NotNull Path file) {
         Properties props = new Properties();
         props.setProperty("foreign_keys", "on");
         props.setProperty("journal_mode", "WAL");
-        this.dataSource = new PooledDataSource(DRIVER_CLASS, jdbcUrl, props);
+        this.dataSource = new PooledDataSource(DRIVER_CLASS, jdbcUrl(file), props);
         this.dataSource.setDefaultAutoCommit(false);
         this.sessionFactory = buildSessionFactory(this.dataSource);
+    }
+
+    @NotNull
+    public static String jdbcUrl(@NotNull Path file) {
+        return "jdbc:sqlite:" + file.toAbsolutePath();
     }
 
     @NotNull

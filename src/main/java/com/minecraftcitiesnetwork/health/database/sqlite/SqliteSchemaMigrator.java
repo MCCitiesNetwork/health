@@ -22,10 +22,7 @@ import java.util.logging.Logger;
 
 public final class SqliteSchemaMigrator {
 
-    private static final String DRIVER_CLASS = "org.sqlite.JDBC";
-
     private static final String MIGRATIONS_DIR = "sql/migrations/";
-    private static final String URL_PREFIX = "jdbc:sqlite:";
     private static final String LEGACY_VERSION_TABLE = "schema_version";
     private static final String VERSION_TABLE = "health_schema_version";
 
@@ -60,13 +57,14 @@ public final class SqliteSchemaMigrator {
      *
      * @return whether this was a 4.x database, whose tables have now been renamed
      */
-    public static boolean migrate(@NotNull String jdbcUrl, @NotNull Logger logger) throws IOException, SQLException {
-        return migrate(jdbcUrl, logger, SqliteSchemaMigrator::unusedCopyName);
+    public static boolean migrate(@NotNull Path file, @NotNull Logger logger) throws IOException, SQLException {
+        return migrate(file, logger, SqliteSchemaMigrator::unusedCopyName);
     }
 
-    static boolean migrate(@NotNull String jdbcUrl, @NotNull Logger logger, @NotNull UnaryOperator<Path> copyName)
+    static boolean migrate(@NotNull Path file, @NotNull Logger logger, @NotNull UnaryOperator<Path> copyName)
             throws IOException, SQLException {
-        try (Connection connection = new UnpooledDataSource(DRIVER_CLASS, jdbcUrl, new Properties()).getConnection()) {
+        try (Connection connection = new UnpooledDataSource(SqliteDatabase.DRIVER_CLASS,
+                SqliteDatabase.jdbcUrl(file), new Properties()).getConnection()) {
             int oldVersion = storedVersion(connection);
             if (oldVersion > LATEST_VERSION) {
                 throw new SQLException("Database schema version " + oldVersion
@@ -75,7 +73,7 @@ public final class SqliteSchemaMigrator {
             }
             if (oldVersion > 0 && oldVersion < LATEST_VERSION) {
                 // Outside a transaction, which VACUUM INTO needs.
-                Path copy = copyName.apply(Path.of(jdbcUrl.substring(URL_PREFIX.length())));
+                Path copy = copyName.apply(file);
                 copyDatabase(connection, copy);
                 logger.info("Copied the database to " + copy + " before upgrading it");
             }

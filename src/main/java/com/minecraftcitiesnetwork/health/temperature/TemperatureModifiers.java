@@ -17,7 +17,6 @@ public final class TemperatureModifiers {
     private TemperatureModifiers() {
     }
 
-    /** @throws IllegalArgumentException if a setting names something that does not exist */
     @NotNull
     public static List<TempModifier> create(@NotNull Temperature settings, @NotNull Logger logger) {
         Environment environment = settings.environment();

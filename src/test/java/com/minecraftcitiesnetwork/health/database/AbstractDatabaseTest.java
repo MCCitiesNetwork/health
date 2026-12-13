@@ -17,13 +17,13 @@ public abstract class AbstractDatabaseTest {
     @TempDir
     private Path folder;
 
-    protected String jdbcUrl;
+    protected Path databaseFile;
     protected SqliteDatabase database;
 
     @BeforeEach
     void openDatabase() throws IOException, SQLException {
-        this.jdbcUrl = TestDatabases.create(this.folder.resolve("database.db"));
-        this.database = new SqliteDatabase(this.jdbcUrl);
+        this.databaseFile = TestDatabases.create(this.folder.resolve("database.db"));
+        this.database = new SqliteDatabase(this.databaseFile);
     }
 
     @AfterEach

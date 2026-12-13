@@ -1,5 +1,6 @@
 package com.minecraftcitiesnetwork.health.utils;
 
+import com.minecraftcitiesnetwork.health.TestLoggers;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -20,7 +21,7 @@ class DatabaseExecutorTest {
 
     @BeforeEach
     void init() {
-        this.executor = new DatabaseExecutor(Logger.getLogger("test"));
+        this.executor = new DatabaseExecutor(Runnable::run, Logger.getLogger("test"));
     }
 
     @AfterEach
@@ -47,14 +48,11 @@ class DatabaseExecutorTest {
     @Test
     void aFailureWhileApplyingWhatWasReadIsLogged() {
         List<String> logged = new CopyOnWriteArrayList<>();
-        Logger logger = Logger.getAnonymousLogger();
-        logger.setUseParentHandlers(false);
-        logger.setFilter(record -> logged.add(record.getMessage()));
-        DatabaseExecutor logging = new DatabaseExecutor(logger);
+        DatabaseExecutor logging = new DatabaseExecutor(Runnable::run, TestLoggers.loggingTo(logged));
 
         CompletableFuture<Void> load = logging.load(() -> "read", read -> {
             throw new IllegalStateException(read);
-        }, Runnable::run, "could not apply");
+        }, "could not apply");
 
         Assertions.assertThrows(CompletionException.class, load::join);
         Assertions.assertEquals(List.of("could not apply"), logged);

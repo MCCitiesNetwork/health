@@ -1,5 +1,6 @@
 package com.minecraftcitiesnetwork.health;
 
+import java.nio.file.Path;
 import com.minecraftcitiesnetwork.health.disease.TreatmentService;
 import com.minecraftcitiesnetwork.health.disease.DisabledRegions;
 import com.minecraftcitiesnetwork.health.configuration.BundledFiles;
@@ -26,7 +27,6 @@ import org.junit.jupiter.api.extension.ExtensionContext;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.time.Duration;
-import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -37,8 +37,7 @@ public final class TestState implements AfterEachCallback {
 
     private final ServerMock serverMock;
     private final DatabaseExecutor databaseExecutor;
-    private final Executor mainThreadExecutor;
-    private final String jdbcUrl;
+    private final Path databaseFile;
     private final SqliteDatabase database;
     private final PlayerDatabaseAdapter playerDatabaseAdapter;
     private final BlockDatabaseAdapter blockDatabaseAdapter;
@@ -54,22 +53,22 @@ public final class TestState implements AfterEachCallback {
         this.plugin = MockBukkit.createMockPlugin();
         this.pluginConfiguration = new PluginConfiguration(
                 new BundledFiles(this.plugin.getDataFolder().toPath(), this.plugin.getLogger()));
-        this.databaseExecutor = new DatabaseExecutor(this.plugin.getLogger());
-        this.mainThreadExecutor = this.serverMock.getScheduler().getMainThreadExecutor(this.plugin);
+        this.databaseExecutor = new DatabaseExecutor(
+                this.serverMock.getScheduler().getMainThreadExecutor(this.plugin), this.plugin.getLogger());
         try {
             this.pluginConfiguration.apply(this.pluginConfiguration.read());
-            this.jdbcUrl = TestDatabases.create(this.plugin.getDataFolder().toPath().resolve("database.db"));
+            this.databaseFile = TestDatabases.create(this.plugin.getDataFolder().toPath().resolve("database.db"));
         } catch (IOException | SQLException ex) {
             throw new IllegalStateException("Failed to initialize the test data folder and database", ex);
         }
-        this.database = new SqliteDatabase(this.jdbcUrl);
+        this.database = new SqliteDatabase(this.databaseFile);
         this.playerDatabaseAdapter = new PlayerDatabaseAdapter(this.database, this.plugin.getLogger());
         this.blockDatabaseAdapter = new BlockDatabaseAdapter(this.database);
         this.messageContainer = new MessageContainer();
         this.diseaseManager = new DiseaseManager();
         this.treatmentService = new TreatmentService(this.diseaseManager, this.pluginConfiguration,
-                this.messageContainer, this.serverMock, this.plugin.getLogger());
-        this.playerManager = new PlayerManager(this.plugin, this.databaseExecutor, this.mainThreadExecutor,
+                this.messageContainer, this.serverMock);
+        this.playerManager = new PlayerManager(this.plugin, this.databaseExecutor,
                 this.playerDatabaseAdapter, this.pluginConfiguration, this.diseaseManager,
                 new DisabledRegions(this.pluginConfiguration), player -> false);
         this.playerManager.setTemperatureModifiers(TemperatureModifiers.create(
@@ -79,7 +78,7 @@ public final class TestState implements AfterEachCallback {
     /** Makes every later query against {@code table} fail, as a damaged database would. */
     public void dropTable(@NotNull String table) {
         try {
-            TestDatabases.execute(this.jdbcUrl, "DROP TABLE " + table);
+            TestDatabases.execute(this.databaseFile, "DROP TABLE " + table);
         } catch (SQLException ex) {
             throw new IllegalStateException(ex);
         }
@@ -105,10 +104,6 @@ public final class TestState implements AfterEachCallback {
 
     public DatabaseExecutor databaseExecutor() {
         return databaseExecutor;
-    }
-
-    public Executor mainThreadExecutor() {
-        return mainThreadExecutor;
     }
 
     public BlockDatabaseAdapter blockDatabaseAdapter() {

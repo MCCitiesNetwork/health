@@ -1,5 +1,5 @@
 import { test, expect } from '@plugwright/runner';
-import { failOnServerErrors, placeholder, plain, waitForSession } from '../support/server.js';
+import { NOTHING, failOnServerErrors, placeholder, plain, waitForSession } from '../support/server.js';
 import { expectSoundDatabase } from '../support/database.js';
 import { ask } from '../support/player.js';
 
@@ -23,7 +23,7 @@ test('startup: every model file is loaded', async ({ player, server }) => {
 test('startup: a new player is healthy', async ({ player, server }) => {
     await waitForSession(server, player);
     for (const name of ['diseases', 'symptoms', 'side-effects', 'vaccines']) {
-        expect(await placeholder(server, player, name)).toBe('nothing');
+        expect(await placeholder(server, player, name)).toBe(NOTHING);
     }
 });
 

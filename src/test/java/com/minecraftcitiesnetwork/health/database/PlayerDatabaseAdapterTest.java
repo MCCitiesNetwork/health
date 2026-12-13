@@ -115,7 +115,7 @@ class PlayerDatabaseAdapterTest extends AbstractDatabaseTest {
         this.adapter.savePlayerData(failing);
 
         failing.setBloodstreamLevel("painkiller", 5);
-        TestDatabases.execute(this.jdbcUrl,
+        TestDatabases.execute(this.databaseFile,
                 "CREATE TRIGGER fail BEFORE INSERT ON PlayerBloodstream BEGIN SELECT RAISE(ABORT, 'no'); END");
         this.adapter.savePlayerData(List.of(failing, healthy));
 
@@ -161,7 +161,7 @@ class PlayerDatabaseAdapterTest extends AbstractDatabaseTest {
         this.adapter.savePlayerData(written);
         this.database.close();
 
-        this.database = new SqliteDatabase(this.jdbcUrl);
+        this.database = new SqliteDatabase(this.databaseFile);
         this.adapter = adapterFor(this.database);
 
         assertStored(written);

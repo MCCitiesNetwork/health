@@ -18,10 +18,16 @@ public final class Treatment implements Administerable, SymptomHolder {
 
     private final TreatmentModelData data;
     private final Set<Disease> curedDiseases;
+    private final List<TreatmentSideEffect> sideEffects;
 
-    public Treatment(@NotNull GameModelRegistry<Disease> diseaseRegistry, @NotNull TreatmentModelData data) {
+    public Treatment(@NotNull GameModelRegistry<Disease> diseaseRegistry,
+                     @NotNull GameModelRegistry<Symptom> symptomRegistry, @NotNull TreatmentModelData data) {
         this.data = data;
         this.curedDiseases = diseaseRegistry.mapIds(data.curableDiseases()).collect(Collectors.toUnmodifiableSet());
+        this.sideEffects = data.sideEffects().stream()
+                .flatMap(sideEffect -> symptomRegistry.getFor(sideEffect.symptomId())
+                        .map(symptom -> new TreatmentSideEffect(symptom, sideEffect)).stream())
+                .toList();
     }
 
     @NotNull
@@ -63,16 +69,22 @@ public final class Treatment implements Administerable, SymptomHolder {
     }
 
     @NotNull
+    public List<TreatmentSideEffect> sideEffects() {
+        return this.sideEffects;
+    }
+
+    @NotNull
     @Override
     public List<Symptom> activeSymptoms(@NotNull OnlinePlayer onlinePlayer) {
         return onlinePlayer.symptoms(onlinePlayer.getPlayerData().treatmentSymptoms(this.id()));
     }
 
-    /** Records a side effect, starts it, and ends it again after {@code duration}. */
-    void startSideEffect(@NotNull OnlinePlayer onlinePlayer, @NotNull Symptom symptom, @NotNull Duration duration) {
+    /** Records a side effect, starts it, and ends it again after its duration. */
+    void startSideEffect(@NotNull OnlinePlayer onlinePlayer, @NotNull TreatmentSideEffect sideEffect) {
+        Symptom symptom = sideEffect.symptom();
         onlinePlayer.getPlayerData().addTreatmentSymptoms(this.id(), List.of(symptom.id()));
         symptom.applyEffects(onlinePlayer, this, EffectSource.NEW);
-        scheduleEnd(onlinePlayer, symptom, duration);
+        scheduleEnd(onlinePlayer, symptom, sideEffect.data().duration());
     }
 
     /** How much of a side effect had passed is not stored, so each one starts its full duration again. */
@@ -106,6 +118,8 @@ public final class Treatment implements Administerable, SymptomHolder {
 
     @Override
     public void removeEffects(@NotNull OnlinePlayer onlinePlayer) {
+        // Their end timers, which would cut short the same side effect from a later dose.
+        onlinePlayer.shutdownTasks(this);
         TreatmentDamageAttribution.clearApplicator(onlinePlayer, this.id());
         SymptomHolder.super.removeEffects(onlinePlayer);
     }

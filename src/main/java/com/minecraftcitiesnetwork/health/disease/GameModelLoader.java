@@ -49,7 +49,7 @@ public final class GameModelLoader {
                         data -> unknown("symptom", symptoms, data.symptoms().stream().map(SymptomData::id)),
                         diseases, serializers),
                 loadCategory("treatments", TreatmentModelData.class,
-                        data -> new Treatment(diseases, data),
+                        data -> new Treatment(diseases, symptoms, data),
                         data -> Stream.concat(
                                 unknown("disease", diseases, data.curableDiseases().stream()),
                                 unknown("symptom", symptoms, data.sideEffects().stream().map(SideEffectData::symptomId))),

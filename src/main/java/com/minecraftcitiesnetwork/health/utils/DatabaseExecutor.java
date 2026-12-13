@@ -19,9 +19,11 @@ public final class DatabaseExecutor implements Executor {
 
     private final ExecutorService executor = Executors.newSingleThreadExecutor(
             new ThreadFactoryBuilder().setNameFormat("Health Database Thread %d").build());
+    private final Executor mainThread;
     private final Logger logger;
 
-    public DatabaseExecutor(@NotNull Logger logger) {
+    public DatabaseExecutor(@NotNull Executor mainThread, @NotNull Logger logger) {
+        this.mainThread = mainThread;
         this.logger = logger;
     }
 
@@ -37,11 +39,11 @@ public final class DatabaseExecutor implements Executor {
         return logFailure(CompletableFuture.runAsync(work, this), failure);
     }
 
-    /** Reads on the database thread, then applies the result on {@code mainThread}. Logs {@code failure} if either throws. */
+    /** Reads on the database thread, then applies the result on the main thread. Logs {@code failure} if either throws. */
     @NotNull
     public <T> CompletableFuture<Void> load(@NotNull Supplier<T> read, @NotNull Consumer<T> apply,
-                                            @NotNull Executor mainThread, @NotNull String failure) {
-        return logFailure(CompletableFuture.supplyAsync(read, this).thenAcceptAsync(apply, mainThread), failure);
+                                            @NotNull String failure) {
+        return logFailure(CompletableFuture.supplyAsync(read, this).thenAcceptAsync(apply, this.mainThread), failure);
     }
 
     @NotNull

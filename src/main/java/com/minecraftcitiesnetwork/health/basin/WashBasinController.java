@@ -11,7 +11,6 @@ import com.minecraftcitiesnetwork.health.utils.DatabaseExecutor;
 import java.time.Instant;
 import java.util.HashSet;
 import java.util.Set;
-import java.util.concurrent.Executor;
 
 public class WashBasinController {
 
@@ -19,22 +18,19 @@ public class WashBasinController {
             new TypedKey<>(Keys.create("wash-basin-last-interaction"));
 
     private final DatabaseExecutor databaseExecutor;
-    private final Executor mainThreadExecutor;
     private final BlockDatabaseAdapter databaseAdapter;
     private Set<DatabaseBlockPosition> positions = new HashSet<>();
 
     public WashBasinController(@NotNull DatabaseExecutor databaseExecutor,
-                               @NotNull Executor mainThreadExecutor,
                                @NotNull BlockDatabaseAdapter blockDatabaseAdapter) {
         this.databaseExecutor = databaseExecutor;
-        this.mainThreadExecutor = mainThreadExecutor;
         this.databaseAdapter = blockDatabaseAdapter;
     }
 
     /** Reads every stored position. The known ones stay in force until the new ones have loaded. */
     public void reload() {
         this.databaseExecutor.load(this.databaseAdapter::getAllPositions,
-                loaded -> this.positions = new HashSet<>(loaded), this.mainThreadExecutor,
+                loaded -> this.positions = new HashSet<>(loaded),
                 "Failed to load wash basins; keeping the known ones");
     }
 

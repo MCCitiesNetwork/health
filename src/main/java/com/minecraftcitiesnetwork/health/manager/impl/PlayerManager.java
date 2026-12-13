@@ -22,7 +22,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.Executor;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class PlayerManager implements IManager {
@@ -31,7 +30,6 @@ public class PlayerManager implements IManager {
 
     private final Plugin plugin;
     private final DatabaseExecutor databaseExecutor;
-    private final Executor mainThreadExecutor;
     private final PlayerDatabaseAdapter databaseAdapter;
     private final PluginConfiguration pluginConfiguration;
     private final DiseaseManager diseaseManager;
@@ -45,7 +43,6 @@ public class PlayerManager implements IManager {
     public PlayerManager(
             @NotNull Plugin plugin,
             @NotNull DatabaseExecutor databaseExecutor,
-            @NotNull Executor mainThreadExecutor,
             @NotNull PlayerDatabaseAdapter databaseAdapter,
             @NotNull PluginConfiguration pluginConfiguration,
             @NotNull DiseaseManager diseaseManager,
@@ -54,7 +51,6 @@ public class PlayerManager implements IManager {
     ) {
         this.plugin = plugin;
         this.databaseExecutor = databaseExecutor;
-        this.mainThreadExecutor = mainThreadExecutor;
         this.databaseAdapter = databaseAdapter;
         this.pluginConfiguration = pluginConfiguration;
         this.diseaseManager = diseaseManager;
@@ -151,7 +147,7 @@ public class PlayerManager implements IManager {
     public void loadUser(@NotNull Player player) {
         UUID playerUuid = player.getUniqueId();
         this.databaseExecutor.load(() -> this.databaseAdapter.getPlayerData(playerUuid),
-                playerData -> startSession(player, playerData), this.mainThreadExecutor,
+                playerData -> startSession(player, playerData),
                 "Failed to start a Health session for " + playerUuid + "; they need to rejoin");
     }
 

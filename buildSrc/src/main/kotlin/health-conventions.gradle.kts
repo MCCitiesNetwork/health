@@ -7,7 +7,6 @@ plugins {
 val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")
 
 group = "com.minecraftcitiesnetwork"
-version = providers.gradleProperty("version").get()
 
 val targetJavaVersion = libs.findVersion("java").get().requiredVersion.toInt()
 

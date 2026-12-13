@@ -1,9 +1,12 @@
 package com.minecraftcitiesnetwork.health;
 
+import com.minecraftcitiesnetwork.health.utils.DatabaseExecutor;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
+import java.time.Duration;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -23,7 +26,16 @@ class ReloadPipelineTest {
     private final Deque<Runnable> mainThread = new ArrayDeque<>();
     private final List<String> applied = new ArrayList<>();
 
+    private final DatabaseExecutor databaseExecutor = new DatabaseExecutor(this.mainThread::add, LOGGER);
+
+    @AfterEach
+    void close() {
+        this.databaseExecutor.close(Duration.ofSeconds(5));
+    }
+
+    /** Finishes the loading, then runs what it left for the main thread. */
     private void tick() {
+        this.databaseExecutor.run(() -> { }, "").join();
         while (!this.mainThread.isEmpty()) {
             this.mainThread.poll().run();
         }
@@ -32,7 +44,7 @@ class ReloadPipelineTest {
     @Test
     void theFutureCompletesOnlyAfterApplying() {
         ReloadPipeline<String> pipeline = new ReloadPipeline<>(() -> "new", this.applied::add,
-                Runnable::run, this.mainThread::add, LOGGER);
+                this.databaseExecutor);
 
         CompletableFuture<Void> reload = pipeline.run();
         Assertions.assertFalse(reload.isDone());
@@ -46,7 +58,7 @@ class ReloadPipelineTest {
     void aFailedLoadAppliesNothing() {
         ReloadPipeline<String> pipeline = new ReloadPipeline<>(() -> {
             throw new IOException("bad file");
-        }, this.applied::add, Runnable::run, this.mainThread::add, LOGGER);
+        }, this.applied::add, this.databaseExecutor);
 
         CompletableFuture<Void> reload = pipeline.run();
         tick();
@@ -59,7 +71,7 @@ class ReloadPipelineTest {
     void aFailedApplyFailsTheFuture() {
         ReloadPipeline<String> pipeline = new ReloadPipeline<>(() -> "new", state -> {
             throw new IllegalStateException("cannot apply");
-        }, Runnable::run, this.mainThread::add, LOGGER);
+        }, this.databaseExecutor);
 
         CompletableFuture<Void> reload = pipeline.run();
         tick();
@@ -70,7 +82,7 @@ class ReloadPipelineTest {
     @Test
     void aSecondReloadJoinsTheOneInProgress() {
         ReloadPipeline<String> pipeline = new ReloadPipeline<>(() -> "new", this.applied::add,
-                Runnable::run, this.mainThread::add, LOGGER);
+                this.databaseExecutor);
 
         Assertions.assertSame(pipeline.run(), pipeline.run());
         tick();
@@ -87,9 +99,11 @@ class ReloadPipelineTest {
                 throw new IOException(content);
             }
             return content;
-        }, this.applied::add, Runnable::run, this.mainThread::add, LOGGER);
+        }, this.applied::add, this.databaseExecutor);
 
-        Assertions.assertTrue(pipeline.run().isCompletedExceptionally());
+        CompletableFuture<Void> first = pipeline.run();
+        tick();
+        Assertions.assertTrue(first.isCompletedExceptionally());
         CompletableFuture<Void> second = pipeline.run();
         tick();
 

@@ -30,7 +30,7 @@ class WashBasinListenerTest {
         this.player = this.testState.joinedPlayer();
         this.basin = this.player.getPlayer().getWorld().getBlockAt(10, 5, 10);
         this.basin.setType(Material.CAULDRON);
-        WashBasinController controller = new WashBasinController(this.testState.databaseExecutor(), this.testState.mainThreadExecutor(),
+        WashBasinController controller = new WashBasinController(this.testState.databaseExecutor(),
                 this.testState.blockDatabaseAdapter());
         controller.addPositionAsync(this.basin.getLocation());
         this.testState.settle();

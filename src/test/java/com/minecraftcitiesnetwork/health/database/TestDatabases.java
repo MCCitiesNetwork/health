@@ -1,5 +1,6 @@
 package com.minecraftcitiesnetwork.health.database;
 
+import com.minecraftcitiesnetwork.health.database.sqlite.SqliteDatabase;
 import com.minecraftcitiesnetwork.health.database.sqlite.SqliteSchemaMigrator;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -15,20 +16,15 @@ public final class TestDatabases {
     private TestDatabases() {
     }
 
-    public static @NotNull String jdbcUrl(@NotNull Path file) {
-        return "jdbc:sqlite:" + file.toAbsolutePath();
-    }
-
-    /** Creates a database with the plugin's own migrations, and returns its JDBC URL. */
-    public static @NotNull String create(@NotNull Path file) throws IOException, SQLException {
-        String jdbcUrl = jdbcUrl(file);
-        SqliteSchemaMigrator.migrate(jdbcUrl, Logger.getLogger("test"));
-        return jdbcUrl;
+    /** Creates a database with the plugin's own migrations, and returns {@code file}. */
+    public static @NotNull Path create(@NotNull Path file) throws IOException, SQLException {
+        SqliteSchemaMigrator.migrate(file, Logger.getLogger("test"));
+        return file;
     }
 
     /** Runs statements past the plugin, as another program using the file would. */
-    public static void execute(@NotNull String jdbcUrl, @NotNull String... statements) throws SQLException {
-        try (Connection connection = DriverManager.getConnection(jdbcUrl);
+    public static void execute(@NotNull Path file, @NotNull String... statements) throws SQLException {
+        try (Connection connection = DriverManager.getConnection(SqliteDatabase.jdbcUrl(file));
              Statement statement = connection.createStatement()) {
             for (String sql : statements) {
                 if (!sql.isBlank()) {
