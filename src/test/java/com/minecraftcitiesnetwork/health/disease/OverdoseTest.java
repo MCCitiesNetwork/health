@@ -1,19 +1,15 @@
 package com.minecraftcitiesnetwork.health.disease;
 
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
-import net.kyori.adventure.text.Component;
 import org.bukkit.damage.DamageSource;
 import org.bukkit.damage.DamageType;
 import org.bukkit.entity.Player;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
+import com.minecraftcitiesnetwork.health.TestModels;
 import com.minecraftcitiesnetwork.health.TestState;
-import com.minecraftcitiesnetwork.health.disease.Treatment;
-import com.minecraftcitiesnetwork.health.disease.model.TreatmentModelData;
 
-import java.util.List;
 
 /**
  * Covers the lethal overdose. The damage type and magnitude are what keep an overdose from
@@ -28,23 +24,11 @@ import java.util.List;
  */
 class OverdoseTest {
 
-    private static final String TREATMENT_ID = "test-morphine";
-
     /** One dose is worth {@code disease.bloodstream-dose-units}, which defaults to 10. */
     private static final int DOSE_UNITS = 10;
 
-    private TestState testState;
-
-    @BeforeEach
-    void init() {
-        this.testState = new TestState();
-    }
-
-    @AfterEach
-    void teardown() {
-        this.testState.teardown();
-        this.testState = null;
-    }
+    @RegisterExtension
+    private final TestState testState = new TestState();
 
     @Test
     void overdoseUsesADamageTypeThatSparesArmour() {
@@ -103,31 +87,9 @@ class OverdoseTest {
         OnlinePlayer victim = this.testState.createOnlinePlayer();
         double startingHealth = victim.getPlayer().getHealth();
 
-        this.testState.treatmentService().administer(registerTreatment(DOSE_UNITS * 3), victim, victim);
+        this.testState.treatmentService().administer(TestModels.drug("morphine", DOSE_UNITS * 3), victim, victim);
 
         Assertions.assertEquals(startingHealth, victim.getPlayer().getHealth());
         Assertions.assertNull(victim.getPlayer().getLastDamageCause());
-    }
-
-    private Treatment registerTreatment(int bonkUnits) {
-        Treatment treatment = new Treatment(
-                this.testState.diseaseManager().diseaseRegistry(),
-                new TreatmentModelData(
-                        TREATMENT_ID,
-                        Component.text("Morphine"),
-                        "health:morphine",
-                        List.of(),
-                        List.of(),
-                        List.of(),
-                        true,
-                        true,
-                        // A reduction multiplier is what puts the treatment in the bloodstream at
-                        // all; without one there is no dose to overdose on.
-                        0.5D,
-                        bonkUnits,
-                        false,
-                        null));
-        this.testState.diseaseManager().treatmentRegistry().register(treatment);
-        return treatment;
     }
 }

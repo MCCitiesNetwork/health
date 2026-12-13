@@ -4,30 +4,25 @@ import com.minecraftcitiesnetwork.health.TestState;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
 class NearbyBlockScannerTest {
 
-    private TestState testState;
+    @RegisterExtension
+    private final TestState testState = new TestState();
     private OnlinePlayer player;
     private Location location;
 
     @BeforeEach
     void init() {
-        this.testState = new TestState();
         this.player = this.testState.createOnlinePlayer();
         this.location = new Location(this.player.getPlayer().getWorld(), 0.5, 20, 0.5);
         this.player.getPlayer().teleport(this.location);
-    }
-
-    @AfterEach
-    void teardown() {
-        this.testState.teardown();
     }
 
     @Test

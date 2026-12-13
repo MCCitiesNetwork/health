@@ -3,27 +3,22 @@ package com.minecraftcitiesnetwork.health.command;
 import com.minecraftcitiesnetwork.health.Permissions;
 import com.minecraftcitiesnetwork.health.TestState;
 import org.bukkit.entity.Player;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 class TreatCommandTest {
 
-    private TestState testState;
+    @RegisterExtension
+    private final TestState testState = new TestState();
     private Player medic;
     private Player patient;
 
     @BeforeEach
     void init() {
-        this.testState = new TestState();
         this.medic = this.testState.server().addPlayer();
         this.patient = this.testState.server().addPlayer();
-    }
-
-    @AfterEach
-    void teardown() {
-        this.testState.teardown();
     }
 
     @Test

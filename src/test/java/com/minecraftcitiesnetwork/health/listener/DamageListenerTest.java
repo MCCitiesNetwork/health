@@ -11,26 +11,16 @@ import org.bukkit.entity.Player;
 import org.bukkit.entity.Wolf;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.util.Set;
 
 class DamageListenerTest {
 
-    private TestState testState;
-
-    @BeforeEach
-    void init() {
-        this.testState = new TestState();
-    }
-
-    @AfterEach
-    void teardown() {
-        this.testState.teardown();
-    }
+    @RegisterExtension
+    private final TestState testState = new TestState();
 
     @Test
     @SuppressWarnings({"UnstableApiUsage", "removal"})

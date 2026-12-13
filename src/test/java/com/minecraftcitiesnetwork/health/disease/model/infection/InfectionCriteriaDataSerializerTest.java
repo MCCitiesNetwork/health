@@ -2,13 +2,12 @@ package com.minecraftcitiesnetwork.health.disease.model.infection;
 
 import com.minecraftcitiesnetwork.health.utils.model.Serializers;
 import org.bukkit.Material;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.mockbukkit.mockbukkit.MockBukkit;
+import org.mockbukkit.mockbukkit.MockBukkitExtension;
 import org.spongepowered.configurate.ConfigurateException;
 import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
 
@@ -17,17 +16,8 @@ import java.io.StringReader;
 import java.util.Set;
 
 /** {@code ExamplesTest} covers a complete criterion of every type. */
+@ExtendWith(MockBukkitExtension.class)
 class InfectionCriteriaDataSerializerTest {
-
-    @BeforeEach
-    void startServer() {
-        MockBukkit.mock();
-    }
-
-    @AfterEach
-    void stopServer() {
-        MockBukkit.unmock();
-    }
 
     private static InfectionCriteriaData read(String yaml) throws ConfigurateException {
         return YamlConfigurationLoader.builder()

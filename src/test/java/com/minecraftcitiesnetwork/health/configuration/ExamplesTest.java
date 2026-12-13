@@ -5,28 +5,18 @@ import com.minecraftcitiesnetwork.health.disease.model.DiseaseModelData;
 import com.minecraftcitiesnetwork.health.disease.model.TreatmentModelData;
 import com.minecraftcitiesnetwork.health.disease.model.SymptomModelData;
 import com.minecraftcitiesnetwork.health.utils.model.Serializers;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockbukkit.mockbukkit.MockBukkit;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockbukkit.mockbukkit.MockBukkitExtension;
 import org.spongepowered.configurate.ConfigurateException;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
 
 
 /** Operators copy from {@code defaults/examples.yml}, so everything in it has to load. */
+@ExtendWith(MockBukkitExtension.class)
 class ExamplesTest {
-
-    @BeforeEach
-    void startServer() {
-        MockBukkit.mock();
-    }
-
-    @AfterEach
-    void stopServer() {
-        MockBukkit.unmock();
-    }
 
     @Test
     void everyExampleLoads() throws ConfigurateException {

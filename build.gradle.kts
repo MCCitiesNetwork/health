@@ -47,7 +47,6 @@ dependencies {
     // Shaded
     implementation(libs.configurate.yaml)
     implementation(libs.cloud.paper)
-    implementation(libs.cloud.minecraft.extras)
 
     testImplementation(libs.paper.api)
     testImplementation(libs.mockbukkit)

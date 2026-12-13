@@ -1,29 +1,18 @@
 package com.minecraftcitiesnetwork.health.database.mapper;
 
+import com.minecraftcitiesnetwork.health.database.AbstractDatabaseTest;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Named;
-import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import com.minecraftcitiesnetwork.health.database.SqlSessionWrapper;
 
-import java.nio.file.Path;
-import java.sql.SQLException;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
-class ModelIdMapperTest extends AbstractMapperTest {
-
-    @TempDir
-    static Path sharedDir;
-
-    @BeforeAll
-    static void init() throws SQLException {
-        prepareDatabase(sharedDir);
-    }
+class ModelIdMapperTest extends AbstractDatabaseTest {
 
     static Stream<Named<Function<SqlSessionWrapper, ModelIdMapper>>> mappers() {
         return Stream.of(

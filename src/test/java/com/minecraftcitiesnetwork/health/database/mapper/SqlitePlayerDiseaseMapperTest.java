@@ -1,27 +1,16 @@
 package com.minecraftcitiesnetwork.health.database.mapper;
 
+import com.minecraftcitiesnetwork.health.database.AbstractDatabaseTest;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import com.minecraftcitiesnetwork.health.database.entity.PlayerDiseaseRow;
 
-import java.nio.file.Path;
-import java.sql.SQLException;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-class SqlitePlayerDiseaseMapperTest extends AbstractMapperTest {
-
-    @TempDir
-    static Path sharedDir;
-
-    @BeforeAll
-    static void init() throws SQLException {
-        prepareDatabase(sharedDir);
-    }
+class SqlitePlayerDiseaseMapperTest extends AbstractDatabaseTest {
 
     @Test
     void insertAndSelectByPlayer() {

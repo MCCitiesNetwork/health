@@ -3,31 +3,26 @@ package com.minecraftcitiesnetwork.health.basin;
 import com.minecraftcitiesnetwork.health.TestState;
 import com.minecraftcitiesnetwork.health.database.DatabaseBlockPosition;
 import org.bukkit.Location;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import java.time.Duration;
 import java.util.List;
 
 class WashBasinControllerTest {
 
-    private TestState testState;
+    @RegisterExtension
+    private final TestState testState = new TestState();
     private WashBasinController controller;
     private Location location;
 
     @BeforeEach
     void init() {
-        this.testState = new TestState();
         this.location = new Location(this.testState.server().addSimpleWorld("world"), 1, 2, 3);
         this.controller = new WashBasinController(this.testState.databaseExecutor(),
                 this.testState.mainThreadExecutor(), this.testState.blockDatabaseAdapter());
-    }
-
-    @AfterEach
-    void teardown() {
-        this.testState.teardown();
     }
 
     @Test

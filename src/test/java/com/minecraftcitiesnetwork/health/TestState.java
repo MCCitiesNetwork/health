@@ -3,24 +3,15 @@ package com.minecraftcitiesnetwork.health;
 import com.minecraftcitiesnetwork.health.disease.TreatmentService;
 import com.minecraftcitiesnetwork.health.disease.DisabledRegions;
 import com.minecraftcitiesnetwork.health.configuration.BundledFiles;
-import com.minecraftcitiesnetwork.health.database.SqliteSharedDatabaseSupport;
+import com.minecraftcitiesnetwork.health.database.TestDatabases;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
-import net.kyori.adventure.key.KeyPattern;
-import net.kyori.adventure.text.Component;
 import org.bukkit.plugin.Plugin;
 import com.minecraftcitiesnetwork.health.database.BlockDatabaseAdapter;
 import com.minecraftcitiesnetwork.health.database.PlayerData;
 import com.minecraftcitiesnetwork.health.database.PlayerDatabaseAdapter;
 import com.minecraftcitiesnetwork.health.database.sqlite.SqliteDatabase;
-import com.minecraftcitiesnetwork.health.disease.Disease;
-import com.minecraftcitiesnetwork.health.disease.Vaccine;
-import com.minecraftcitiesnetwork.health.disease.model.VaccineModelData;
-import com.minecraftcitiesnetwork.health.disease.model.DiseaseModelData;
-import com.minecraftcitiesnetwork.health.disease.model.SymptomData;
-import com.minecraftcitiesnetwork.health.disease.model.TransmissionData;
-import com.minecraftcitiesnetwork.health.disease.model.infection.InfectionData;
 import com.minecraftcitiesnetwork.health.configuration.PluginConfiguration;
 import com.minecraftcitiesnetwork.health.temperature.TemperatureModifiers;
 import com.minecraftcitiesnetwork.health.localization.MessageContainer;
@@ -29,27 +20,25 @@ import com.minecraftcitiesnetwork.health.manager.impl.PlayerManager;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import com.minecraftcitiesnetwork.health.utils.DatabaseExecutor;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.junit.jupiter.api.extension.AfterEachCallback;
+import org.junit.jupiter.api.extension.ExtensionContext;
 
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.time.Duration;
-import java.util.Collections;
-import java.util.List;
 import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 
-public final class TestState {
+/**
+ * The plugin's services on a mock server, for one test:
+ * {@code @RegisterExtension private final TestState testState = new TestState();}.
+ */
+public final class TestState implements AfterEachCallback {
 
     private final ServerMock serverMock;
     private final DatabaseExecutor databaseExecutor;
     private final Executor mainThreadExecutor;
-    private final Path tempDbFile;
+    private final String jdbcUrl;
     private final SqliteDatabase database;
     private final PlayerDatabaseAdapter playerDatabaseAdapter;
     private final BlockDatabaseAdapter blockDatabaseAdapter;
@@ -68,13 +57,12 @@ public final class TestState {
         this.databaseExecutor = new DatabaseExecutor(this.plugin.getLogger());
         this.mainThreadExecutor = work -> this.serverMock.getScheduler().runTask(this.plugin, work);
         try {
-            this.tempDbFile = Files.createTempFile("health-test-", ".sqlite");
-            SqliteSharedDatabaseSupport.createSchema(this.tempDbFile);
             this.pluginConfiguration.apply(this.pluginConfiguration.read());
+            this.jdbcUrl = TestDatabases.create(this.plugin.getDataFolder().toPath().resolve("database.db"));
         } catch (IOException | SQLException ex) {
             throw new IllegalStateException("Failed to initialize the test data folder and database", ex);
         }
-        this.database = new SqliteDatabase(SqliteSharedDatabaseSupport.jdbcUrl(this.tempDbFile));
+        this.database = new SqliteDatabase(this.jdbcUrl);
         this.playerDatabaseAdapter = new PlayerDatabaseAdapter(this.database, this.plugin.getLogger());
         this.blockDatabaseAdapter = new BlockDatabaseAdapter(this.database);
         this.messageContainer = new MessageContainer();
@@ -90,9 +78,8 @@ public final class TestState {
 
     /** Makes every later query against {@code table} fail, as a damaged database would. */
     public void dropTable(@NotNull String table) {
-        try (Connection connection = DriverManager.getConnection(SqliteSharedDatabaseSupport.jdbcUrl(this.tempDbFile));
-             Statement statement = connection.createStatement()) {
-            statement.execute("DROP TABLE " + table);
+        try {
+            TestDatabases.execute(this.jdbcUrl, "DROP TABLE " + table);
         } catch (SQLException ex) {
             throw new IllegalStateException(ex);
         }
@@ -105,14 +92,10 @@ public final class TestState {
         this.serverMock.getScheduler().performTicks(2);
     }
 
-    public void teardown() {
+    @Override
+    public void afterEach(@NotNull ExtensionContext context) {
         this.databaseExecutor.close(Duration.ofSeconds(5));
         this.database.close();
-        try {
-            Files.deleteIfExists(this.tempDbFile);
-        } catch (IOException ignored) {
-            // best-effort cleanup
-        }
         MockBukkit.unmock();
     }
 
@@ -158,50 +141,6 @@ public final class TestState {
 
     public Plugin plugin() {
         return plugin;
-    }
-
-    public Disease createDisease(@NotNull @KeyPattern String id,
-                                 @NotNull InfectionData infectionData) {
-        return createDisease(id, infectionData, null, Collections.emptyList());
-    }
-
-    public Disease createDisease(
-            @NotNull @KeyPattern String id,
-            @NotNull InfectionData infectionData,
-            @Nullable TransmissionData transmissionData,
-            @NotNull List<SymptomData> symptoms
-    ) {
-        DiseaseModelData modelData = new DiseaseModelData(
-                id,
-                Component.text(id),
-                Component.text("description"),
-                Component.text("cure-message"),
-                Component.text("infection-message"),
-                infectionData,
-                transmissionData,
-                symptoms
-        );
-        return new Disease(
-                this.diseaseManager.symptomRegistry(),
-                modelData
-        );
-    }
-
-    public Vaccine createVaccine(@NotNull @KeyPattern String id,
-                                 @NotNull List<String> protectedDiseases,
-                                 double protectionRatePercent,
-                                 @NotNull Duration protectionLength) {
-        VaccineModelData modelData = new VaccineModelData(
-                id,
-                Component.text(id),
-                "null-id",
-                true,
-                true,
-                protectedDiseases,
-                protectionRatePercent,
-                protectionLength
-        );
-        return new Vaccine(this.diseaseManager.diseaseRegistry(), modelData);
     }
 
     /** A player whose records have loaded, as after a real join. */

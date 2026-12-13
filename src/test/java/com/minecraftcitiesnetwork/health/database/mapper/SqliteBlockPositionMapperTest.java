@@ -1,25 +1,15 @@
 package com.minecraftcitiesnetwork.health.database.mapper;
 
+import com.minecraftcitiesnetwork.health.database.AbstractDatabaseTest;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import com.minecraftcitiesnetwork.health.database.DatabaseBlockPosition;
 
-import java.nio.file.Path;
-import java.sql.SQLException;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
-class SqliteBlockPositionMapperTest extends AbstractMapperTest {
-
-    @TempDir
-    static Path sharedDir;
-
-    @BeforeAll
-    static void init() throws SQLException {
-        prepareDatabase(sharedDir);
-    }
+class SqliteBlockPositionMapperTest extends AbstractDatabaseTest {
 
     @Test
     void insertedPositionsOfEveryWorldAreRead() {
@@ -35,8 +25,7 @@ class SqliteBlockPositionMapperTest extends AbstractMapperTest {
             w.blockPositionMapper().insert(b1);
         });
 
-        List<DatabaseBlockPosition> loaded = inSessionReturning(w -> w.blockPositionMapper().selectAll());
-        Assertions.assertTrue(loaded.containsAll(List.of(a1, a2, b1)));
+        Assertions.assertEquals(Set.of(a1, a2, b1), Set.copyOf(positions()));
     }
 
     @Test
@@ -49,8 +38,7 @@ class SqliteBlockPositionMapperTest extends AbstractMapperTest {
             w.blockPositionMapper().insert(row);
         });
 
-        List<DatabaseBlockPosition> loaded = positionsIn(world);
-        Assertions.assertEquals(1, loaded.size());
+        Assertions.assertEquals(List.of(row), positions());
     }
 
     @Test
@@ -65,14 +53,10 @@ class SqliteBlockPositionMapperTest extends AbstractMapperTest {
         });
         inSession(w -> w.blockPositionMapper().delete(remove));
 
-        List<DatabaseBlockPosition> loaded = positionsIn(world);
-        Assertions.assertEquals(List.of(keep), loaded);
+        Assertions.assertEquals(List.of(keep), positions());
     }
 
-    /** The tests share one database, so each looks only at its own world. */
-    private List<DatabaseBlockPosition> positionsIn(UUID world) {
-        return inSessionReturning(w -> w.blockPositionMapper().selectAll()).stream()
-                .filter(position -> position.worldUID().equals(world))
-                .toList();
+    private List<DatabaseBlockPosition> positions() {
+        return inSessionReturning(w -> w.blockPositionMapper().selectAll());
     }
 }

@@ -1,0 +1,78 @@
+package com.minecraftcitiesnetwork.health;
+
+import com.minecraftcitiesnetwork.health.disease.Disease;
+import com.minecraftcitiesnetwork.health.disease.Symptom;
+import com.minecraftcitiesnetwork.health.disease.Treatment;
+import com.minecraftcitiesnetwork.health.disease.Vaccine;
+import com.minecraftcitiesnetwork.health.disease.model.DiseaseModelData;
+import com.minecraftcitiesnetwork.health.disease.model.SideEffectData;
+import com.minecraftcitiesnetwork.health.disease.model.SymptomModelData;
+import com.minecraftcitiesnetwork.health.disease.model.TransmissionData;
+import com.minecraftcitiesnetwork.health.disease.model.TreatmentModelData;
+import com.minecraftcitiesnetwork.health.disease.model.VaccineModelData;
+import com.minecraftcitiesnetwork.health.disease.model.infection.InfectionData;
+import com.minecraftcitiesnetwork.health.utils.registry.SimpleRegistry;
+import java.time.Duration;
+import java.util.Arrays;
+import java.util.List;
+import net.kyori.adventure.text.Component;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+/** Models with only what a test is about. Each is named after its id. */
+public final class TestModels {
+
+    private TestModels() {
+    }
+
+    public static @NotNull Symptom symptom(@NotNull String id) {
+        return new Symptom(new SymptomModelData(id, Component.text(id), Component.text("message"), List.of(), List.of()));
+    }
+
+    public static @NotNull Disease disease(@NotNull String id) {
+        return disease(id, null);
+    }
+
+    public static @NotNull Disease disease(@NotNull String id, @Nullable TransmissionData transmission) {
+        return new Disease(new SimpleRegistry<>(), new DiseaseModelData(id, Component.text(id),
+                Component.text("description"), Component.text("cured"), Component.text("infected"),
+                new InfectionData(0, null, List.of()), transmission, List.of()));
+    }
+
+    public static @NotNull Vaccine vaccine(@NotNull String id, @NotNull Disease... protectsFrom) {
+        return new Vaccine(registry(protectsFrom), new VaccineModelData(id, Component.text(id), "health:" + id,
+                true, true, ids(protectsFrom), 100, Duration.ofSeconds(100)));
+    }
+
+    public static @NotNull Treatment treatment(@NotNull String id, @NotNull Disease... cures) {
+        return treatment(id, null, null, List.of(), cures);
+    }
+
+    /** A dose enters the bloodstream, and {@code lethalUnits} of it kill. */
+    public static @NotNull Treatment drug(@NotNull String id, int lethalUnits) {
+        return treatment(id, 0.5D, lethalUnits, List.of());
+    }
+
+    public static @NotNull Treatment treatment(@NotNull String id, @NotNull SideEffectData sideEffect) {
+        return treatment(id, null, null, List.of(sideEffect));
+    }
+
+    private static @NotNull Treatment treatment(@NotNull String id, @Nullable Double reduction,
+                                                @Nullable Integer lethalUnits, @NotNull List<SideEffectData> sideEffects,
+                                                @NotNull Disease... cures) {
+        return new Treatment(registry(cures), new TreatmentModelData(id, Component.text(id), "health:" + id,
+                ids(cures), sideEffects, List.of(), true, true, reduction, lethalUnits, false, null));
+    }
+
+    private static @NotNull SimpleRegistry<Disease> registry(@NotNull Disease... diseases) {
+        SimpleRegistry<Disease> registry = new SimpleRegistry<>();
+        for (Disease disease : diseases) {
+            registry.register(disease);
+        }
+        return registry;
+    }
+
+    private static @NotNull List<String> ids(@NotNull Disease... diseases) {
+        return Arrays.stream(diseases).map(Disease::id).toList();
+    }
+}

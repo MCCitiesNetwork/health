@@ -31,25 +31,12 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
 
       - name: Build
-        run: |
-          chmod +x ./gradlew
-          ./gradlew build
+        run: ./gradlew build
 
-      - name: Collect JARs
-        run: |
-          mkdir -p jars
-          find . -path "*/build/libs/*.jar" -type f \
-            ! -name "*-sources.jar" \
-            ! -name "*-javadoc.jar" \
-            ! -name "*-tests.jar" \
-            ! -name "*-plain.jar" \
-            ! -name "*-unshaded.jar" \
-            -exec cp {} jars/ \;
-
-      - name: Upload JARs
+      - name: Upload the plugin
         uses: actions/upload-artifact@v6
         with:
           name: jars-${{ github.sha }}
-          path: jars/*.jar
+          path: build/libs/*-all.jar
           if-no-files-found: error
           retention-days: 14

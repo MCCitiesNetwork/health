@@ -41,9 +41,7 @@ jobs:
           fi
 
       - name: Build and test
-        run: |
-          chmod +x ./gradlew
-          ./gradlew build
+        run: ./gradlew build
 
       # build.gradle.kts sends a -SNAPSHOT version to /snapshots and anything else to /releases.
       - name: Publish to Maven

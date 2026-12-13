@@ -43,7 +43,6 @@ sqlite = { module = "org.xerial:sqlite-jdbc", version.ref = "sqlite" }
 mybatis = { module = "org.mybatis:mybatis", version.ref = "mybatis" }
 configurate-yaml = { module = "org.spongepowered:configurate-yaml", version.ref = "configurate" }
 cloud-paper = { module = "org.incendo:cloud-paper", version.ref = "cloud" }
-cloud-minecraft-extras = { module = "org.incendo:cloud-minecraft-extras", version.ref = "cloud" }
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }

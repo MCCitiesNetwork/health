@@ -1,50 +1,39 @@
 package com.minecraftcitiesnetwork.health.disease;
 
+import com.minecraftcitiesnetwork.health.TestModels;
 import com.minecraftcitiesnetwork.health.TestState;
 import com.minecraftcitiesnetwork.health.api.event.TreatmentCuredEvent;
-import com.minecraftcitiesnetwork.health.disease.model.TreatmentModelData;
-import com.minecraftcitiesnetwork.health.disease.model.infection.InfectionData;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import java.util.ArrayList;
 import java.util.List;
-import net.kyori.adventure.text.Component;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 class TreatmentCuredEventTest {
 
-    private static final String DISEASE_ID = "test-cold";
     private static final String TREATMENT_ID = "test-decongestant";
 
     private final List<TreatmentCuredEvent> events = new ArrayList<>();
-    private TestState testState;
+    @RegisterExtension
+    private final TestState testState = new TestState();
     private Treatment treatment;
     private Disease disease;
 
     @BeforeEach
     void init() {
-        this.testState = new TestState();
-        var diseaseManager = this.testState.diseaseManager();
-        this.disease = this.testState.createDisease(DISEASE_ID, new InfectionData(100, null, List.of()));
-        diseaseManager.diseaseRegistry().register(this.disease);
-        this.treatment = new Treatment(diseaseManager.diseaseRegistry(), new TreatmentModelData(
-                TREATMENT_ID, Component.text("Decongestant"), "health:decongestant", List.of(DISEASE_ID),
-                List.of(), List.of(), false, true, null, null, false, null));
+        this.disease = TestModels.disease("test-cold");
+        this.testState.diseaseManager().diseaseRegistry().register(this.disease);
+        this.treatment = TestModels.treatment(TREATMENT_ID, this.disease);
         this.testState.server().getPluginManager().registerEvents(new Listener() {
             @EventHandler
             public void onCured(TreatmentCuredEvent event) {
                 TreatmentCuredEventTest.this.events.add(event);
             }
         }, this.testState.plugin());
-    }
-
-    @AfterEach
-    void teardown() {
-        this.testState.teardown();
     }
 
     @Test

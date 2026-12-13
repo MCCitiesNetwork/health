@@ -1,341 +1,166 @@
 package com.minecraftcitiesnetwork.health.database;
 
-import net.kyori.adventure.text.Component;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
+import com.minecraftcitiesnetwork.health.TestModels;
 import com.minecraftcitiesnetwork.health.database.sqlite.SqliteDatabase;
 import com.minecraftcitiesnetwork.health.disease.Disease;
-import com.minecraftcitiesnetwork.health.disease.Treatment;
 import com.minecraftcitiesnetwork.health.disease.LoadedModels;
 import com.minecraftcitiesnetwork.health.disease.LoadedModels.Category;
-import com.minecraftcitiesnetwork.health.disease.MockInfectionCriteriaData;
 import com.minecraftcitiesnetwork.health.disease.Symptom;
 import com.minecraftcitiesnetwork.health.disease.Treatment;
 import com.minecraftcitiesnetwork.health.disease.Vaccine;
-import com.minecraftcitiesnetwork.health.disease.model.VaccineModelData;
-import com.minecraftcitiesnetwork.health.disease.model.DiseaseModelData;
-import com.minecraftcitiesnetwork.health.disease.model.TreatmentModelData;
-import com.minecraftcitiesnetwork.health.disease.model.SymptomModelData;
-import com.minecraftcitiesnetwork.health.disease.model.infection.InfectionData;
-import com.minecraftcitiesnetwork.health.utils.registry.SimpleRegistry;
-
-import java.nio.file.Path;
-import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.SQLException;
-import java.sql.Statement;
-import java.time.Duration;
 import java.time.Instant;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.logging.Logger;
+import java.util.stream.Collectors;
+import org.jetbrains.annotations.NotNull;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-class PlayerDatabaseAdapterTest extends AbstractSqliteDatabaseTest {
+class PlayerDatabaseAdapterTest extends AbstractDatabaseTest {
 
-    private static final Logger LOGGER = Logger.getLogger(PlayerDatabaseAdapterTest.class.getName());
+    private static final List<Disease> COLD = List.of(TestModels.disease("cold"));
+    private static final List<Symptom> SNIFFLES = List.of(TestModels.symptom("sniffles"));
+    private static final List<Treatment> TREATMENTS =
+            List.of(TestModels.treatment("painkiller"), TestModels.treatment("antibiotic"));
+    private static final List<Vaccine> VACCINES = List.of(TestModels.vaccine("covax"));
 
-    @TempDir
-    private static Path sharedDbDir;
+    private PlayerDatabaseAdapter adapter;
 
-    @BeforeAll
-    static void initDatabaseFile() throws SQLException {
-        prepareDatabase(sharedDbDir, "integration.sqlite");
+    @BeforeEach
+    void init() {
+        this.adapter = adapterFor(this.database);
+        sync(COLD);
     }
 
-    private static void sync(PlayerDatabaseAdapter adapter, List<Disease> diseases, List<Symptom> symptoms,
-                             List<Treatment> treatments, List<Vaccine> vaccines) {
-        adapter.syncModels(new LoadedModels(new Category<>(symptoms, true), new Category<>(diseases, true),
-                new Category<>(treatments, true), new Category<>(vaccines, true)));
+    private static PlayerDatabaseAdapter adapterFor(SqliteDatabase database) {
+        return new PlayerDatabaseAdapter(database, Logger.getLogger("test"));
     }
 
-    private record TestModels(Disease disease, Symptom symptom, Vaccine vaccine) {
+    private void sync(List<Disease> diseases) {
+        this.adapter.syncModels(new LoadedModels(new Category<>(SNIFFLES, true), new Category<>(diseases, true),
+                new Category<>(TREATMENTS, true), new Category<>(VACCINES, true)));
     }
 
-    private static TestModels testModels() {
-        SimpleRegistry<Symptom> symptomRegistry = new SimpleRegistry<>();
-        Symptom sniffles = new Symptom(new SymptomModelData(
-                "sniffles",
-                Component.text("Sniffles"),
-                Component.text("msg"),
-                List.of(),
-                List.of()
-        ));
-        symptomRegistry.register(sniffles);
-
-        InfectionData infectionData = new InfectionData(100, null, List.of(new MockInfectionCriteriaData(false)));
-        DiseaseModelData diseaseModel = new DiseaseModelData(
-                "cold",
-                Component.text("Cold"),
-                Component.text("desc"),
-                Component.text("cure"),
-                Component.text("infect"),
-                infectionData,
-                null,
-                Collections.emptyList()
-        );
-        Disease cold = new Disease(symptomRegistry, diseaseModel);
-
-        SimpleRegistry<Disease> diseaseRegistry = new SimpleRegistry<>();
-        diseaseRegistry.register(cold);
-
-        Vaccine vaccine = new Vaccine(
-                diseaseRegistry,
-                new VaccineModelData(
-                        "covax",
-                        Component.text("Covax"),
-                        "nexo-test",
-                        true,
-                        true,
-                        Collections.emptyList(),
-                        100.0,
-                        Duration.ofHours(1)
-                )
-        );
-        return new TestModels(cold, sniffles, vaccine);
+    private static PlayerData playerWith(String... diseases) {
+        PlayerData data = new PlayerData(UUID.randomUUID());
+        for (String disease : diseases) {
+            data.addDiseaseSymptoms(disease, List.of("sniffles"));
+        }
+        return data;
     }
 
     @Test
     void unknownPlayerIsEmpty() {
-        try (SqliteDatabase database = new SqliteDatabase(SqliteSharedDatabaseSupport.jdbcUrl(dbFile))) {
-            PlayerDatabaseAdapter adapter = new PlayerDatabaseAdapter(database, LOGGER);
-            PlayerData data = adapter.getPlayerData(UUID.randomUUID());
-            Assertions.assertTrue(data.diseaseData().isEmpty());
-            Assertions.assertTrue(data.treatmentData().isEmpty());
-            Assertions.assertTrue(data.vaccines().isEmpty());
-        }
+        PlayerData unknown = new PlayerData(UUID.randomUUID());
+
+        assertStored(unknown);
     }
 
     @Test
-    void saveAndLoadRoundTrip() {
-        UUID playerId = UUID.randomUUID();
-        TestModels models = testModels();
+    void everyKindOfRecordIsReadBackAndThenCleared() {
+        PlayerData written = playerWith("cold");
+        written.addTreatmentSymptoms("painkiller", List.of("sniffles"));
+        written.addVaccine(new VaccineRecord("covax", Instant.parse("2026-06-01T12:00:00Z")));
+        written.setBloodstreamLevel("painkiller", 10);
+        written.setBloodstreamLevel("antibiotic", 3);
 
-        Instant expiry = Instant.parse("2026-06-01T12:00:00Z");
+        this.adapter.savePlayerData(written);
+        assertStored(written);
 
-        try (SqliteDatabase database = new SqliteDatabase(SqliteSharedDatabaseSupport.jdbcUrl(dbFile))) {
-            PlayerDatabaseAdapter adapter = new PlayerDatabaseAdapter(database, LOGGER);
-            sync(adapter, List.of(models.disease()), List.of(models.symptom()), List.of(), List.of(models.vaccine()));
-
-            PlayerData written = new PlayerData(playerId);
-            written.addDiseaseSymptoms("cold", List.of("sniffles"));
-            written.addVaccine(new VaccineRecord("covax", expiry));
-
-            adapter.savePlayerData(written);
-
-            PlayerData read = adapter.getPlayerData(playerId);
-            assertEquivalent(written, read);
-
-            adapter.savePlayerData(new PlayerData(playerId));
-            PlayerData afterRemove = adapter.getPlayerData(playerId);
-            Assertions.assertTrue(afterRemove.diseaseData().isEmpty());
-            Assertions.assertTrue(afterRemove.treatmentData().isEmpty());
-            Assertions.assertTrue(afterRemove.vaccines().isEmpty());
-        }
-    }
-
-    private static Treatment testTreatment(String id, SimpleRegistry<Disease> diseases) {
-        return new Treatment(
-                diseases,
-                new TreatmentModelData(
-                        id,
-                        Component.text(id),
-                        "nexo-test",
-                        Collections.emptyList(),
-                        Collections.emptyList(),
-                        Collections.emptyList(),
-                        true,
-                        true,
-                        0.7,
-                        null,
-                        false,
-                        Collections.emptyMap()
-                )
-        );
-    }
-
-    @Test
-    void bloodstreamRoundTripAndRemoveClears() {
-        UUID playerId = UUID.randomUUID();
-        SimpleRegistry<Disease> diseaseRegistry = new SimpleRegistry<>();
-        Treatment painkiller = testTreatment("painkiller", diseaseRegistry);
-        Treatment antibiotic = testTreatment("antibiotic", diseaseRegistry);
-
-        try (SqliteDatabase database = new SqliteDatabase(SqliteSharedDatabaseSupport.jdbcUrl(dbFile))) {
-            PlayerDatabaseAdapter adapter = new PlayerDatabaseAdapter(database, LOGGER);
-            sync(adapter, List.of(), List.of(), List.of(painkiller, antibiotic), List.of());
-
-            PlayerData written = new PlayerData(playerId);
-            written.setBloodstreamLevel("painkiller", 10);
-            written.setBloodstreamLevel("antibiotic", 3);
-            adapter.savePlayerData(written);
-
-            PlayerData read = adapter.getPlayerData(playerId);
-            Assertions.assertEquals(Map.of("painkiller", 10, "antibiotic", 3), read.bloodstream());
-
-            adapter.savePlayerData(new PlayerData(playerId));
-            PlayerData afterRemove = adapter.getPlayerData(playerId);
-            Assertions.assertTrue(afterRemove.bloodstream().isEmpty());
-        }
+        PlayerData cleared = new PlayerData(written.uuid());
+        this.adapter.savePlayerData(cleared);
+        assertStored(cleared);
     }
 
     @Test
     void aRowForARemovedModelDoesNotStopOtherPlayersSaving() {
-        TestModels models = testModels();
-        PlayerData healthy = new PlayerData(UUID.randomUUID());
-        healthy.addDiseaseSymptoms("cold", List.of("sniffles"));
-        PlayerData stale = new PlayerData(UUID.randomUUID());
-        stale.addDiseaseSymptoms("gone", List.of("sniffles"));
+        PlayerData stale = playerWith("gone");
+        PlayerData healthy = playerWith("cold");
 
-        try (SqliteDatabase database = new SqliteDatabase(SqliteSharedDatabaseSupport.jdbcUrl(dbFile))) {
-            PlayerDatabaseAdapter adapter = new PlayerDatabaseAdapter(database, LOGGER);
-            sync(adapter, List.of(models.disease()), List.of(models.symptom()), List.of(), List.of());
+        this.adapter.savePlayerData(List.of(stale, healthy));
 
-            adapter.savePlayerData(List.of(stale, healthy));
-
-            assertEquivalent(healthy, adapter.getPlayerData(healthy.uuid()));
-        }
+        assertStored(healthy);
     }
 
     @Test
     void aFailedWriteIsUndoneAndTheOtherPlayersAreStillSaved() throws SQLException {
-        TestModels models = testModels();
-        PlayerData failing = new PlayerData(UUID.randomUUID());
-        failing.addDiseaseSymptoms("cold", List.of("sniffles"));
-        PlayerData healthy = new PlayerData(UUID.randomUUID());
-        healthy.addDiseaseSymptoms("cold", List.of("sniffles"));
-        try (SqliteDatabase database = new SqliteDatabase(SqliteSharedDatabaseSupport.jdbcUrl(dbFile))) {
-            PlayerDatabaseAdapter adapter = new PlayerDatabaseAdapter(database, LOGGER);
-            sync(adapter, List.of(models.disease()), List.of(models.symptom()),
-                    List.of(testTreatment("syrup", new SimpleRegistry<>())), List.of());
-            adapter.savePlayerData(failing);
+        PlayerData failing = playerWith("cold");
+        PlayerData healthy = playerWith("cold");
+        this.adapter.savePlayerData(failing);
 
-            failing.setBloodstreamLevel("syrup", 5);
-            execute("CREATE TRIGGER fail BEFORE INSERT ON PlayerBloodstream BEGIN SELECT RAISE(ABORT, 'no'); END");
-            try {
-                adapter.savePlayerData(List.of(failing, healthy));
-            } finally {
-                execute("DROP TRIGGER fail");
-            }
+        failing.setBloodstreamLevel("painkiller", 5);
+        TestDatabases.execute(this.jdbcUrl,
+                "CREATE TRIGGER fail BEFORE INSERT ON PlayerBloodstream BEGIN SELECT RAISE(ABORT, 'no'); END");
+        this.adapter.savePlayerData(List.of(failing, healthy));
 
-            Assertions.assertEquals(Set.of("cold"), adapter.getPlayerData(failing.uuid()).diseaseData().keySet());
-            assertEquivalent(healthy, adapter.getPlayerData(healthy.uuid()));
-        }
-    }
-
-    private void execute(String sql) throws SQLException {
-        try (Connection connection = DriverManager.getConnection(SqliteSharedDatabaseSupport.jdbcUrl(dbFile));
-             Statement statement = connection.createStatement()) {
-            statement.execute(sql);
-        }
+        Assertions.assertEquals(Set.of("cold"), storedDiseases(failing));
+        assertStored(healthy);
     }
 
     @Test
     void aPlayerKeepsKnownRowsWhenOneModelIsUnknown() {
-        TestModels models = testModels();
-        UUID playerId = UUID.randomUUID();
-        PlayerData data = new PlayerData(playerId);
-        data.addDiseaseSymptoms("cold", List.of("sniffles"));
-        data.addDiseaseSymptoms("gone", List.of("sniffles"));
+        PlayerData data = playerWith("cold", "gone");
         data.setBloodstreamLevel("gone-treatment", 5);
 
-        try (SqliteDatabase database = new SqliteDatabase(SqliteSharedDatabaseSupport.jdbcUrl(dbFile))) {
-            PlayerDatabaseAdapter adapter = new PlayerDatabaseAdapter(database, LOGGER);
-            sync(adapter, List.of(models.disease()), List.of(models.symptom()), List.of(), List.of());
+        this.adapter.savePlayerData(data);
 
-            adapter.savePlayerData(data);
-
-            Assertions.assertEquals(Set.of("cold"), adapter.getPlayerData(playerId).diseaseData().keySet());
-        }
+        Assertions.assertEquals(Set.of("cold"), storedDiseases(data));
     }
 
     @Test
     void anIncompleteCategoryKeepsStoredRows() {
-        TestModels models = testModels();
-        PlayerData infected = new PlayerData(UUID.randomUUID());
-        infected.addDiseaseSymptoms("cold", List.of("sniffles"));
+        PlayerData infected = playerWith("cold");
+        this.adapter.savePlayerData(infected);
 
-        try (SqliteDatabase database = new SqliteDatabase(SqliteSharedDatabaseSupport.jdbcUrl(dbFile))) {
-            PlayerDatabaseAdapter adapter = new PlayerDatabaseAdapter(database, LOGGER);
-            sync(adapter, List.of(models.disease()), List.of(models.symptom()), List.of(), List.of());
-            adapter.savePlayerData(infected);
+        this.adapter.syncModels(new LoadedModels(new Category<>(List.of(), true),
+                new Category<>(List.of(TestModels.disease("flu")), false), new Category<>(List.of(), true),
+                new Category<>(List.of(), true)));
 
-            adapter.syncModels(new LoadedModels(new Category<>(List.of(), true),
-                    new Category<>(List.of(disease("flu")), false), new Category<>(List.of(), true),
-                    new Category<>(List.of(), true)));
-
-            Assertions.assertEquals(Set.of("cold"), adapter.getPlayerData(infected.uuid()).diseaseData().keySet());
-        }
+        Assertions.assertEquals(Set.of("cold"), storedDiseases(infected));
     }
 
     @Test
     void aCompleteCategoryRemovesADeletedModel() {
-        TestModels models = testModels();
-        PlayerData infected = new PlayerData(UUID.randomUUID());
-        infected.addDiseaseSymptoms("cold", List.of("sniffles"));
+        PlayerData infected = playerWith("cold");
+        this.adapter.savePlayerData(infected);
 
-        try (SqliteDatabase database = new SqliteDatabase(SqliteSharedDatabaseSupport.jdbcUrl(dbFile))) {
-            PlayerDatabaseAdapter adapter = new PlayerDatabaseAdapter(database, LOGGER);
-            sync(adapter, List.of(models.disease()), List.of(models.symptom()), List.of(), List.of());
-            adapter.savePlayerData(infected);
+        sync(List.of(TestModels.disease("flu")));
 
-            sync(adapter, List.of(disease("flu")), List.of(), List.of(), List.of());
-
-            Assertions.assertEquals(Set.of(), adapter.getPlayerData(infected.uuid()).diseaseData().keySet());
-        }
-    }
-
-    private static Disease disease(String id) {
-        return new Disease(new SimpleRegistry<>(), new DiseaseModelData(id, Component.text(id),
-                Component.text("desc"), Component.text("cure"), Component.text("infect"),
-                new InfectionData(100, null, List.of(new MockInfectionCriteriaData(false))), null,
-                Collections.emptyList()));
+        Assertions.assertEquals(Set.of(), storedDiseases(infected));
     }
 
     @Test
     void reopenReadsPreviouslyWrittenData() {
-        UUID playerId = UUID.randomUUID();
-        TestModels models = testModels();
+        PlayerData written = playerWith("cold");
+        this.adapter.savePlayerData(written);
+        this.database.close();
 
-        PlayerData written = new PlayerData(playerId);
-        written.addDiseaseSymptoms("cold", List.of("sniffles"));
+        this.database = new SqliteDatabase(this.jdbcUrl);
+        this.adapter = adapterFor(this.database);
 
-        try (SqliteDatabase database = new SqliteDatabase(SqliteSharedDatabaseSupport.jdbcUrl(dbFile))) {
-            PlayerDatabaseAdapter adapter = new PlayerDatabaseAdapter(database, LOGGER);
-            sync(adapter, List.of(models.disease()), List.of(models.symptom()), List.of(), List.of(models.vaccine()));
-            adapter.savePlayerData(written);
-        }
-
-        try (SqliteDatabase reopened = new SqliteDatabase(SqliteSharedDatabaseSupport.jdbcUrl(dbFile))) {
-            PlayerDatabaseAdapter adapter = new PlayerDatabaseAdapter(reopened, LOGGER);
-            assertEquivalent(written, adapter.getPlayerData(playerId));
-        }
+        assertStored(written);
     }
 
-    private static void assertEquivalent(PlayerData expected, PlayerData actual) {
+    private Set<String> storedDiseases(@NotNull PlayerData player) {
+        return this.adapter.getPlayerData(player.uuid()).diseaseData().keySet();
+    }
+
+    private void assertStored(@NotNull PlayerData expected) {
+        PlayerData actual = this.adapter.getPlayerData(expected.uuid());
         Assertions.assertEquals(expected.uuid(), actual.uuid());
-        Assertions.assertEquals(expected.diseaseData().size(), actual.diseaseData().size());
-        for (Map.Entry<String, SymptomHolderData> entry : expected.diseaseData().entrySet()) {
-            SymptomHolderData actualHolder = actual.diseaseData().get(entry.getKey());
-            Assertions.assertNotNull(actualHolder, "missing disease " + entry.getKey());
-            Assertions.assertEquals(entry.getValue().symptoms(), actualHolder.symptoms());
-        }
-        Assertions.assertEquals(expected.treatmentData().size(), actual.treatmentData().size());
-        for (Map.Entry<String, SymptomHolderData> entry : expected.treatmentData().entrySet()) {
-            SymptomHolderData actualHolder = actual.treatmentData().get(entry.getKey());
-            Assertions.assertNotNull(actualHolder, "missing treatment " + entry.getKey());
-            Assertions.assertEquals(entry.getValue().symptoms(), actualHolder.symptoms());
-        }
-        Assertions.assertEquals(expected.vaccines().size(), actual.vaccines().size());
-        for (Map.Entry<String, VaccineRecord> entry : expected.vaccines().entrySet()) {
-            VaccineRecord actualRecord = actual.vaccines().get(entry.getKey());
-            Assertions.assertNotNull(actualRecord);
-            Assertions.assertEquals(entry.getValue().vaccineId(), actualRecord.vaccineId());
-            Assertions.assertEquals(entry.getValue().protectionExpiry(), actualRecord.protectionExpiry());
-        }
+        Assertions.assertEquals(symptoms(expected.diseaseData()), symptoms(actual.diseaseData()));
+        Assertions.assertEquals(symptoms(expected.treatmentData()), symptoms(actual.treatmentData()));
+        Assertions.assertEquals(expected.vaccines(), actual.vaccines());
+        Assertions.assertEquals(expected.bloodstream(), actual.bloodstream());
+    }
+
+    private static Map<String, Set<String>> symptoms(Map<String, SymptomHolderData> holders) {
+        return holders.entrySet().stream()
+                .collect(Collectors.toMap(Map.Entry::getKey, entry -> entry.getValue().symptoms()));
     }
 }

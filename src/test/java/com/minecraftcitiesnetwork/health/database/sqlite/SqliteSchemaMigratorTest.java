@@ -1,6 +1,6 @@
 package com.minecraftcitiesnetwork.health.database.sqlite;
 
-import com.minecraftcitiesnetwork.health.database.SqliteSharedDatabaseSupport;
+import com.minecraftcitiesnetwork.health.database.TestDatabases;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -30,7 +30,8 @@ class SqliteSchemaMigratorTest {
 
         migrateAll(jdbcUrl);
 
-        writeFutureSchemaVersion(jdbcUrl, 99, "from-the-future");
+        TestDatabases.execute(jdbcUrl,
+                "INSERT INTO health_schema_version(version, description) VALUES (99, 'from-the-future')");
 
         SQLException ex = Assertions.assertThrows(SQLException.class, () -> migrateAll(jdbcUrl));
         Assertions.assertTrue(
@@ -92,7 +93,7 @@ class SqliteSchemaMigratorTest {
         String jdbcUrl = versionTwoDatabase("database.db");
         migrateAll(jdbcUrl);
 
-        execute(jdbcUrl, "PRAGMA foreign_keys = ON", "DELETE FROM Disease", "DELETE FROM Vaccine", "DELETE FROM Treatment");
+        TestDatabases.execute(jdbcUrl, "PRAGMA foreign_keys = ON", "DELETE FROM Disease", "DELETE FROM Vaccine", "DELETE FROM Treatment");
 
         Assertions.assertEquals("0", select(jdbcUrl, """
                 SELECT (SELECT COUNT(*) FROM PlayerDisease) + (SELECT COUNT(*) FROM VaccinationRecord)
@@ -153,10 +154,10 @@ class SqliteSchemaMigratorTest {
         String jdbcUrl = jdbcUrl(fileName);
         for (String script : new String[]{"V1__initial_schema.sql", "V2__player_bloodstream.sql"}) {
             try (InputStream sql = getClass().getResourceAsStream("/sql/migrations/" + script)) {
-                execute(jdbcUrl, new String(sql.readAllBytes(), StandardCharsets.UTF_8).split(";"));
+                TestDatabases.execute(jdbcUrl, new String(sql.readAllBytes(), StandardCharsets.UTF_8).split(";"));
             }
         }
-        execute(jdbcUrl,
+        TestDatabases.execute(jdbcUrl,
                 "CREATE TABLE schema_version (version INTEGER NOT NULL PRIMARY KEY, description TEXT NOT NULL,"
                         + " applied_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP)",
                 "INSERT INTO schema_version(version, description) VALUES (1, 'a'), (2, 'b')",
@@ -170,17 +171,6 @@ class SqliteSchemaMigratorTest {
         return jdbcUrl;
     }
 
-    private static void execute(String jdbcUrl, String... statements) throws SQLException {
-        try (Connection connection = DriverManager.getConnection(jdbcUrl);
-             Statement statement = connection.createStatement()) {
-            for (String sql : statements) {
-                if (!sql.isBlank()) {
-                    statement.execute(sql);
-                }
-            }
-        }
-    }
-
     private static String select(String jdbcUrl, String sql) throws SQLException {
         try (Connection connection = DriverManager.getConnection(jdbcUrl);
              Statement statement = connection.createStatement();
@@ -190,15 +180,6 @@ class SqliteSchemaMigratorTest {
     }
 
     private String jdbcUrl(String fileName) {
-        return SqliteSharedDatabaseSupport.jdbcUrl(dir.resolve(fileName));
-    }
-
-    private static void writeFutureSchemaVersion(String jdbcUrl, int version, String description) throws SQLException {
-        try (Connection connection = DriverManager.getConnection(jdbcUrl);
-             Statement statement = connection.createStatement()) {
-            statement.executeUpdate(
-                    "INSERT INTO health_schema_version(version, description) VALUES ("
-                            + version + ", '" + description + "')");
-        }
+        return TestDatabases.jdbcUrl(dir.resolve(fileName));
     }
 }

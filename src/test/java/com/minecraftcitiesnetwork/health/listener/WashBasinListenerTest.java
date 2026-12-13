@@ -10,23 +10,23 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.util.Vector;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 class WashBasinListenerTest {
 
-    private TestState testState;
+    @RegisterExtension
+    private final TestState testState = new TestState();
     private WashBasinListener listener;
     private OnlinePlayer player;
     private Block basin;
 
     @BeforeEach
     void init() {
-        this.testState = new TestState();
         this.player = this.testState.joinedPlayer();
         this.basin = this.player.getPlayer().getWorld().getBlockAt(10, 5, 10);
         this.basin.setType(Material.CAULDRON);
@@ -36,11 +36,6 @@ class WashBasinListenerTest {
         this.testState.settle();
         this.listener = new WashBasinListener(controller, this.testState.playerManager(),
                 this.testState.pluginConfiguration(), this.testState.messageContainer());
-    }
-
-    @AfterEach
-    void teardown() {
-        this.testState.teardown();
     }
 
     @ParameterizedTest

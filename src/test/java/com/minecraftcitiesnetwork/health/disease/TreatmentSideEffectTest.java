@@ -1,39 +1,24 @@
 package com.minecraftcitiesnetwork.health.disease;
 
 import io.papermc.paper.util.Tick;
-import net.kyori.adventure.text.Component;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
+import com.minecraftcitiesnetwork.health.TestModels;
 import com.minecraftcitiesnetwork.health.TestState;
-import com.minecraftcitiesnetwork.health.disease.model.TreatmentModelData;
 import com.minecraftcitiesnetwork.health.disease.model.SideEffectCause;
 import com.minecraftcitiesnetwork.health.disease.model.SideEffectData;
-import com.minecraftcitiesnetwork.health.disease.model.SymptomModelData;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 
 import java.time.Duration;
-import java.util.List;
 
 class TreatmentSideEffectTest {
 
     private static final String SYMPTOM_ID = "test-bleeding";
-    private static final String TREATMENT_ID = "test-iv-fluids";
     private static final Duration SIDE_EFFECT_DURATION = Duration.ofSeconds(1);
 
-    private TestState testState;
-
-    @BeforeEach
-    void init() {
-        this.testState = new TestState();
-    }
-
-    @AfterEach
-    void teardown() {
-        this.testState.teardown();
-        this.testState = null;
-    }
+    @RegisterExtension
+    private final TestState testState = new TestState();
 
     @Test
     void sideEffectExpiresAfterConfiguredDuration() {
@@ -62,9 +47,8 @@ class TreatmentSideEffectTest {
         OnlinePlayer onlinePlayer = setupAndApplySideEffect();
 
         var symptomRegistry = this.testState.diseaseManager().symptomRegistry();
-        SymptomModelData data = symptomModelData();
         symptomRegistry.clear();
-        symptomRegistry.register(new Symptom(data));
+        symptomRegistry.register(TestModels.symptom(SYMPTOM_ID));
 
         onlinePlayer.reload();
         Assertions.assertFalse(onlinePlayer.flattenActiveSideEffects().isEmpty());
@@ -75,49 +59,14 @@ class TreatmentSideEffectTest {
     }
 
     private OnlinePlayer setupAndApplySideEffect() {
-        var diseaseManager = this.testState.diseaseManager();
-        var symptomRegistry = diseaseManager.symptomRegistry();
-        var treatmentRegistry = diseaseManager.treatmentRegistry();
-
-        Symptom symptom = new Symptom(symptomModelData());
-        symptomRegistry.register(symptom);
-
-        Treatment treatment = new Treatment(
-                diseaseManager.diseaseRegistry(),
-                treatmentModelData()
-        );
-        treatmentRegistry.register(treatment);
+        this.testState.diseaseManager().symptomRegistry().register(TestModels.symptom(SYMPTOM_ID));
+        Treatment treatment = TestModels.treatment("test-iv-fluids",
+                new SideEffectData(SYMPTOM_ID, SIDE_EFFECT_DURATION, 0, SideEffectCause.UNAVOIDABLE));
+        this.testState.diseaseManager().treatmentRegistry().register(treatment);
 
         OnlinePlayer onlinePlayer = this.testState.createOnlinePlayer();
         this.testState.treatmentService().administer(treatment, onlinePlayer, onlinePlayer);
         return onlinePlayer;
-    }
-
-    private static SymptomModelData symptomModelData() {
-        return new SymptomModelData(
-                SYMPTOM_ID,
-                Component.text("Bleeding"),
-                Component.text("You are bleeding!"),
-                List.of(),
-                List.of()
-        );
-    }
-
-    private static TreatmentModelData treatmentModelData() {
-        return new TreatmentModelData(
-                TREATMENT_ID,
-                Component.text("IV Fluids"),
-                "health:iv-fluids",
-                List.of(),
-                List.of(new SideEffectData(SYMPTOM_ID, SIDE_EFFECT_DURATION, 0, SideEffectCause.UNAVOIDABLE)),
-                List.of(),
-                false,
-                true,
-                null,
-                null,
-                false,
-                null
-        );
     }
 
     private static long ticksFor(Duration duration) {
