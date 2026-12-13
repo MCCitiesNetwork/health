@@ -1,0 +1,3 @@
+# Read by HealthPluginLoader. The versions come from gradle/libs.versions.toml.
+org.xerial:sqlite-jdbc:${sqlite}
+org.mybatis:mybatis:${mybatis}

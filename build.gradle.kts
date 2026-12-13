@@ -66,7 +66,7 @@ tasks {
         // Declared as inputs so a version change expands the files again.
         inputs.properties(properties)
         filteringCharset = "UTF-8"
-        filesMatching(listOf("plugin.yml", "paper-plugin.yml", "paper-libraries.txt")) {
+        filesMatching(listOf("paper-plugin.yml", "paper-libraries.txt")) {
             expand(properties)
         }
     }

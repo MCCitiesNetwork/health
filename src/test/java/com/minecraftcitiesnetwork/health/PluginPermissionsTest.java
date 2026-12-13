@@ -25,8 +25,8 @@ class PluginPermissionsTest {
 
     @BeforeAll
     static void loadDescriptor() throws IOException, InvalidDescriptionException {
-        try (InputStream descriptor = PluginPermissionsTest.class.getResourceAsStream("/plugin.yml")) {
-            Assertions.assertNotNull(descriptor, "plugin.yml is missing from the jar resources");
+        try (InputStream descriptor = PluginPermissionsTest.class.getResourceAsStream("/paper-plugin.yml")) {
+            Assertions.assertNotNull(descriptor, "paper-plugin.yml is missing from the jar resources");
             permissions = new PluginDescriptionFile(descriptor).getPermissions().stream()
                     .collect(Collectors.toMap(Permission::getName, Function.identity()));
         }
