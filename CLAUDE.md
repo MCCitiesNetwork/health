@@ -1,0 +1,41 @@
+# Health
+
+Paper plugin: diseases, symptoms, treatments and vaccines. Java 25, Paper 26.3, SQLite through MyBatis.
+
+## Commands
+
+```
+./gradlew build        # tests, Checkstyle and the shaded jar
+./gradlew test
+./gradlew runServer -PnexoJar=/path/to/nexo.jar
+```
+
+The server runs the `-all` jar from `build/libs`. The thin jar is the published Maven artifact.
+Nexo is a paid plugin and Health does not enable without it. Never commit its jar.
+
+## Layout
+
+- `DiseasePlugin` wires everything by hand. `HealthPluginLoader` downloads the JDBC driver and MyBatis.
+- `manager/impl` holds one manager per feature, loaded and unloaded by `DiseasePlugin`.
+- `database` holds MyBatis mappers: a neutral interface plus a `Sqlite` one carrying the SQL.
+- `disease/GameModelLoader` reads the operator's model files into `LoadedModels`.
+- Versions are in `gradle/libs.versions.toml`, the project version in `gradle.properties`, shared build
+  logic in `buildSrc`.
+
+## Rules that protect player data
+
+- Deleting a model id cascades to every player's rows for it. Only delete ids when
+  `LoadedModels.Category.safeToPrune()` allows it.
+- All database work runs on `ExecutorUtil`'s single thread, so a load cannot overtake a save.
+- A failed player load creates no session. Never substitute empty `PlayerData`: it would be saved.
+- `onDisable` drains that thread before the final save and before closing the database.
+- Reload reads everything first and applies it only if every file loaded.
+
+## Conventions
+
+- A new migration needs the `V<n>__*.sql` file and an entry in `SqliteSchemaMigrator`. Never edit a
+  shipped one.
+- Declare every permission in `paper-plugin.yml`. A bundle grants its children whatever their default,
+  so no `default: op` node may sit under `health.user`.
+- Player-facing text belongs in `messages.yml`; `BundledMessagesTest` checks the keys.
+- Design documents and plans are in `docs/superpowers`.
