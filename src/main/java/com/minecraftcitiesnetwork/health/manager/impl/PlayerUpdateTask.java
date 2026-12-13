@@ -3,19 +3,19 @@ package com.minecraftcitiesnetwork.health.manager.impl;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitTask;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 import java.util.Collection;
 
 public class PlayerUpdateTask implements Runnable {
 
     private final PlayerManager playerManager;
 
-    public PlayerUpdateTask(@Nonnull PlayerManager playerManager) {
+    public PlayerUpdateTask(@NotNull PlayerManager playerManager) {
         this.playerManager = playerManager;
     }
 
-    public BukkitTask scheduleTask(@Nonnull Plugin plugin) {
+    public BukkitTask scheduleTask(@NotNull Plugin plugin) {
         return plugin.getServer().getScheduler().runTaskTimer(plugin, this, 0, 20L);
     }
 

@@ -17,8 +17,8 @@ import com.minecraftcitiesnetwork.health.localization.MessageContainer;
 import com.minecraftcitiesnetwork.health.manager.impl.PlayerManager;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import com.minecraftcitiesnetwork.health.utils.registry.GameModelRegistry;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.Collection;
 
@@ -33,9 +33,9 @@ public class TreatCommand<C extends CommandSourceStack> implements CloudCommand<
     private final MessageContainer messageContainer;
 
     public TreatCommand(
-            @Nonnull PlayerManager playerManager,
-            @Nonnull GameModelRegistry<Disease> diseaseRegistry,
-            @Nonnull MessageContainer messageContainer
+            @NotNull PlayerManager playerManager,
+            @NotNull GameModelRegistry<Disease> diseaseRegistry,
+            @NotNull MessageContainer messageContainer
     ) {
         this.playerManager = playerManager;
         this.messageContainer = messageContainer;
@@ -57,7 +57,7 @@ public class TreatCommand<C extends CommandSourceStack> implements CloudCommand<
                 .handler(this::handle);
     }
 
-    private void handle(@Nonnull CommandContext<C> context) {
+    private void handle(@NotNull CommandContext<C> context) {
         OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(context.get(KEY_PLAYER));
         CommandSender sender = context.sender().getSender();
         if (onlinePlayer == null) {
@@ -105,7 +105,7 @@ public class TreatCommand<C extends CommandSourceStack> implements CloudCommand<
         }
     }
 
-    private void sendCureMessages(@Nonnull Player player, Collection<Disease> cured) {
+    private void sendCureMessages(@NotNull Player player, Collection<Disease> cured) {
         cured.forEach(disease -> player.sendMessage(disease.data().cureMessage()));
     }
 }

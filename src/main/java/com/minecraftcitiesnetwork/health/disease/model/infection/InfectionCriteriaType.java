@@ -1,12 +1,12 @@
 package com.minecraftcitiesnetwork.health.disease.model.infection;
 
 import net.kyori.adventure.key.Key;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 
 public interface InfectionCriteriaType {
 
-    @Nonnull
+    @NotNull
     Key key();
 
 }

@@ -9,7 +9,6 @@ import com.minecraftcitiesnetwork.health.disease.model.infection.BadTreatmentDat
 import com.minecraftcitiesnetwork.health.utils.Keys;
 import com.minecraftcitiesnetwork.health.utils.store.TypedKey;
 
-import javax.annotation.Nonnull;
 import java.util.Optional;
 
 public class BadTreatmentInfectionCriteria implements InfectionCriteria {
@@ -18,7 +17,7 @@ public class BadTreatmentInfectionCriteria implements InfectionCriteria {
 
     private final BadTreatmentData treatmentData;
 
-    public BadTreatmentInfectionCriteria(@Nonnull BadTreatmentData treatmentData) {
+    public BadTreatmentInfectionCriteria(@NotNull BadTreatmentData treatmentData) {
         this.treatmentData = treatmentData;
     }
 
@@ -30,7 +29,7 @@ public class BadTreatmentInfectionCriteria implements InfectionCriteria {
 
     @NotNull
     @Override
-    public Component buildInfectionMessage(@Nonnull MessageContainer messageContainer) {
+    public Component buildInfectionMessage(@NotNull MessageContainer messageContainer) {
         return messageContainer.messageFor("infection-method-info.bad-treatment");
     }
 }

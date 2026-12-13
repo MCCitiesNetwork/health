@@ -10,16 +10,16 @@ import org.incendo.cloud.Command;
 import org.incendo.cloud.context.CommandContext;
 import com.minecraftcitiesnetwork.health.basin.WashBasinController;
 import com.minecraftcitiesnetwork.health.localization.MessageContainer;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 
 public class SetBasinCommand<C extends CommandSourceStack> implements CloudCommand<C> {
 
     private final MessageContainer messageContainer;
     private final WashBasinController washBasinController;
 
-    public SetBasinCommand(@Nonnull WashBasinController washBasinController,
-                           @Nonnull MessageContainer messageContainer) {
+    public SetBasinCommand(@NotNull WashBasinController washBasinController,
+                           @NotNull MessageContainer messageContainer) {
         this.washBasinController = washBasinController;
         this.messageContainer = messageContainer;
     }
@@ -31,7 +31,7 @@ public class SetBasinCommand<C extends CommandSourceStack> implements CloudComma
                 .handler(this::handleCommand);
     }
 
-    private void handleCommand(@Nonnull CommandContext<C> context) {
+    private void handleCommand(@NotNull CommandContext<C> context) {
         CommandSender sender = context.sender().getSender();
         if (!(sender instanceof Player player)) {
             sender.sendMessage(this.messageContainer.prefixedMessageFor("command.player-only"));

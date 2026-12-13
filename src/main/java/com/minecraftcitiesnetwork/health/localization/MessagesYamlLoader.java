@@ -6,9 +6,9 @@ import org.spongepowered.configurate.ConfigurateException;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.yaml.NodeStyle;
 import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
@@ -39,7 +39,7 @@ public final class MessagesYamlLoader {
      *
      * @param bundledDefaults may be {@code null}, in which case only {@code yamlFile} is read
      */
-    public static MessageDefinitions load(@Nonnull Path yamlFile, @Nullable InputStream bundledDefaults)
+    public static MessageDefinitions load(@NotNull Path yamlFile, @Nullable InputStream bundledDefaults)
             throws IOException {
         Map<String, String> raw = new HashMap<>();
         if (bundledDefaults != null) {
@@ -55,9 +55,9 @@ public final class MessagesYamlLoader {
     }
 
     private static void collect(
-            @Nonnull YamlConfigurationLoader.Builder builder,
-            @Nonnull String source,
-            @Nonnull Map<String, String> raw
+            @NotNull YamlConfigurationLoader.Builder builder,
+            @NotNull String source,
+            @NotNull Map<String, String> raw
     ) throws IOException {
         try {
             loadInto("", builder.nodeStyle(NodeStyle.BLOCK).build().load(), raw);

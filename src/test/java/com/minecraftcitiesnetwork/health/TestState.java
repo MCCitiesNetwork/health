@@ -29,9 +29,9 @@ import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import com.minecraftcitiesnetwork.health.player.PlayerFactory;
 import com.minecraftcitiesnetwork.health.player.SimplePlayerFactory;
 import com.minecraftcitiesnetwork.health.utils.ExecutorUtil;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -103,7 +103,7 @@ public final class TestState {
     }
 
     /** Makes every later query against {@code table} fail, as a damaged database would. */
-    public void dropTable(@Nonnull String table) {
+    public void dropTable(@NotNull String table) {
         try (Connection connection = DriverManager.getConnection("jdbc:sqlite:" + this.tempDbFile.toAbsolutePath());
              Statement statement = connection.createStatement()) {
             statement.execute("DROP TABLE " + table);
@@ -171,16 +171,16 @@ public final class TestState {
         return plugin;
     }
 
-    public Disease createDisease(@Nonnull @KeyPattern String id,
-                                 @Nonnull InfectionData infectionData) {
+    public Disease createDisease(@NotNull @KeyPattern String id,
+                                 @NotNull InfectionData infectionData) {
         return createDisease(id, infectionData, null, Collections.emptyList());
     }
 
     public Disease createDisease(
-            @Nonnull @KeyPattern String id,
-            @Nonnull InfectionData infectionData,
+            @NotNull @KeyPattern String id,
+            @NotNull InfectionData infectionData,
             @Nullable TransmissionData transmissionData,
-            @Nonnull List<SymptomData> symptoms
+            @NotNull List<SymptomData> symptoms
     ) {
         DiseaseModelData modelData = new DiseaseModelData(
                 id,
@@ -198,10 +198,10 @@ public final class TestState {
         );
     }
 
-    public Vaccine createVaccine(@Nonnull @KeyPattern String id,
-                                 @Nonnull List<String> protectedDiseases,
+    public Vaccine createVaccine(@NotNull @KeyPattern String id,
+                                 @NotNull List<String> protectedDiseases,
                                  double protectionRatePercent,
-                                 @Nonnull Duration protectionLength) {
+                                 @NotNull Duration protectionLength) {
         VaccineModelData modelData = new VaccineModelData(
                 id,
                 Component.text(id),

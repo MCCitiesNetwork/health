@@ -6,8 +6,8 @@ import org.bukkit.potion.PotionEffectType;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import com.minecraftcitiesnetwork.health.utils.Keys;
 import com.minecraftcitiesnetwork.health.utils.store.TypedKey;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -24,9 +24,9 @@ public final class TreatmentDamageAttribution {
     }
 
     public static void setApplicator(
-            @Nonnull OnlinePlayer target,
-            @Nonnull Treatment treatment,
-            @Nonnull OnlinePlayer applicator
+            @NotNull OnlinePlayer target,
+            @NotNull Treatment treatment,
+            @NotNull OnlinePlayer applicator
     ) {
         if (!treatment.sideEffectDamageFromApplicator() || target.equals(applicator)) {
             return;
@@ -36,7 +36,7 @@ public final class TreatmentDamageAttribution {
         applicators.put(treatment.id(), applicator.getPlayer().getUniqueId());
     }
 
-    public static void clearApplicator(@Nonnull OnlinePlayer target, @Nonnull String treatmentId) {
+    public static void clearApplicator(@NotNull OnlinePlayer target, @NotNull String treatmentId) {
         Optional<Map<String, UUID>> optional = target.keyValueStore().value(KEY_APPLICATORS);
         if (optional.isEmpty()) {
             return;
@@ -49,8 +49,8 @@ public final class TreatmentDamageAttribution {
     }
 
     public static void applyDamage(
-            @Nonnull OnlinePlayer victim,
-            @Nonnull SymptomHolder holder,
+            @NotNull OnlinePlayer victim,
+            @NotNull SymptomHolder holder,
             double amount
     ) {
         Player player = victim.getPlayer();
@@ -60,7 +60,7 @@ public final class TreatmentDamageAttribution {
         );
     }
 
-    public static boolean isInstantHarm(@Nonnull PotionEffectType type) {
+    public static boolean isInstantHarm(@NotNull PotionEffectType type) {
         return type.equals(PotionEffectType.INSTANT_DAMAGE);
     }
 
@@ -68,14 +68,14 @@ public final class TreatmentDamageAttribution {
         return 3.0D * (1 << amplifier);
     }
 
-    public static boolean shouldApplyInstantHarmDirectly(@Nonnull Player player) {
+    public static boolean shouldApplyInstantHarmDirectly(@NotNull Player player) {
         return true;
     }
 
-    @Nonnull
+    @NotNull
     private static Optional<Player> resolveDamageSource(
-            @Nonnull OnlinePlayer victim,
-            @Nonnull SymptomHolder holder
+            @NotNull OnlinePlayer victim,
+            @NotNull SymptomHolder holder
     ) {
         if (!(holder instanceof Treatment treatment) || !treatment.sideEffectDamageFromApplicator()) {
             return Optional.empty();

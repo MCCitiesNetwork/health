@@ -18,7 +18,6 @@ import com.minecraftcitiesnetwork.health.manager.impl.PlayerManager;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import com.minecraftcitiesnetwork.health.utils.Utils;
 
-import javax.annotation.Nonnull;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -54,10 +53,10 @@ public class DiseasePlaceholder extends PlaceholderExpansion {
     /** Names already logged; placeholders are re-evaluated continuously, so warn once each. */
     private final Set<String> warnedUnknownPlaceholders = ConcurrentHashMap.newKeySet();
 
-    public DiseasePlaceholder(@Nonnull PlayerManager playerManager,
-                              @Nonnull MessageContainer messageContainer,
-                              @Nonnull PluginConfiguration pluginConfiguration,
-                              @Nonnull Logger logger) {
+    public DiseasePlaceholder(@NotNull PlayerManager playerManager,
+                              @NotNull MessageContainer messageContainer,
+                              @NotNull PluginConfiguration pluginConfiguration,
+                              @NotNull Logger logger) {
         this.playerManager = playerManager;
         this.messageContainer = messageContainer;
         this.pluginConfiguration = pluginConfiguration;
@@ -140,8 +139,8 @@ public class DiseasePlaceholder extends PlaceholderExpansion {
     }
 
     /** Renders {@code placeholder.unknown} and logs {@code params} once. */
-    @Nonnull
-    private String unknownPlaceholder(@Nonnull String params) {
+    @NotNull
+    private String unknownPlaceholder(@NotNull String params) {
         if (this.warnedUnknownPlaceholders.add(params)) {
             this.logger.warning(() -> "Unknown placeholder requested: %health_" + params + "%");
         }
@@ -153,8 +152,8 @@ public class DiseasePlaceholder extends PlaceholderExpansion {
         return params.equals("team_colour") || params.equals("health_team_colour");
     }
 
-    @Nonnull
-    private static String toLegacyColourCode(@Nonnull NamedTextColor colour) {
+    @NotNull
+    private static String toLegacyColourCode(@NotNull NamedTextColor colour) {
         String legacyCode = LEGACY_COLOUR_CODES.get(colour);
         return legacyCode == null ? "" : legacyCode;
     }

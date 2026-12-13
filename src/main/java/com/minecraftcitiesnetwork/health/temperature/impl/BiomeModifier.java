@@ -16,9 +16,9 @@ import com.minecraftcitiesnetwork.health.temperature.BiomeData;
 import com.minecraftcitiesnetwork.health.temperature.TempModifier;
 import com.minecraftcitiesnetwork.health.temperature.UserBiomeData;
 import com.minecraftcitiesnetwork.health.utils.store.TypedKey;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -33,7 +33,7 @@ public class BiomeModifier extends TempModifier {
     private final Map<Biome, Double> tempPerBiome = new HashMap<>();
     private final Map<Biome, BiomeData> biomeDatas = new HashMap<>();
 
-    public BiomeModifier(@Nonnull Plugin plugin, PluginConfiguration configuration) {
+    public BiomeModifier(@NotNull Plugin plugin, PluginConfiguration configuration) {
         super("biome");
         Temperature temperature = configuration.root().temperature();
         for (Map.Entry<String, Double> entry : temperature.biomeOffset().entrySet()) {
@@ -74,8 +74,8 @@ public class BiomeModifier extends TempModifier {
         return temp;
     }
 
-    @Nonnull
-    public UserBiomeData markCurrentBiome(@Nonnull OnlinePlayer onlinePlayer) {
+    @NotNull
+    public UserBiomeData markCurrentBiome(@NotNull OnlinePlayer onlinePlayer) {
         Player player = onlinePlayer.getPlayer();
         Biome currentBiome = player.getLocation().getBlock().getBiome();
         Optional<UserBiomeData> optional = onlinePlayer.keyValueStore().value(KEY_BIOME_DATA);
@@ -96,7 +96,7 @@ public class BiomeModifier extends TempModifier {
      * Use {@code namespace:id} for custom biomes.
      */
     @Nullable
-    private static Biome resolveConfiguredBiome(@Nonnull String rawKey) {
+    private static Biome resolveConfiguredBiome(@NotNull String rawKey) {
         String trimmed = rawKey.trim();
         if (trimmed.isEmpty()) {
             return null;

@@ -30,8 +30,8 @@ import com.minecraftcitiesnetwork.health.manager.IManager;
 import com.minecraftcitiesnetwork.health.utils.registry.GameModelRegistry;
 import com.minecraftcitiesnetwork.health.utils.registry.Identifiable;
 import com.minecraftcitiesnetwork.health.utils.registry.SimpleRegistry;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -60,12 +60,12 @@ public class DiseaseManager implements IManager {
     private LoadedModels loadedModels = LoadedModels.none();
 
     public DiseaseManager(
-            @Nonnull Logger logger,
-            @Nonnull File dataFolder,
-            @Nonnull PlayerManager playerManager,
-            @Nonnull MessageContainer messageContainer,
-            @Nonnull PluginConfiguration pluginConfiguration,
-            @Nonnull Server server
+            @NotNull Logger logger,
+            @NotNull File dataFolder,
+            @NotNull PlayerManager playerManager,
+            @NotNull MessageContainer messageContainer,
+            @NotNull PluginConfiguration pluginConfiguration,
+            @NotNull Server server
     ) {
         this.modelLoader = new GameModelLoader(dataFolder.toPath(), logger);
         this.playerManager = playerManager;
@@ -105,7 +105,7 @@ public class DiseaseManager implements IManager {
     }
 
     /** Replaces every model in use, and re-reads the settings this manager takes from the configuration. */
-    public void apply(@Nonnull LoadedModels models) {
+    public void apply(@NotNull LoadedModels models) {
         this.treatmentUtil.reloadFromConfiguration();
         replaceAll(this.symptomRegistry, models.symptoms());
         replaceAll(this.diseaseRegistry, models.diseases());
@@ -115,19 +115,19 @@ public class DiseaseManager implements IManager {
         loadScopeFromConfiguration();
     }
 
-    private static <T extends Identifiable> void replaceAll(@Nonnull GameModelRegistry<T> registry,
-                                                            @Nonnull LoadedModels.Category<T> category) {
+    private static <T extends Identifiable> void replaceAll(@NotNull GameModelRegistry<T> registry,
+                                                            @NotNull LoadedModels.Category<T> category) {
         registry.clear();
         category.models().forEach(registry::register);
     }
 
     /** The models in use, with whether each category loaded completely. */
-    @Nonnull
+    @NotNull
     public LoadedModels loadedModels() {
         return this.loadedModels;
     }
 
-    @Nonnull
+    @NotNull
     public GameModelLoader modelLoader() {
         return this.modelLoader;
     }
@@ -155,11 +155,11 @@ public class DiseaseManager implements IManager {
         return false;
     }
 
-    public boolean isDisabledWorld(@Nonnull World world) {
+    public boolean isDisabledWorld(@NotNull World world) {
         return this.disabledWorlds.contains(world.getName());
     }
 
-    public boolean isTreatmentDisabledForOthers(@Nonnull ItemTreatment treatment, @Nonnull Location location) {
+    public boolean isTreatmentDisabledForOthers(@NotNull ItemTreatment treatment, @NotNull Location location) {
         Map<String, List<String>> regionConfig = treatment.data().disabledAdministerableToOthersRegions();
         if (regionConfig.isEmpty()) {
             return false;
@@ -184,27 +184,27 @@ public class DiseaseManager implements IManager {
         return Collections.unmodifiableList(this.disabledWorlds);
     }
 
-    @Nonnull
+    @NotNull
     public GameModelRegistry<Treatment> treatmentRegistry() {
         return this.treatmentRegistry;
     }
 
-    @Nonnull
+    @NotNull
     public GameModelRegistry<Disease> diseaseRegistry() {
         return this.diseaseRegistry;
     }
 
-    @Nonnull
+    @NotNull
     public GameModelRegistry<Symptom> symptomRegistry() {
         return this.symptomRegistry;
     }
 
-    @Nonnull
+    @NotNull
     public GameModelRegistry<Vaccine> vaccineRegistry() {
         return this.vaccineRegistry;
     }
 
-    @Nonnull
+    @NotNull
     public TreatmentUtil treatmentUtil() {
         return this.treatmentUtil;
     }

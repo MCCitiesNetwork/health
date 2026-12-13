@@ -11,14 +11,13 @@ import com.minecraftcitiesnetwork.health.disease.infection.MobDamageInfectionCri
 import com.minecraftcitiesnetwork.health.manager.impl.PlayerManager;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import com.minecraftcitiesnetwork.health.utils.DamageCache;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
-import java.util.Optional;
 
 public class DamageListener implements Listener {
     private final PlayerManager playerManager;
 
-    public DamageListener(@Nonnull PlayerManager playerManager) {
+    public DamageListener(@NotNull PlayerManager playerManager) {
         this.playerManager = playerManager;
     }
 

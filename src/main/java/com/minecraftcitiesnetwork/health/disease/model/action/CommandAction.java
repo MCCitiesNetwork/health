@@ -16,8 +16,8 @@ import org.bukkit.command.CommandSender;
 import com.minecraftcitiesnetwork.health.command.util.CommandUtil;
 import com.minecraftcitiesnetwork.health.disease.SymptomHolder;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 
 public class CommandAction extends Action {
     private final List<String> commands;
@@ -28,7 +28,7 @@ public class CommandAction extends Action {
     }
 
     @Override
-    public void apply(OnlinePlayer onlinePlayer, @Nonnull SymptomHolder holder) {
+    public void apply(OnlinePlayer onlinePlayer, @NotNull SymptomHolder holder) {
         runCommands(Bukkit.getConsoleSender(), Map.of("%player%", onlinePlayer.getPlayer().getName()));
     }
 

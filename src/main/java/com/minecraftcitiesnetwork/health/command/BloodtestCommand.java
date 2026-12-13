@@ -20,8 +20,8 @@ import com.minecraftcitiesnetwork.health.localization.MessageContainer;
 import com.minecraftcitiesnetwork.health.manager.impl.PlayerManager;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import com.minecraftcitiesnetwork.health.utils.registry.GameModelRegistry;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -42,10 +42,10 @@ public class BloodtestCommand<C extends CommandSourceStack> implements CloudComm
     private final PluginConfiguration pluginConfiguration;
 
     public BloodtestCommand(
-            @Nonnull MessageContainer messageContainer,
-            @Nonnull PlayerManager playerManager,
-            @Nonnull GameModelRegistry<Treatment> treatmentRegistry,
-            @Nonnull PluginConfiguration pluginConfiguration
+            @NotNull MessageContainer messageContainer,
+            @NotNull PlayerManager playerManager,
+            @NotNull GameModelRegistry<Treatment> treatmentRegistry,
+            @NotNull PluginConfiguration pluginConfiguration
     ) {
         this.messageContainer = messageContainer;
         this.playerManager = playerManager;
@@ -61,7 +61,7 @@ public class BloodtestCommand<C extends CommandSourceStack> implements CloudComm
                 .handler(this::handle);
     }
 
-    private void handle(@Nonnull CommandContext<C> context) {
+    private void handle(@NotNull CommandContext<C> context) {
         CommandSender sender = context.sender().getSender();
         Player target = PlayerFlagUtil.getOrParsePlayer(context, sender, FLAG_PLAYER, this.messageContainer);
         OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(target);
@@ -78,8 +78,8 @@ public class BloodtestCommand<C extends CommandSourceStack> implements CloudComm
         sender.sendMessage(header.appendNewline().append(body));
     }
 
-    @Nonnull
-    private Component buildBody(@Nonnull Map<String, Integer> bloodstream) {
+    @NotNull
+    private Component buildBody(@NotNull Map<String, Integer> bloodstream) {
         DiseaseSettings settings = this.pluginConfiguration.root().disease();
         double divisor = settings.bloodTestDisplayDivisor();
         List<Map.Entry<String, Integer>> entries = new ArrayList<>(bloodstream.entrySet());
@@ -95,8 +95,8 @@ public class BloodtestCommand<C extends CommandSourceStack> implements CloudComm
         return builder.build();
     }
 
-    @Nonnull
-    private Component buildLine(@Nonnull String treatmentId, int internalAmount, double divisor) {
+    @NotNull
+    private Component buildLine(@NotNull String treatmentId, int internalAmount, double divisor) {
         Optional<Treatment> treatment = this.treatmentRegistry.getFor(treatmentId);
         Component displayName = treatment.map(Treatment::displayName).orElse(Component.text(treatmentId));
         String readout = Bloodstream.formatDisplayValue(Bloodstream.displayValue(internalAmount, divisor));

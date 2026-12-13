@@ -15,11 +15,9 @@ import com.minecraftcitiesnetwork.health.utils.Utils;
 import com.minecraftcitiesnetwork.health.utils.store.KeyValueStore;
 import com.minecraftcitiesnetwork.health.utils.store.TypedKey;
 
-import javax.annotation.Nonnull;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
-import java.util.Set;
 
 public class MobDamageInfectionCriteria implements InfectionCriteria {
 
@@ -29,7 +27,7 @@ public class MobDamageInfectionCriteria implements InfectionCriteria {
     private final MobDamageData data;
     private final Component entityListComponent;
 
-    public MobDamageInfectionCriteria(@Nonnull MobDamageData data) {
+    public MobDamageInfectionCriteria(@NotNull MobDamageData data) {
         this.data = data;
         List<TextComponent> entityNames = data.entityTypes().stream().map(EntityType::name)
                 .map(name -> name.replace("_", " ").toLowerCase(Locale.ENGLISH))
@@ -53,9 +51,9 @@ public class MobDamageInfectionCriteria implements InfectionCriteria {
         return incident.damage() >= this.data.damageMinThreshold();
     }
 
-    @Nonnull
+    @NotNull
     @Override
-    public Component buildInfectionMessage(@Nonnull MessageContainer messageContainer) {
+    public Component buildInfectionMessage(@NotNull MessageContainer messageContainer) {
         return messageContainer.template("infection-method-info.mobdamage",
                 Placeholder.component("entity", this.entityListComponent));
     }

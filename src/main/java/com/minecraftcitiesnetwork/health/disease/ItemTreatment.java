@@ -9,7 +9,6 @@ import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import com.minecraftcitiesnetwork.health.utils.registry.GameModelRegistry;
 import com.minecraftcitiesnetwork.health.utils.store.TypedKey;
 
-import javax.annotation.Nonnull;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -26,8 +25,8 @@ public class ItemTreatment implements Treatment {
     private final TypedKey<SymptomProfile> profileKey;
 
     public ItemTreatment(
-            @Nonnull GameModelRegistry<Disease> diseaseRegistry,
-            @Nonnull ItemTreatmentModelData data
+            @NotNull GameModelRegistry<Disease> diseaseRegistry,
+            @NotNull ItemTreatmentModelData data
     ) {
         this.data = data;
         this.curedDiseases = data.curableDiseases().stream()
@@ -100,13 +99,13 @@ public class ItemTreatment implements Treatment {
     }
 
     @Override
-    public void applyEffects(@Nonnull OnlinePlayer onlinePlayer, @Nonnull EffectSource source) {
+    public void applyEffects(@NotNull OnlinePlayer onlinePlayer, @NotNull EffectSource source) {
         List<Symptom> activeSymptoms = PROFILE_MANAGER.getSymptoms(onlinePlayer, this.profileKey);
         activeSymptoms.forEach(symptom -> symptom.applyEffects(onlinePlayer, this, source));
     }
 
     @Override
-    public void removeEffects(@Nonnull OnlinePlayer onlinePlayer) {
+    public void removeEffects(@NotNull OnlinePlayer onlinePlayer) {
         TreatmentDamageAttribution.clearApplicator(onlinePlayer, this.id());
         onlinePlayer.getPlayerData().clearTreatmentSymptoms(this.id());
         List<Symptom> activeSymptoms = PROFILE_MANAGER.getSymptoms(onlinePlayer, this.profileKey);

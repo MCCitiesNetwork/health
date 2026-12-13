@@ -10,7 +10,6 @@ import com.minecraftcitiesnetwork.health.disease.infection.DefaultInfectionCrite
 import com.minecraftcitiesnetwork.health.disease.model.infection.DamageData;
 
 import java.lang.reflect.Type;
-import java.util.EnumMap;
 import java.util.Map;
 
 public class DamageDataSerializer implements TypeSerializer<DamageData> {

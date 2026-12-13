@@ -10,13 +10,13 @@ import org.bukkit.plugin.Plugin;
 import com.minecraftcitiesnetwork.health.disease.EffectSource;
 import com.minecraftcitiesnetwork.health.manager.impl.PlayerManager;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 
 public class PlayerListener implements Listener {
     private final PlayerManager playerManager;
 
-    public PlayerListener(@Nonnull Plugin plugin, @Nonnull PlayerManager playerManager) {
+    public PlayerListener(@NotNull Plugin plugin, @NotNull PlayerManager playerManager) {
         this.playerManager = playerManager;
         plugin.getServer().getPluginManager().registerEvents(this, plugin);
     }

@@ -7,8 +7,8 @@ import org.checkerframework.checker.nullness.qual.Nullable;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.serialize.SerializationException;
 import org.spongepowered.configurate.serialize.TypeSerializer;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 import java.lang.reflect.Type;
 import java.util.function.Function;
 
@@ -25,8 +25,8 @@ public class ComponentSerializer implements TypeSerializer<Component> {
     private final Function<Component, String> serializer;
 
     public ComponentSerializer(
-            @Nonnull Function<String, Component> deserializer,
-            @Nonnull Function<Component, String> serializer
+            @NotNull Function<String, Component> deserializer,
+            @NotNull Function<Component, String> serializer
     ) {
         this.deserializer = deserializer;
         this.serializer = serializer;

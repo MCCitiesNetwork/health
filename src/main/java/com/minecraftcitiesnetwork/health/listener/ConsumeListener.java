@@ -12,13 +12,13 @@ import com.minecraftcitiesnetwork.health.disease.infection.ConsumptionInfectionC
 import com.minecraftcitiesnetwork.health.manager.impl.PlayerManager;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import com.minecraftcitiesnetwork.health.utils.store.KeyValueStore;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 
 public class ConsumeListener implements Listener {
     private final PlayerManager playerManager;
 
-    public ConsumeListener(@Nonnull PlayerManager playerManager) {
+    public ConsumeListener(@NotNull PlayerManager playerManager) {
         this.playerManager = playerManager;
     }
 

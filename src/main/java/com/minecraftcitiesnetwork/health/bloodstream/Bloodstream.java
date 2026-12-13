@@ -2,9 +2,9 @@ package com.minecraftcitiesnetwork.health.bloodstream;
 
 import com.minecraftcitiesnetwork.health.disease.ItemTreatment;
 import com.minecraftcitiesnetwork.health.disease.Treatment;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
 
@@ -38,7 +38,7 @@ public final class Bloodstream {
      * Resolve the treatment reduction multiplier for a treatment. Empty when the treatment does not configure one,
      * which means it does not participate in the bloodstream at all.
      */
-    @Nonnull
+    @NotNull
     public static OptionalDouble resolveMultiplier(@Nullable Treatment treatment) {
         if (treatment instanceof ItemTreatment itemTreatment) {
             Double value = itemTreatment.data().treatmentReductionMultiplier();
@@ -54,7 +54,7 @@ public final class Bloodstream {
      * Resolve the optional per-treatment lethal bonk threshold. Empty when unset or when the treatment does not
      * participate in the bloodstream.
      */
-    @Nonnull
+    @NotNull
     public static OptionalInt resolveBonkUnits(@Nullable Treatment treatment) {
         if (treatment instanceof ItemTreatment itemTreatment) {
             Integer value = itemTreatment.data().bloodstreamBonkUnits();
@@ -78,7 +78,7 @@ public final class Bloodstream {
      * Whether a prospective internal amount hits the lethal bonk threshold. An empty threshold disables bonking
      * entirely.
      */
-    public static boolean isBonk(int nextAmount, @Nonnull OptionalInt bonkUnits) {
+    public static boolean isBonk(int nextAmount, @NotNull OptionalInt bonkUnits) {
         return bonkUnits.isPresent() && nextAmount >= bonkUnits.getAsInt();
     }
 
@@ -95,7 +95,7 @@ public final class Bloodstream {
     /**
      * Format a blood test value with two decimal places (e.g. {@code 0.20}).
      */
-    @Nonnull
+    @NotNull
     public static String formatDisplayValue(double value) {
         return String.format(java.util.Locale.ROOT, "%.2f", value);
     }

@@ -8,7 +8,6 @@ import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import com.minecraftcitiesnetwork.health.disease.model.infection.TemperatureData;
 import com.minecraftcitiesnetwork.health.utils.model.ComparisonOperator;
 
-import javax.annotation.Nonnull;
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
 
@@ -20,7 +19,7 @@ public class TemperatureInfectionCriteria implements InfectionCriteria {
     private final String operatorText;
     private final String tempText;
 
-    public TemperatureInfectionCriteria(@Nonnull TemperatureData data) {
+    public TemperatureInfectionCriteria(@NotNull TemperatureData data) {
         this.data = data;
         this.operatorText = data.comparisonOperator().operator();
         this.tempText = TEMPERATURE_FORMAT.format(data.temperature());
@@ -42,7 +41,7 @@ public class TemperatureInfectionCriteria implements InfectionCriteria {
 
     @NotNull
     @Override
-    public Component buildInfectionMessage(@Nonnull MessageContainer messageContainer) {
+    public Component buildInfectionMessage(@NotNull MessageContainer messageContainer) {
         return messageContainer.template("infection-method-info.temperature",
                 Placeholder.unparsed("operator", this.operatorText),
                 Placeholder.unparsed("temp", this.tempText));

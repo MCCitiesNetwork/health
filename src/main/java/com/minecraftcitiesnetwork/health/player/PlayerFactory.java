@@ -1,11 +1,11 @@
 package com.minecraftcitiesnetwork.health.player;
 
 import com.minecraftcitiesnetwork.health.database.PlayerData;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 
 public interface PlayerFactory {
 
-    @Nonnull OnlinePlayer createOnlinePlayer(@Nonnull PlayerData playerData);
+    @NotNull OnlinePlayer createOnlinePlayer(@NotNull PlayerData playerData);
 
 }

@@ -26,8 +26,8 @@ import com.minecraftcitiesnetwork.health.utils.TaskContainer;
 import com.minecraftcitiesnetwork.health.utils.Utils;
 import com.minecraftcitiesnetwork.health.utils.registry.GameModelRegistry;
 import com.minecraftcitiesnetwork.health.utils.store.KeyValueStore;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -68,12 +68,12 @@ public class OnlinePlayer {
     private final Map<String, Instant> nextInfectionCheck = new HashMap<>();
 
     public OnlinePlayer(
-            @Nonnull Plugin plugin,
-            @Nonnull DiseaseManager diseaseManager,
-            @Nonnull PlayerManager playerManager,
-            @Nonnull MessageContainer messageContainer,
-            @Nonnull Player player,
-            @Nonnull PlayerData playerData) {
+            @NotNull Plugin plugin,
+            @NotNull DiseaseManager diseaseManager,
+            @NotNull PlayerManager playerManager,
+            @NotNull MessageContainer messageContainer,
+            @NotNull Player player,
+            @NotNull PlayerData playerData) {
         this.plugin = plugin;
         this.diseaseManager = diseaseManager;
         this.playerManager = playerManager;
@@ -96,8 +96,8 @@ public class OnlinePlayer {
         mapVaccines(this.diseaseManager.vaccineRegistry());
     }
 
-    private void mapTreatments(@Nonnull GameModelRegistry<Treatment> treatmentRegistry,
-                               @Nonnull GameModelRegistry<Symptom> symptomRegistry) {
+    private void mapTreatments(@NotNull GameModelRegistry<Treatment> treatmentRegistry,
+                               @NotNull GameModelRegistry<Symptom> symptomRegistry) {
         for (SymptomHolderData symptomHolderData : this.playerData.treatmentData().values()) {
             Optional<Treatment> optionalTreatment = treatmentRegistry.getFor(symptomHolderData.modelId());
             if (optionalTreatment.isEmpty()) {
@@ -113,8 +113,8 @@ public class OnlinePlayer {
         }
     }
 
-    private void mapDiseases(@Nonnull GameModelRegistry<Disease> diseaseRegistry,
-                             @Nonnull GameModelRegistry<Symptom> symptomRegistry) {
+    private void mapDiseases(@NotNull GameModelRegistry<Disease> diseaseRegistry,
+                             @NotNull GameModelRegistry<Symptom> symptomRegistry) {
         for (SymptomHolderData symptomHolderData : this.playerData.diseaseData().values()) {
             Optional<Disease> optionalDisease = diseaseRegistry.getFor(symptomHolderData.modelId());
             if (optionalDisease.isEmpty()) {
@@ -128,13 +128,13 @@ public class OnlinePlayer {
         }
     }
 
-    private void mapVaccines(@Nonnull GameModelRegistry<Vaccine> registry) {
+    private void mapVaccines(@NotNull GameModelRegistry<Vaccine> registry) {
         var vaccineMap = registry.mapIds(this.playerData.vaccines().keySet())
                 .collect(Collectors.toMap(Vaccine::id, Function.identity()));
         this.vaccines.putAll(vaccineMap);
     }
 
-    @Nonnull
+    @NotNull
     public KeyValueStore keyValueStore() {
         return this.keyValueStore;
     }
@@ -143,7 +143,7 @@ public class OnlinePlayer {
         return this.transientKVStore;
     }
 
-    @Nonnull
+    @NotNull
     public Plugin getPlugin() {
         return this.plugin;
     }
@@ -166,13 +166,13 @@ public class OnlinePlayer {
         this.transientKVStore.clear();
     }
 
-    @Nonnull
-    public TaskContainer getTaskContainer(@Nonnull Object holder) {
+    @NotNull
+    public TaskContainer getTaskContainer(@NotNull Object holder) {
         return this.taskContainers.computeIfAbsent(holder,
                 unused -> new TaskContainer(this.plugin));
     }
 
-    public void shutdownTasks(@Nonnull Object holder) {
+    public void shutdownTasks(@NotNull Object holder) {
         TaskContainer container = this.taskContainers.remove(holder);
         if (container != null) {
             container.shutdownTasks();
@@ -201,7 +201,7 @@ public class OnlinePlayer {
 
     }
 
-    public boolean isVulnerableTo(@Nonnull Disease disease) {
+    public boolean isVulnerableTo(@NotNull Disease disease) {
         if (player.hasPermission(Permissions.BYPASS_PERMISSION)) {
             return false;
         }
@@ -240,13 +240,13 @@ public class OnlinePlayer {
      * Whether the per-disease {@code check-interval} has elapsed since the last evaluation. Returns
      * {@code true} on the first call for a disease so it is checked immediately on join.
      */
-    private boolean isInfectionCheckDue(@Nonnull Disease disease, @Nonnull Instant now) {
+    private boolean isInfectionCheckDue(@NotNull Disease disease, @NotNull Instant now) {
         Instant nextDue = this.nextInfectionCheck.get(disease.getId());
         return nextDue == null || !now.isBefore(nextDue);
     }
 
     /** Advances the next due time for {@code disease} by its configured check interval. */
-    private void scheduleNextInfectionCheck(@Nonnull Disease disease, @Nonnull Instant now) {
+    private void scheduleNextInfectionCheck(@NotNull Disease disease, @NotNull Instant now) {
         Duration interval = disease.getCheckInterval();
         this.nextInfectionCheck.put(disease.getId(), now.plus(interval));
     }
@@ -263,7 +263,7 @@ public class OnlinePlayer {
         return this.player;
     }
 
-    @Nonnull
+    @NotNull
     public PlayerManager getPlayerManager() {
         return this.playerManager;
     }
@@ -276,7 +276,7 @@ public class OnlinePlayer {
         return this.temperature;
     }
 
-    public void applyEffects(@Nonnull EffectSource source) {
+    public void applyEffects(@NotNull EffectSource source) {
         for (Disease disease : this.diseases.values()) {
             disease.applyEffects(this, source);
         }
@@ -292,7 +292,7 @@ public class OnlinePlayer {
         return this.playerManager.getDefaultTemp();
     }
 
-    public boolean addDisease(@Nonnull Disease disease) {
+    public boolean addDisease(@NotNull Disease disease) {
         if (this.diseases.containsKey(disease.id()) || !isVulnerableTo(disease)) {
             return false;
         }
@@ -302,12 +302,12 @@ public class OnlinePlayer {
         return true;
     }
 
-    public boolean removeDisease(@Nonnull Disease disease) {
+    public boolean removeDisease(@NotNull Disease disease) {
         return removeDisease(disease.id()).isPresent();
     }
 
-    @Nonnull
-    public Optional<Disease> removeDisease(@Nonnull String id) {
+    @NotNull
+    public Optional<Disease> removeDisease(@NotNull String id) {
         Optional<Disease> removed = Optional.ofNullable(this.diseases.remove(id));
         this.playerData.removeDisease(id);
         removed.ifPresent(disease -> disease.removeFrom(this));
@@ -320,32 +320,32 @@ public class OnlinePlayer {
         this.playerData.clearDiseases();
     }
 
-    public boolean isInfected(@Nonnull Disease disease) {
+    public boolean isInfected(@NotNull Disease disease) {
         return this.diseases.containsKey(disease.getId());
     }
 
-    public void addVaccine(@Nonnull Vaccine vaccine) {
+    public void addVaccine(@NotNull Vaccine vaccine) {
         removeVaccine(vaccine);
         this.vaccines.put(vaccine.id(), vaccine);
         vaccine.applyTo(this);
     }
 
-    public void removeVaccine(@Nonnull Vaccine vaccine) {
+    public void removeVaccine(@NotNull Vaccine vaccine) {
         if (this.vaccines.remove(vaccine.id()) != null) {
             vaccine.removeFrom(this);
         }
     }
 
-    public boolean isVaccinated(@Nonnull Vaccine vaccine) {
+    public boolean isVaccinated(@NotNull Vaccine vaccine) {
         return this.vaccines.containsKey(vaccine.id());
     }
 
-    public void addTreatment(@Nonnull Treatment treatment) {
+    public void addTreatment(@NotNull Treatment treatment) {
         this.treatments.put(treatment.id(), treatment);
         this.playerData.addTreatment(treatment.id());
     }
 
-    public void applyTreatment(@Nonnull Treatment treatment, @Nonnull OnlinePlayer applicator) {
+    public void applyTreatment(@NotNull Treatment treatment, @NotNull OnlinePlayer applicator) {
         if (Bloodstream.resolveMultiplier(treatment).isPresent()) {
             int dose = this.playerManager.pluginConfiguration().root().disease().bloodstreamDoseUnits();
             int current = this.playerData.bloodstreamLevel(treatment.id());
@@ -369,11 +369,11 @@ public class OnlinePlayer {
      * others-involved keys additionally get {@code <actor>} and {@code <target>} respectively.
      */
     private void announceTreatment(
-            @Nonnull Treatment treatment,
-            @Nonnull OnlinePlayer applicator,
-            @Nonnull String selfKey,
-            @Nonnull String recipientKey,
-            @Nonnull String applicatorKey
+            @NotNull Treatment treatment,
+            @NotNull OnlinePlayer applicator,
+            @NotNull String selfKey,
+            @NotNull String recipientKey,
+            @NotNull String applicatorKey
     ) {
         TagResolver treatmentName = Placeholder.component("treatment", treatment.displayName());
         if (this.equals(applicator)) {
@@ -386,7 +386,7 @@ public class OnlinePlayer {
                 Placeholder.component("target", this.player.name())));
     }
 
-    private void bonk(@Nonnull Treatment treatment, @Nonnull OnlinePlayer applicator) {
+    private void bonk(@NotNull Treatment treatment, @NotNull OnlinePlayer applicator) {
         announceTreatment(treatment, applicator,
                 "treatment.bonk.self", "treatment.bonk.victim", "treatment.bonk.applicator");
         this.player.damage(overdoseDamage(this.player), overdoseSource(this, applicator));
@@ -402,8 +402,8 @@ public class OnlinePlayer {
      * server only raises for a source carrying a direct entity. Self-inflicted overdoses stay
      * unattributed — naming the victim as their own damager is what confused those plugins before.
      */
-    @Nonnull
-    static DamageSource overdoseSource(@Nonnull OnlinePlayer victim, @Nonnull OnlinePlayer applicator) {
+    @NotNull
+    static DamageSource overdoseSource(@NotNull OnlinePlayer victim, @NotNull OnlinePlayer applicator) {
         DamageSource.Builder source = DamageSource.builder(DamageType.GENERIC_KILL);
         if (victim.equals(applicator)) {
             return source.build();
@@ -413,11 +413,11 @@ public class OnlinePlayer {
     }
 
     /** Exactly enough to kill through {@link #overdoseSource}, and never a no-op zero. */
-    static double overdoseDamage(@Nonnull Player victim) {
+    static double overdoseDamage(@NotNull Player victim) {
         return Math.max(victim.getHealth() + victim.getAbsorptionAmount(), 1.0D);
     }
 
-    public void removeTreatmentSymptom(@Nonnull String id, String symptomId) {
+    public void removeTreatmentSymptom(@NotNull String id, String symptomId) {
         Treatment treatment = this.treatments.remove(id);
         if (treatment != null) {
             treatment.removeEffects(this);
@@ -432,22 +432,22 @@ public class OnlinePlayer {
         this.playerData.clearTreatments();
     }
 
-    @Nonnull
+    @NotNull
     public Map<String, Disease> getDiseases() {
         return Collections.unmodifiableMap(this.diseases);
     }
 
-    @Nonnull
+    @NotNull
     public Map<String, Treatment> getTreatments() {
         return Collections.unmodifiableMap(this.treatments);
     }
 
-    @Nonnull
+    @NotNull
     public Map<String, Vaccine> getVaccines() {
         return Collections.unmodifiableMap(this.vaccines);
     }
 
-    @Nonnull
+    @NotNull
     public List<Symptom> flattenActiveSymptoms() {
         List<Symptom> symptoms = new ArrayList<>();
         for (SymptomHolder symptomHolder : this.diseases.values()) {
@@ -456,7 +456,7 @@ public class OnlinePlayer {
         return symptoms;
     }
 
-    @Nonnull
+    @NotNull
     public List<Symptom> flattenActiveSideEffects() {
         List<Symptom> symptoms = new ArrayList<>();
         for (SymptomHolder symptomHolder : this.treatments.values()) {

@@ -1,6 +1,5 @@
 package com.minecraftcitiesnetwork.health.temperature.impl;
 
-import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.EquipmentSlot;
 import com.minecraftcitiesnetwork.health.configuration.PluginConfiguration;

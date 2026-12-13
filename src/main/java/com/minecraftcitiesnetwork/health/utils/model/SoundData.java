@@ -5,14 +5,14 @@ import org.bukkit.Sound;
 import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 import org.spongepowered.configurate.objectmapping.meta.Required;
 import org.spongepowered.configurate.objectmapping.meta.Setting;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 import java.time.Duration;
 
 @ConfigSerializable
 public record SoundData(
-        @Setting @Required @Nonnull Duration interval,
-        @Setting @Required @Nonnull Sound sound,
+        @Setting @Required @NotNull Duration interval,
+        @Setting @Required @NotNull Sound sound,
         @Setting float yaw,
         @Setting float pitch
 ) {

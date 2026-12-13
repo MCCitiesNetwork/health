@@ -15,8 +15,8 @@ import com.minecraftcitiesnetwork.health.disease.model.infection.InfectionCriter
 import com.minecraftcitiesnetwork.health.disease.model.infection.InfectionCriteriaType;
 import com.minecraftcitiesnetwork.health.disease.model.infection.MobDamageData;
 import com.minecraftcitiesnetwork.health.disease.model.infection.TemperatureData;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 import java.lang.reflect.Type;
 import java.util.HashMap;
 import java.util.Locale;
@@ -30,8 +30,8 @@ public class InfectionCriteriaDataSerializer implements TypeSerializer<Infection
     private final Map<Type, TypeSerializer<? extends InfectionCriteriaData>> knownSerializers;
 
     public InfectionCriteriaDataSerializer(
-            @Nonnull Map<InfectionCriteriaType, Type> knownTypes,
-            @Nonnull Map<Type, TypeSerializer<? extends InfectionCriteriaData>> knownSerializers
+            @NotNull Map<InfectionCriteriaType, Type> knownTypes,
+            @NotNull Map<Type, TypeSerializer<? extends InfectionCriteriaData>> knownSerializers
     ) {
         this.knownTypes = HashMap.newHashMap(knownTypes.size());
         for (Map.Entry<InfectionCriteriaType, Type> entry : knownTypes.entrySet()) {
@@ -52,7 +52,7 @@ public class InfectionCriteriaDataSerializer implements TypeSerializer<Infection
         this.knownSerializers = Map.copyOf(knownSerializers);
     }
 
-    @Nonnull
+    @NotNull
     public static Map<Type, TypeSerializer<? extends InfectionCriteriaData>> createDefaultSerializers() {
         Map<Type, TypeSerializer<? extends InfectionCriteriaData>> knownSerializers = new HashMap<>();
         knownSerializers.put(BiomeData.class, new BiomeDataSerializer());
@@ -65,7 +65,7 @@ public class InfectionCriteriaDataSerializer implements TypeSerializer<Infection
         return knownSerializers;
     }
 
-    @Nonnull
+    @NotNull
     public static InfectionCriteriaDataSerializer createDefault() {
         Map<InfectionCriteriaType, Type> knownTypes = new HashMap<>();
         knownTypes.put(DefaultInfectionCriteria.BIOME, BiomeData.class);
@@ -78,19 +78,19 @@ public class InfectionCriteriaDataSerializer implements TypeSerializer<Infection
         return new InfectionCriteriaDataSerializer(knownTypes, createDefaultSerializers());
     }
 
-    public static void ensureCriteriaType(@Nonnull DefaultInfectionCriteria criteria,
-                                          @Nonnull ConfigurationNode root) throws SerializationException {
+    public static void ensureCriteriaType(@NotNull DefaultInfectionCriteria criteria,
+                                          @NotNull ConfigurationNode root) throws SerializationException {
         DefaultInfectionCriteria actual = root.node(KEY_CRITERIA_TYPE).get(DefaultInfectionCriteria.class);
         if (criteria != actual) {
             throw new SerializationException("Expected: " + criteria + " Got: " + actual);
         }
     }
 
-    public static void clear(@Nonnull ConfigurationNode root) {
+    public static void clear(@NotNull ConfigurationNode root) {
         root.removeChild(KEY_CRITERIA_TYPE);
     }
 
-    public static void serialize(@Nonnull DefaultInfectionCriteria dataType, @Nonnull ConfigurationNode node)
+    public static void serialize(@NotNull DefaultInfectionCriteria dataType, @NotNull ConfigurationNode node)
             throws SerializationException{
         node.node(KEY_CRITERIA_TYPE).set(dataType);
     }

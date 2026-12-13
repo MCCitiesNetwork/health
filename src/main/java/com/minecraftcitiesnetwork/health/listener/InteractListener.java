@@ -21,8 +21,8 @@ import com.minecraftcitiesnetwork.health.manager.impl.DiseaseManager;
 import com.minecraftcitiesnetwork.health.manager.impl.PlayerManager;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import com.minecraftcitiesnetwork.health.utils.registry.GameModelRegistry;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 import java.util.Optional;
 
 public class InteractListener implements Listener {
@@ -33,11 +33,11 @@ public class InteractListener implements Listener {
     private final MessageContainer messageContainer;
 
     public InteractListener(
-            @Nonnull PlayerManager playerManager,
-            @Nonnull GameModelRegistry<Treatment> treatmentRegistry,
-            @Nonnull GameModelRegistry<Vaccine> vaccineRegistry,
-            @Nonnull DiseaseManager diseaseManager,
-            @Nonnull MessageContainer messageContainer
+            @NotNull PlayerManager playerManager,
+            @NotNull GameModelRegistry<Treatment> treatmentRegistry,
+            @NotNull GameModelRegistry<Vaccine> vaccineRegistry,
+            @NotNull DiseaseManager diseaseManager,
+            @NotNull MessageContainer messageContainer
     ) {
         this.playerManager = playerManager;
         this.treatmentRegistry = treatmentRegistry;
@@ -177,12 +177,12 @@ public class InteractListener implements Listener {
         event.setCancelled(true);
     }
 
-    @Nonnull
-    private String protectionLength(@Nonnull Vaccine vaccine) {
+    @NotNull
+    private String protectionLength(@NotNull Vaccine vaccine) {
         return DurationFormatter.format(this.messageContainer, vaccine.data().protectionLength());
     }
 
-    private static void consume(@Nonnull ItemStack itemStack, @Nonnull Player player) {
+    private static void consume(@NotNull ItemStack itemStack, @NotNull Player player) {
         itemStack.setAmount(itemStack.getAmount() - 1);
         player.updateInventory();
     }

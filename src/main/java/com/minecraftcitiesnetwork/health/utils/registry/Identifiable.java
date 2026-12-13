@@ -1,10 +1,11 @@
 package com.minecraftcitiesnetwork.health.utils.registry;
 
-import javax.annotation.Nonnull;
+import org.jetbrains.annotations.NotNull;
+
 
 public interface Identifiable {
 
-    @Nonnull
+    @NotNull
     String id();
 
 }

@@ -8,8 +8,8 @@ import org.spongepowered.configurate.serialize.TypeSerializer;
 import com.minecraftcitiesnetwork.health.disease.model.action.Action;
 import com.minecraftcitiesnetwork.health.disease.model.action.ActionType;
 import com.minecraftcitiesnetwork.health.utils.DurationParser;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 import java.lang.reflect.Type;
 import java.util.EnumMap;
 import java.util.Map;
@@ -23,7 +23,7 @@ public class ActionSerializer implements TypeSerializer<Action> {
 
     private final Map<ActionType, TypeSerializer<? extends Action>> knownTypes;
 
-    public ActionSerializer(@Nonnull Map<ActionType, TypeSerializer<? extends Action>> knownTypes) {
+    public ActionSerializer(@NotNull Map<ActionType, TypeSerializer<? extends Action>> knownTypes) {
         this.knownTypes = knownTypes;
     }
 
@@ -44,7 +44,7 @@ public class ActionSerializer implements TypeSerializer<Action> {
      * other interval must be supplied as a duration string parsed via {@link DurationParser}
      * (e.g. {@code "5s"}, {@code "20t"}).
      */
-    public static int getInterval(@Nonnull ConfigurationNode node) throws SerializationException {
+    public static int getInterval(@NotNull ConfigurationNode node) throws SerializationException {
         ConfigurationNode intervalNode = node.node(KEY_INTERVAL);
         if (intervalNode.virtual()) {
             throw new SerializationException("Missing interval!");
@@ -77,7 +77,7 @@ public class ActionSerializer implements TypeSerializer<Action> {
     }
 
 
-    public static void serialize(@Nonnull Action action, @Nonnull ConfigurationNode node)
+    public static void serialize(@NotNull Action action, @NotNull ConfigurationNode node)
             throws SerializationException {
         int interval = action.getInterval();
         Object out = interval == -1 ? "-1" : interval + "t";
@@ -85,7 +85,7 @@ public class ActionSerializer implements TypeSerializer<Action> {
         node.node(KEY_ACTION_TYPE).set(action.getActionType());
     }
 
-    public static void ensureActionType(@Nonnull ActionType actionType, @Nonnull ConfigurationNode node)
+    public static void ensureActionType(@NotNull ActionType actionType, @NotNull ConfigurationNode node)
             throws SerializationException {
         ActionType actual = node.node(KEY_ACTION_TYPE).get(ActionType.class);
         if (actual != actionType) {
@@ -93,7 +93,7 @@ public class ActionSerializer implements TypeSerializer<Action> {
         }
     }
 
-    public static void clear(@Nonnull ConfigurationNode node) {
+    public static void clear(@NotNull ConfigurationNode node) {
         node.removeChild(KEY_ACTION_TYPE);
         node.removeChild(KEY_INTERVAL);
     }

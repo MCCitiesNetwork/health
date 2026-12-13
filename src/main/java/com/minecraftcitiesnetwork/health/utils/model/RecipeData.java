@@ -4,23 +4,22 @@ import org.bukkit.Material;
 import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 import org.spongepowered.configurate.objectmapping.meta.Required;
 import org.spongepowered.configurate.objectmapping.meta.Setting;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Predicate;
 
 @ConfigSerializable
 public record RecipeData(
-        @Setting @Required @Nonnull Map<Character, Material> characterMap,
-        @Setting @Required @Nonnull List<String> pattern,
-        @Setting @Required @Nonnull SimpleItemStack result
+        @Setting @Required @NotNull Map<Character, Material> characterMap,
+        @Setting @Required @NotNull List<String> pattern,
+        @Setting @Required @NotNull SimpleItemStack result
 ) {
 
     public RecipeData(
-            @Nonnull Map<Character, Material> characterMap,
-            @Nonnull List<String> pattern,
-            @Nonnull SimpleItemStack result
+            @NotNull Map<Character, Material> characterMap,
+            @NotNull List<String> pattern,
+            @NotNull SimpleItemStack result
     ) {
         this.characterMap = Map.copyOf(characterMap);
         this.pattern = List.copyOf(pattern);
@@ -40,7 +39,7 @@ public record RecipeData(
         this.result = result;
     }
 
-    @Nonnull
+    @NotNull
     public String[] shape() {
         return this.pattern.toArray(String[]::new);
     }

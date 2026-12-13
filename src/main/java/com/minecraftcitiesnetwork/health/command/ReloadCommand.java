@@ -9,7 +9,6 @@ import com.minecraftcitiesnetwork.health.DiseasePlugin;
 import com.minecraftcitiesnetwork.health.localization.MessageContainer;
 import com.minecraftcitiesnetwork.health.utils.ExecutorUtil;
 
-import javax.annotation.Nonnull;
 
 public class ReloadCommand<C extends CommandSourceStack> implements CloudCommand<C> {
 
@@ -17,9 +16,9 @@ public class ReloadCommand<C extends CommandSourceStack> implements CloudCommand
     private final DiseasePlugin plugin;
     private final ExecutorUtil executorUtil;
 
-    public ReloadCommand(@Nonnull MessageContainer messageContainer,
-                         @Nonnull ExecutorUtil executorUtil,
-                         @Nonnull DiseasePlugin plugin) {
+    public ReloadCommand(@NotNull MessageContainer messageContainer,
+                         @NotNull ExecutorUtil executorUtil,
+                         @NotNull DiseasePlugin plugin) {
         this.messageContainer = messageContainer;
         this.plugin = plugin;
         this.executorUtil = executorUtil;
@@ -33,13 +32,13 @@ public class ReloadCommand<C extends CommandSourceStack> implements CloudCommand
                 .handler(this::handleCommand);
     }
 
-    private void handleCommand(@Nonnull CommandContext<C> context) {
+    private void handleCommand(@NotNull CommandContext<C> context) {
         CommandSender sender = context.sender().getSender();
         sender.sendMessage(this.messageContainer.prefixedMessageFor("reload.commencing"));
         this.plugin.reload().whenComplete((unused, exception) -> notifyReloadResult(sender, exception == null));
     }
 
-    private void notifyReloadResult(@Nonnull CommandSender sender, boolean succeeded) {
+    private void notifyReloadResult(@NotNull CommandSender sender, boolean succeeded) {
         if (!this.plugin.isEnabled()) {
             return;
         }

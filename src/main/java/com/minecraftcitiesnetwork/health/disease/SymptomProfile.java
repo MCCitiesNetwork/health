@@ -2,8 +2,8 @@ package com.minecraftcitiesnetwork.health.disease;
 
 import com.minecraftcitiesnetwork.health.disease.model.action.Action;
 import com.minecraftcitiesnetwork.health.utils.model.SoundData;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -15,14 +15,14 @@ public class SymptomProfile {
     private final List<Action> actions;
     private final List<SoundData> sounds;
 
-    public SymptomProfile(@Nonnull Collection<Symptom> symptoms) {
+    public SymptomProfile(@NotNull Collection<Symptom> symptoms) {
         this.symptoms = List.copyOf(symptoms);
         this.actions = flattenActions(symptoms);
         this.sounds = flattenSounds(symptoms);
     }
 
-    @Nonnull
-    public Optional<SymptomProfile> withoutSymptom(@Nonnull Symptom symptom) {
+    @NotNull
+    public Optional<SymptomProfile> withoutSymptom(@NotNull Symptom symptom) {
         Collection<Symptom> newSymptoms = new ArrayList<>(this.symptoms);
         newSymptoms.remove(symptom);
         if (newSymptoms.isEmpty()) {
@@ -31,8 +31,8 @@ public class SymptomProfile {
         return Optional.of(new SymptomProfile(newSymptoms));
     }
 
-    @Nonnull
-    private static List<Action> flattenActions(@Nonnull Collection<Symptom> symptoms) {
+    @NotNull
+    private static List<Action> flattenActions(@NotNull Collection<Symptom> symptoms) {
         List<Action> list = new ArrayList<>();
         for (Symptom symptom : symptoms) {
             list.addAll(symptom.data().actions());
@@ -40,8 +40,8 @@ public class SymptomProfile {
         return list;
     }
 
-    @Nonnull
-    private static List<SoundData> flattenSounds(@Nonnull Collection<Symptom> symptoms) {
+    @NotNull
+    private static List<SoundData> flattenSounds(@NotNull Collection<Symptom> symptoms) {
         List<SoundData> list = new ArrayList<>();
         for (Symptom symptom : symptoms) {
             list.addAll(symptom.data().sounds());
@@ -49,17 +49,17 @@ public class SymptomProfile {
         return list;
     }
 
-    @Nonnull
+    @NotNull
     public List<Symptom> symptoms() {
         return this.symptoms;
     }
 
-    @Nonnull
+    @NotNull
     public List<Action> actions() {
         return this.actions;
     }
 
-    @Nonnull
+    @NotNull
     public List<SoundData> sounds() {
         return this.sounds;
     }

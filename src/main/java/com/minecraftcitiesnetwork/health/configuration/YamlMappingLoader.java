@@ -5,8 +5,8 @@ import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.serialize.TypeSerializerCollection;
 import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
 import com.minecraftcitiesnetwork.health.utils.model.Serializers;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Objects;
@@ -19,8 +19,8 @@ public final class YamlMappingLoader {
     private YamlMappingLoader() {
     }
 
-    @Nonnull
-    public static PluginRootConfig loadPluginRoot(@Nonnull Path yamlFile) throws ConfigurateException {
+    @NotNull
+    public static PluginRootConfig loadPluginRoot(@NotNull Path yamlFile) throws ConfigurateException {
         YamlConfigurationLoader loader = YamlConfigurationLoader.builder()
                 .path(yamlFile)
                 .defaultOptions(options -> options.serializers(Serializers.createDefaults()))
@@ -30,9 +30,9 @@ public final class YamlMappingLoader {
     }
 
     public static <D> D loadModelData(
-            @Nonnull Path yamlFile,
-            @Nonnull Class<D> dataClass,
-            @Nonnull TypeSerializerCollection serializers
+            @NotNull Path yamlFile,
+            @NotNull Class<D> dataClass,
+            @NotNull TypeSerializerCollection serializers
     ) throws IOException {
         YamlConfigurationLoader loader = YamlConfigurationLoader.builder()
                 .path(yamlFile)

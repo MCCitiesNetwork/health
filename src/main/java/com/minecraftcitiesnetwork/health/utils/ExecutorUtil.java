@@ -3,8 +3,8 @@ package com.minecraftcitiesnetwork.health.utils;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 import java.time.Duration;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CompletableFuture;
@@ -19,22 +19,22 @@ public class ExecutorUtil {
     private final ExecutorService executor;
     private volatile boolean shutdown = false;
 
-    public ExecutorUtil(@Nonnull Plugin plugin) {
+    public ExecutorUtil(@NotNull Plugin plugin) {
         this.plugin = plugin;
         // One thread, so a join's load cannot overtake the save queued when that player quit.
         this.executor = Executors.newSingleThreadExecutor(
                 new ThreadFactoryBuilder().setNameFormat("Health Database Thread %d").build());
     }
 
-    @Nonnull
-    public CompletableFuture<Void> runAsync(@Nonnull CallableAsRunnable runnable) {
+    @NotNull
+    public CompletableFuture<Void> runAsync(@NotNull CallableAsRunnable runnable) {
         return runAsync(() -> {
             runnable.run();
             return null;
         });
     }
 
-    @Nonnull
+    @NotNull
     public <T> CompletableFuture<T> runAsync(Callable<T> supplier) {
         if (this.shutdown) {
             return CompletableFuture.failedFuture(new IllegalStateException("Executor shutdown"));
@@ -56,7 +56,7 @@ public class ExecutorUtil {
      *
      * @return whether everything queued finished within {@code timeout}
      */
-    public boolean close(@Nonnull Duration timeout) {
+    public boolean close(@NotNull Duration timeout) {
         this.shutdown = true;
         this.executor.shutdown();
         try {
@@ -73,7 +73,7 @@ public class ExecutorUtil {
     }
 
     /** The database thread, for APIs that take an {@link Executor}. Throws once closed. */
-    @Nonnull
+    @NotNull
     public Executor asyncExecutor() {
         return this.executor;
     }

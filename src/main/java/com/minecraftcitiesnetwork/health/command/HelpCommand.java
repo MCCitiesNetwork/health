@@ -9,7 +9,6 @@ import org.incendo.cloud.context.CommandContext;
 import org.jetbrains.annotations.NotNull;
 import com.minecraftcitiesnetwork.health.localization.MessageContainer;
 
-import javax.annotation.Nonnull;
 import java.util.List;
 
 public class HelpCommand<C extends CommandSourceStack> implements CloudCommand<C> {
@@ -19,7 +18,7 @@ public class HelpCommand<C extends CommandSourceStack> implements CloudCommand<C
      * Declaration order is display order, and every command registered in
      * {@link com.minecraftcitiesnetwork.health.manager.impl.CommandManager} needs an entry here.
      */
-    private record Entry(@Nonnull String messageKey, @Nonnull String permission) {
+    private record Entry(@NotNull String messageKey, @NotNull String permission) {
     }
 
     private static final List<Entry> ENTRIES = List.of(
@@ -37,7 +36,7 @@ public class HelpCommand<C extends CommandSourceStack> implements CloudCommand<C
 
     private final MessageContainer messageContainer;
 
-    public HelpCommand(@Nonnull MessageContainer messageContainer) {
+    public HelpCommand(@NotNull MessageContainer messageContainer) {
         this.messageContainer = messageContainer;
     }
 
@@ -48,7 +47,7 @@ public class HelpCommand<C extends CommandSourceStack> implements CloudCommand<C
         return builder.literal("help").handler(this::handle);
     }
 
-    public void handle(@Nonnull CommandContext<C> context) {
+    public void handle(@NotNull CommandContext<C> context) {
         CommandSender sender = context.sender().getSender();
         List<Component> visible = ENTRIES.stream()
                 .filter(entry -> sender.hasPermission(entry.permission()))

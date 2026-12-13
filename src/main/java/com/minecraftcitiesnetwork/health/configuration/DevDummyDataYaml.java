@@ -11,6 +11,7 @@ import com.minecraftcitiesnetwork.health.utils.model.Serializers;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
@@ -35,8 +36,7 @@ public final class DevDummyDataYaml {
             root.node("example-symptom").get(SymptomModelData.class);
             root.node("example-vaccine").get(VaccineModelData.class);
         } catch (IOException ex) {
-            log.warning("Failed to load dummy data");
-            ex.printStackTrace();
+            log.log(Level.WARNING, "Failed to load dummy data", ex);
         }
     }
 
@@ -62,8 +62,7 @@ public final class DevDummyDataYaml {
             root.node("dummy-vaccine").set(vaccineModelData);
             loader.save(root);
         } catch (IOException ex) {
-            log.warning("Failed to write dummy data!");
-            ex.printStackTrace();
+            log.log(Level.WARNING, "Failed to write dummy data!", ex);
         }
     }
 }

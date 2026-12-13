@@ -1,6 +1,7 @@
 package com.minecraftcitiesnetwork.health.utils;
 
-import javax.annotation.Nonnull;
+import org.jetbrains.annotations.NotNull;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -11,29 +12,29 @@ public class CollectionBuilder<T> {
 
     private final List<T> elements = new ArrayList<>();
 
-    @Nonnull
-    public CollectionBuilder<T> with(@Nonnull T element) {
+    @NotNull
+    public CollectionBuilder<T> with(@NotNull T element) {
         this.elements.add(element);
         return this;
     }
 
-    @Nonnull
-    public CollectionBuilder<T> withAll(@Nonnull Collection<T> elements) {
+    @NotNull
+    public CollectionBuilder<T> withAll(@NotNull Collection<T> elements) {
         this.elements.addAll(elements);
         return this;
     }
 
-    @Nonnull
-    public CollectionBuilder<T> withAll(@Nonnull T... elements) {
+    @NotNull
+    public CollectionBuilder<T> withAll(@NotNull T... elements) {
         return withAll(Arrays.asList(elements));
     }
 
-    @Nonnull
+    @NotNull
     public List<T> toList() {
         return List.copyOf(this.elements);
     }
 
-    @Nonnull
+    @NotNull
     public Set<T> toSet() {
         return Set.copyOf(this.elements);
     }

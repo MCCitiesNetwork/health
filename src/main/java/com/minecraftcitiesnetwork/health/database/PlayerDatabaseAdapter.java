@@ -19,8 +19,8 @@ import com.minecraftcitiesnetwork.health.disease.Symptom;
 import com.minecraftcitiesnetwork.health.disease.Treatment;
 import com.minecraftcitiesnetwork.health.disease.Vaccine;
 import com.minecraftcitiesnetwork.health.utils.registry.Identifiable;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -39,17 +39,17 @@ public class PlayerDatabaseAdapter {
     private final Database database;
     private final Logger logger;
 
-    public PlayerDatabaseAdapter(@Nonnull Database database, @Nonnull Logger logger) {
+    public PlayerDatabaseAdapter(@NotNull Database database, @NotNull Logger logger) {
         this.database = database;
         this.logger = logger;
     }
 
     /** The model ids the database holds, which player rows must reference. */
-    private record StoredIds(@Nonnull Set<String> diseases, @Nonnull Set<String> symptoms,
-                             @Nonnull Set<String> treatments, @Nonnull Set<String> vaccines) {
+    private record StoredIds(@NotNull Set<String> diseases, @NotNull Set<String> symptoms,
+                             @NotNull Set<String> treatments, @NotNull Set<String> vaccines) {
 
-        @Nonnull
-        static StoredIds read(@Nonnull SqlSessionWrapper wrapper) {
+        @NotNull
+        static StoredIds read(@NotNull SqlSessionWrapper wrapper) {
             return new StoredIds(
                     Set.copyOf(wrapper.diseaseMapper().selectAllIds()),
                     Set.copyOf(wrapper.symptomMapper().selectAllIds()),
@@ -58,7 +58,7 @@ public class PlayerDatabaseAdapter {
         }
     }
 
-    public void updateDiseases(@Nonnull Category<Disease> diseases) {
+    public void updateDiseases(@NotNull Category<Disease> diseases) {
         Set<String> ids = diseases.models().stream().map(Identifiable::id).collect(Collectors.toUnmodifiableSet());
         try (SqlSessionWrapper wrapper = this.database.openSession();
              SqlSession session = wrapper.session()) {
@@ -69,7 +69,7 @@ public class PlayerDatabaseAdapter {
         }
     }
 
-    public void updateSymptoms(@Nonnull Category<Symptom> symptoms) {
+    public void updateSymptoms(@NotNull Category<Symptom> symptoms) {
         Set<String> ids = symptoms.models().stream().map(Identifiable::id).collect(Collectors.toUnmodifiableSet());
         try (SqlSessionWrapper wrapper = this.database.openSession();
              SqlSession session = wrapper.session()) {
@@ -80,7 +80,7 @@ public class PlayerDatabaseAdapter {
         }
     }
 
-    public void updateTreatments(@Nonnull Category<Treatment> treatments) {
+    public void updateTreatments(@NotNull Category<Treatment> treatments) {
         Set<String> ids = treatments.models().stream().map(Identifiable::id).collect(Collectors.toUnmodifiableSet());
         try (SqlSessionWrapper wrapper = this.database.openSession();
              SqlSession session = wrapper.session()) {
@@ -91,7 +91,7 @@ public class PlayerDatabaseAdapter {
         }
     }
 
-    public void updateVaccines(@Nonnull Category<Vaccine> vaccines) {
+    public void updateVaccines(@NotNull Category<Vaccine> vaccines) {
         Set<String> ids = vaccines.models().stream().map(Identifiable::id).collect(Collectors.toUnmodifiableSet());
         try (SqlSessionWrapper wrapper = this.database.openSession();
              SqlSession session = wrapper.session()) {
@@ -102,11 +102,11 @@ public class PlayerDatabaseAdapter {
         }
     }
 
-    private static void syncIds(@Nonnull Set<String> desired,
+    private static void syncIds(@NotNull Set<String> desired,
                                 boolean prune,
-                                @Nonnull Supplier<List<String>> selectAll,
-                                @Nonnull Consumer<String> insert,
-                                @Nonnull Consumer<String> delete) {
+                                @NotNull Supplier<List<String>> selectAll,
+                                @NotNull Consumer<String> insert,
+                                @NotNull Consumer<String> delete) {
         Set<String> existing = new HashSet<>(selectAll.get());
         if (existing.size() == desired.size() && existing.containsAll(desired)) {
             return;
@@ -123,8 +123,8 @@ public class PlayerDatabaseAdapter {
         }
     }
 
-    @Nonnull
-    public PlayerData getPlayerData(@Nonnull UUID playerUuid) {
+    @NotNull
+    public PlayerData getPlayerData(@NotNull UUID playerUuid) {
         try (SqlSessionWrapper wrapper = this.database.openSession();
              SqlSession session = wrapper.session()) {
             List<PlayerDiseaseRow> diseaseRows = wrapper.playerDiseaseMapper().selectByPlayer(playerUuid);
@@ -136,12 +136,12 @@ public class PlayerDatabaseAdapter {
         }
     }
 
-    @Nonnull
-    private static PlayerData composePlayerData(@Nonnull UUID playerUuid,
-                                                @Nonnull List<PlayerDiseaseRow> diseaseRows,
-                                                @Nonnull List<PlayerTreatmentRow> treatmentRows,
-                                                @Nonnull List<VaccinationRecordRow> vaccineRows,
-                                                @Nonnull List<PlayerBloodstreamRow> bloodstreamRows) {
+    @NotNull
+    private static PlayerData composePlayerData(@NotNull UUID playerUuid,
+                                                @NotNull List<PlayerDiseaseRow> diseaseRows,
+                                                @NotNull List<PlayerTreatmentRow> treatmentRows,
+                                                @NotNull List<VaccinationRecordRow> vaccineRows,
+                                                @NotNull List<PlayerBloodstreamRow> bloodstreamRows) {
         Map<String, SymptomHolderData> diseases = new HashMap<>();
         for (PlayerDiseaseRow row : diseaseRows) {
             diseases.computeIfAbsent(row.diseaseId(), SymptomHolderData::new).addSymptom(row.symptomId());
@@ -163,7 +163,7 @@ public class PlayerDatabaseAdapter {
         return new PlayerData(playerUuid, diseases.values(), treatments.values(), vaccines, bloodstream);
     }
 
-    public void savePlayerData(@Nonnull PlayerData playerData) {
+    public void savePlayerData(@NotNull PlayerData playerData) {
         try (SqlSessionWrapper wrapper = this.database.openSession();
              SqlSession session = wrapper.session()) {
             writePlayer(wrapper, StoredIds.read(wrapper), playerData);
@@ -172,7 +172,7 @@ public class PlayerDatabaseAdapter {
     }
 
     /** Saves each player in their own transaction, so one failure is logged and costs nobody else their save. */
-    public void savePlayerData(@Nonnull Collection<PlayerData> players) {
+    public void savePlayerData(@NotNull Collection<PlayerData> players) {
         for (PlayerData playerData : players) {
             try {
                 savePlayerData(playerData);
@@ -182,8 +182,8 @@ public class PlayerDatabaseAdapter {
         }
     }
 
-    private void writePlayer(@Nonnull SqlSessionWrapper wrapper, @Nonnull StoredIds stored,
-                             @Nonnull PlayerData playerData) {
+    private void writePlayer(@NotNull SqlSessionWrapper wrapper, @NotNull StoredIds stored,
+                             @NotNull PlayerData playerData) {
         UUID uuid = playerData.uuid();
         PlayerDiseaseMapper diseaseMapper = wrapper.playerDiseaseMapper();
         PlayerTreatmentMapper treatmentMapper = wrapper.playerTreatmentMapper();
@@ -226,8 +226,8 @@ public class PlayerDatabaseAdapter {
 
     // A model can be removed by a reload while an online player still has it. Inserting its row would
     // break a foreign key and lose the player's whole save, so only that row is left out.
-    private boolean isStored(@Nonnull Set<String> ids, @Nonnull String kind, @Nonnull String id,
-                             @Nonnull UUID player) {
+    private boolean isStored(@NotNull Set<String> ids, @NotNull String kind, @NotNull String id,
+                             @NotNull UUID player) {
         if (ids.contains(id)) {
             return true;
         }
@@ -236,7 +236,7 @@ public class PlayerDatabaseAdapter {
         return false;
     }
 
-    public void removePlayerData(@Nonnull UUID playerUuid) {
+    public void removePlayerData(@NotNull UUID playerUuid) {
         try (SqlSessionWrapper wrapper = this.database.openSession();
              SqlSession session = wrapper.session()) {
             wrapper.playerDiseaseMapper().deleteByPlayer(playerUuid);

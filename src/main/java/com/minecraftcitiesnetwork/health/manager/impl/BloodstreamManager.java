@@ -16,7 +16,6 @@ import com.minecraftcitiesnetwork.health.manager.IManager;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import com.minecraftcitiesnetwork.health.utils.registry.GameModelRegistry;
 
-import javax.annotation.Nonnull;
 import java.util.Map;
 import java.util.Optional;
 
@@ -32,9 +31,9 @@ public class BloodstreamManager implements IManager, Listener {
     private BukkitTask decayTask;
 
     public BloodstreamManager(
-            @Nonnull PlayerManager playerManager,
-            @Nonnull GameModelRegistry<Treatment> treatmentRegistry,
-            @Nonnull PluginConfiguration pluginConfiguration
+            @NotNull PlayerManager playerManager,
+            @NotNull GameModelRegistry<Treatment> treatmentRegistry,
+            @NotNull PluginConfiguration pluginConfiguration
     ) {
         this.playerManager = playerManager;
         this.treatmentRegistry = treatmentRegistry;
@@ -58,7 +57,7 @@ public class BloodstreamManager implements IManager, Listener {
         scheduleDecayTask(plugin);
     }
 
-    private void scheduleDecayTask(@Nonnull Plugin plugin) {
+    private void scheduleDecayTask(@NotNull Plugin plugin) {
         int intervalTicks = Tick.tick()
                 .fromDuration(this.pluginConfiguration.root().disease().bloodstreamReductionInterval());
         this.decayTask = plugin.getServer().getScheduler()
@@ -78,7 +77,7 @@ public class BloodstreamManager implements IManager, Listener {
         }
     }
 
-    private void decayPlayer(@Nonnull PlayerData playerData) {
+    private void decayPlayer(@NotNull PlayerData playerData) {
         Map<String, Integer> snapshot = playerData.bloodstream();
         for (Map.Entry<String, Integer> entry : snapshot.entrySet()) {
             String treatmentId = entry.getKey();
@@ -97,7 +96,7 @@ public class BloodstreamManager implements IManager, Listener {
     }
 
     @EventHandler
-    public void onDeath(@Nonnull PlayerDeathEvent event) {
+    public void onDeath(@NotNull PlayerDeathEvent event) {
         Player player = event.getEntity();
         OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(player);
         if (onlinePlayer == null) {

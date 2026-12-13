@@ -13,8 +13,8 @@ import com.minecraftcitiesnetwork.health.command.util.RegistryParser;
 import com.minecraftcitiesnetwork.health.localization.MessageContainer;
 import com.minecraftcitiesnetwork.health.utils.registry.GameModelRegistry;
 import com.minecraftcitiesnetwork.health.utils.registry.Identifiable;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 
 public class InfoGameModelCommand<C extends CommandSourceStack, T extends Identifiable> implements CloudCommand<C> {
 
@@ -33,13 +33,13 @@ public class InfoGameModelCommand<C extends CommandSourceStack, T extends Identi
     private final ParserDescriptor<C, T> registryParser;
 
     public InfoGameModelCommand(
-            @Nonnull Class<T> modelClass,
-            @Nonnull String name,
-            @Nonnull String permission,
-            @Nonnull GameModelRegistry<T> registry,
-            @Nonnull MessageContainer messageContainer,
-            @Nonnull CommandUtil.MessageProvider<T> simpleMessageProvider,
-            @Nonnull CommandUtil.MessageProvider<T> detailedMessageProvider) {
+            @NotNull Class<T> modelClass,
+            @NotNull String name,
+            @NotNull String permission,
+            @NotNull GameModelRegistry<T> registry,
+            @NotNull MessageContainer messageContainer,
+            @NotNull CommandUtil.MessageProvider<T> simpleMessageProvider,
+            @NotNull CommandUtil.MessageProvider<T> detailedMessageProvider) {
         this.name = name;
         this.permission = permission;
         this.messageContainer = messageContainer;
@@ -59,11 +59,11 @@ public class InfoGameModelCommand<C extends CommandSourceStack, T extends Identi
                 .handler(this::handle);
     }
 
-    private @Nonnull CommandUtil.MessageProvider<T> getProvider(boolean simpleMode) {
+    private @NotNull CommandUtil.MessageProvider<T> getProvider(boolean simpleMode) {
         return simpleMode ? this.simpleMessageProvider : this.detailedMessageProvider;
     }
 
-    private void handle(@Nonnull CommandContext<C> context) {
+    private void handle(@NotNull CommandContext<C> context) {
         CommandSender sender = context.sender().getSender();
         T element = context.get(this.modelKey);
         boolean simpleMode = context.flags().isPresent(SIMPLE_FLAG);

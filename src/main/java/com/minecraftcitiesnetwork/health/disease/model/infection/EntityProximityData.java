@@ -9,15 +9,14 @@ import com.minecraftcitiesnetwork.health.disease.infection.DefaultInfectionCrite
 import com.minecraftcitiesnetwork.health.disease.infection.EntityProximityCriteria;
 import com.minecraftcitiesnetwork.health.disease.infection.InfectionCriteria;
 
-import javax.annotation.Nonnull;
 import java.util.HashMap;
 import java.util.Map;
 
 @ConfigSerializable
-public record EntityProximityData(@Setting @Required @Nonnull Map<EntityType, Integer> entityProximities)
+public record EntityProximityData(@Setting @Required @NotNull Map<EntityType, Integer> entityProximities)
         implements InfectionCriteriaData {
 
-    public EntityProximityData(@Nonnull Map<EntityType, Integer> entityProximities) {
+    public EntityProximityData(@NotNull Map<EntityType, Integer> entityProximities) {
         this.entityProximities = Map.copyOf(new HashMap<>(entityProximities));
     }
 

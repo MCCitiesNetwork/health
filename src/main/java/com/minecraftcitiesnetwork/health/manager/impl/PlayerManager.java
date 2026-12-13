@@ -16,13 +16,11 @@ import com.minecraftcitiesnetwork.health.player.NoOpPlayerFactory;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import com.minecraftcitiesnetwork.health.player.PlayerFactory;
 import com.minecraftcitiesnetwork.health.utils.ExecutorUtil;
+import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 import java.time.Duration;
 import java.time.temporal.ChronoUnit;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -51,12 +49,12 @@ public class PlayerManager implements IManager {
     private BukkitTask saveTask;
 
     public PlayerManager(
-            @Nonnull Plugin plugin,
-            @Nonnull ExecutorUtil executorUtil,
-            @Nonnull PlayerDatabaseAdapter databaseAdapter,
-            @Nonnull PluginConfiguration pluginConfiguration,
-            @Nonnull TemperatureModifiers temperatureModifiers,
-            @Nonnull EssentialsManager essentialsManager
+            @NotNull Plugin plugin,
+            @NotNull ExecutorUtil executorUtil,
+            @NotNull PlayerDatabaseAdapter databaseAdapter,
+            @NotNull PluginConfiguration pluginConfiguration,
+            @NotNull TemperatureModifiers temperatureModifiers,
+            @NotNull EssentialsManager essentialsManager
     ) {
         this.plugin = plugin;
         this.executorUtil = executorUtil;
@@ -67,21 +65,21 @@ public class PlayerManager implements IManager {
         this.essentialsManager = essentialsManager;
     }
 
-    public boolean isAfk(@Nonnull Player player) {
+    public boolean isAfk(@NotNull Player player) {
         return this.essentialsManager.isAfk(player);
     }
 
-    @Nonnull
+    @NotNull
     public PluginConfiguration pluginConfiguration() {
         return this.pluginConfiguration;
     }
 
-    @Nonnull
+    @NotNull
     public List<TempModifier> temperatureModifiers() {
         return this.temperatureModifiers.modifiers();
     }
 
-    public void setPlayerFactory(@Nonnull PlayerFactory playerFactory) {
+    public void setPlayerFactory(@NotNull PlayerFactory playerFactory) {
         this.playerFactory = Objects.requireNonNull(playerFactory);
     }
 
@@ -111,7 +109,7 @@ public class PlayerManager implements IManager {
                 "Failed to save online players");
     }
 
-    private void logFailure(@Nonnull CompletableFuture<?> work, @Nonnull String message) {
+    private void logFailure(@NotNull CompletableFuture<?> work, @NotNull String message) {
         work.whenComplete((unused, exception) -> {
             if (exception != null) {
                 this.plugin.getLogger().log(Level.SEVERE, message, exception);
@@ -151,19 +149,19 @@ public class PlayerManager implements IManager {
         }
     }
 
-    public void savePlayer(@Nonnull OnlinePlayer player) {
+    public void savePlayer(@NotNull OnlinePlayer player) {
         String playerName = player.getPlayer().getName();
         PlayerData copy = new PlayerData(player.getPlayerData());
         logFailure(this.executorUtil.runAsync(() -> this.databaseAdapter.savePlayerData(copy)),
                 "Failed to save player data for player: " + playerName);
     }
 
-    public void removePlayer(@Nonnull UUID player) {
+    public void removePlayer(@NotNull UUID player) {
         logFailure(this.executorUtil.runAsync(() -> this.databaseAdapter.removePlayerData(player)),
                 "Failed to remove player data for " + player);
     }
 
-    public void removeOnlinePlayer(@Nonnull Player player, boolean save) {
+    public void removeOnlinePlayer(@NotNull Player player, boolean save) {
         OnlinePlayer onlinePlayer = this.users.get(player.getUniqueId());
         if (save) {
             savePlayer(onlinePlayer);
@@ -174,12 +172,12 @@ public class PlayerManager implements IManager {
 
     /** @return session or null while async join load is in progress (not the same as Cloud rejecting an invalid player name). */
     @Nullable
-    public OnlinePlayer getOnlinePlayer(@Nonnull Player player) {
+    public OnlinePlayer getOnlinePlayer(@NotNull Player player) {
         return this.users.get(player.getUniqueId());
     }
 
-    @Nonnull
-    public Optional<OnlinePlayer> getOnlinePlayer(@Nonnull String name) {
+    @NotNull
+    public Optional<OnlinePlayer> getOnlinePlayer(@NotNull String name) {
         Player player = this.plugin.getServer().getPlayerExact(name);
         if (player == null) {
             return Optional.empty();
@@ -193,8 +191,8 @@ public class PlayerManager implements IManager {
      * @return fails when the records could not be read or the player left meanwhile. No session is
      *         created then: an empty one would later be saved over the player's real records.
      */
-    @Nonnull
-    public CompletableFuture<OnlinePlayer> getOrLoadUser(@Nonnull UUID playerUuid, boolean forceLoad) {
+    @NotNull
+    public CompletableFuture<OnlinePlayer> getOrLoadUser(@NotNull UUID playerUuid, boolean forceLoad) {
         OnlinePlayer existingPlayer = this.users.get(playerUuid);
         if (existingPlayer != null && !forceLoad) {
             return CompletableFuture.completedFuture(existingPlayer);
@@ -212,7 +210,7 @@ public class PlayerManager implements IManager {
         return future;
     }
 
-    private void startSession(@Nonnull PlayerData playerData, @Nonnull CompletableFuture<OnlinePlayer> future) {
+    private void startSession(@NotNull PlayerData playerData, @NotNull CompletableFuture<OnlinePlayer> future) {
         OnlinePlayer onlinePlayer;
         try {
             // Throws when the player left while their records were loading.
@@ -225,7 +223,7 @@ public class PlayerManager implements IManager {
         future.complete(onlinePlayer);
     }
 
-    @Nonnull
+    @NotNull
     public Collection<OnlinePlayer> onlinePlayers() {
         return List.copyOf(this.users.values());
     }

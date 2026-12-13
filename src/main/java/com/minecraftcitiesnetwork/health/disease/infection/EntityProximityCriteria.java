@@ -12,7 +12,6 @@ import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import com.minecraftcitiesnetwork.health.disease.model.infection.EntityProximityData;
 import com.minecraftcitiesnetwork.health.utils.Utils;
 
-import javax.annotation.Nonnull;
 import java.text.NumberFormat;
 import java.util.Collection;
 import java.util.Locale;
@@ -24,7 +23,7 @@ public class EntityProximityCriteria implements InfectionCriteria {
     private final EntityProximityData data;
     private final String entityListText;
 
-    public EntityProximityCriteria(@Nonnull EntityProximityData data) {
+    public EntityProximityCriteria(@NotNull EntityProximityData data) {
         this.data = data;
         StringJoiner joiner = new StringJoiner(", ");
         for (Map.Entry<EntityType, Integer> entry : data.entityProximities().entrySet()) {
@@ -50,9 +49,9 @@ public class EntityProximityCriteria implements InfectionCriteria {
         return nearbyEntities.stream().anyMatch(entity -> proximities.containsKey(entity.getType()));
     }
 
-    @Nonnull
+    @NotNull
     @Override
-    public Component buildInfectionMessage(@Nonnull MessageContainer messageContainer) {
+    public Component buildInfectionMessage(@NotNull MessageContainer messageContainer) {
         return messageContainer.template("infection-method-info.proximity", Placeholder.unparsed("list", this.entityListText));
     }
 }

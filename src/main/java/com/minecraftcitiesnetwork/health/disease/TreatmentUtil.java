@@ -14,9 +14,9 @@ import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import com.minecraftcitiesnetwork.health.utils.Utils;
 import com.minecraftcitiesnetwork.health.utils.registry.GameModelRegistry;
 import com.minecraftcitiesnetwork.health.utils.store.KeyValueStore;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -38,11 +38,11 @@ public class TreatmentUtil {
     private Duration washBasinEffective;
 
     public TreatmentUtil(
-            @Nonnull GameModelRegistry<Symptom> symptomRegistry,
-            @Nonnull GameModelRegistry<Disease> diseaseRegistry,
-            @Nonnull Logger logger,
-            @Nonnull PluginConfiguration pluginConfiguration,
-            @Nonnull Server server
+            @NotNull GameModelRegistry<Symptom> symptomRegistry,
+            @NotNull GameModelRegistry<Disease> diseaseRegistry,
+            @NotNull Logger logger,
+            @NotNull PluginConfiguration pluginConfiguration,
+            @NotNull Server server
     ) {
         this.symptomRegistry = symptomRegistry;
         this.diseaseRegistry = diseaseRegistry;
@@ -60,9 +60,9 @@ public class TreatmentUtil {
         this.washBasinEffective = disease.washBasinEffective();
     }
 
-    public void applyTreatment(@Nonnull OnlinePlayer applicator,
-                               @Nonnull OnlinePlayer target,
-                               @Nonnull Treatment treatment) {
+    public void applyTreatment(@NotNull OnlinePlayer applicator,
+                               @NotNull OnlinePlayer target,
+                               @NotNull Treatment treatment) {
         boolean misdiagnosis = applyTreatment(target, treatment);
 
         applySideEffects(target, treatment, misdiagnosis, applicator);
@@ -80,7 +80,7 @@ public class TreatmentUtil {
                         CommandUtil.doReplacements(command, placeholders)));
     }
 
-    public boolean applyTreatment(@Nonnull OnlinePlayer target, @Nonnull Treatment treatment) {
+    public boolean applyTreatment(@NotNull OnlinePlayer target, @NotNull Treatment treatment) {
         Player player = target.getPlayer();
         var curedDiseases = treatment.curedDiseases().stream().filter(target::removeDisease).toList();
         curedDiseases.stream()
@@ -90,10 +90,10 @@ public class TreatmentUtil {
     }
 
     public void applySideEffects(
-            @Nonnull OnlinePlayer target,
-            @Nonnull Treatment treatment,
+            @NotNull OnlinePlayer target,
+            @NotNull Treatment treatment,
             boolean misdiagnosis,
-            @Nonnull OnlinePlayer applicator
+            @NotNull OnlinePlayer applicator
     ) {
         TreatmentDamageAttribution.setApplicator(target, treatment, applicator);
         Collection<SideEffectData> sideEffects = treatment.sideEffects();
@@ -124,10 +124,10 @@ public class TreatmentUtil {
     }
 
     public void scheduleSideEffectRemoval(
-            @Nonnull OnlinePlayer target,
-            @Nonnull Treatment treatment,
-            @Nonnull String symptomId,
-            @Nonnull Duration duration
+            @NotNull OnlinePlayer target,
+            @NotNull Treatment treatment,
+            @NotNull String symptomId,
+            @NotNull Duration duration
     ) {
         int durationTicks = Tick.tick().fromDuration(duration);
         if (durationTicks <= 0) {
@@ -141,9 +141,9 @@ public class TreatmentUtil {
     }
 
     public void scheduleRemovalForRestoredSideEffects(
-            @Nonnull OnlinePlayer target,
-            @Nonnull Treatment treatment,
-            @Nonnull Collection<Symptom> restoredSymptoms
+            @NotNull OnlinePlayer target,
+            @NotNull Treatment treatment,
+            @NotNull Collection<Symptom> restoredSymptoms
     ) {
         for (Symptom symptom : restoredSymptoms) {
             String symptomId = symptom.id();
@@ -161,8 +161,8 @@ public class TreatmentUtil {
     }
 
     private void tryApplyGeneralInfection(
-            @Nonnull OnlinePlayer applicator,
-            @Nonnull OnlinePlayer target
+            @NotNull OnlinePlayer applicator,
+            @NotNull OnlinePlayer target
     ) {
         if (this.generalInfection == null) {
             return;

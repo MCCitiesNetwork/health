@@ -5,20 +5,20 @@ import com.minecraftcitiesnetwork.health.essentials.AfkChecker;
 import com.minecraftcitiesnetwork.health.essentials.EssentialsAfkChecker;
 import com.minecraftcitiesnetwork.health.essentials.NoOpAfkChecker;
 import com.minecraftcitiesnetwork.health.manager.IManager;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 
 public class EssentialsManager implements IManager {
 
     private AfkChecker afkChecker = NoOpAfkChecker.INSTANCE;
 
-    private static boolean essentialsEnabled(@Nonnull Plugin plugin) {
+    private static boolean essentialsEnabled(@NotNull Plugin plugin) {
         Plugin essentials = plugin.getServer().getPluginManager().getPlugin("Essentials");
         return essentials != null && essentials.isEnabled();
     }
 
     @Override
-    public void load(@Nonnull Plugin plugin) {
+    public void load(@NotNull Plugin plugin) {
         if (!essentialsEnabled(plugin)) {
             this.afkChecker = NoOpAfkChecker.INSTANCE;
             return;
@@ -45,7 +45,7 @@ public class EssentialsManager implements IManager {
      * Returns whether Essentials reports the player as AFK. When Essentials is not installed, always
      * returns {@code false}.
      */
-    public boolean isAfk(@Nonnull org.bukkit.entity.Player player) {
+    public boolean isAfk(@NotNull org.bukkit.entity.Player player) {
         return this.afkChecker.isAfk(player);
     }
 }

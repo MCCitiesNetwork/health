@@ -4,8 +4,8 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -38,7 +38,7 @@ public class Utils {
         return value < chance;
     }
 
-    public static String toTitleCase(@Nonnull String text) {
+    public static String toTitleCase(@NotNull String text) {
         String[] split = text.split(" ");
         for (int i = 0; i < split.length; i++) {
             String raw = split[i];
@@ -58,7 +58,7 @@ public class Utils {
         return DECIMAL_FORMAT.format(d).replace(",", ".");
     }
 
-    public static Iterator<Block> getNearbyBlocks(@Nonnull Location location, int radius) {
+    public static Iterator<Block> getNearbyBlocks(@NotNull Location location, int radius) {
         List<Block> blocks = new ArrayList<>(radius * radius * radius);
         World world = location.getWorld();
         int blockX = location.getBlockX();
@@ -74,8 +74,8 @@ public class Utils {
         return blocks.iterator();
     }
 
-    public static boolean findBlockNearby(@Nonnull BiPredicate<Block, Material> processor,
-                                          @Nonnull Location source,
+    public static boolean findBlockNearby(@NotNull BiPredicate<Block, Material> processor,
+                                          @NotNull Location source,
                                           int radius) {
         World world = Objects.requireNonNull(source.getWorld(), "Source world cannot be null!");
         int blockX = source.getBlockX();
@@ -94,8 +94,8 @@ public class Utils {
         return false;
     }
 
-    public static boolean findBlockNearby(@Nonnull Predicate<Block> processor,
-                                          @Nonnull Location source,
+    public static boolean findBlockNearby(@NotNull Predicate<Block> processor,
+                                          @NotNull Location source,
                                           int radius) {
         World world = Objects.requireNonNull(source.getWorld(), "Source world cannot be null!");
         int blockX = source.getBlockX();

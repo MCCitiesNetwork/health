@@ -3,8 +3,8 @@ package com.minecraftcitiesnetwork.health.database;
 import org.apache.ibatis.session.SqlSession;
 import com.minecraftcitiesnetwork.health.database.entity.BlockPositionEntity;
 import com.minecraftcitiesnetwork.health.database.mapper.BlockPositionMapper;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -14,12 +14,12 @@ public class BlockDatabaseAdapter {
 
     private final Database database;
 
-    public BlockDatabaseAdapter(@Nonnull Database database) {
+    public BlockDatabaseAdapter(@NotNull Database database) {
         this.database = database;
     }
 
-    @Nonnull
-    public List<DatabaseBlockPosition> getAllPositions(@Nonnull UUID world) {
+    @NotNull
+    public List<DatabaseBlockPosition> getAllPositions(@NotNull UUID world) {
         try (SqlSessionWrapper wrapper = this.database.openSession();
              SqlSession session = wrapper.session()) {
             List<BlockPositionEntity> rows = wrapper.blockPositionMapper().selectByWorld(world);
@@ -32,7 +32,7 @@ public class BlockDatabaseAdapter {
         }
     }
 
-    public void insertBlockPositions(@Nonnull Collection<DatabaseBlockPosition> positions) {
+    public void insertBlockPositions(@NotNull Collection<DatabaseBlockPosition> positions) {
         try (SqlSessionWrapper wrapper = this.database.openSession();
              SqlSession session = wrapper.session()) {
             BlockPositionMapper mapper = wrapper.blockPositionMapper();
@@ -43,7 +43,7 @@ public class BlockDatabaseAdapter {
         }
     }
 
-    public void removeBlockPositions(@Nonnull Collection<DatabaseBlockPosition> positions) {
+    public void removeBlockPositions(@NotNull Collection<DatabaseBlockPosition> positions) {
         try (SqlSessionWrapper wrapper = this.database.openSession();
              SqlSession session = wrapper.session()) {
             BlockPositionMapper mapper = wrapper.blockPositionMapper();

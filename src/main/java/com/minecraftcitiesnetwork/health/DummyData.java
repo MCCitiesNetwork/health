@@ -36,8 +36,8 @@ import com.minecraftcitiesnetwork.health.disease.model.infection.TemperatureData
 import com.minecraftcitiesnetwork.health.utils.model.ComparisonOperator;
 import com.minecraftcitiesnetwork.health.utils.model.PotionData;
 import com.minecraftcitiesnetwork.health.utils.model.SoundData;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
@@ -50,7 +50,7 @@ public class DummyData {
     }
 
     /** Sample biomes for generated example disease criteria. */
-    @Nonnull
+    @NotNull
     private static Set<Biome> exampleBiomesForDummyData() {
         Registry<Biome> registry = RegistryAccess.registryAccess().getRegistry(RegistryKey.BIOME);
         Biome jungle = Objects.requireNonNull(registry.get(NamespacedKey.minecraft("jungle")), "minecraft:jungle");
@@ -59,7 +59,7 @@ public class DummyData {
         return Set.of(jungle, mushroomFields);
     }
 
-    @Nonnull
+    @NotNull
     public static DiseaseModelData generateDiseaseData() {
         return new DiseaseModelData(
                 "dummy",
@@ -73,7 +73,7 @@ public class DummyData {
         );
     }
 
-    @Nonnull
+    @NotNull
     public static SymptomModelData generateSymptomData() {
         return new SymptomModelData("dummy-symptom",
                 Component.text("Dummy Symptom"),
@@ -82,14 +82,14 @@ public class DummyData {
                 generateSounds());
     }
 
-    @Nonnull
+    @NotNull
     public static List<SoundData> generateSounds() {
         SoundData s1 = new SoundData(Duration.ofMillis(150), Sound.BLOCK_LAVA_AMBIENT, 0.5f, 0.5f);
         SoundData s2 = new SoundData(Duration.ofMillis(250), Sound.BLOCK_LAVA_POP, 0.0f, 0.0f);
         return List.of(s1, s2);
     }
 
-    @Nonnull
+    @NotNull
     public static List<Action> generateActions() {
         CommandAction commandAction = new CommandAction(1, List.of("icanhasbukkit"));
         DamageAction damageAction = new DamageAction(2, 5.5);
@@ -99,16 +99,16 @@ public class DummyData {
         return List.of(commandAction, damageAction, effectAction, glowAction, vomitAction);
     }
 
-    @Nonnull
+    @NotNull
     public static TransmissionData generateTransmissionData() {
         return new TransmissionData(5, 10);
     }
 
-    public static @Nonnull InfectionData generateInfectionData() {
+    public static @NotNull InfectionData generateInfectionData() {
         return new InfectionData(12.5, Duration.ofSeconds(1), generateCriteriaData());
     }
 
-    @Nonnull
+    @NotNull
     public static List<InfectionCriteriaData> generateCriteriaData() {
         BiomeData biomeData = new BiomeData(exampleBiomesForDummyData());
         ConsumptionData consumptionData = new ConsumptionData(Set.of(Material.CHICKEN, Material.RABBIT), Set.of("pancake"));
@@ -119,7 +119,7 @@ public class DummyData {
         return List.of(biomeData, consumptionData, damageData, proximityData, mobDamageData, temperatureData);
     }
 
-    @Nonnull
+    @NotNull
     public static PotionData generatePotionData() {
         return new PotionData(
                 Registry.POTION_EFFECT_TYPE.get(NamespacedKey.minecraft("nausea")),
@@ -129,7 +129,7 @@ public class DummyData {
         );
     }
 
-    @Nonnull
+    @NotNull
     public static ItemTreatmentModelData generateItemTreatmentData() {
         return new ItemTreatmentModelData(
                 "item-treatment",
@@ -146,7 +146,7 @@ public class DummyData {
                 Map.of());
     }
 
-    @Nonnull
+    @NotNull
     public static List<SideEffectData> generateSideEffectData() {
         return List.of(
                 new SideEffectData("dummy-symptom", Duration.ofSeconds(1), 2.5, SideEffectCause.MISDIAGNOSIS),
@@ -154,7 +154,7 @@ public class DummyData {
         );
     }
 
-    @Nonnull
+    @NotNull
     public static VaccineModelData generateVaccineData() {
         return new VaccineModelData(
                 "dummy-vaccine",

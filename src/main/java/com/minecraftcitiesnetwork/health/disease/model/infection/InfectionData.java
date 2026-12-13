@@ -3,9 +3,9 @@ package com.minecraftcitiesnetwork.health.disease.model.infection;
 import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 import org.spongepowered.configurate.objectmapping.meta.Required;
 import org.spongepowered.configurate.objectmapping.meta.Setting;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 import java.time.Duration;
 import java.util.List;
 
@@ -26,7 +26,7 @@ import java.util.List;
 public record InfectionData(
         @Setting @Required double infectionChancePercent,
         @Setting("check-interval") @Nullable Duration checkIntervalSetting,
-        @Setting @Required @Nonnull List<InfectionCriteriaData> infectionCriterion) {
+        @Setting @Required @NotNull List<InfectionCriteriaData> infectionCriterion) {
 
     /**
      * Default check interval applied when {@code check-interval} is absent. Matches the historical
@@ -37,7 +37,7 @@ public record InfectionData(
 
     public InfectionData(double infectionChancePercent,
                          @Nullable Duration checkIntervalSetting,
-                         @Nonnull List<InfectionCriteriaData> infectionCriterion) {
+                         @NotNull List<InfectionCriteriaData> infectionCriterion) {
         this.infectionChancePercent = infectionChancePercent;
         this.checkIntervalSetting = checkIntervalSetting;
         this.infectionCriterion = List.copyOf(infectionCriterion);
@@ -45,7 +45,7 @@ public record InfectionData(
 
     /** Convenience constructor that defaults the check interval to {@code null}. */
     public InfectionData(double infectionChancePercent,
-                         @Nonnull List<InfectionCriteriaData> infectionCriterion) {
+                         @NotNull List<InfectionCriteriaData> infectionCriterion) {
         this(infectionChancePercent, null, infectionCriterion);
     }
 
@@ -53,7 +53,7 @@ public record InfectionData(
      * Returns the disease's per-check infection cadence. {@code infection-chance-percent} is
      * applied each time this interval elapses.
      */
-    @Nonnull
+    @NotNull
     public Duration checkInterval() {
         return this.checkIntervalSetting == null ? DEFAULT_CHECK_INTERVAL : this.checkIntervalSetting;
     }

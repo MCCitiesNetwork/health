@@ -2,24 +2,23 @@ package com.minecraftcitiesnetwork.health.disease;
 
 import net.kyori.adventure.text.Component;
 import com.minecraftcitiesnetwork.health.disease.model.SideEffectData;
-import com.minecraftcitiesnetwork.health.disease.model.action.CommandAction;
 import com.minecraftcitiesnetwork.health.utils.registry.Identifiable;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 import java.util.Collection;
 import java.util.Set;
 
 public interface Treatment extends Identifiable, SymptomHolder {
 
-    @Nonnull
+    @NotNull
     Collection<SideEffectData> sideEffects();
 
     Set<Disease> curedDiseases();
 
-    @Nonnull
+    @NotNull
     Component displayName();
 
-    @Nonnull Collection<String> curedCommands();
+    @NotNull Collection<String> curedCommands();
 
     default boolean sideEffectDamageFromApplicator() {
         return false;

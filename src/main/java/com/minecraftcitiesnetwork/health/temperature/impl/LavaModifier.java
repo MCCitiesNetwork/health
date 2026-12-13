@@ -7,8 +7,8 @@ import com.minecraftcitiesnetwork.health.configuration.PluginConfiguration;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import com.minecraftcitiesnetwork.health.temperature.TempModifier;
 import com.minecraftcitiesnetwork.health.utils.Utils;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 
 public class LavaModifier extends TempModifier {
 
@@ -35,7 +35,7 @@ public class LavaModifier extends TempModifier {
         return temp;
     }
 
-    private static boolean isLava(@Nonnull Block block, Material type) {
+    private static boolean isLava(@NotNull Block block, Material type) {
         return type == Material.LAVA_CAULDRON || type == Material.LAVA;
     }
 }

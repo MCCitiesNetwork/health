@@ -1,6 +1,7 @@
 package com.minecraftcitiesnetwork.health.utils.model;
 
-import javax.annotation.Nonnull;
+import org.jetbrains.annotations.NotNull;
+
 
 public enum ComparisonOperator {
 
@@ -15,7 +16,7 @@ public enum ComparisonOperator {
         this.operator = operator;
     }
 
-    public @Nonnull String operator() {
+    public @NotNull String operator() {
         return this.operator;
     }
 

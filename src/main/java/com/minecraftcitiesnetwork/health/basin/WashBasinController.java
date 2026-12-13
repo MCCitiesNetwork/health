@@ -8,8 +8,8 @@ import com.minecraftcitiesnetwork.health.database.BlockDatabaseAdapter;
 import com.minecraftcitiesnetwork.health.database.DatabaseBlockPosition;
 import com.minecraftcitiesnetwork.health.utils.ExecutorUtil;
 import com.minecraftcitiesnetwork.health.utils.store.TypedKey;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 import java.time.Instant;
 import java.util.Collections;
 import java.util.HashMap;
@@ -33,8 +33,8 @@ public class WashBasinController {
     private final Map<UUID, Set<DatabaseBlockPosition>> positions = new HashMap<>();
 
 
-    public WashBasinController(@Nonnull Plugin plugin, @Nonnull ExecutorUtil executorUtil,
-                               @Nonnull BlockDatabaseAdapter blockDatabaseAdapter) {
+    public WashBasinController(@NotNull Plugin plugin, @NotNull ExecutorUtil executorUtil,
+                               @NotNull BlockDatabaseAdapter blockDatabaseAdapter) {
         this.plugin = plugin;
         this.executorUtil = executorUtil;
         this.databaseAdapter = blockDatabaseAdapter;
@@ -60,13 +60,13 @@ public class WashBasinController {
         }
     }
 
-    @Nonnull
+    @NotNull
     private List<UUID> worldIds() {
         return this.plugin.getServer().getWorlds().stream().map(World::getUID).toList();
     }
 
-    @Nonnull
-    private Map<UUID, Set<DatabaseBlockPosition>> readPositions(@Nonnull List<UUID> worlds) {
+    @NotNull
+    private Map<UUID, Set<DatabaseBlockPosition>> readPositions(@NotNull List<UUID> worlds) {
         Map<UUID, Set<DatabaseBlockPosition>> loaded = new HashMap<>();
         for (UUID world : worlds) {
             loaded.put(world, new HashSet<>(this.databaseAdapter.getAllPositions(world)));
@@ -74,19 +74,19 @@ public class WashBasinController {
         return loaded;
     }
 
-    private void replacePositions(@Nonnull Map<UUID, Set<DatabaseBlockPosition>> loaded) {
+    private void replacePositions(@NotNull Map<UUID, Set<DatabaseBlockPosition>> loaded) {
         this.positions.clear();
         this.positions.putAll(loaded);
     }
 
-    public boolean isWashBasin(@Nonnull Location location) {
+    public boolean isWashBasin(@NotNull Location location) {
         Objects.requireNonNull(location.getWorld(), "location cannot have a null world!");
         Set<DatabaseBlockPosition> blockPositions = this.positions.getOrDefault(location.getWorld().getUID(), Collections.emptySet());
 
         return blockPositions.contains(DatabaseBlockPosition.of(location));
     }
 
-    public void addPositionAsync(@Nonnull Location location) {
+    public void addPositionAsync(@NotNull Location location) {
         DatabaseBlockPosition position = DatabaseBlockPosition.of(location);
         Set<DatabaseBlockPosition> positionsForWorld = this.positions.computeIfAbsent(position.worldUID(), $ -> new HashSet<>());
         // Already exists
@@ -98,7 +98,7 @@ public class WashBasinController {
                 "Failed to add block position: " + position);
     }
 
-    public void removePositionAsync(@Nonnull Location location) {
+    public void removePositionAsync(@NotNull Location location) {
         DatabaseBlockPosition position = DatabaseBlockPosition.of(location);
         Set<DatabaseBlockPosition> positionsForWorld = this.positions.get(position.worldUID());
         if (positionsForWorld == null || !positionsForWorld.remove(position)) {
@@ -109,7 +109,7 @@ public class WashBasinController {
                 "Failed to remove block position: " + position);
     }
 
-    private void logFailure(@Nonnull CompletableFuture<Void> work, @Nonnull String message) {
+    private void logFailure(@NotNull CompletableFuture<Void> work, @NotNull String message) {
         work.exceptionally(exception -> {
             this.plugin.getLogger().log(Level.WARNING, message, exception);
             return null;

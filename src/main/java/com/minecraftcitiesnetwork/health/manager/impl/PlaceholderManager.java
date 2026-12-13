@@ -7,7 +7,6 @@ import com.minecraftcitiesnetwork.health.localization.MessageContainer;
 import com.minecraftcitiesnetwork.health.manager.IManager;
 import com.minecraftcitiesnetwork.health.papi.DiseasePlaceholder;
 
-import javax.annotation.Nonnull;
 
 public class PlaceholderManager implements IManager {
 
@@ -16,9 +15,9 @@ public class PlaceholderManager implements IManager {
     private final PluginConfiguration pluginConfiguration;
     private DiseasePlaceholder diseasePlaceholder;
 
-    public PlaceholderManager(@Nonnull PlayerManager playerManager,
-                              @Nonnull MessageContainer messageContainer,
-                              @Nonnull PluginConfiguration pluginConfiguration) {
+    public PlaceholderManager(@NotNull PlayerManager playerManager,
+                              @NotNull MessageContainer messageContainer,
+                              @NotNull PluginConfiguration pluginConfiguration) {
         this.playerManager = playerManager;
         this.messageContainer = messageContainer;
         this.pluginConfiguration = pluginConfiguration;

@@ -9,12 +9,11 @@ import com.minecraftcitiesnetwork.health.disease.infection.InfectionCriteria;
 import com.minecraftcitiesnetwork.health.disease.infection.TemperatureInfectionCriteria;
 import com.minecraftcitiesnetwork.health.utils.model.ComparisonOperator;
 
-import javax.annotation.Nonnull;
 
 @ConfigSerializable
 public record TemperatureData(
         @Setting @Required double temperature,
-        @Setting @Required @Nonnull ComparisonOperator comparisonOperator
+        @Setting @Required @NotNull ComparisonOperator comparisonOperator
 ) implements InfectionCriteriaData {
 
     @NotNull

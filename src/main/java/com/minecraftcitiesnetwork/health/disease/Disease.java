@@ -16,7 +16,6 @@ import com.minecraftcitiesnetwork.health.utils.registry.GameModelRegistry;
 import com.minecraftcitiesnetwork.health.utils.registry.Identifiable;
 import com.minecraftcitiesnetwork.health.utils.store.TypedKey;
 
-import javax.annotation.Nonnull;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -36,7 +35,7 @@ public class Disease implements Identifiable, SymptomHolder {
     private final List<Symptom> flattenedSymptoms;
     private final TypedKey<SymptomProfile> profileKey;
 
-    public Disease(@Nonnull GameModelRegistry<Symptom> symptomsRegistry, @Nonnull DiseaseModelData data) {
+    public Disease(@NotNull GameModelRegistry<Symptom> symptomsRegistry, @NotNull DiseaseModelData data) {
         this.data = data;
         this.infectionCriteria = this.data.infectionData().infectionCriterion().stream()
                 .map(InfectionCriteriaData::createCriteria)
@@ -59,7 +58,7 @@ public class Disease implements Identifiable, SymptomHolder {
         return this.data.id();
     }
 
-    public boolean canInfect(@Nonnull OnlinePlayer subject){
+    public boolean canInfect(@NotNull OnlinePlayer subject){
         for (InfectionCriteria criteria : this.infectionCriteria) {
             if (criteria.canInfect(subject)) {
                 return true;
@@ -68,13 +67,13 @@ public class Disease implements Identifiable, SymptomHolder {
         return false;
     }
 
-    public @Nonnull List<InfectionCriteria> infectionCriteria() {
+    public @NotNull List<InfectionCriteria> infectionCriteria() {
         return this.infectionCriteria;
     }
 
     public void tryTransmitInfection(
-            @Nonnull DiseaseManager diseaseManager,
-            @Nonnull Map<OnlinePlayer, Double> distanceMap
+            @NotNull DiseaseManager diseaseManager,
+            @NotNull Map<OnlinePlayer, Double> distanceMap
     ) {
         TransmissionData transmissionData = this.data.transmissionData();
         if (transmissionData == null) {
@@ -97,12 +96,12 @@ public class Disease implements Identifiable, SymptomHolder {
     }
 
     @Override
-    public void applySymptoms(@Nonnull OnlinePlayer onlinePlayer, @Nonnull Collection<Symptom> symptoms) {
+    public void applySymptoms(@NotNull OnlinePlayer onlinePlayer, @NotNull Collection<Symptom> symptoms) {
         onlinePlayer.getPlayerData().addDisease(this.id());
         PROFILE_MANAGER.applySymptoms(onlinePlayer, this.profileKey, symptoms);
     }
 
-    public void applyTo(@Nonnull OnlinePlayer onlinePlayer) {
+    public void applyTo(@NotNull OnlinePlayer onlinePlayer) {
         List<Symptom> appliedSymptoms = new ArrayList<>();
         for (DiseaseSymptomData diseaseSymptomData : this.symptoms) {
             if (Utils.shouldRollPercent(diseaseSymptomData.symptomData().chancePercent())) {
@@ -112,14 +111,14 @@ public class Disease implements Identifiable, SymptomHolder {
         applySymptoms(onlinePlayer, appliedSymptoms);
     }
 
-    public void removeFrom(@Nonnull OnlinePlayer onlinePlayer) {
+    public void removeFrom(@NotNull OnlinePlayer onlinePlayer) {
         onlinePlayer.getPlayerData().removeDisease(this.id());
         removeEffects(onlinePlayer);
         PROFILE_MANAGER.removeSymptoms(onlinePlayer, this.profileKey);
     }
 
     @Override
-    public void applyEffects(@Nonnull OnlinePlayer onlinePlayer, @Nonnull EffectSource source) {
+    public void applyEffects(@NotNull OnlinePlayer onlinePlayer, @NotNull EffectSource source) {
         if (source.announces()) {
             Player player = onlinePlayer.getPlayer();
             player.sendMessage(this.data.infectionMessage());
@@ -130,7 +129,7 @@ public class Disease implements Identifiable, SymptomHolder {
     }
 
     @Override
-    public void removeEffects(@Nonnull OnlinePlayer onlinePlayer) {
+    public void removeEffects(@NotNull OnlinePlayer onlinePlayer) {
         onlinePlayer.getPlayerData().clearDiseaseSymptoms(this.id());
         List<Symptom> activeSymptoms = PROFILE_MANAGER.getSymptoms(onlinePlayer, this.profileKey);
         activeSymptoms.forEach(symptom -> symptom.removeEffects(onlinePlayer));
@@ -171,7 +170,7 @@ public class Disease implements Identifiable, SymptomHolder {
      * the {@code infection-chance-percent}. Defaults to {@link InfectionData#DEFAULT_CHECK_INTERVAL}
      * when not set in the disease config.
      */
-    @Nonnull
+    @NotNull
     public Duration getCheckInterval() {
         return this.data.infectionData().checkInterval();
     }
@@ -196,14 +195,14 @@ public class Disease implements Identifiable, SymptomHolder {
         return this.data.transmissionData() != null;
     }
 
-    @Nonnull
+    @NotNull
     public List<Symptom> symptoms() {
         return this.flattenedSymptoms;
     }
 
-    @Nonnull
+    @NotNull
     @Override
-    public List<Symptom> activeSymptoms(@Nonnull OnlinePlayer onlinePlayer) {
+    public List<Symptom> activeSymptoms(@NotNull OnlinePlayer onlinePlayer) {
         return PROFILE_MANAGER.getSymptoms(onlinePlayer, this.profileKey);
     }
 }

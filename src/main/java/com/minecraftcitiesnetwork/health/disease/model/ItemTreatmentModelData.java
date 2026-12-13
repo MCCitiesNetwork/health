@@ -4,9 +4,9 @@ import net.kyori.adventure.text.Component;
 import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 import org.spongepowered.configurate.objectmapping.meta.Required;
 import org.spongepowered.configurate.objectmapping.meta.Setting;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -14,25 +14,25 @@ import java.util.stream.Collectors;
 
 @ConfigSerializable
 public record ItemTreatmentModelData(
-        @Setting @Required @Nonnull String id,
-        @Setting @Required @Nonnull Component name,
-        @Setting("nexo-id") @Required @Nonnull String nexoId,
-        @Setting @Nonnull List<String> curableDiseases,
-        @Setting @Nonnull List<SideEffectData> sideEffects,
-        @Setting @Nonnull List<String> curedCommands,
+        @Setting @Required @NotNull String id,
+        @Setting @Required @NotNull Component name,
+        @Setting("nexo-id") @Required @NotNull String nexoId,
+        @Setting @NotNull List<String> curableDiseases,
+        @Setting @NotNull List<SideEffectData> sideEffects,
+        @Setting @NotNull List<String> curedCommands,
         @Setting("self-administerable") @Nullable Boolean selfAdministerableRaw,
         @Setting("administerable-to-others") @Nullable Boolean administerableToOthersRaw,
         @Setting("treatment-reduction-multiplier") @Nullable Double treatmentReductionMultiplierRaw,
         @Setting("bloodstream-bonk-units") @Nullable Integer bloodstreamBonkUnitsRaw,
         @Setting("side-effect-damage-from-applicator") @Nullable Boolean sideEffectDamageFromApplicatorRaw,
-        @Setting("disabled-administerable-to-others-regions") @Nonnull
+        @Setting("disabled-administerable-to-others-regions") @NotNull
         Map<String, List<String>> disabledAdministerableToOthersRegions
 ) {
 
     public ItemTreatmentModelData(
-            @Nonnull String id,
-            @Nonnull Component name,
-            @Nonnull String nexoId,
+            @NotNull String id,
+            @NotNull Component name,
+            @NotNull String nexoId,
             @Nullable List<String> curableDiseases,
             @Nullable List<SideEffectData> sideEffects,
             @Nullable List<String> curedCommands,
@@ -114,7 +114,7 @@ public record ItemTreatmentModelData(
         return Boolean.TRUE.equals(this.sideEffectDamageFromApplicatorRaw);
     }
 
-    @Nonnull
+    @NotNull
     public Map<String, List<String>> disabledAdministerableToOthersRegions() {
         return this.disabledAdministerableToOthersRegions;
     }

@@ -5,12 +5,11 @@ import com.minecraftcitiesnetwork.health.disease.infection.BadTreatmentInfection
 import com.minecraftcitiesnetwork.health.disease.infection.DefaultInfectionCriteria;
 import com.minecraftcitiesnetwork.health.disease.infection.InfectionCriteria;
 
-import javax.annotation.Nonnull;
 import java.util.Set;
 
-public record BadTreatmentData(@Nonnull Set<String> applicableTreatments) implements InfectionCriteriaData {
+public record BadTreatmentData(@NotNull Set<String> applicableTreatments) implements InfectionCriteriaData {
 
-    public BadTreatmentData(@Nonnull Set<String> applicableTreatments) {
+    public BadTreatmentData(@NotNull Set<String> applicableTreatments) {
         this.applicableTreatments = Set.copyOf(applicableTreatments);
     }
 

@@ -8,8 +8,8 @@ import com.minecraftcitiesnetwork.health.disease.Vaccine;
 import com.minecraftcitiesnetwork.health.disease.model.infection.InfectionCriteriaData;
 import com.minecraftcitiesnetwork.health.disease.model.infection.InfectionData;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 import java.time.Duration;
 import java.util.Collection;
 import java.util.Collections;
@@ -22,31 +22,31 @@ public class DiseaseTestUtil {
 
     }
 
-    public static <K> void assertCollectionImmutable(@Nonnull Collection<K> collection, @Nonnull K def) {
+    public static <K> void assertCollectionImmutable(@NotNull Collection<K> collection, @NotNull K def) {
         Assertions.assertThrows(Exception.class, () -> collection.add(def));
         Assertions.assertThrows(Exception.class, () -> collection.remove(def));
     }
 
-    public static <K, V> void assertMapImmutable(@Nonnull Map<K, V> map, @Nonnull K key, @Nonnull V value) {
+    public static <K, V> void assertMapImmutable(@NotNull Map<K, V> map, @NotNull K key, @NotNull V value) {
         Assertions.assertThrows(Exception.class, () -> map.put(key, value));
         Assertions.assertThrows(Exception.class, () -> map.remove(key));
     }
 
-    public static void setPermission(@Nonnull TestState testState, @Nonnull OnlinePlayer onlinePlayer, String permission, boolean state) {
+    public static void setPermission(@NotNull TestState testState, @NotNull OnlinePlayer onlinePlayer, String permission, boolean state) {
         onlinePlayer.getPlayer().addAttachment(testState.plugin(), permission, state);
         Assertions.assertEquals(state, onlinePlayer.getPlayer().hasPermission(permission));
     }
 
-    public static void setBypassPermission(@Nonnull TestState testState, @Nonnull OnlinePlayer onlinePlayer, boolean hasPermission) {
+    public static void setBypassPermission(@NotNull TestState testState, @NotNull OnlinePlayer onlinePlayer, boolean hasPermission) {
         setPermission(testState, onlinePlayer, "health.bypass", hasPermission);
     }
 
-    public static void assertCanRemoveDisease(@Nonnull OnlinePlayer onlinePlayer, Disease disease) {
+    public static void assertCanRemoveDisease(@NotNull OnlinePlayer onlinePlayer, Disease disease) {
         Assertions.assertTrue(onlinePlayer.isInfected(disease));
         Assertions.assertTrue(onlinePlayer.removeDisease(disease));
     }
 
-    public static void assertCanAddDisease(@Nonnull OnlinePlayer onlinePlayer, Disease disease) {
+    public static void assertCanAddDisease(@NotNull OnlinePlayer onlinePlayer, Disease disease) {
         Assertions.assertFalse(onlinePlayer.isInfected(disease));
         Assertions.assertFalse(onlinePlayer.removeDisease(disease));
 
@@ -57,7 +57,7 @@ public class DiseaseTestUtil {
         Assertions.assertTrue(onlinePlayer.removeDisease(disease));
     }
 
-    public static void assertCannotAddDisease(@Nonnull OnlinePlayer onlinePlayer, Disease disease) {
+    public static void assertCannotAddDisease(@NotNull OnlinePlayer onlinePlayer, Disease disease) {
         Assertions.assertFalse(onlinePlayer.isInfected(disease));
         Assertions.assertFalse(onlinePlayer.removeDisease(disease));
 
@@ -68,15 +68,15 @@ public class DiseaseTestUtil {
     }
 
     public static Vaccine mockVaccine(
-            @Nonnull TestState testState,
-            @Nonnull @KeyPattern String id,
-            @Nonnull List<String> protectedDiseases) {
+            @NotNull TestState testState,
+            @NotNull @KeyPattern String id,
+            @NotNull List<String> protectedDiseases) {
         return testState.createVaccine(id, protectedDiseases, 100, Duration.ofSeconds(100));
     }
 
     public static Disease mockDisease(
-            @Nonnull TestState testState,
-            @Nonnull @KeyPattern String id,
+            @NotNull TestState testState,
+            @NotNull @KeyPattern String id,
             boolean infectionAllowed
     ) {
         InfectionCriteriaData infectionCriteriaData = new MockInfectionCriteriaData(infectionAllowed);

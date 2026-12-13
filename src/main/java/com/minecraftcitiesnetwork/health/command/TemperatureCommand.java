@@ -15,8 +15,8 @@ import com.minecraftcitiesnetwork.health.command.util.PlayerFlagUtil;
 import com.minecraftcitiesnetwork.health.localization.MessageContainer;
 import com.minecraftcitiesnetwork.health.manager.impl.PlayerManager;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 
 public class TemperatureCommand<C extends CommandSourceStack> implements CloudCommand<C> {
 
@@ -29,7 +29,7 @@ public class TemperatureCommand<C extends CommandSourceStack> implements CloudCo
     private final PlayerManager playerManager;
     private final MessageContainer messageContainer;
 
-    public TemperatureCommand(@Nonnull PlayerManager playerManager, @Nonnull MessageContainer messageContainer) {
+    public TemperatureCommand(@NotNull PlayerManager playerManager, @NotNull MessageContainer messageContainer) {
         this.playerManager = playerManager;
         this.messageContainer = messageContainer;
     }
@@ -42,7 +42,7 @@ public class TemperatureCommand<C extends CommandSourceStack> implements CloudCo
                 .handler(this::handle);
     }
 
-    private void handle(@Nonnull CommandContext<C> context) {
+    private void handle(@NotNull CommandContext<C> context) {
         CommandSender sender = context.sender().getSender();
         Player player = PlayerFlagUtil.getOrParsePlayer(context, sender, FLAG_PLAYER, this.messageContainer);
         OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(player);

@@ -1,8 +1,8 @@
 package com.minecraftcitiesnetwork.health.utils.store;
 
 import net.kyori.adventure.key.Key;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -13,7 +13,7 @@ public class KeyValueStore {
     private final Map<Class<?>, Values<?>> typeStore = new HashMap<>();
 
     @SuppressWarnings("unchecked")
-    public <T> Optional<T> value(@Nonnull TypedKey<T> key) {
+    public <T> Optional<T> value(@NotNull TypedKey<T> key) {
         Values<?> rawValues = this.typeStore.get(key.type());
         if (rawValues == null) {
             return Optional.empty();
@@ -23,18 +23,18 @@ public class KeyValueStore {
     }
 
     @SuppressWarnings("unchecked")
-    public <T> T getOrCreate(@Nonnull TypedKey<T> key, @Nonnull Supplier<T> supplier) {
+    public <T> T getOrCreate(@NotNull TypedKey<T> key, @NotNull Supplier<T> supplier) {
         Values<T> values = (Values<T>) this.typeStore.computeIfAbsent(key.type(), Values::new);
         return values.getOrDefault(key.key(), supplier);
     }
 
     @SuppressWarnings("unchecked")
-    public <T> void value(@Nonnull TypedKey<T> key, @Nonnull T value) {
+    public <T> void value(@NotNull TypedKey<T> key, @NotNull T value) {
         Values<T> values = (Values<T>) this.typeStore.computeIfAbsent(key.type(), Values::new);
         values.value(key.key(), value);
     }
 
-    public void remove(@Nonnull TypedKey<?> key) {
+    public void remove(@NotNull TypedKey<?> key) {
         Values<?> rawValues = this.typeStore.get(key.type());
         if (rawValues == null) {
             return;
@@ -51,19 +51,19 @@ public class KeyValueStore {
 
         private final Class<T> type;
 
-        public Values(@Nonnull Class<T> type) {
+        public Values(@NotNull Class<T> type) {
             this.type = type;
         }
 
-        public Optional<T> value(@Nonnull Key key) {
+        public Optional<T> value(@NotNull Key key) {
             return Optional.ofNullable(this.valueStore.get(key)).map(this.type::cast);
         }
 
-        public void value(@Nonnull Key key, @Nonnull T value) {
+        public void value(@NotNull Key key, @NotNull T value) {
             this.valueStore.put(key, value);
         }
 
-        public void remove(@Nonnull Key key) {
+        public void remove(@NotNull Key key) {
             this.valueStore.remove(key);
         }
 
@@ -71,8 +71,8 @@ public class KeyValueStore {
             this.valueStore.clear();
         }
 
-        @Nonnull
-        public T getOrDefault(@Nonnull Key key, @Nonnull Supplier<T> value) {
+        @NotNull
+        public T getOrDefault(@NotNull Key key, @NotNull Supplier<T> value) {
             return this.type.cast(this.valueStore.computeIfAbsent(key, unused -> value.get()));
         }
     }

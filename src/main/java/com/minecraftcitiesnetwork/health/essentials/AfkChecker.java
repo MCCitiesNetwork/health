@@ -1,10 +1,10 @@
 package com.minecraftcitiesnetwork.health.essentials;
 
 import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 
 public interface AfkChecker {
 
-    boolean isAfk(@Nonnull Player player);
+    boolean isAfk(@NotNull Player player);
 }

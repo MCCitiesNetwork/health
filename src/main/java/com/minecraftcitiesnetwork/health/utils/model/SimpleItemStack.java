@@ -7,19 +7,19 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 import org.spongepowered.configurate.objectmapping.meta.Required;
 import org.spongepowered.configurate.objectmapping.meta.Setting;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 import java.util.List;
 
 @ConfigSerializable
 public record SimpleItemStack(
-        @Setting @Required @Nonnull Material material,
+        @Setting @Required @NotNull Material material,
         @Setting @Nullable Component displayName,
         @Setting @Nullable List<Component> lore
 ) {
 
-    public SimpleItemStack(@Nonnull Material material,
+    public SimpleItemStack(@NotNull Material material,
                            @Nullable Component displayName,
                            @Nullable List<Component> lore) {
         this.material = material;
@@ -31,12 +31,12 @@ public record SimpleItemStack(
         }
     }
 
-    @Nonnull
-    public static SimpleItemStack fromItemStack(@Nonnull ItemStack itemStack) {
+    @NotNull
+    public static SimpleItemStack fromItemStack(@NotNull ItemStack itemStack) {
         return new SimpleItemStack(itemStack.getType(), itemStack.getItemMeta().displayName(), itemStack.lore());
     }
 
-    @Nonnull
+    @NotNull
     public ItemStack asItemStack() {
         ItemStack itemStack = new ItemStack(this.material);
         ItemMeta meta = itemStack.getItemMeta();

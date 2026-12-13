@@ -9,8 +9,8 @@ import com.minecraftcitiesnetwork.health.temperature.impl.LavaModifier;
 import com.minecraftcitiesnetwork.health.temperature.impl.NetherModifier;
 import com.minecraftcitiesnetwork.health.temperature.impl.NightModifier;
 import com.minecraftcitiesnetwork.health.temperature.impl.RainModifier;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 import java.util.Collections;
 import java.util.List;
 
@@ -18,7 +18,7 @@ public final class TemperatureModifiers {
 
     private final List<TempModifier> modifiers;
 
-    public TemperatureModifiers(@Nonnull Plugin plugin, @Nonnull PluginConfiguration configuration) {
+    public TemperatureModifiers(@NotNull Plugin plugin, @NotNull PluginConfiguration configuration) {
         this.modifiers = List.of(
                 new BiomeModifier(plugin, configuration),
                 new CampfireModifier(configuration),
@@ -30,7 +30,7 @@ public final class TemperatureModifiers {
         );
     }
 
-    @Nonnull
+    @NotNull
     public List<TempModifier> modifiers() {
         return Collections.unmodifiableList(this.modifiers);
     }

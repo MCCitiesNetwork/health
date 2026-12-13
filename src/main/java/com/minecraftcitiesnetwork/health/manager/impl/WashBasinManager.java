@@ -10,7 +10,6 @@ import com.minecraftcitiesnetwork.health.localization.MessageContainer;
 import com.minecraftcitiesnetwork.health.manager.IManager;
 import com.minecraftcitiesnetwork.health.utils.ExecutorUtil;
 
-import javax.annotation.Nonnull;
 
 public class WashBasinManager implements IManager {
 
@@ -20,10 +19,10 @@ public class WashBasinManager implements IManager {
     private final MessageContainer messageContainer;
     private WashBasinController controller;
 
-    public WashBasinManager(@Nonnull ExecutorUtil executorUtil,
-                            @Nonnull BlockDatabaseAdapter databaseAdapter,
-                            @Nonnull PlayerManager playerManager,
-                            @Nonnull MessageContainer messageContainer) {
+    public WashBasinManager(@NotNull ExecutorUtil executorUtil,
+                            @NotNull BlockDatabaseAdapter databaseAdapter,
+                            @NotNull PlayerManager playerManager,
+                            @NotNull MessageContainer messageContainer) {
         this.executorUtil = executorUtil;
         this.databaseAdapter = databaseAdapter;
         this.playerManager = playerManager;
@@ -43,7 +42,7 @@ public class WashBasinManager implements IManager {
     public void unload() {
     }
 
-    @Nonnull
+    @NotNull
     public WashBasinController washBasinController() {
         if (this.controller == null) {
             throw new IllegalStateException("WashBasinManager not yet loaded!");

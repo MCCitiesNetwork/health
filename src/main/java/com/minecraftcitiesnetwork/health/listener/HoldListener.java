@@ -14,8 +14,8 @@ import com.minecraftcitiesnetwork.health.disease.Treatment;
 import com.minecraftcitiesnetwork.health.disease.Vaccine;
 import com.minecraftcitiesnetwork.health.localization.MessageContainer;
 import com.minecraftcitiesnetwork.health.utils.registry.GameModelRegistry;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 
 public class HoldListener implements Listener {
 
@@ -24,9 +24,9 @@ public class HoldListener implements Listener {
     private final GameModelRegistry<Vaccine> vaccineRegistry;
 
     public HoldListener(
-            @Nonnull GameModelRegistry<Treatment> treatmentRegistry,
-            @Nonnull GameModelRegistry<Vaccine> vaccineRegistry,
-            @Nonnull MessageContainer messageContainer) {
+            @NotNull GameModelRegistry<Treatment> treatmentRegistry,
+            @NotNull GameModelRegistry<Vaccine> vaccineRegistry,
+            @NotNull MessageContainer messageContainer) {
         this.treatmentRegistry = treatmentRegistry;
         this.vaccineRegistry = vaccineRegistry;
         this.messageContainer = messageContainer;
@@ -56,13 +56,13 @@ public class HoldListener implements Listener {
 
     /** Shows the hint matching the item's administration modes, or nothing if it can be used on nobody. */
     private void sendHint(
-            @Nonnull Player player,
-            @Nonnull Component itemName,
+            @NotNull Player player,
+            @NotNull Component itemName,
             boolean selfAdministerable,
             boolean toOthers,
-            @Nonnull String bothKey,
-            @Nonnull String selfOnlyKey,
-            @Nonnull String othersOnlyKey
+            @NotNull String bothKey,
+            @NotNull String selfOnlyKey,
+            @NotNull String othersOnlyKey
     ) {
         if (!selfAdministerable && !toOthers) {
             return;

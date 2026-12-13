@@ -1,8 +1,8 @@
 package com.minecraftcitiesnetwork.health.disease;
 
 import com.minecraftcitiesnetwork.health.utils.registry.GameModelRegistry;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 import java.util.Optional;
 
 /**
@@ -14,9 +14,9 @@ public final class NexoItemLookup {
     private NexoItemLookup() {
     }
 
-    @Nonnull
+    @NotNull
     public static Optional<ItemTreatment> treatmentFor(
-            @Nonnull GameModelRegistry<Treatment> registry, @Nonnull String nexoId) {
+            @NotNull GameModelRegistry<Treatment> registry, @NotNull String nexoId) {
         return registry.values().stream()
                 .filter(ItemTreatment.class::isInstance)
                 .map(ItemTreatment.class::cast)
@@ -24,9 +24,9 @@ public final class NexoItemLookup {
                 .findFirst();
     }
 
-    @Nonnull
+    @NotNull
     public static Optional<Vaccine> vaccineFor(
-            @Nonnull GameModelRegistry<Vaccine> registry, @Nonnull String nexoId) {
+            @NotNull GameModelRegistry<Vaccine> registry, @NotNull String nexoId) {
         return registry.values().stream()
                 .filter(vaccine -> vaccine.data().nexoId().equals(nexoId))
                 .findFirst();

@@ -3,8 +3,8 @@ package com.minecraftcitiesnetwork.health.configuration;
 import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 import org.spongepowered.configurate.objectmapping.meta.Required;
 import org.spongepowered.configurate.objectmapping.meta.Setting;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 import java.util.Map;
 
 @ConfigSerializable
@@ -34,7 +34,7 @@ public record Temperature(
     }
 
     /** Which band {@code temperature} falls in. Overlapping thresholds resolve as cold. */
-    @Nonnull
+    @NotNull
     public Band bandFor(double temperature) {
         if (temperature < this.coldBelow) {
             return Band.COLD;

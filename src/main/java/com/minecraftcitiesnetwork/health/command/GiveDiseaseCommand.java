@@ -19,7 +19,6 @@ import com.minecraftcitiesnetwork.health.manager.impl.PlayerManager;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import com.minecraftcitiesnetwork.health.utils.registry.GameModelRegistry;
 
-import javax.annotation.Nonnull;
 
 public class GiveDiseaseCommand implements CloudCommand<CommandSourceStack> {
 
@@ -35,9 +34,9 @@ public class GiveDiseaseCommand implements CloudCommand<CommandSourceStack> {
     private final MessageContainer messageContainer;
 
     public GiveDiseaseCommand(
-            @Nonnull GameModelRegistry<Disease> diseaseRegistry,
-            @Nonnull PlayerManager playerManager,
-            @Nonnull MessageContainer messageContainer
+            @NotNull GameModelRegistry<Disease> diseaseRegistry,
+            @NotNull PlayerManager playerManager,
+            @NotNull MessageContainer messageContainer
     ) {
         this.diseaseRegistry = diseaseRegistry;
         this.playerManager = playerManager;

@@ -6,8 +6,8 @@ import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.exception.CommandExecutionException;
 import org.incendo.cloud.parser.flag.CommandFlag;
 import com.minecraftcitiesnetwork.health.localization.MessageContainer;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 
 public class PlayerFlagUtil {
 
@@ -15,12 +15,12 @@ public class PlayerFlagUtil {
 
     }
 
-    @Nonnull
+    @NotNull
     public static Player getOrParsePlayer(
-            @Nonnull CommandContext<?> context,
-            @Nonnull CommandSender sender,
-            @Nonnull CommandFlag<Player> playerFlag,
-            @Nonnull MessageContainer messageContainer
+            @NotNull CommandContext<?> context,
+            @NotNull CommandSender sender,
+            @NotNull CommandFlag<Player> playerFlag,
+            @NotNull MessageContainer messageContainer
     ) {
         if (context.flags().contains(playerFlag)) {
             return context.flags().get(playerFlag);

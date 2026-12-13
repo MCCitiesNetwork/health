@@ -12,8 +12,8 @@ import com.minecraftcitiesnetwork.health.localization.MessageContainer;
 import com.minecraftcitiesnetwork.health.manager.impl.PlayerManager;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import com.minecraftcitiesnetwork.health.utils.store.KeyValueStore;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 import java.time.Duration;
 import java.time.Instant;
 
@@ -23,21 +23,21 @@ public class WashBasinListener implements Listener {
     private final PlayerManager playerManager;
     private final MessageContainer messageContainer;
 
-    public WashBasinListener(@Nonnull WashBasinController controller,
-                             @Nonnull PlayerManager playerManager,
-                             @Nonnull MessageContainer messageContainer) {
+    public WashBasinListener(@NotNull WashBasinController controller,
+                             @NotNull PlayerManager playerManager,
+                             @NotNull MessageContainer messageContainer) {
         this.controller = controller;
         this.playerManager = playerManager;
         this.messageContainer = messageContainer;
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void onBlockBreak(@Nonnull BlockBreakEvent event) {
+    public void onBlockBreak(@NotNull BlockBreakEvent event) {
         this.controller.removePositionAsync(event.getBlock().getLocation());
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void onPlayerInteract(@Nonnull PlayerInteractEvent event) {
+    public void onPlayerInteract(@NotNull PlayerInteractEvent event) {
         if (event.getInteractionPoint() == null || !this.controller.isWashBasin(event.getInteractionPoint())) {
             return;
         }

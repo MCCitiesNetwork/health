@@ -11,7 +11,6 @@ import com.minecraftcitiesnetwork.health.utils.Keys;
 import com.minecraftcitiesnetwork.health.utils.Utils;
 import com.minecraftcitiesnetwork.health.utils.store.TypedKey;
 
-import javax.annotation.Nonnull;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.StringJoiner;
@@ -24,7 +23,7 @@ public class ConsumptionInfectionCriteria implements InfectionCriteria {
     private final ConsumptionData data;
     private final String itemsText;
 
-    public ConsumptionInfectionCriteria(@Nonnull ConsumptionData data) {
+    public ConsumptionInfectionCriteria(@NotNull ConsumptionData data) {
         this.data = data;
         StringJoiner joiner = new StringJoiner(", ");
         for (Material material : data.items()) {
@@ -50,9 +49,9 @@ public class ConsumptionInfectionCriteria implements InfectionCriteria {
         return this.data.items().contains(item.type());
     }
 
-    @Nonnull
+    @NotNull
     @Override
-    public Component buildInfectionMessage(@Nonnull MessageContainer messageContainer) {
+    public Component buildInfectionMessage(@NotNull MessageContainer messageContainer) {
         return messageContainer.template("infection-method-info.consume", Placeholder.unparsed("item", this.itemsText));
     }
 }

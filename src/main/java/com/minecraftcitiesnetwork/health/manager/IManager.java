@@ -1,8 +1,8 @@
 package com.minecraftcitiesnetwork.health.manager;
 
 import org.bukkit.plugin.Plugin;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 
 public interface IManager {
 
@@ -10,6 +10,6 @@ public interface IManager {
 
     void unload();
 
-    default void reload(@Nonnull Plugin plugin) {
+    default void reload(@NotNull Plugin plugin) {
     }
 }

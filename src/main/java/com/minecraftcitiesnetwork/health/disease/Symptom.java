@@ -12,14 +12,13 @@ import com.minecraftcitiesnetwork.health.utils.TaskContainer;
 import com.minecraftcitiesnetwork.health.utils.model.SoundData;
 import com.minecraftcitiesnetwork.health.utils.registry.Identifiable;
 
-import javax.annotation.Nonnull;
 import java.util.Objects;
 
 public class Symptom implements Identifiable {
 
     private final SymptomModelData data;
 
-    public Symptom(@Nonnull SymptomModelData symptomModelData) {
+    public Symptom(@NotNull SymptomModelData symptomModelData) {
         this.data = symptomModelData;
     }
 
@@ -29,12 +28,12 @@ public class Symptom implements Identifiable {
         return this.data.id();
     }
 
-    @Nonnull
+    @NotNull
     public Component name() {
         return this.data.name();
     }
 
-    @Nonnull
+    @NotNull
     public SymptomModelData data() {
         return this.data;
     }
@@ -55,9 +54,9 @@ public class Symptom implements Identifiable {
         return Objects.hashCode(this.id());
     }
 
-    public void applyEffects(@Nonnull OnlinePlayer onlinePlayer,
-                             @Nonnull SymptomHolder holder,
-                             @Nonnull EffectSource source) {
+    public void applyEffects(@NotNull OnlinePlayer onlinePlayer,
+                             @NotNull SymptomHolder holder,
+                             @NotNull EffectSource source) {
         Player player = onlinePlayer.getPlayer();
         if (source.announces()) {
             player.sendMessage(this.data.symptomMessage());
@@ -94,7 +93,7 @@ public class Symptom implements Identifiable {
         }
     }
 
-    public void removeEffects(@Nonnull OnlinePlayer onlinePlayer) {
+    public void removeEffects(@NotNull OnlinePlayer onlinePlayer) {
         Player player = onlinePlayer.getPlayer();
         onlinePlayer.shutdownTasks(this);
         for (Action action : this.data.actions()) {

@@ -6,14 +6,13 @@ import com.minecraftcitiesnetwork.health.disease.infection.DamageInfectionCriter
 import com.minecraftcitiesnetwork.health.disease.infection.DefaultInfectionCriteria;
 import com.minecraftcitiesnetwork.health.disease.infection.InfectionCriteria;
 
-import javax.annotation.Nonnull;
 import java.util.EnumMap;
 import java.util.Map;
 
-public record DamageData(@Nonnull Map<EntityDamageEvent.DamageCause, Double> damageCauses)
+public record DamageData(@NotNull Map<EntityDamageEvent.DamageCause, Double> damageCauses)
         implements InfectionCriteriaData {
 
-    public DamageData(@Nonnull Map<EntityDamageEvent.DamageCause, Double> damageCauses) {
+    public DamageData(@NotNull Map<EntityDamageEvent.DamageCause, Double> damageCauses) {
         this.damageCauses = Map.copyOf(new EnumMap<>(damageCauses));
     }
 

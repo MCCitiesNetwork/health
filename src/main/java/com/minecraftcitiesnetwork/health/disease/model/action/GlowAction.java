@@ -9,8 +9,8 @@ import com.minecraftcitiesnetwork.health.disease.SymptomHolder;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import com.minecraftcitiesnetwork.health.utils.Keys;
 import com.minecraftcitiesnetwork.health.utils.store.TypedKey;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -30,14 +30,14 @@ public class GlowAction extends Action {
     private final NamedTextColor colour;
     private final int priority;
 
-    public GlowAction(int interval, @Nonnull NamedTextColor colour, int priority) {
+    public GlowAction(int interval, @NotNull NamedTextColor colour, int priority) {
         super(ActionType.GLOW, interval);
         this.colour = colour;
         this.priority = priority;
     }
 
     @Override
-    public void apply(OnlinePlayer onlinePlayer, @Nonnull SymptomHolder holder) {
+    public void apply(OnlinePlayer onlinePlayer, @NotNull SymptomHolder holder) {
         Player player = onlinePlayer.getPlayer();
         List<GlowEntry> entries = onlinePlayer.transientKVStore().getOrCreate(KEY_ACTIVE_GLOWS, ArrayList::new);
         GlowEntry entry = new GlowEntry(this.priority, this.colour);
@@ -77,7 +77,7 @@ public class GlowAction extends Action {
         return this.priority;
     }
 
-    public static Optional<NamedTextColor> activeColour(@Nonnull OnlinePlayer onlinePlayer) {
+    public static Optional<NamedTextColor> activeColour(@NotNull OnlinePlayer onlinePlayer) {
         Player player = onlinePlayer.getPlayer();
         if (!player.isGlowing()) {
             return Optional.empty();
@@ -104,8 +104,8 @@ public class GlowAction extends Action {
         }
     }
 
-    @Nonnull
-    private static Team getOrCreateTeam(@Nonnull NamedTextColor colour) {
+    @NotNull
+    private static Team getOrCreateTeam(@NotNull NamedTextColor colour) {
         Scoreboard scoreboard = Bukkit.getScoreboardManager().getMainScoreboard();
         String name = teamName(colour);
         Team team = scoreboard.getTeam(name);
@@ -116,8 +116,8 @@ public class GlowAction extends Action {
         return team;
     }
 
-    @Nonnull
-    private static String teamName(@Nonnull NamedTextColor colour) {
+    @NotNull
+    private static String teamName(@NotNull NamedTextColor colour) {
         return TEAM_PREFIX + NamedTextColor.NAMES.key(colour);
     }
 

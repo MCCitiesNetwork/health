@@ -6,8 +6,8 @@ import org.bukkit.entity.Player;
 import com.minecraftcitiesnetwork.health.configuration.PluginConfiguration;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import com.minecraftcitiesnetwork.health.temperature.TempModifier;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 
 public class RainModifier extends TempModifier {
     private final double outHouse;
@@ -18,7 +18,7 @@ public class RainModifier extends TempModifier {
     }
 
     @Override
-    public double getValue(@Nonnull OnlinePlayer onlinePlayer) {
+    public double getValue(@NotNull OnlinePlayer onlinePlayer) {
         Player player = onlinePlayer.getPlayer();
         World world = player.getWorld();
         if (world.hasStorm()) {

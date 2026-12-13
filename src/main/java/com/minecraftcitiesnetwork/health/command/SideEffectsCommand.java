@@ -14,8 +14,8 @@ import com.minecraftcitiesnetwork.health.disease.Symptom;
 import com.minecraftcitiesnetwork.health.localization.MessageContainer;
 import com.minecraftcitiesnetwork.health.manager.impl.PlayerManager;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 import java.util.Collection;
 
 public class SideEffectsCommand<C extends CommandSourceStack> implements CloudCommand<C> {
@@ -29,7 +29,7 @@ public class SideEffectsCommand<C extends CommandSourceStack> implements CloudCo
     private final MessageContainer messageContainer;
     private final PlayerManager playerManager;
 
-    public SideEffectsCommand(@Nonnull MessageContainer messageContainer, @Nonnull PlayerManager playerManager) {
+    public SideEffectsCommand(@NotNull MessageContainer messageContainer, @NotNull PlayerManager playerManager) {
         this.playerManager = playerManager;
         this.messageContainer = messageContainer;
     }
@@ -42,7 +42,7 @@ public class SideEffectsCommand<C extends CommandSourceStack> implements CloudCo
                 .handler(this::handle);
     }
 
-    private void handle(@Nonnull CommandContext<C> context) {
+    private void handle(@NotNull CommandContext<C> context) {
         CommandSender sender = context.sender().getSender();
         Player player = PlayerFlagUtil.getOrParsePlayer(context, sender, FLAG_PLAYER, this.messageContainer);
         OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(player);

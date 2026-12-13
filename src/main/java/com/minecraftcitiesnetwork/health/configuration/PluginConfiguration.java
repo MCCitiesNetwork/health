@@ -2,8 +2,8 @@ package com.minecraftcitiesnetwork.health.configuration;
 
 import org.bukkit.plugin.Plugin;
 import org.spongepowered.configurate.ConfigurateException;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 import java.io.File;
 
 /**
@@ -16,7 +16,7 @@ public final class PluginConfiguration {
     private File file;
     private volatile PluginRootConfig root;
 
-    @Nonnull
+    @NotNull
     public PluginRootConfig root() {
         return this.root;
     }
@@ -35,16 +35,16 @@ public final class PluginConfiguration {
     }
 
     /** Reads the file without putting it into effect. Safe off the main thread. */
-    @Nonnull
+    @NotNull
     public PluginRootConfig read() throws ConfigurateException {
         return YamlMappingLoader.loadPluginRoot(this.file.toPath());
     }
 
-    public void apply(@Nonnull PluginRootConfig loaded) {
+    public void apply(@NotNull PluginRootConfig loaded) {
         this.root = loaded;
     }
 
-    @Nonnull
+    @NotNull
     public String coloredPlaceholderNone() {
         String raw = this.root.placeholders().none();
         if (raw == null) {

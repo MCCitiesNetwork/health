@@ -6,15 +6,14 @@ import com.minecraftcitiesnetwork.health.disease.infection.ConsumptionInfectionC
 import com.minecraftcitiesnetwork.health.disease.infection.DefaultInfectionCriteria;
 import com.minecraftcitiesnetwork.health.disease.infection.InfectionCriteria;
 
-import javax.annotation.Nonnull;
 import java.util.Set;
 
 public record ConsumptionData(
-        @Nonnull Set<Material> items,
-        @Nonnull Set<String> nexoItems
+        @NotNull Set<Material> items,
+        @NotNull Set<String> nexoItems
 ) implements InfectionCriteriaData {
 
-    public ConsumptionData(@Nonnull Set<Material> items, @Nonnull Set<String> nexoItems) {
+    public ConsumptionData(@NotNull Set<Material> items, @NotNull Set<String> nexoItems) {
         this.items = Set.copyOf(items);
         this.nexoItems = Set.copyOf(nexoItems);
     }

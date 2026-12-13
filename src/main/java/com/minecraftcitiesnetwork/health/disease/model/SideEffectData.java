@@ -1,12 +1,13 @@
 package com.minecraftcitiesnetwork.health.disease.model;
 
-import javax.annotation.Nonnull;
+import org.jetbrains.annotations.NotNull;
+
 import java.time.Duration;
 
 public record SideEffectData(
-        @Nonnull String symptomId,
-        @Nonnull Duration duration,
+        @NotNull String symptomId,
+        @NotNull Duration duration,
         double chancePercent,
-        @Nonnull SideEffectCause cause
+        @NotNull SideEffectCause cause
 ) {
 }

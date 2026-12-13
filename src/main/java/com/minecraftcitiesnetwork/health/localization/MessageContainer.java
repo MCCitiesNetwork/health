@@ -4,9 +4,9 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
@@ -18,11 +18,11 @@ public class MessageContainer {
     /** Raw MiniMessage source for scalar keys (for runtime {@code MiniMessage.deserialize} with {@link net.kyori.adventure.text.minimessage.tag.resolver.TagResolver}s). */
     private final Map<String, String> rawMiniMessages = new ConcurrentHashMap<>();
 
-    public String plaintextMessageFor(@Nonnull String key) {
+    public String plaintextMessageFor(@NotNull String key) {
         return PlainTextComponentSerializer.plainText().serialize(messageFor(key));
     }
 
-    public String prefixedPlaintextMessageFor(@Nonnull String key) {
+    public String prefixedPlaintextMessageFor(@NotNull String key) {
         return plaintextMessageFor("prefix") + " " + plaintextMessageFor(key);
     }
 
@@ -31,38 +31,38 @@ public class MessageContainer {
     }
 
     /** Whether {@code key} is present, as opposed to present with an empty value. */
-    public boolean has(@Nonnull String key) {
+    public boolean has(@NotNull String key) {
         return this.messages.containsKey(key);
     }
 
     /** Every loaded key, in no particular order. */
-    @Nonnull
+    @NotNull
     public Set<String> keys() {
         return Collections.unmodifiableSet(this.messages.keySet());
     }
 
-    @Nonnull
-    public Component messageFor(@Nonnull String key) {
+    @NotNull
+    public Component messageFor(@NotNull String key) {
         return this.messages.getOrDefault(key, Component.text(key));
     }
 
-    @Nonnull
-    public Component prefixedMessageFor(@Nonnull String key) {
+    @NotNull
+    public Component prefixedMessageFor(@NotNull String key) {
         return prefix().appendSpace().append(messageFor(key));
     }
 
     /** {@link #prefix()}, a space, then {@link #template(String, TagResolver[])}. */
-    @Nonnull
-    public Component prefixedTemplate(@Nonnull String key, @Nonnull TagResolver... resolvers) {
+    @NotNull
+    public Component prefixedTemplate(@NotNull String key, @NotNull TagResolver... resolvers) {
         return prefix().appendSpace().append(template(key, resolvers));
     }
 
-    @Nonnull
-    public String miniMessageFormattedFor(@Nonnull String key) {
+    @NotNull
+    public String miniMessageFormattedFor(@NotNull String key) {
         return MiniMessage.miniMessage().serialize(messageFor(key));
     }
 
-    public void setMessage(@Nonnull String key, @Nonnull Component message) {
+    public void setMessage(@NotNull String key, @NotNull Component message) {
         this.messages.put(key, message);
     }
 
@@ -77,7 +77,7 @@ public class MessageContainer {
      * @return {@code null} if this key was not a scalar MiniMessage string (e.g. list-only node)
      */
     @Nullable
-    public String rawMiniMessageFor(@Nonnull String key) {
+    public String rawMiniMessageFor(@NotNull String key) {
         return this.rawMiniMessages.get(key);
     }
 
@@ -85,8 +85,8 @@ public class MessageContainer {
      * Deserialize raw MiniMessage for {@code key} with Kyori {@link net.kyori.adventure.text.minimessage.tag.resolver.Placeholder} tags
      * ({@code <name>}, etc.). Prefer over {@link #messageFor} when the string contains dynamic placeholders.
      */
-    @Nonnull
-    public Component template(@Nonnull String key, @Nonnull TagResolver... resolvers) {
+    @NotNull
+    public Component template(@NotNull String key, @NotNull TagResolver... resolvers) {
         String raw = rawMiniMessageFor(key);
         if (raw == null) {
             return messageFor(key);
@@ -98,12 +98,12 @@ public class MessageContainer {
     }
 
     /** {@link #template} rendered down to plain text, for surfaces that cannot carry formatting. */
-    @Nonnull
-    public String plaintextTemplate(@Nonnull String key, @Nonnull TagResolver... resolvers) {
+    @NotNull
+    public String plaintextTemplate(@NotNull String key, @NotNull TagResolver... resolvers) {
         return PlainTextComponentSerializer.plainText().serialize(template(key, resolvers));
     }
 
-    public void load(@Nonnull MessageDefinitions definitions) {
+    public void load(@NotNull MessageDefinitions definitions) {
         this.messages.clear();
         this.rawMiniMessages.clear();
         this.messages.putAll(definitions.resolvedComponents());

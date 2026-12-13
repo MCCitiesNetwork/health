@@ -4,8 +4,8 @@ import net.kyori.adventure.key.Key;
 import net.kyori.adventure.key.KeyPattern;
 import com.minecraftcitiesnetwork.health.disease.model.infection.InfectionCriteriaType;
 import com.minecraftcitiesnetwork.health.utils.Keys;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 
 public enum DefaultInfectionCriteria implements InfectionCriteriaType {
 
@@ -19,11 +19,11 @@ public enum DefaultInfectionCriteria implements InfectionCriteriaType {
 
     private final Key key;
 
-    DefaultInfectionCriteria(@Nonnull @KeyPattern.Value String value) {
+    DefaultInfectionCriteria(@NotNull @KeyPattern.Value String value) {
         this.key = Keys.create(value);
     }
 
-    @Nonnull
+    @NotNull
     @Override
     public Key key() {
         return this.key;

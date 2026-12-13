@@ -5,16 +5,15 @@ import org.jetbrains.annotations.NotNull;
 import com.minecraftcitiesnetwork.health.disease.infection.DefaultInfectionCriteria;
 import com.minecraftcitiesnetwork.health.disease.infection.MobDamageInfectionCriteria;
 
-import javax.annotation.Nonnull;
 import java.util.Set;
 
 
 public record MobDamageData(
-        @Nonnull Set<EntityType> entityTypes,
+        @NotNull Set<EntityType> entityTypes,
         double damageMinThreshold
 ) implements InfectionCriteriaData {
 
-    public MobDamageData(@Nonnull Set<EntityType> entityTypes, double damageMinThreshold) {
+    public MobDamageData(@NotNull Set<EntityType> entityTypes, double damageMinThreshold) {
         this.entityTypes = Set.copyOf(entityTypes);
         this.damageMinThreshold = damageMinThreshold;
     }

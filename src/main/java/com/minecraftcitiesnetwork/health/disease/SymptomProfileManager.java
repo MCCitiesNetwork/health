@@ -5,8 +5,8 @@ import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import com.minecraftcitiesnetwork.health.utils.registry.Identifiable;
 import com.minecraftcitiesnetwork.health.utils.store.KeyValueStore;
 import com.minecraftcitiesnetwork.health.utils.store.TypedKey;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -16,31 +16,31 @@ public class SymptomProfileManager {
 
     private final TypedKey<KeyValueStore> profileStoreKey;
 
-    public SymptomProfileManager(@Nonnull Key key) {
+    public SymptomProfileManager(@NotNull Key key) {
         this.profileStoreKey = new TypedKey<>(KeyValueStore.class, key);
     }
 
-    public TypedKey<SymptomProfile> createKey(@Nonnull Identifiable identifiable) {
+    public TypedKey<SymptomProfile> createKey(@NotNull Identifiable identifiable) {
         return new TypedKey<>(SymptomProfile.class, Key.key(identifiable.id()));
     }
 
-    public void applySymptoms(@Nonnull OnlinePlayer onlinePlayer,
-                              @Nonnull TypedKey<SymptomProfile> symptomProfileKey,
-                              @Nonnull Collection<Symptom> symptoms) {
+    public void applySymptoms(@NotNull OnlinePlayer onlinePlayer,
+                              @NotNull TypedKey<SymptomProfile> symptomProfileKey,
+                              @NotNull Collection<Symptom> symptoms) {
         KeyValueStore valueStore = onlinePlayer.keyValueStore()
                 .getOrCreate(this.profileStoreKey, KeyValueStore::new);
         SymptomProfile symptomProfile = new SymptomProfile(symptoms);
         valueStore.value(symptomProfileKey, symptomProfile);
     }
 
-    public void removeSymptoms(@Nonnull OnlinePlayer onlinePlayer,
-                               @Nonnull TypedKey<SymptomProfile> symptomProfileKey) {
+    public void removeSymptoms(@NotNull OnlinePlayer onlinePlayer,
+                               @NotNull TypedKey<SymptomProfile> symptomProfileKey) {
         onlinePlayer.keyValueStore().value(profileStoreKey).ifPresent(store -> store.remove(symptomProfileKey));
     }
 
-    public void removeSymptom(@Nonnull OnlinePlayer onlinePlayer,
-                              @Nonnull TypedKey<SymptomProfile> symptomProfileKey,
-                              @Nonnull Symptom symptom) {
+    public void removeSymptom(@NotNull OnlinePlayer onlinePlayer,
+                              @NotNull TypedKey<SymptomProfile> symptomProfileKey,
+                              @NotNull Symptom symptom) {
         onlinePlayer.keyValueStore().value(profileStoreKey).ifPresent(kvStore -> {
             Optional<SymptomProfile> symptomProfile = kvStore.value(symptomProfileKey)
                     .flatMap(profile -> profile.withoutSymptom(symptom));
@@ -53,8 +53,8 @@ public class SymptomProfileManager {
     }
 
     public List<Symptom> getSymptoms(
-            @Nonnull OnlinePlayer onlinePlayer,
-            @Nonnull TypedKey<SymptomProfile> symptomProfileKey
+            @NotNull OnlinePlayer onlinePlayer,
+            @NotNull TypedKey<SymptomProfile> symptomProfileKey
     ) {
         return onlinePlayer.keyValueStore().value(profileStoreKey)
                 .flatMap(kvStore -> kvStore.value(symptomProfileKey))

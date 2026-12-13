@@ -4,14 +4,10 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
 import com.minecraftcitiesnetwork.health.database.PlayerData;
-import com.minecraftcitiesnetwork.health.disease.infection.DamageInfectionCriteria;
 import com.minecraftcitiesnetwork.health.localization.MessageContainer;
 import com.minecraftcitiesnetwork.health.manager.impl.DiseaseManager;
 import com.minecraftcitiesnetwork.health.manager.impl.PlayerManager;
-import com.minecraftcitiesnetwork.health.utils.DamageCache;
-import com.minecraftcitiesnetwork.health.utils.store.KeyValueStore;
 
-import javax.annotation.Nonnull;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -24,10 +20,10 @@ public class SimplePlayerFactory implements PlayerFactory {
 
 
     public SimplePlayerFactory(
-            @Nonnull Plugin plugin,
-            @Nonnull DiseaseManager diseaseManager,
-            @Nonnull PlayerManager playerManager,
-            @Nonnull MessageContainer messageContainer) {
+            @NotNull Plugin plugin,
+            @NotNull DiseaseManager diseaseManager,
+            @NotNull PlayerManager playerManager,
+            @NotNull MessageContainer messageContainer) {
         this.plugin = Objects.requireNonNull(plugin);
         this.diseaseManager = Objects.requireNonNull(diseaseManager);
         this.playerManager = Objects.requireNonNull(playerManager);

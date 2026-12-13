@@ -1,6 +1,7 @@
 package com.minecraftcitiesnetwork.health.database;
 
-import javax.annotation.Nonnull;
+import org.jetbrains.annotations.NotNull;
+
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
@@ -17,22 +18,22 @@ public class PlayerData {
     private final Map<String, VaccineRecord> vaccines;
     private final Map<String, Integer> bloodstream;
 
-    public PlayerData(@Nonnull UUID uuid) {
+    public PlayerData(@NotNull UUID uuid) {
         this(uuid, Collections.emptySet(), Collections.emptySet(), Collections.emptySet(), Collections.emptyMap());
     }
 
-    public PlayerData(@Nonnull UUID uuid,
-                      @Nonnull Collection<SymptomHolderData> diseases,
-                      @Nonnull Collection<SymptomHolderData> treatments,
-                      @Nonnull Collection<VaccineRecord> vaccines) {
+    public PlayerData(@NotNull UUID uuid,
+                      @NotNull Collection<SymptomHolderData> diseases,
+                      @NotNull Collection<SymptomHolderData> treatments,
+                      @NotNull Collection<VaccineRecord> vaccines) {
         this(uuid, diseases, treatments, vaccines, Collections.emptyMap());
     }
 
-    public PlayerData(@Nonnull UUID uuid,
-                      @Nonnull Collection<SymptomHolderData> diseases,
-                      @Nonnull Collection<SymptomHolderData> treatments,
-                      @Nonnull Collection<VaccineRecord> vaccines,
-                      @Nonnull Map<String, Integer> bloodstream) {
+    public PlayerData(@NotNull UUID uuid,
+                      @NotNull Collection<SymptomHolderData> diseases,
+                      @NotNull Collection<SymptomHolderData> treatments,
+                      @NotNull Collection<VaccineRecord> vaccines,
+                      @NotNull Map<String, Integer> bloodstream) {
         this.uuid = uuid;
         this.diseases = HashMap.newHashMap(diseases.size());
         this.treatments = HashMap.newHashMap(treatments.size());
@@ -54,7 +55,7 @@ public class PlayerData {
         }
     }
 
-    public PlayerData(@Nonnull PlayerData other) {
+    public PlayerData(@NotNull PlayerData other) {
         this.uuid = other.uuid();
         this.diseases = new HashMap<>(other.diseases);
         this.treatments = new HashMap<>(other.treatments);
@@ -68,22 +69,22 @@ public class PlayerData {
         this.bloodstream = new HashMap<>(other.bloodstream);
     }
 
-    @Nonnull
+    @NotNull
     public UUID uuid() {
         return this.uuid;
     }
 
-    @Nonnull
+    @NotNull
     public Collection<SymptomHolderData> diseases() {
         return List.copyOf(this.diseases.values());
     }
 
-    @Nonnull
+    @NotNull
     public Collection<SymptomHolderData> treatmentSideEffects() {
         return List.copyOf(this.treatments.values());
     }
 
-    @Nonnull
+    @NotNull
     public Map<String, SymptomHolderData> diseaseData() {
         return Map.copyOf(this.diseases);
     }
@@ -92,36 +93,36 @@ public class PlayerData {
         return Map.copyOf(this.treatments);
     }
 
-    @Nonnull
+    @NotNull
     public Map<String, VaccineRecord> vaccines() {
         return Map.copyOf(this.vaccines);
     }
 
-    public void addDisease(@Nonnull String disease) {
+    public void addDisease(@NotNull String disease) {
         this.diseases.computeIfAbsent(disease, SymptomHolderData::new);
     }
 
-    public void addTreatment(@Nonnull String treatment) {
+    public void addTreatment(@NotNull String treatment) {
         this.treatments.computeIfAbsent(treatment, SymptomHolderData::new);
     }
 
-    public void addDiseaseSymptoms(@Nonnull String disease, @Nonnull Collection<String> symptoms) {
+    public void addDiseaseSymptoms(@NotNull String disease, @NotNull Collection<String> symptoms) {
         this.diseases.computeIfAbsent(disease, SymptomHolderData::new).addSymptoms(symptoms);
     }
 
-    public void addTreatmentSymptoms(@Nonnull String treatment, @Nonnull Collection<String> symptoms) {
+    public void addTreatmentSymptoms(@NotNull String treatment, @NotNull Collection<String> symptoms) {
         this.treatments.computeIfAbsent(treatment, SymptomHolderData::new).addSymptoms(symptoms);
     }
 
-    public void removeDisease(@Nonnull String disease) {
+    public void removeDisease(@NotNull String disease) {
         this.diseases.remove(disease);
     }
 
-    public void removeTreatment(@Nonnull String treatment) {
+    public void removeTreatment(@NotNull String treatment) {
         this.treatments.remove(treatment);
     }
 
-    public void removeTreatmentSymptom(@Nonnull String treatment, @Nonnull String symptom) {
+    public void removeTreatmentSymptom(@NotNull String treatment, @NotNull String symptom) {
         SymptomHolderData symptomHolderData = this.treatments.get(treatment);
         if (symptomHolderData != null) {
             symptomHolderData.removeSymptom(symptom);
@@ -131,7 +132,7 @@ public class PlayerData {
         }
     }
 
-    public void removeDiseaseSymptom(@Nonnull String disease, @Nonnull String symptom) {
+    public void removeDiseaseSymptom(@NotNull String disease, @NotNull String symptom) {
         SymptomHolderData symptomHolderData = this.diseases.get(disease);
         if (symptomHolderData != null) {
             symptomHolderData.removeSymptom(symptom);
@@ -141,14 +142,14 @@ public class PlayerData {
         }
     }
 
-    public void clearDiseaseSymptoms(@Nonnull String disease) {
+    public void clearDiseaseSymptoms(@NotNull String disease) {
         SymptomHolderData symptomHolderData = this.diseases.get(disease);
         if (symptomHolderData != null) {
             symptomHolderData.clearSymptoms();
         }
     }
 
-    public void clearTreatmentSymptoms(@Nonnull String treatment) {
+    public void clearTreatmentSymptoms(@NotNull String treatment) {
         SymptomHolderData symptomHolderData = this.treatments.get(treatment);
         if (symptomHolderData != null) {
             symptomHolderData.clearSymptoms();
@@ -163,16 +164,16 @@ public class PlayerData {
         this.treatments.clear();
     }
 
-    @Nonnull
-    public Optional<VaccineRecord> vaccine(@Nonnull String vaccineId) {
+    @NotNull
+    public Optional<VaccineRecord> vaccine(@NotNull String vaccineId) {
         return Optional.ofNullable(this.vaccines.get(vaccineId));
     }
 
-    public void addVaccine(@Nonnull VaccineRecord vaccine) {
+    public void addVaccine(@NotNull VaccineRecord vaccine) {
         this.vaccines.put(vaccine.vaccineId(), vaccine);
     }
 
-    public void removeVaccine(@Nonnull String vaccine) {
+    public void removeVaccine(@NotNull String vaccine) {
         this.vaccines.remove(vaccine);
     }
 
@@ -180,17 +181,17 @@ public class PlayerData {
         this.vaccines.clear();
     }
 
-    @Nonnull
+    @NotNull
     public Map<String, Integer> bloodstream() {
         return Map.copyOf(this.bloodstream);
     }
 
-    public int bloodstreamLevel(@Nonnull String treatmentId) {
+    public int bloodstreamLevel(@NotNull String treatmentId) {
         Integer value = this.bloodstream.get(treatmentId);
         return value == null ? 0 : value;
     }
 
-    public void setBloodstreamLevel(@Nonnull String treatmentId, int amount) {
+    public void setBloodstreamLevel(@NotNull String treatmentId, int amount) {
         if (amount <= 0) {
             this.bloodstream.remove(treatmentId);
             return;

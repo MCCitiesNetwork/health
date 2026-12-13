@@ -2,7 +2,6 @@ package com.minecraftcitiesnetwork.health.utils.registry;
 
 import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
@@ -16,7 +15,7 @@ public class SimpleRegistry<T extends Identifiable> implements GameModelRegistry
 
     private final String registryName;
 
-    public SimpleRegistry(@Nonnull String registryName) {
+    public SimpleRegistry(@NotNull String registryName) {
         this.registryName = registryName;
     }
 
@@ -27,7 +26,7 @@ public class SimpleRegistry<T extends Identifiable> implements GameModelRegistry
     }
 
     @Override
-    public void register(@Nonnull T item) {
+    public void register(@NotNull T item) {
         if (this.items.containsKey(item.id())) {
             throw new IllegalArgumentException("[" + this.registryName + "] Already registered: " + item.id());
         }
@@ -35,24 +34,24 @@ public class SimpleRegistry<T extends Identifiable> implements GameModelRegistry
     }
 
     @Override
-    @Nonnull
-    public Optional<T> getFor(@Nonnull String id) {
+    @NotNull
+    public Optional<T> getFor(@NotNull String id) {
         return Optional.ofNullable(this.items.get(id));
     }
 
     @Override
-    public boolean isRegistered(@Nonnull String id) {
+    public boolean isRegistered(@NotNull String id) {
         return this.items.containsKey(id);
     }
 
     @Override
-    @Nonnull
+    @NotNull
     public Set<String> ids() {
         return Collections.unmodifiableSet(this.items.keySet());
     }
 
     @Override
-    @Nonnull
+    @NotNull
     public Collection<T> values() {
         return Collections.unmodifiableCollection(this.items.values());
     }

@@ -4,8 +4,8 @@ import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
@@ -19,11 +19,11 @@ public class DistanceCache {
         this.distances = distances;
     }
 
-    public static DistanceCache createForOnlinePlayers(@Nonnull Player player) {
+    public static DistanceCache createForOnlinePlayers(@NotNull Player player) {
         return create(player, player.getServer().getOnlinePlayers());
     }
 
-    public static DistanceCache create(@Nonnull Player player, Collection<? extends Entity> entities) {
+    public static DistanceCache create(@NotNull Player player, Collection<? extends Entity> entities) {
         World world = player.getWorld();
         Location location = player.getLocation();
         Map<UUID, Double> distances = new HashMap<>();

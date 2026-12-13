@@ -9,8 +9,8 @@ import org.incendo.cloud.parser.ParserDescriptor;
 import org.incendo.cloud.suggestion.BlockingSuggestionProvider;
 import com.minecraftcitiesnetwork.health.utils.registry.GameModelRegistry;
 import com.minecraftcitiesnetwork.health.utils.registry.Identifiable;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 import java.util.Comparator;
 import java.util.Optional;
 
@@ -18,13 +18,13 @@ public class RegistryParser<C, T extends Identifiable> implements ArgumentParser
 
     private final GameModelRegistry<T> registry;
 
-    public RegistryParser(@Nonnull GameModelRegistry<T> registry) {
+    public RegistryParser(@NotNull GameModelRegistry<T> registry) {
         this.registry = registry;
     }
 
     public static <C, T extends Identifiable> ParserDescriptor<C, T> registryParser(
-            @Nonnull Class<T> type,
-            @Nonnull GameModelRegistry<T> registry
+            @NotNull Class<T> type,
+            @NotNull GameModelRegistry<T> registry
     ) {
         return ParserDescriptor.of(new RegistryParser<>(registry), type);
     }

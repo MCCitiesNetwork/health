@@ -29,8 +29,8 @@ import com.minecraftcitiesnetwork.health.manager.IManager;
 import com.minecraftcitiesnetwork.health.utils.CollectionBuilder;
 import com.minecraftcitiesnetwork.health.utils.ExecutorUtil;
 import com.minecraftcitiesnetwork.health.utils.registry.GameModelRegistry;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 import java.util.List;
 
 public class CommandManager implements IManager {
@@ -41,12 +41,12 @@ public class CommandManager implements IManager {
     private final HelpCommand<CommandSourceStack> helpCommand;
 
     public CommandManager(
-            @Nonnull DiseasePlugin plugin,
-            @Nonnull ExecutorUtil executorUtil,
-            @Nonnull PlayerManager playerManager,
-            @Nonnull DiseaseManager diseaseManager,
-            @Nonnull WashBasinManager washBasinManager,
-            @Nonnull MessageContainer messageContainer
+            @NotNull DiseasePlugin plugin,
+            @NotNull ExecutorUtil executorUtil,
+            @NotNull PlayerManager playerManager,
+            @NotNull DiseaseManager diseaseManager,
+            @NotNull WashBasinManager washBasinManager,
+            @NotNull MessageContainer messageContainer
             ) {
         this.commandManager = PaperCommandManager.builder()
                 .executionCoordinator(ExecutionCoordinator.simpleCoordinator())
@@ -76,10 +76,10 @@ public class CommandManager implements IManager {
                 .toList();
     }
 
-    @Nonnull
+    @NotNull
     private static List<CloudCommand<CommandSourceStack>> diseaseModelCommands(
-            @Nonnull MessageContainer messageContainer,
-            @Nonnull GameModelRegistry<Disease> registry
+            @NotNull MessageContainer messageContainer,
+            @NotNull GameModelRegistry<Disease> registry
     ) {
         CommandUtil.MessageProvider<Disease> simpleProvider = CommandUtil::buildDiseaseMessage;
         CommandUtil.MessageProvider<Disease> detailedProvider = CommandUtil::buildDetailedDiseaseMessage;
@@ -105,10 +105,10 @@ public class CommandManager implements IManager {
         );
     }
 
-    @Nonnull
+    @NotNull
     private static List<CloudCommand<CommandSourceStack>> symptomModelCommands(
-            @Nonnull MessageContainer messageContainer,
-            @Nonnull GameModelRegistry<Symptom> registry
+            @NotNull MessageContainer messageContainer,
+            @NotNull GameModelRegistry<Symptom> registry
     ) {
         CommandUtil.MessageProvider<Symptom> simpleProvider = CommandUtil::buildSymptomMessage;
         CommandUtil.MessageProvider<Symptom> detailedProvider = CommandUtil::buildDetailedSymptomMessage;
@@ -134,10 +134,10 @@ public class CommandManager implements IManager {
         );
     }
 
-    @Nonnull
+    @NotNull
     private static List<CloudCommand<CommandSourceStack>> treatmentModelCommands(
-            @Nonnull MessageContainer messageContainer,
-            @Nonnull GameModelRegistry<Treatment> registry
+            @NotNull MessageContainer messageContainer,
+            @NotNull GameModelRegistry<Treatment> registry
     ) {
         CommandUtil.MessageProvider<Treatment> simpleProvider = CommandUtil::buildTreatmentMessage;
         CommandUtil.MessageProvider<Treatment> detailedProvider = CommandUtil::buildDetailedTreatmentMessage;
@@ -163,10 +163,10 @@ public class CommandManager implements IManager {
         );
     }
 
-    @Nonnull
+    @NotNull
     private static List<CloudCommand<CommandSourceStack>> vaccineModelCommands(
-            @Nonnull MessageContainer messageContainer,
-            @Nonnull GameModelRegistry<Vaccine> registry
+            @NotNull MessageContainer messageContainer,
+            @NotNull GameModelRegistry<Vaccine> registry
     ) {
         CommandUtil.MessageProvider<Vaccine> simpleProvider = CommandUtil::buildVaccineMessage;
         CommandUtil.MessageProvider<Vaccine> detailedProvider = CommandUtil::buildDetailedVaccineMessage;

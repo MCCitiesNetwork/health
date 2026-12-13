@@ -9,8 +9,8 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Vector;
 import com.minecraftcitiesnetwork.health.disease.SymptomHolder;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -20,7 +20,7 @@ public class VomitAction extends Action {
     private final int count;
     private final int despawnTicks;
 
-    public VomitAction(int interval, @Nonnull List<Material> items, int count, int despawnTicks) {
+    public VomitAction(int interval, @NotNull List<Material> items, int count, int despawnTicks) {
         super(ActionType.VOMIT, interval);
         this.items = List.copyOf(items);
         this.count = count;
@@ -28,7 +28,7 @@ public class VomitAction extends Action {
     }
 
     @Override
-    public void apply(OnlinePlayer onlinePlayer, @Nonnull SymptomHolder holder) {
+    public void apply(OnlinePlayer onlinePlayer, @NotNull SymptomHolder holder) {
         Player player = onlinePlayer.getPlayer();
         for (int i = 0; i < this.count; i++) {
             Bukkit.getScheduler().runTaskLater(onlinePlayer.getPlugin(), () -> dropItem(player), i);
@@ -63,7 +63,7 @@ public class VomitAction extends Action {
         }
     }
 
-    @Nonnull
+    @NotNull
     public List<Material> getItems() {
         return this.items;
     }

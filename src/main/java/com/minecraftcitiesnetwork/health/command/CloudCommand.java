@@ -2,12 +2,12 @@ package com.minecraftcitiesnetwork.health.command;
 
 
 import org.incendo.cloud.Command;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 
 public interface CloudCommand<C> {
 
-    @Nonnull
-    Command.Builder<C> configure(@Nonnull Command.Builder<C> builder);
+    @NotNull
+    Command.Builder<C> configure(@NotNull Command.Builder<C> builder);
 
 }

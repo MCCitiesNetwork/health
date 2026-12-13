@@ -20,8 +20,8 @@ import com.minecraftcitiesnetwork.health.disease.model.DiseaseModelData;
 import com.minecraftcitiesnetwork.health.localization.DurationFormatter;
 import com.minecraftcitiesnetwork.health.localization.MessageContainer;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.text.NumberFormat;
@@ -55,13 +55,13 @@ public class CommandUtil {
      * first {@code >} in a serialized tooltip would truncate {@code show_text}.
      * Click runs {@code /health info <infoLiteral> <id>} (same as {@link com.minecraftcitiesnetwork.health.command.InfoGameModelCommand}).
      */
-    @Nonnull
-    private static Component listRowWithHoverTooltip(@Nonnull MessageContainer messageContainer,
-                                                     @Nonnull String rowTemplateKey,
-                                                     @Nonnull String id,
-                                                     @Nonnull Component detailBody,
-                                                     @Nonnull Component namePart,
-                                                     @Nonnull String infoLiteral) {
+    @NotNull
+    private static Component listRowWithHoverTooltip(@NotNull MessageContainer messageContainer,
+                                                     @NotNull String rowTemplateKey,
+                                                     @NotNull String id,
+                                                     @NotNull Component detailBody,
+                                                     @NotNull Component namePart,
+                                                     @NotNull String infoLiteral) {
         Component tooltip = hoverWithIdAndDetail(messageContainer, id, detailBody);
         Component visible = messageContainer.template(rowTemplateKey,
                 bulletTag(messageContainer),
@@ -70,13 +70,13 @@ public class CommandUtil {
                 .clickEvent(runHealthInfoCommand(infoLiteral, id));
     }
 
-    @Nonnull
-    private static ClickEvent runHealthInfoCommand(@Nonnull String infoLiteral, @Nonnull String id) {
+    @NotNull
+    private static ClickEvent runHealthInfoCommand(@NotNull String infoLiteral, @NotNull String id) {
         return ClickEvent.runCommand("/health info " + infoLiteral + " " + id);
     }
 
-    @Nonnull
-    private static TagResolver bulletTag(@Nonnull MessageContainer messageContainer) {
+    @NotNull
+    private static TagResolver bulletTag(@NotNull MessageContainer messageContainer) {
         return Placeholder.component("bullet", messageContainer.messageFor("messages.bullet"));
     }
 
@@ -84,10 +84,10 @@ public class CommandUtil {
      * {@code Your} when the sender is the target, otherwise the target's name in the possessive.
      * Both forms come from {@code messages.subject-self} and {@code messages.subject-other}.
      */
-    @Nonnull
-    public static Component possessiveSubject(@Nonnull MessageContainer messageContainer,
-                                              @Nonnull CommandSender sender,
-                                              @Nonnull Player target) {
+    @NotNull
+    public static Component possessiveSubject(@NotNull MessageContainer messageContainer,
+                                              @NotNull CommandSender sender,
+                                              @NotNull Player target) {
         if (sender instanceof Player senderPlayer && senderPlayer.getUniqueId().equals(target.getUniqueId())) {
             return messageContainer.messageFor("messages.subject-self");
         }
@@ -96,36 +96,36 @@ public class CommandUtil {
     }
 
     /** Section header for a readout about a player, with the prefix prepended. */
-    @Nonnull
-    public static Component playerTargetSectionHeader(@Nonnull MessageContainer messageContainer,
-                                                      @Nonnull CommandSender sender,
-                                                      @Nonnull Player target,
-                                                      @Nonnull String headerKey) {
+    @NotNull
+    public static Component playerTargetSectionHeader(@NotNull MessageContainer messageContainer,
+                                                      @NotNull CommandSender sender,
+                                                      @NotNull Player target,
+                                                      @NotNull String headerKey) {
         return messageContainer.prefixedTemplate(headerKey,
                 bulletTag(messageContainer),
                 Placeholder.component("subject", possessiveSubject(messageContainer, sender, target)));
     }
 
     /** Section title for a {@code /health list}, with the prefix prepended. */
-    @Nonnull
-    public static Component sectionWithPrefix(@Nonnull MessageContainer messageContainer,
-                                              @Nonnull String headerKey) {
+    @NotNull
+    public static Component sectionWithPrefix(@NotNull MessageContainer messageContainer,
+                                              @NotNull String headerKey) {
         return messageContainer.prefixedTemplate(headerKey, bulletTag(messageContainer));
     }
 
     /** Title line for {@code /health info}, with the prefix prepended. */
-    @Nonnull
-    public static Component infoTitleWithPrefix(@Nonnull MessageContainer messageContainer,
-                                                @Nonnull String headerKey,
-                                                @Nonnull Component name) {
+    @NotNull
+    public static Component infoTitleWithPrefix(@NotNull MessageContainer messageContainer,
+                                                @NotNull String headerKey,
+                                                @NotNull Component name) {
         return messageContainer.prefixedTemplate(headerKey, Placeholder.component("name", name));
     }
 
     /** Hover tooltip: {@code messages.bullet} + {@code messages.id-tooltip}, then newline + detail body. */
-    @Nonnull
-    private static Component hoverWithIdAndDetail(@Nonnull MessageContainer messageContainer,
-                                                  @Nonnull String id,
-                                                  @Nonnull Component detailBody) {
+    @NotNull
+    private static Component hoverWithIdAndDetail(@NotNull MessageContainer messageContainer,
+                                                  @NotNull String id,
+                                                  @NotNull Component detailBody) {
         Component idLine = messageContainer.messageFor("messages.bullet")
                 .append(Component.space())
                 .append(messageContainer.template("messages.id-tooltip",
@@ -134,7 +134,7 @@ public class CommandUtil {
     }
 
     /** When {@code PlayerManager.getOnlinePlayer} is null (session not registered yet). Bad/ offline targets fail in Cloud's {@code PlayerParser} first. */
-    public static void sendSessionNotReady(@Nonnull MessageContainer messageContainer, @Nonnull Audience audience) {
+    public static void sendSessionNotReady(@NotNull MessageContainer messageContainer, @NotNull Audience audience) {
         audience.sendMessage(messageContainer.prefixedMessageFor("errors.session-not-ready"));
     }
 
@@ -146,18 +146,18 @@ public class CommandUtil {
         return ret;
     }
 
-    @Nonnull
-    public static CommandSender getExecutor(@Nonnull CommandSourceStack sourceStack) {
+    @NotNull
+    public static CommandSender getExecutor(@NotNull CommandSourceStack sourceStack) {
         if (sourceStack.getExecutor() != null) {
             return sourceStack.getExecutor();
         }
         return sourceStack.getSender();
     }
 
-    @Nonnull
-    public static <T> Component buildListMessage(@Nonnull MessageContainer messageContainer,
-                                                 @Nonnull MessageProvider<T> messageProvider,
-                                                 @Nonnull Collection<T> elements) {
+    @NotNull
+    public static <T> Component buildListMessage(@NotNull MessageContainer messageContainer,
+                                                 @NotNull MessageProvider<T> messageProvider,
+                                                 @NotNull Collection<T> elements) {
         TextComponent.Builder builder = Component.text();
         var iterator = elements.iterator();
         while (iterator.hasNext()) {
@@ -171,9 +171,9 @@ public class CommandUtil {
         return builder.build();
     }
 
-    @Nonnull
-    private static Component buildTreatmentDetailBody(@Nonnull MessageContainer messageContainer,
-                                                      @Nonnull Treatment treatment) {
+    @NotNull
+    private static Component buildTreatmentDetailBody(@NotNull MessageContainer messageContainer,
+                                                      @NotNull Treatment treatment) {
         Set<Disease> curedDiseases = treatment.curedDiseases();
         Component curedDiseasesMsg = curedDiseases.isEmpty()
                 ? messageContainer.messageFor("messages.treatment-cures-none")
@@ -183,31 +183,31 @@ public class CommandUtil {
                 Placeholder.component("cured_disease", curedDiseasesMsg));
     }
 
-    @Nonnull
-    public static Component buildDetailedTreatmentMessage(@Nonnull MessageContainer messageContainer,
-                                                          @Nonnull Treatment treatment) {
+    @NotNull
+    public static Component buildDetailedTreatmentMessage(@NotNull MessageContainer messageContainer,
+                                                          @NotNull Treatment treatment) {
         Component title = infoTitleWithPrefix(messageContainer, "messages.treatment-info-header", treatment.displayName());
         return title.appendNewline().append(buildTreatmentDetailBody(messageContainer, treatment));
     }
 
-    @Nonnull
-    public static Component buildTreatmentMessage(@Nonnull MessageContainer messageContainer,
-                                                  @Nonnull Treatment treatment) {
+    @NotNull
+    public static Component buildTreatmentMessage(@NotNull MessageContainer messageContainer,
+                                                  @NotNull Treatment treatment) {
         return messageContainer.template("messages.treatment-list.row",
                 bulletTag(messageContainer),
                 Placeholder.component("name", treatment.displayName()));
     }
 
-    @Nonnull
-    public static Component buildTreatmentListEntry(@Nonnull MessageContainer messageContainer,
-                                                    @Nonnull Treatment treatment) {
+    @NotNull
+    public static Component buildTreatmentListEntry(@NotNull MessageContainer messageContainer,
+                                                    @NotNull Treatment treatment) {
         return listRowWithHoverTooltip(messageContainer, "messages.treatment-list.row", treatment.id(),
                 buildTreatmentDetailBody(messageContainer, treatment), treatment.displayName(), "treatment");
     }
 
-    @Nonnull
-    private static Component buildDiseaseDetailBody(@Nonnull MessageContainer messageContainer,
-                                                    @Nonnull Disease disease) {
+    @NotNull
+    private static Component buildDiseaseDetailBody(@NotNull MessageContainer messageContainer,
+                                                    @NotNull Disease disease) {
         DiseaseModelData data = disease.data();
         Component description = data.description();
         boolean contagious = disease.isContagious();
@@ -235,30 +235,30 @@ public class CommandUtil {
                 Placeholder.component("infection_method", infectionMethod));
     }
 
-    @Nonnull
-    public static Component buildDetailedDiseaseMessage(@Nonnull MessageContainer messageContainer,
-                                                        @Nonnull Disease disease) {
+    @NotNull
+    public static Component buildDetailedDiseaseMessage(@NotNull MessageContainer messageContainer,
+                                                        @NotNull Disease disease) {
         Component displayName = disease.data().name();
         Component title = infoTitleWithPrefix(messageContainer, "messages.disease-info-header", displayName);
         return title.appendNewline().append(buildDiseaseDetailBody(messageContainer, disease));
     }
 
-    @Nonnull
-    public static Component buildDiseaseMessage(@Nonnull MessageContainer messageContainer, @Nonnull Disease disease) {
+    @NotNull
+    public static Component buildDiseaseMessage(@NotNull MessageContainer messageContainer, @NotNull Disease disease) {
         return messageContainer.template("messages.disease-list.row",
                 bulletTag(messageContainer),
                 Placeholder.component("name", disease.displayName()));
     }
 
-    @Nonnull
-    public static Component buildDiseaseListEntry(@Nonnull MessageContainer messageContainer, @Nonnull Disease disease) {
+    @NotNull
+    public static Component buildDiseaseListEntry(@NotNull MessageContainer messageContainer, @NotNull Disease disease) {
         return listRowWithHoverTooltip(messageContainer, "messages.disease-list.row", disease.data().id(),
                 buildDiseaseDetailBody(messageContainer, disease), disease.displayName(), "disease");
     }
 
-    @Nonnull
-    private static Component buildDiseaseSymptomsInline(@Nonnull MessageContainer messageContainer,
-                                                      @Nonnull List<Symptom> symptoms) {
+    @NotNull
+    private static Component buildDiseaseSymptomsInline(@NotNull MessageContainer messageContainer,
+                                                      @NotNull List<Symptom> symptoms) {
         if (symptoms.isEmpty()) {
             return messageContainer.messageFor("messages.disease-info-symptoms-none");
         }
@@ -279,23 +279,23 @@ public class CommandUtil {
         return builder.build();
     }
 
-    @Nonnull
-    private static Component buildSymptomDetailBody(@Nonnull MessageContainer messageContainer,
-                                                    @Nonnull Symptom symptom) {
+    @NotNull
+    private static Component buildSymptomDetailBody(@NotNull MessageContainer messageContainer,
+                                                    @NotNull Symptom symptom) {
         Component symptomMessage = symptom.data().symptomMessage();
         return messageContainer.template("messages.symptom-info",
                 bulletTag(messageContainer),
                 Placeholder.component("message", symptomMessage));
     }
 
-    @Nonnull
-    public static Component buildDetailedSymptomMessage(@Nonnull MessageContainer messageContainer,
-                                                        @Nonnull Symptom symptom) {
+    @NotNull
+    public static Component buildDetailedSymptomMessage(@NotNull MessageContainer messageContainer,
+                                                        @NotNull Symptom symptom) {
         Component title = infoTitleWithPrefix(messageContainer, "messages.symptom-info-header", symptom.name());
         return title.appendNewline().append(buildSymptomDetailBody(messageContainer, symptom));
     }
 
-    public static Component buildPlayerSymptomsMessage(@Nonnull MessageContainer messageContainer, @Nonnull Symptom symptom) {
+    public static Component buildPlayerSymptomsMessage(@NotNull MessageContainer messageContainer, @NotNull Symptom symptom) {
         Component symptomMessage = symptom.data().symptomMessage();
         Component tooltip = hoverWithIdAndDetail(messageContainer, symptom.id(),
                 buildSymptomDetailBody(messageContainer, symptom));
@@ -307,34 +307,34 @@ public class CommandUtil {
                 .clickEvent(runHealthInfoCommand("symptom", symptom.id()));
     }
 
-    @Nonnull
-    public static Component buildSymptomMessage(@Nonnull MessageContainer messageContainer, @Nonnull Symptom symptom) {
+    @NotNull
+    public static Component buildSymptomMessage(@NotNull MessageContainer messageContainer, @NotNull Symptom symptom) {
         return messageContainer.template("messages.symptom-list.row",
                 bulletTag(messageContainer),
                 Placeholder.component("name", symptom.name()));
     }
 
-    @Nonnull
-    public static Component buildSymptomListEntry(@Nonnull MessageContainer messageContainer, @Nonnull Symptom symptom) {
+    @NotNull
+    public static Component buildSymptomListEntry(@NotNull MessageContainer messageContainer, @NotNull Symptom symptom) {
         return listRowWithHoverTooltip(messageContainer, "messages.symptom-list.row", symptom.id(),
                 buildSymptomDetailBody(messageContainer, symptom), symptom.name(), "symptom");
     }
 
-    public static Component buildVaccineMessage(@Nonnull MessageContainer messageContainer, @Nonnull Vaccine vaccine) {
+    public static Component buildVaccineMessage(@NotNull MessageContainer messageContainer, @NotNull Vaccine vaccine) {
         return messageContainer.template("messages.vaccine-list.row",
                 bulletTag(messageContainer),
                 Placeholder.component("name", vaccine.name()));
     }
 
-    @Nonnull
-    public static Component buildVaccineListEntry(@Nonnull MessageContainer messageContainer, @Nonnull Vaccine vaccine) {
+    @NotNull
+    public static Component buildVaccineListEntry(@NotNull MessageContainer messageContainer, @NotNull Vaccine vaccine) {
         return listRowWithHoverTooltip(messageContainer, "messages.vaccine-list.row", vaccine.id(),
                 buildVaccineDetailBody(messageContainer, vaccine), vaccine.name(), "vaccine");
     }
 
-    @Nonnull
-    private static Component buildVaccineDetailBody(@Nonnull MessageContainer messageContainer,
-                                                    @Nonnull Vaccine vaccine) {
+    @NotNull
+    private static Component buildVaccineDetailBody(@NotNull MessageContainer messageContainer,
+                                                    @NotNull Vaccine vaccine) {
         var diseaseNames = vaccine.protectedDiseases().stream().map(Disease::displayName).toList();
         String protectionLength = DurationFormatter.format(messageContainer, vaccine.data().protectionLength());
         Component protectedDiseases = diseaseNames.isEmpty()
@@ -347,22 +347,22 @@ public class CommandUtil {
                 Placeholder.unparsed("protection_rate", formatPercent(vaccine.data().protectionRatePercent())));
     }
 
-    @Nonnull
-    public static Component buildDetailedVaccineMessage(@Nonnull MessageContainer messageContainer,
-                                                        @Nonnull Vaccine vaccine) {
+    @NotNull
+    public static Component buildDetailedVaccineMessage(@NotNull MessageContainer messageContainer,
+                                                        @NotNull Vaccine vaccine) {
         Component title = infoTitleWithPrefix(messageContainer, "messages.vaccine-info-header", vaccine.name());
         return title.appendNewline().append(buildVaccineDetailBody(messageContainer, vaccine));
     }
 
     @FunctionalInterface
     public interface MessageProvider<T> {
-        @Nonnull
-        Component buildMessage(@Nonnull MessageContainer messageContainer, @Nonnull T element);
+        @NotNull
+        Component buildMessage(@NotNull MessageContainer messageContainer, @NotNull T element);
     }
 
-    @Nonnull
-    private static Component buildInfectionMethodListMessage(@Nonnull MessageContainer messageContainer,
-                                                             @Nonnull Disease disease) {
+    @NotNull
+    private static Component buildInfectionMethodListMessage(@NotNull MessageContainer messageContainer,
+                                                             @NotNull Disease disease) {
         TextComponent.Builder messageBuilder = Component.text();
         Iterator<InfectionCriteria> iterator = disease.infectionCriteria().iterator();
         if (!iterator.hasNext()) {
@@ -381,18 +381,18 @@ public class CommandUtil {
         return messageBuilder.build();
     }
 
-    @Nonnull
+    @NotNull
     public static String formatTemperature(double temp) {
         return TEMPERATURE_FORMAT.format(temp);
     }
 
     /** Formats a 0–100 percentage for display, keeping up to two decimals. See {@link #PERCENT_FORMAT}. */
-    @Nonnull
+    @NotNull
     public static String formatPercent(double percent) {
         return PERCENT_FORMAT.format(percent);
     }
 
-    public static Component toCommaSeparated(@Nonnull Collection<? extends Component> components) {
+    public static Component toCommaSeparated(@NotNull Collection<? extends Component> components) {
         TextComponent.Builder builder = Component.text();
         Component delimiter = Component.text(", ");
         Iterator<? extends Component> iterator = components.iterator();
@@ -405,10 +405,10 @@ public class CommandUtil {
         return builder.build();
     }
 
-    @Nonnull
-    public static Component getCureMessage(@Nonnull MessageContainer messageContainer,
-                                           @Nonnull OnlinePlayer onlinePlayer,
-                                           @Nonnull Collection<Component> cured) {
+    @NotNull
+    public static Component getCureMessage(@NotNull MessageContainer messageContainer,
+                                           @NotNull OnlinePlayer onlinePlayer,
+                                           @NotNull Collection<Component> cured) {
         Component playerName = onlinePlayer.getPlayer().name();
         if (cured.isEmpty()) {
             return messageContainer.prefixedTemplate("player-cured.none",

@@ -27,7 +27,7 @@ import com.minecraftcitiesnetwork.health.player.PlayerFactory;
 import com.minecraftcitiesnetwork.health.player.SimplePlayerFactory;
 import com.minecraftcitiesnetwork.health.temperature.TemperatureModifiers;
 import com.minecraftcitiesnetwork.health.utils.ExecutorUtil;
-import javax.annotation.Nonnull;
+import org.jetbrains.annotations.NotNull;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -131,7 +131,7 @@ public class DiseasePlugin extends JavaPlugin {
                 this.bloodstreamManager);
     }
 
-    private void updateDatabaseModel(@Nonnull LoadedModels models) {
+    private void updateDatabaseModel(@NotNull LoadedModels models) {
         try {
             this.playerDatabaseAdapter.updateDiseases(models.diseases());
             this.playerDatabaseAdapter.updateSymptoms(models.symptoms());
@@ -192,13 +192,13 @@ public class DiseasePlugin extends JavaPlugin {
     }
 
     /** Re-reads every file. On any failure the returned future fails and everything stays as it was. */
-    @Nonnull
+    @NotNull
     public CompletableFuture<Void> reload() {
         getLogger().info("Reloading Health");
         return this.reloadPipeline.run();
     }
 
-    @Nonnull
+    @NotNull
     private PluginState loadState() throws IOException {
         MessageDefinitions messages = loadMessageDefinitions();
         PluginRootConfig configuration = this.pluginConfiguration.read();
@@ -210,7 +210,7 @@ public class DiseasePlugin extends JavaPlugin {
         return new PluginState(messages, configuration, models);
     }
 
-    private void applyState(@Nonnull PluginState state) {
+    private void applyState(@NotNull PluginState state) {
         this.messageContainer.load(state.messages());
         this.pluginConfiguration.apply(state.configuration());
         this.diseaseManager.apply(state.models());
@@ -224,7 +224,7 @@ public class DiseasePlugin extends JavaPlugin {
         getLogger().info("Reload complete!");
     }
 
-    @Nonnull
+    @NotNull
     private MessageContainer loadMessages() throws IOException {
         MessageContainer container = new MessageContainer();
         container.load(loadMessageDefinitions());
@@ -232,7 +232,7 @@ public class DiseasePlugin extends JavaPlugin {
     }
 
     /** Loads the data folder's {@code messages.yml} over the bundled copy, which supplies absent keys. */
-    @Nonnull
+    @NotNull
     private MessageDefinitions loadMessageDefinitions() throws IOException {
         Path path = resourceYamlPath("messages");
         try (InputStream defaults = getResource("messages.yml")) {
@@ -264,8 +264,8 @@ public class DiseasePlugin extends JavaPlugin {
     /**
      * Ensures {@code resourceName.yml} exists in the data folder (copy from jar) and returns its path.
      */
-    @Nonnull
-    private Path resourceYamlPath(@Nonnull String resourceName) throws IOException {
+    @NotNull
+    private Path resourceYamlPath(@NotNull String resourceName) throws IOException {
         String fileName = resourceName + ".yml";
         File file = new File(getDataFolder(), fileName);
         if (!file.exists()) {
@@ -284,7 +284,7 @@ public class DiseasePlugin extends JavaPlugin {
     /**
      * SQLite file in the plugin data folder ({@code database.db}).
      */
-    @Nonnull
+    @NotNull
     private String databaseJdbcUrl() {
         return "jdbc:sqlite:" + new File(getDataFolder(), "database.db").getAbsolutePath();
     }

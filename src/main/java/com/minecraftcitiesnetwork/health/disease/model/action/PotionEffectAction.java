@@ -8,14 +8,14 @@ import com.minecraftcitiesnetwork.health.disease.Treatment;
 import com.minecraftcitiesnetwork.health.disease.TreatmentDamageAttribution;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import com.minecraftcitiesnetwork.health.utils.model.PotionData;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 
 public class PotionEffectAction extends Action {
     private final PotionData data;
     private final PotionEffect potionEffect;
 
-    public PotionEffectAction(int interval, @Nonnull PotionData data) {
+    public PotionEffectAction(int interval, @NotNull PotionData data) {
         super(ActionType.POTION_EFFECT, interval);
         this.data = data;
         int durationTicks = Tick.tick().fromDuration(data.duration());
@@ -37,7 +37,7 @@ public class PotionEffectAction extends Action {
     }
 
     @Override
-    public void apply(OnlinePlayer onlinePlayer, @Nonnull SymptomHolder holder) {
+    public void apply(OnlinePlayer onlinePlayer, @NotNull SymptomHolder holder) {
         Player player = onlinePlayer.getPlayer();
         if (holder instanceof Treatment treatment
                 && treatment.sideEffectDamageFromApplicator()

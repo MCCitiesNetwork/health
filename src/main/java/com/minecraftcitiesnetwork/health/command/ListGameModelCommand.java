@@ -9,8 +9,8 @@ import com.minecraftcitiesnetwork.health.command.util.CommandUtil;
 import com.minecraftcitiesnetwork.health.localization.MessageContainer;
 import com.minecraftcitiesnetwork.health.utils.registry.GameModelRegistry;
 import com.minecraftcitiesnetwork.health.utils.registry.Identifiable;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 
 public class ListGameModelCommand<C extends CommandSourceStack, T extends Identifiable> implements CloudCommand<C> {
 
@@ -22,12 +22,12 @@ public class ListGameModelCommand<C extends CommandSourceStack, T extends Identi
     private final String headerKey;
 
     public ListGameModelCommand(
-            @Nonnull String name,
-            @Nonnull String permission,
-            @Nonnull GameModelRegistry<T> registry,
-            @Nonnull MessageContainer messageContainer,
-            @Nonnull String headerMessageKey,
-            @Nonnull CommandUtil.MessageProvider<T> listEntryProvider
+            @NotNull String name,
+            @NotNull String permission,
+            @NotNull GameModelRegistry<T> registry,
+            @NotNull MessageContainer messageContainer,
+            @NotNull String headerMessageKey,
+            @NotNull CommandUtil.MessageProvider<T> listEntryProvider
     ) {
         this.name = name;
         this.permission = permission;
@@ -45,7 +45,7 @@ public class ListGameModelCommand<C extends CommandSourceStack, T extends Identi
                 .handler(this::handle);
     }
 
-    private void handle(@Nonnull CommandContext<C> context) {
+    private void handle(@NotNull CommandContext<C> context) {
         CommandSender sender = context.sender().getSender();
         Component headerMessage = CommandUtil.sectionWithPrefix(this.messageContainer, this.headerKey);
         Component listMessage = CommandUtil.buildListMessage(this.messageContainer,

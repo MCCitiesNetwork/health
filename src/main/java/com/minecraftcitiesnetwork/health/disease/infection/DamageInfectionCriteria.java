@@ -12,7 +12,6 @@ import com.minecraftcitiesnetwork.health.utils.DamageCache;
 import com.minecraftcitiesnetwork.health.utils.Keys;
 import com.minecraftcitiesnetwork.health.utils.store.TypedKey;
 
-import javax.annotation.Nonnull;
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.util.Locale;
@@ -30,7 +29,7 @@ public class DamageInfectionCriteria implements InfectionCriteria {
     private final DamageData data;
     private final String damageListText;
 
-    public DamageInfectionCriteria(@Nonnull DamageData data) {
+    public DamageInfectionCriteria(@NotNull DamageData data) {
         this.data = data;
         StringJoiner joiner = new StringJoiner(", ");
         for (Map.Entry<EntityDamageEvent.DamageCause, Double> entry : data.damageCauses().entrySet()) {
@@ -64,7 +63,7 @@ public class DamageInfectionCriteria implements InfectionCriteria {
 
     @NotNull
     @Override
-    public Component buildInfectionMessage(@Nonnull MessageContainer messageContainer) {
+    public Component buildInfectionMessage(@NotNull MessageContainer messageContainer) {
         return messageContainer.template("infection-method-info.damage", Placeholder.unparsed("list", this.damageListText));
     }
 }

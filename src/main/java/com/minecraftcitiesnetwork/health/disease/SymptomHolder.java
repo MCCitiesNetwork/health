@@ -1,25 +1,25 @@
 package com.minecraftcitiesnetwork.health.disease;
 
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 import java.util.Collection;
 import java.util.List;
 
 public interface SymptomHolder {
 
-    void applySymptoms(@Nonnull OnlinePlayer onlinePlayer, @Nonnull Collection<Symptom> symptoms);
+    void applySymptoms(@NotNull OnlinePlayer onlinePlayer, @NotNull Collection<Symptom> symptoms);
 
-    void removeSymptom(@Nonnull OnlinePlayer onlinePlayer, @Nonnull Symptom symptom);
+    void removeSymptom(@NotNull OnlinePlayer onlinePlayer, @NotNull Symptom symptom);
 
-    @Nonnull
-    List<Symptom> activeSymptoms(@Nonnull OnlinePlayer onlinePlayer);
+    @NotNull
+    List<Symptom> activeSymptoms(@NotNull OnlinePlayer onlinePlayer);
 
     /**
      * @param source why the effects are being applied; {@link EffectSource#NEW} also messages the player
      */
-    void applyEffects(@Nonnull OnlinePlayer onlinePlayer, @Nonnull EffectSource source);
+    void applyEffects(@NotNull OnlinePlayer onlinePlayer, @NotNull EffectSource source);
 
-    void removeEffects(@Nonnull OnlinePlayer onlinePlayer);
+    void removeEffects(@NotNull OnlinePlayer onlinePlayer);
 
 }
