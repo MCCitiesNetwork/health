@@ -1,0 +1,12 @@
+id: cough
+name: Cough
+symptom-message: You start coughing.
+actions:
+- interval: '-1'
+  type: POTION_EFFECT
+  potion-data:
+    potion-effect-type: minecraft:slowness
+    duration: 600s
+    amplifier: 0
+    particles: false
+sounds: []

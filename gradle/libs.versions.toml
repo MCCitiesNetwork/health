@@ -24,6 +24,11 @@ mockbukkit = "4.134.1"
 checkstyle = "14.5.0"
 shadow = "9.6.1"
 run-paper = "3.1.0"
+plugwright = "3.1.0-SNAPSHOT"
+
+# Plugins the end-to-end test server runs beside Health. The checksums are in build.gradle.kts.
+e2e-luckperms = "5.5.71"
+e2e-essentials = "2.22.0"
 
 [libraries]
 shadow-gradle-plugin = { module = "com.gradleup.shadow:shadow-gradle-plugin", version.ref = "shadow" }
@@ -46,3 +51,4 @@ mockbukkit = { module = "org.mockbukkit.mockbukkit:mockbukkit-v26.3", version.re
 
 [plugins]
 run-paper = { id = "xyz.jpenilla.run-paper", version.ref = "run-paper" }
+plugwright = { id = "com.minecraftcitiesnetwork.plugwright", version.ref = "plugwright" }

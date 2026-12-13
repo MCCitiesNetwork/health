@@ -8,6 +8,7 @@ Paper plugin: diseases, symptoms, treatments and vaccines. Java 25, Paper 26.3, 
 ./gradlew build        # tests, Checkstyle and the shaded jar
 ./gradlew test
 ./gradlew runServer -PnexoJar=/path/to/nexo.jar
+./gradlew plugwrightTest -PacceptMinecraftEula=true -PnexoJar=/path/to/nexo.jar   # bots on a real server
 ```
 
 The server runs the `-all` jar from `build/libs`. The thin jar is the published Maven artifact.
@@ -19,6 +20,8 @@ Nexo is a paid plugin and Health does not enable without it. Never commit its ja
 - `manager/impl` holds one manager per feature, loaded and unloaded by `DiseasePlugin`.
 - `database` holds MyBatis mappers: a neutral interface plus a `Sqlite` one carrying the SQL.
 - `disease/GameModelLoader` reads the operator's model files into `LoadedModels`.
+- `src/test/e2e` holds the end-to-end specs and `src/e2eProbe` their helper plugin; see the README there.
+  The EULA flag is the user's to give. These tasks are never wired into `build`.
 - Versions are in `gradle/libs.versions.toml`, the project version in `gradle.properties`, shared build
   logic in `buildSrc`.
 

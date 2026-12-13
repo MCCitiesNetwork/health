@@ -1,0 +1,9 @@
+id: glowing
+name: Glowing
+symptom-message: You glow.
+actions:
+- interval: '-1'
+  type: GLOW
+  colour: RED
+  priority: 0
+sounds: []

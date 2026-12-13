@@ -1,0 +1,15 @@
+id: plague
+name: Plague
+description: Plague description
+cure-message: You recover from Plague.
+infection-message: You caught Plague.
+infection-data:
+  infection-chance-percent: 0.0
+  check-interval: 1s
+  infection-criterion: []
+transmission-data:
+  infection-rate-percent: 100.0
+  radius: 6
+symptoms:
+- id: cough
+  chance-percent: 100.0

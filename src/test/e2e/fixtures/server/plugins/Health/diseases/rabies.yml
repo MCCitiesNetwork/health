@@ -1,0 +1,16 @@
+id: rabies
+name: Rabies
+description: Rabies description
+cure-message: You recover from Rabies.
+infection-message: You caught Rabies.
+infection-data:
+  infection-chance-percent: 100.0
+  check-interval: 1s
+  infection-criterion:
+  - type: MOB_DAMAGE
+    damage-threshold: 2.0
+    entities:
+    - WOLF
+symptoms:
+- id: cough
+  chance-percent: 100.0

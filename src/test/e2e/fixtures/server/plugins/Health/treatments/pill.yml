@@ -1,0 +1,7 @@
+id: pill
+name: Pill
+nexo-id: e2e_pill
+curable-diseases:
+- wound
+treatment-reduction-multiplier: 0.5
+bloodstream-bonk-units: 30

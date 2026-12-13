@@ -1,0 +1,15 @@
+id: concussion
+name: Concussion
+description: Concussion description
+cure-message: You recover from Concussion.
+infection-message: You caught Concussion.
+infection-data:
+  infection-chance-percent: 100.0
+  check-interval: 1s
+  infection-criterion:
+  - type: DAMAGE
+    damage-thresholds:
+      FALL: 3.0
+symptoms:
+- id: cough
+  chance-percent: 100.0

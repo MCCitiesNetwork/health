@@ -1,0 +1,24 @@
+e2e_syrup:
+  itemname: E2E syrup
+  material: PAPER
+e2e_pill:
+  itemname: E2E pill
+  material: PAPER
+e2e_injection:
+  itemname: E2E injection
+  material: PAPER
+e2e_drops:
+  itemname: E2E drops
+  material: PAPER
+e2e_jab:
+  itemname: E2E jab
+  material: PAPER
+e2e_short_jab:
+  itemname: E2E short_jab
+  material: PAPER
+e2e_nurse_jab:
+  itemname: E2E nurse_jab
+  material: PAPER
+e2e_private_jab:
+  itemname: E2E private_jab
+  material: PAPER

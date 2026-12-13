@@ -1,0 +1,12 @@
+id: stomach-bug
+name: Stomach Bug
+description: Stomach Bug description
+cure-message: You recover from Stomach Bug.
+infection-message: You caught Stomach Bug.
+infection-data:
+  infection-chance-percent: 0.0
+  check-interval: 1s
+  infection-criterion: []
+symptoms:
+- id: vomiting
+  chance-percent: 100.0

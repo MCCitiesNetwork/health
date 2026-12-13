@@ -1,0 +1,74 @@
+scope:
+  disabled-worlds:
+    - "world_the_end"
+    - "world_nether"
+  disabled-regions:
+    world:
+      - "quarantine"
+
+placeholders:
+  none: "nothing"
+
+# Duration strings accept compound human-readable forms such as: "20t" (ticks), "1s", "30m",
+# "2h", "1d3hr", "2w5d12h30m10s". A unit suffix is required - bare numbers are rejected.
+temperature:
+  default: 17.0
+  cold-below: 10.0
+  hot-above: 30.0
+  armor:
+    HEAD: 0.0
+    CHEST: 1.3
+    LEGS: 2.1
+    FEET: 0.3
+  biome-offset:
+    RIVER: -1.2
+    DEEP_LUKEWARM_OCEAN: 1.3
+    DEEP_OCEAN: -1.2
+    OCEAN: -1.4
+    COLD_OCEAN: -1.8
+    DEEP_FROZEN_OCEAN: -4.5
+    DEEP_COLD_OCEAN: -1.2
+    FROZEN_OCEAN: -1.2
+    FROZEN_RIVER: -1.2
+    WARM_OCEAN: 1.6
+    LUKEWARM_OCEAN: 2.0
+    FROZEN_PEAKS: 1.0
+    ICE_SPIKES: 1.0
+    GROVE: 1.0
+    SNOWY_BEACH: 1.0
+    SNOWY_PLAINS: 1.0
+    SNOWY_SLOPES: 1.0
+    SNOWY_TAIGA: 1.0
+    BEACH: 1.0
+    DESERT: 1.0
+  # Extra ° per full 'interval' spent in the biome (timer starts when you enter).
+  # 'interval' must be a duration string (e.g. "10s", "1m").
+  biome-stay:
+    DESERT:
+      interval: "10s"
+      temperature: 0.6
+  nether: 4.7
+  environment:
+    lava:
+      hold: 60.0
+      near: 1.2
+    night:
+      out-house: -1.3
+    rain:
+      out-house: -2.1
+    campfire:
+      distance: 5
+      temp: 2.3
+
+disease:
+  # How long after washing the wash basin remains effective for treatment chains.
+  # Duration string (e.g. "30s", "2m").
+  wash-basin-effective: "5s"
+  # Optional: disease id applied after wash basin use (omit or blank to disable)
+  # general-infection-disease-id: ""
+  # How often each player's bloodstream decays. Duration string ('2m' = 120s).
+  bloodstream-reduction-interval: "10s"
+  # Amount of a treatment added to the bloodstream each time it is consumed.
+  bloodstream-dose-units: 10
+  # Internal bloodstream value is divided by this number for blood test readouts.
+  blood-test-display-divisor: 50.0

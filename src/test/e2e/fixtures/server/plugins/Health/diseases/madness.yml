@@ -1,0 +1,12 @@
+id: madness
+name: Madness
+description: Madness description
+cure-message: You recover from Madness.
+infection-message: You caught Madness.
+infection-data:
+  infection-chance-percent: 0.0
+  check-interval: 1s
+  infection-criterion: []
+symptoms:
+- id: rambling
+  chance-percent: 100.0
