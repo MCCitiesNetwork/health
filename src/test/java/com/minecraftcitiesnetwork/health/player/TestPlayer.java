@@ -33,7 +33,7 @@ class TestPlayer {
     void testOnlinePlayerGetDiseasesImmutable() {
         OnlinePlayer onlinePlayer = testState.createOnlinePlayer();
         Disease disease = DiseaseTestUtil.mockDisease(testState, "dummy-disease", true);
-        DiseaseTestUtil.assertMapImmutable(onlinePlayer.getDiseases(), disease.getId(), disease);
+        DiseaseTestUtil.assertMapImmutable(onlinePlayer.getDiseases(), disease.id(), disease);
     }
 
     @Test

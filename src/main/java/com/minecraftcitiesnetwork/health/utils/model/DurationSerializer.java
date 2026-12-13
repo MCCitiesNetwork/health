@@ -16,10 +16,6 @@ import java.util.function.Predicate;
 public class DurationSerializer extends ScalarSerializer<Duration> {
 
     private static final long MILLIS_PER_TICK = 50L;
-    private static final long MILLIS_PER_SECOND = 1_000L;
-    private static final long MILLIS_PER_MINUTE = 60L * MILLIS_PER_SECOND;
-    private static final long MILLIS_PER_HOUR = 60L * MILLIS_PER_MINUTE;
-    private static final long MILLIS_PER_DAY = 24L * MILLIS_PER_HOUR;
 
     public DurationSerializer() {
         super(Duration.class);
@@ -49,31 +45,9 @@ public class DurationSerializer extends ScalarSerializer<Duration> {
         }
     }
 
-    /**
-     * Writes the duration back as a duration string using the largest cleanly-divisible unit
-     * (days, hours, minutes, seconds, or Minecraft ticks).
-     */
+    /** Whole ticks: Health never writes durations, but the superclass needs this. */
     @Override
     protected Object serialize(Duration item, Predicate<Class<?>> typeSupported) {
-        long millis = item.toMillis();
-        if (millis <= 0) {
-            return "0s";
-        }
-        if (millis % MILLIS_PER_DAY == 0) {
-            return (millis / MILLIS_PER_DAY) + "d";
-        }
-        if (millis % MILLIS_PER_HOUR == 0) {
-            return (millis / MILLIS_PER_HOUR) + "h";
-        }
-        if (millis % MILLIS_PER_MINUTE == 0) {
-            return (millis / MILLIS_PER_MINUTE) + "m";
-        }
-        if (millis % MILLIS_PER_SECOND == 0) {
-            return (millis / MILLIS_PER_SECOND) + "s";
-        }
-        if (millis % MILLIS_PER_TICK == 0) {
-            return (millis / MILLIS_PER_TICK) + "t";
-        }
-        return (millis / MILLIS_PER_TICK) + "t";
+        return (item.toMillis() / MILLIS_PER_TICK) + "t";
     }
 }

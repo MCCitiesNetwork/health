@@ -3,7 +3,6 @@ package com.minecraftcitiesnetwork.health.database;
 import com.minecraftcitiesnetwork.health.database.sqlite.SqliteSchemaMigrator;
 import org.jetbrains.annotations.NotNull;
 
-
 import java.io.IOException;
 import java.nio.file.Path;
 import java.sql.Connection;

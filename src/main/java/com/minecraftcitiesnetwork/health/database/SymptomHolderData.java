@@ -49,10 +49,6 @@ public class SymptomHolderData {
         this.symptoms.remove(symptom);
     }
 
-    public void removeSymptoms(@NotNull Collection<String> symptoms) {
-        this.symptoms.removeAll(symptoms);
-    }
-
     public void clearSymptoms() {
         this.symptoms.clear();
     }
@@ -60,5 +56,4 @@ public class SymptomHolderData {
     public boolean isEmpty() {
         return this.symptoms.isEmpty();
     }
-
 }

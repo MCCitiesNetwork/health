@@ -132,16 +132,6 @@ public class PlayerData {
         }
     }
 
-    public void removeDiseaseSymptom(@NotNull String disease, @NotNull String symptom) {
-        SymptomHolderData symptomHolderData = this.diseases.get(disease);
-        if (symptomHolderData != null) {
-            symptomHolderData.removeSymptom(symptom);
-            if (symptomHolderData.isEmpty()) {
-                this.diseases.remove(disease);
-            }
-        }
-    }
-
     public void clearDiseaseSymptoms(@NotNull String disease) {
         SymptomHolderData symptomHolderData = this.diseases.get(disease);
         if (symptomHolderData != null) {
@@ -175,10 +165,6 @@ public class PlayerData {
 
     public void removeVaccine(@NotNull String vaccine) {
         this.vaccines.remove(vaccine);
-    }
-
-    public void clearVaccines() {
-        this.vaccines.clear();
     }
 
     @NotNull

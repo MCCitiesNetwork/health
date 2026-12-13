@@ -1,7 +1,7 @@
 package com.minecraftcitiesnetwork.health.disease.model.action.serializer;
 
+import com.minecraftcitiesnetwork.health.utils.model.ReadOnlySerializer;
 import io.papermc.paper.util.Tick;
-import org.checkerframework.checker.nullness.qual.Nullable;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.serialize.SerializationException;
 import org.spongepowered.configurate.serialize.TypeSerializer;
@@ -11,32 +11,19 @@ import com.minecraftcitiesnetwork.health.utils.DurationParser;
 import org.jetbrains.annotations.NotNull;
 
 import java.lang.reflect.Type;
-import java.util.EnumMap;
 import java.util.Map;
 
-public class ActionSerializer implements TypeSerializer<Action> {
+public class ActionSerializer extends ReadOnlySerializer<Action> {
 
     private static final String KEY_INTERVAL = "interval";
     private static final String KEY_ACTION_TYPE = "type";
 
-    private static final String DATA = "data";
-
-    private final Map<ActionType, TypeSerializer<? extends Action>> knownTypes;
-
-    public ActionSerializer(@NotNull Map<ActionType, TypeSerializer<? extends Action>> knownTypes) {
-        this.knownTypes = knownTypes;
-    }
-
-    public static ActionSerializer createDefault() {
-        Map<ActionType, TypeSerializer<? extends Action>> knownTypes = new EnumMap<>(ActionType.class);
-        knownTypes.put(ActionType.DAMAGE, new DamageActionSerializer());
-        knownTypes.put(ActionType.COMMAND, new CommandActionSerializer());
-        knownTypes.put(ActionType.POTION_EFFECT, new PotionEffectActionSerializer());
-        knownTypes.put(ActionType.GLOW, new GlowActionSerializer());
-        knownTypes.put(ActionType.VOMIT, new VomitActionSerializer());
-        return new ActionSerializer(knownTypes);
-    }
-
+    private final Map<ActionType, TypeSerializer<? extends Action>> serializers = Map.of(
+            ActionType.DAMAGE, new DamageActionSerializer(),
+            ActionType.COMMAND, new CommandActionSerializer(),
+            ActionType.POTION_EFFECT, new PotionEffectActionSerializer(),
+            ActionType.GLOW, new GlowActionSerializer(),
+            ActionType.VOMIT, new VomitActionSerializer());
 
     /**
      * Returns the interval in ticks. The string sentinel {@code "-1"} (or numeric {@code -1})
@@ -76,52 +63,12 @@ public class ActionSerializer implements TypeSerializer<Action> {
         }
     }
 
-
-    public static void serialize(@NotNull Action action, @NotNull ConfigurationNode node)
-            throws SerializationException {
-        int interval = action.getInterval();
-        Object out = interval == -1 ? "-1" : interval + "t";
-        node.node(KEY_INTERVAL).set(out);
-        node.node(KEY_ACTION_TYPE).set(action.getActionType());
-    }
-
-    public static void ensureActionType(@NotNull ActionType actionType, @NotNull ConfigurationNode node)
-            throws SerializationException {
-        ActionType actual = node.node(KEY_ACTION_TYPE).get(ActionType.class);
-        if (actual != actionType) {
-            throw new SerializationException("Expected ActionType: " + actionType + ", Got: " + actual);
-        }
-    }
-
-    public static void clear(@NotNull ConfigurationNode node) {
-        node.removeChild(KEY_ACTION_TYPE);
-        node.removeChild(KEY_INTERVAL);
-    }
-
     @Override
     public Action deserialize(Type type, ConfigurationNode node) throws SerializationException {
         ActionType actionType = node.node(KEY_ACTION_TYPE).get(ActionType.class);
         if (actionType == null) {
             throw new SerializationException("ActionType is empty!");
         }
-        TypeSerializer<? extends Action> serializer = this.knownTypes.get(actionType);
-        if (serializer == null) {
-            throw new SerializationException("Unsupported ActionType: " + actionType);
-        }
-        return serializer.deserialize(type, node);
-    }
-
-    @Override
-    @SuppressWarnings({"rawtypes", "unchecked"})
-    public void serialize(Type type, @Nullable Action obj, ConfigurationNode node) throws SerializationException {
-        if (obj == null) {
-            clear(node);
-            return;
-        }
-        TypeSerializer serializer = this.knownTypes.get(obj.getActionType());
-        if (serializer == null) {
-            throw new SerializationException("Unsupported type: " + type);
-        }
-        serializer.serialize(type, obj, node);
+        return this.serializers.get(actionType).deserialize(type, node);
     }
 }

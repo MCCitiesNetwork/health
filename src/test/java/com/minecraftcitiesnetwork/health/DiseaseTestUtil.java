@@ -53,7 +53,7 @@ public class DiseaseTestUtil {
         onlinePlayer.addDisease(disease);
 
         Assertions.assertTrue(onlinePlayer.isInfected(disease));
-        Assertions.assertSame(disease, onlinePlayer.getDiseases().get(disease.getId()));
+        Assertions.assertSame(disease, onlinePlayer.getDiseases().get(disease.id()));
         Assertions.assertTrue(onlinePlayer.removeDisease(disease));
     }
 

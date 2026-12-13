@@ -1,9 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  org.bukkit.entity.Player
- */
 package com.minecraftcitiesnetwork.health.disease.model.action;
 
 import com.minecraftcitiesnetwork.health.disease.SymptomHolder;
@@ -16,7 +10,7 @@ public class DamageAction extends Action {
     private final double amount;
 
     public DamageAction(int interval, double amount) {
-        super(ActionType.DAMAGE, interval);
+        super(interval);
         this.amount = amount;
     }
 
@@ -28,9 +22,4 @@ public class DamageAction extends Action {
     @Override
     public void remove(OnlinePlayer onlinePlayer) {
     }
-
-    public double getDamageAmount() {
-        return this.amount;
-    }
 }
-

@@ -22,10 +22,6 @@ public class MessageContainer {
         return PlainTextComponentSerializer.plainText().serialize(messageFor(key));
     }
 
-    public String prefixedPlaintextMessageFor(@NotNull String key) {
-        return plaintextMessageFor("prefix") + " " + plaintextMessageFor(key);
-    }
-
     public Component prefix() {
         return this.messages.getOrDefault("prefix", Component.empty());
     }
@@ -55,15 +51,6 @@ public class MessageContainer {
     @NotNull
     public Component prefixedTemplate(@NotNull String key, @NotNull TagResolver... resolvers) {
         return prefix().appendSpace().append(template(key, resolvers));
-    }
-
-    @NotNull
-    public String miniMessageFormattedFor(@NotNull String key) {
-        return MiniMessage.miniMessage().serialize(messageFor(key));
-    }
-
-    public void setMessage(@NotNull String key, @NotNull Component message) {
-        this.messages.put(key, message);
     }
 
     public void clear() {

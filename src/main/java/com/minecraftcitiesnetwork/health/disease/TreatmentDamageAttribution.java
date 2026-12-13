@@ -68,10 +68,6 @@ public final class TreatmentDamageAttribution {
         return 3.0D * (1 << amplifier);
     }
 
-    public static boolean shouldApplyInstantHarmDirectly(@NotNull Player player) {
-        return true;
-    }
-
     @NotNull
     private static Optional<Player> resolveDamageSource(
             @NotNull OnlinePlayer victim,

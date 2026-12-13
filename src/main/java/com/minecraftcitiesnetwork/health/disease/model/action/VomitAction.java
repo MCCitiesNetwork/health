@@ -21,7 +21,7 @@ public class VomitAction extends Action {
     private final int despawnTicks;
 
     public VomitAction(int interval, @NotNull List<Material> items, int count, int despawnTicks) {
-        super(ActionType.VOMIT, interval);
+        super(interval);
         this.items = List.copyOf(items);
         this.count = count;
         this.despawnTicks = despawnTicks;
@@ -61,18 +61,5 @@ public class VomitAction extends Action {
         if (this.despawnTicks < despawnRate) {
             item.setTicksLived(despawnRate - this.despawnTicks);
         }
-    }
-
-    @NotNull
-    public List<Material> getItems() {
-        return this.items;
-    }
-
-    public int getCount() {
-        return this.count;
-    }
-
-    public int getDespawnTicks() {
-        return this.despawnTicks;
     }
 }

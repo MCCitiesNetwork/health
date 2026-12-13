@@ -23,7 +23,7 @@ public class Serializers {
     public static TypeSerializerCollection createDefaults() {
         return TypeSerializerCollection.defaults().childBuilder()
                 // POJOs
-                .register(Component.class, ComponentSerializer.MINI_MESSAGE)
+                .register(Component.class, new ComponentSerializer())
                 .registerExact(new ComparisonOperatorSerializer())
                 .registerExact(new PotionEffectTypeSerializer())
                 .registerExact(Duration.class, new DurationSerializer())
@@ -32,11 +32,11 @@ public class Serializers {
                 .register(Biome.class, RegistrySerializer.create(RegistryKey.BIOME))
 
                 // Actions
-                .register(Action.class, ActionSerializer.createDefault())
+                .register(Action.class, new ActionSerializer())
 
                 // InfectionCriteria
                 .registerExact(InfectionCriteriaData.class,
-                        InfectionCriteriaDataSerializer.createDefault())
+                        new InfectionCriteriaDataSerializer())
                 .build();
     }
 

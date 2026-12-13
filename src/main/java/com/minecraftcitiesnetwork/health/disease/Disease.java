@@ -136,12 +136,6 @@ public class Disease implements Identifiable, SymptomHolder {
         activeSymptoms.forEach(symptom -> symptom.removeEffects(onlinePlayer));
     }
 
-    @Override
-    public void removeSymptom(@NotNull OnlinePlayer onlinePlayer, @NotNull Symptom symptom) {
-        onlinePlayer.getPlayerData().removeDiseaseSymptom(this.id(), symptom.id());
-        PROFILE_MANAGER.removeSymptom(onlinePlayer, this.profileKey, symptom);
-    }
-
     public double getTransmissionChance() {
         TransmissionData transmissionData = this.data.transmissionData();
         if (transmissionData == null) {
@@ -176,20 +170,12 @@ public class Disease implements Identifiable, SymptomHolder {
         return this.data.infectionData().checkInterval();
     }
 
-    public String getId() {
-        return this.data.id();
-    }
-
     public DiseaseModelData data() {
         return this.data;
     }
 
     public Component displayName() {
         return this.data.name();
-    }
-
-    public Component description() {
-        return this.data.description();
     }
 
     public boolean isContagious() {

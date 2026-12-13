@@ -121,7 +121,7 @@ public class OnlinePlayer {
             }
             List<Symptom> symptoms = symptomRegistry.mapIds(symptomHolderData.symptoms()).toList();
             Disease disease = optionalDisease.get();
-            this.diseases.put(disease.getId(), disease);
+            this.diseases.put(disease.id(), disease);
             disease.applySymptoms(this, symptoms);
             disease.applyEffects(this, EffectSource.RESTORED);
         }
@@ -244,14 +244,14 @@ public class OnlinePlayer {
      * {@code true} on the first call for a disease so it is checked immediately on join.
      */
     private boolean isInfectionCheckDue(@NotNull Disease disease, @NotNull Instant now) {
-        Instant nextDue = this.nextInfectionCheck.get(disease.getId());
+        Instant nextDue = this.nextInfectionCheck.get(disease.id());
         return nextDue == null || !now.isBefore(nextDue);
     }
 
     /** Advances the next due time for {@code disease} by its configured check interval. */
     private void scheduleNextInfectionCheck(@NotNull Disease disease, @NotNull Instant now) {
         Duration interval = disease.getCheckInterval();
-        this.nextInfectionCheck.put(disease.getId(), now.plus(interval));
+        this.nextInfectionCheck.put(disease.id(), now.plus(interval));
     }
 
     private void updateTemperature() {
@@ -264,11 +264,6 @@ public class OnlinePlayer {
 
     public Player getPlayer() {
         return this.player;
-    }
-
-    @NotNull
-    public PlayerManager getPlayerManager() {
-        return this.playerManager;
     }
 
     public boolean isAfk() {
@@ -324,7 +319,7 @@ public class OnlinePlayer {
     }
 
     public boolean isInfected(@NotNull Disease disease) {
-        return this.diseases.containsKey(disease.getId());
+        return this.diseases.containsKey(disease.id());
     }
 
     public void addVaccine(@NotNull Vaccine vaccine) {
@@ -419,15 +414,6 @@ public class OnlinePlayer {
     static double overdoseDamage(@NotNull Player victim) {
         return Math.max(victim.getHealth() + victim.getAbsorptionAmount(), 1.0D);
     }
-
-    public void removeTreatmentSymptom(@NotNull String id, String symptomId) {
-        Treatment treatment = this.treatments.remove(id);
-        if (treatment != null) {
-            treatment.removeEffects(this);
-        }
-        this.playerData.removeTreatment(id);
-    }
-
 
     public void removeAllTreatments() {
         this.treatments.values().forEach(treatment -> treatment.removeEffects(this));

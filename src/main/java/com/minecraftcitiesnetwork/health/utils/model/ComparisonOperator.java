@@ -9,7 +9,7 @@ public enum ComparisonOperator {
     GREATER_THAN_OR_EQUAL(">="),
     EQUAL("="),
     LESS_THAN("<"),
-    LESS_THAN_OR_EQUAL("<");
+    LESS_THAN_OR_EQUAL("<=");
     private final String operator;
 
     ComparisonOperator(String operator) {

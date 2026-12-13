@@ -31,7 +31,7 @@ public class GlowAction extends Action {
     private final int priority;
 
     public GlowAction(int interval, @NotNull NamedTextColor colour, int priority) {
-        super(ActionType.GLOW, interval);
+        super(interval);
         this.colour = colour;
         this.priority = priority;
     }
@@ -67,14 +67,6 @@ public class GlowAction extends Action {
         } else {
             applyHighestPriority(player, entries);
         }
-    }
-
-    public NamedTextColor getColour() {
-        return this.colour;
-    }
-
-    public int getPriority() {
-        return this.priority;
     }
 
     public static Optional<NamedTextColor> activeColour(@NotNull OnlinePlayer onlinePlayer) {

@@ -16,12 +16,6 @@ public interface GameModelRegistry<T extends Identifiable> {
     @NotNull
     Optional<T> getFor(@NotNull String id);
 
-    default <K extends T> Optional<K> getTyped(@NotNull String id, @NotNull Class<K> type) {
-        return getFor(id).filter(type::isInstance).map(type::cast);
-    }
-
-    boolean isRegistered(@NotNull String id);
-
     @NotNull
     Set<String> ids();
 

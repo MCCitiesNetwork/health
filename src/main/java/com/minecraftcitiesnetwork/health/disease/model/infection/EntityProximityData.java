@@ -5,7 +5,6 @@ import org.jetbrains.annotations.NotNull;
 import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 import org.spongepowered.configurate.objectmapping.meta.Required;
 import org.spongepowered.configurate.objectmapping.meta.Setting;
-import com.minecraftcitiesnetwork.health.disease.infection.DefaultInfectionCriteria;
 import com.minecraftcitiesnetwork.health.disease.infection.EntityProximityCriteria;
 import com.minecraftcitiesnetwork.health.disease.infection.InfectionCriteria;
 
@@ -18,12 +17,6 @@ public record EntityProximityData(@Setting @Required @NotNull Map<EntityType, In
 
     public EntityProximityData(@NotNull Map<EntityType, Integer> entityProximities) {
         this.entityProximities = Map.copyOf(new HashMap<>(entityProximities));
-    }
-
-    @NotNull
-    @Override
-    public InfectionCriteriaType type() {
-        return DefaultInfectionCriteria.ENTITY_PROXIMITY;
     }
 
     @NotNull

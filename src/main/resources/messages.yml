@@ -136,7 +136,6 @@ infection-method-info:
   damage: "<grey>Damage from</grey> <white><list>"
   consume: "<grey>Eating</grey> <white><item>"
   temperature: "<grey>Body temperature</grey> <white><operator> <temp>°C"
-  bad-treatment: "<grey>Receiving the wrong treatment"
 
 # Action bar hints shown when you select a health item on your hotbar.
 hold:

@@ -1,6 +1,5 @@
 package com.minecraftcitiesnetwork.health.command.util;
 
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
@@ -144,14 +143,6 @@ public class CommandUtil {
             ret = ret.replace(entry.getKey(), entry.getValue());
         }
         return ret;
-    }
-
-    @NotNull
-    public static CommandSender getExecutor(@NotNull CommandSourceStack sourceStack) {
-        if (sourceStack.getExecutor() != null) {
-            return sourceStack.getExecutor();
-        }
-        return sourceStack.getSender();
     }
 
     @NotNull
@@ -419,5 +410,4 @@ public class CommandUtil {
                 Placeholder.component("target", playerName),
                 Placeholder.component("disease", diseases));
     }
-
 }

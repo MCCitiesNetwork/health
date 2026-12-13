@@ -7,9 +7,6 @@ import org.jetbrains.annotations.NotNull;
 public interface InfectionCriteriaData {
 
     @NotNull
-    InfectionCriteriaType type();
-
-    @NotNull
     InfectionCriteria createCriteria();
 
 }

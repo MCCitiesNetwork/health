@@ -1,6 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- */
 package com.minecraftcitiesnetwork.health.disease.model.action;
 
 public enum ActionType {
@@ -9,6 +6,5 @@ public enum ActionType {
     COMMAND,
     GLOW,
     VOMIT
-
 }
 

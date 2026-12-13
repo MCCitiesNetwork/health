@@ -35,7 +35,6 @@ import org.jetbrains.annotations.NotNull;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -178,10 +177,6 @@ public class DiseaseManager implements IManager {
             }
         }
         return false;
-    }
-
-    public List<String> getDisabledWorlds() {
-        return Collections.unmodifiableList(this.disabledWorlds);
     }
 
     @NotNull

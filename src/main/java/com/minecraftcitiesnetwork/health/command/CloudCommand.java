@@ -1,6 +1,5 @@
 package com.minecraftcitiesnetwork.health.command;
 
-
 import org.incendo.cloud.Command;
 import org.jetbrains.annotations.NotNull;
 

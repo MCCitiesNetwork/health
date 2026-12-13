@@ -2,7 +2,6 @@ package com.minecraftcitiesnetwork.health.disease.model.infection;
 
 import org.bukkit.entity.EntityType;
 import org.jetbrains.annotations.NotNull;
-import com.minecraftcitiesnetwork.health.disease.infection.DefaultInfectionCriteria;
 import com.minecraftcitiesnetwork.health.disease.infection.MobDamageInfectionCriteria;
 
 import java.util.Set;
@@ -16,12 +15,6 @@ public record MobDamageData(
     public MobDamageData(@NotNull Set<EntityType> entityTypes, double damageMinThreshold) {
         this.entityTypes = Set.copyOf(entityTypes);
         this.damageMinThreshold = damageMinThreshold;
-    }
-
-    @NotNull
-    @Override
-    public InfectionCriteriaType type() {
-        return DefaultInfectionCriteria.MOB_DAMAGE;
     }
 
     @NotNull

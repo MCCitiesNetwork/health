@@ -1,19 +1,17 @@
 package com.minecraftcitiesnetwork.health.disease.model.action.serializer;
 
+import com.minecraftcitiesnetwork.health.utils.model.ReadOnlySerializer;
 import io.papermc.paper.util.Tick;
 import org.bukkit.Material;
-import org.checkerframework.checker.nullness.qual.Nullable;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.serialize.SerializationException;
-import org.spongepowered.configurate.serialize.TypeSerializer;
-import com.minecraftcitiesnetwork.health.disease.model.action.ActionType;
 import com.minecraftcitiesnetwork.health.disease.model.action.VomitAction;
 
 import java.lang.reflect.Type;
 import java.time.Duration;
 import java.util.List;
 
-public class VomitActionSerializer implements TypeSerializer<VomitAction> {
+public class VomitActionSerializer extends ReadOnlySerializer<VomitAction> {
 
     private static final String KEY_ITEMS = "items";
     private static final String KEY_COUNT = "count";
@@ -25,7 +23,6 @@ public class VomitActionSerializer implements TypeSerializer<VomitAction> {
 
     @Override
     public VomitAction deserialize(Type type, ConfigurationNode node) throws SerializationException {
-        ActionSerializer.ensureActionType(ActionType.VOMIT, node);
         List<Material> items = node.node(KEY_ITEMS).getList(Material.class);
         if (items == null || items.isEmpty()) {
             throw new SerializationException("Missing or empty 'items' for VOMIT action!");
@@ -53,19 +50,5 @@ public class VomitActionSerializer implements TypeSerializer<VomitAction> {
             throw new SerializationException("Invalid despawn duration: " + duration);
         }
         return ticks;
-    }
-
-    @Override
-    public void serialize(Type type, @Nullable VomitAction obj, ConfigurationNode node)
-            throws SerializationException {
-        if (obj == null) {
-            ActionSerializer.clear(node);
-            return;
-        }
-        ActionSerializer.serialize(obj, node);
-        node.node(KEY_ITEMS).setList(Material.class, obj.getItems());
-        node.node(KEY_COUNT).set(obj.getCount());
-        node.node(KEY_DESPAWN).set(Duration.class,
-                Duration.ofMillis(obj.getDespawnTicks() * MILLIS_PER_TICK));
     }
 }

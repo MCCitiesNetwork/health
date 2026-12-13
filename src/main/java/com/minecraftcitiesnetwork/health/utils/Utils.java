@@ -7,9 +7,6 @@ import org.bukkit.block.Block;
 import org.jetbrains.annotations.NotNull;
 
 import java.text.DecimalFormat;
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.List;
 import java.util.Objects;
 import java.util.StringJoiner;
 import java.util.concurrent.ThreadLocalRandom;
@@ -56,22 +53,6 @@ public class Utils {
 
     public static String format(double d) {
         return DECIMAL_FORMAT.format(d).replace(",", ".");
-    }
-
-    public static Iterator<Block> getNearbyBlocks(@NotNull Location location, int radius) {
-        List<Block> blocks = new ArrayList<>(radius * radius * radius);
-        World world = location.getWorld();
-        int blockX = location.getBlockX();
-        int blockY = location.getBlockY();
-        int blockZ = location.getBlockZ();
-        for (int x = blockX - radius; x <= blockX + radius; ++x) {
-            for (int y = blockY - radius; y <= blockY + radius; ++y) {
-                for (int z = blockZ - radius; z <= blockZ + radius; ++z) {
-                    blocks.add(world.getBlockAt(x, y, z));
-                }
-            }
-        }
-        return blocks.iterator();
     }
 
     public static boolean findBlockNearby(@NotNull BiPredicate<Block, Material> processor,

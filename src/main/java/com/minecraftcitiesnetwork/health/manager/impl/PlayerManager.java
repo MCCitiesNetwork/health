@@ -23,7 +23,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
@@ -159,11 +158,6 @@ public class PlayerManager implements IManager {
                 "Failed to save player data for player: " + playerName);
     }
 
-    public void removePlayer(@NotNull UUID player) {
-        logFailure(CompletableFuture.runAsync(() -> this.databaseAdapter.removePlayerData(player), this.databaseExecutor),
-                "Failed to remove player data for " + player);
-    }
-
     public void removeOnlinePlayer(@NotNull Player player, boolean save) {
         OnlinePlayer onlinePlayer = this.users.get(player.getUniqueId());
         if (save) {
@@ -177,15 +171,6 @@ public class PlayerManager implements IManager {
     @Nullable
     public OnlinePlayer getOnlinePlayer(@NotNull Player player) {
         return this.users.get(player.getUniqueId());
-    }
-
-    @NotNull
-    public Optional<OnlinePlayer> getOnlinePlayer(@NotNull String name) {
-        Player player = this.plugin.getServer().getPlayerExact(name);
-        if (player == null) {
-            return Optional.empty();
-        }
-        return Optional.ofNullable(this.users.get(player.getUniqueId()));
     }
 
     /**

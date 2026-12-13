@@ -29,16 +29,6 @@ class DurationSerializerTest {
     }
 
     @Test
-    void serializesUsingLargestCleanlyDivisibleUnit() throws Exception {
-        Assertions.assertEquals("1s", writeScalar(Duration.ofSeconds(1)));
-        Assertions.assertEquals("5m", writeScalar(Duration.ofMinutes(5)));
-        Assertions.assertEquals("2h", writeScalar(Duration.ofHours(2)));
-        Assertions.assertEquals("3d", writeScalar(Duration.ofDays(3)));
-        Assertions.assertEquals("1t", writeScalar(Duration.ofMillis(50)));
-        Assertions.assertEquals("3t", writeScalar(Duration.ofMillis(150)));
-    }
-
-    @Test
     void rejectsInvalidValues() {
         Assertions.assertThrows(SerializationException.class, () -> readScalar("'nonsense'"));
         Assertions.assertThrows(SerializationException.class, () -> readScalar("'100'"));

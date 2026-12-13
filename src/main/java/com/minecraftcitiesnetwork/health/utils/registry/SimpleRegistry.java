@@ -40,11 +40,6 @@ public class SimpleRegistry<T extends Identifiable> implements GameModelRegistry
     }
 
     @Override
-    public boolean isRegistered(@NotNull String id) {
-        return this.items.containsKey(id);
-    }
-
-    @Override
     @NotNull
     public Set<String> ids() {
         return Collections.unmodifiableSet(this.items.keySet());

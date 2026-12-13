@@ -16,7 +16,7 @@ public class PotionEffectAction extends Action {
     private final PotionEffect potionEffect;
 
     public PotionEffectAction(int interval, @NotNull PotionData data) {
-        super(ActionType.POTION_EFFECT, interval);
+        super(interval);
         this.data = data;
         int durationTicks = Tick.tick().fromDuration(data.duration());
         if (durationTicks <= 0) {
@@ -32,17 +32,12 @@ public class PotionEffectAction extends Action {
         );
     }
 
-    public PotionData data() {
-        return this.data;
-    }
-
     @Override
     public void apply(OnlinePlayer onlinePlayer, @NotNull SymptomHolder holder) {
         Player player = onlinePlayer.getPlayer();
         if (holder instanceof Treatment treatment
                 && treatment.sideEffectDamageFromApplicator()
-                && TreatmentDamageAttribution.isInstantHarm(this.data.potionEffectType())
-                && TreatmentDamageAttribution.shouldApplyInstantHarmDirectly(player)) {
+                && TreatmentDamageAttribution.isInstantHarm(this.data.potionEffectType())) {
             double amount = TreatmentDamageAttribution.instantHarmAmount(this.potionEffect.getAmplifier());
             TreatmentDamageAttribution.applyDamage(onlinePlayer, holder, amount);
             return;

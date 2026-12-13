@@ -1,14 +1,13 @@
 package com.minecraftcitiesnetwork.health.disease.model;
 
-import org.checkerframework.checker.nullness.qual.Nullable;
+import com.minecraftcitiesnetwork.health.utils.model.ReadOnlySerializer;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.serialize.SerializationException;
-import org.spongepowered.configurate.serialize.TypeSerializer;
 
 import java.lang.reflect.Type;
 import java.time.Duration;
 
-public class SideEffectDataSerializer implements TypeSerializer<SideEffectData> {
+public class SideEffectDataSerializer extends ReadOnlySerializer<SideEffectData> {
 
     private static final String KEY_SYMPTOM_ID = "symptom-id";
     private static final String KEY_DURATION = "duration";
@@ -41,25 +40,5 @@ public class SideEffectDataSerializer implements TypeSerializer<SideEffectData> 
             chance = 0;
         }
         return new SideEffectData(symptomId, duration, chance, cause);
-    }
-
-    @Override
-    public void serialize(Type type,
-                          @Nullable SideEffectData obj,
-                          ConfigurationNode node) throws SerializationException {
-        if (obj == null) {
-            node.removeChild(KEY_SYMPTOM_ID);
-            node.removeChild(KEY_DURATION);
-            node.removeChild(KEY_CAUSE);
-            node.removeChild(KEY_CHANCE_PERCENT);
-            return;
-        }
-        node.removeChild(KEY_CHANCE_PERCENT);
-        node.node(KEY_SYMPTOM_ID).set(String.class, obj.symptomId());
-        node.node(KEY_DURATION).set(Duration.class, obj.duration());
-        node.node(KEY_CAUSE).set(SideEffectCause.class, obj.cause());
-        if (obj.cause() == SideEffectCause.MISDIAGNOSIS) {
-            node.node(KEY_CHANCE_PERCENT).set(Double.class, obj.chancePercent());
-        }
     }
 }

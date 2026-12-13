@@ -4,7 +4,6 @@ import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 import com.minecraftcitiesnetwork.health.disease.infection.InfectionCriteria;
 import com.minecraftcitiesnetwork.health.disease.model.infection.InfectionCriteriaData;
-import com.minecraftcitiesnetwork.health.disease.model.infection.InfectionCriteriaType;
 
 public class MockInfectionCriteriaData implements InfectionCriteriaData {
 
@@ -18,11 +17,6 @@ public class MockInfectionCriteriaData implements InfectionCriteriaData {
     public MockInfectionCriteriaData(boolean infectionAllowed, Component infectionMessage) {
         this.infectionAllowed = infectionAllowed;
         this.infectionMessage = infectionMessage;
-    }
-
-    @Override
-    public @NotNull InfectionCriteriaType type() {
-        return MockInfectionCriteriaType.DEFAULT;
     }
 
     @Override
