@@ -107,7 +107,8 @@ pairs the two and every affected query changes anyway.
   migrator renames it first, in a transaction, only when the old table exists and the new one does not.
 - Before migrating an existing database below V3, the migrator writes a copy to
   `database-pre-v3.db` with `VACUUM INTO`, which is safe with WAL. If the copy fails, the migration
-  does not start and the plugin disables. An existing copy is never overwritten.
+  does not start and the plugin disables. An existing copy is never overwritten: the new one is numbered,
+  because an old copy may predate later play.
 
 ### Permissions
 
@@ -136,8 +137,8 @@ Two behaviour changes come with the rename:
    cure anyone, because `.others` only guards the `--disease` flag. In 5.0 the target decides: another
    player needs `.others`, yourself does not. `--disease` no longer needs it.
 
-Old nodes are not honoured as aliases, since that would keep both names alive indefinitely. At startup
-the plugin logs one notice pointing to the upgrade guide, `docs/upgrading-to-5.0.md`, which holds this
+Old nodes are not honoured as aliases, since that would keep both names alive indefinitely. On the start
+that migrates the database the plugin logs one notice pointing to the upgrade guide, `docs/upgrading-to-5.0.md`, which holds this
 table and the LuckPerms commands to apply it.
 
 ## Stage 4: code conventions
