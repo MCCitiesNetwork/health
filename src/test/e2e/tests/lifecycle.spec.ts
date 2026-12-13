@@ -2,11 +2,11 @@
 // optional plugins, and with a broken configuration. Each test restarts the server at least once.
 import { existsSync, readdirSync, renameSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
-import { test, expect, sleep } from '@plugwright/runner';
-import { changeWorld, consoleLines, expectErrors, failOnServerErrors, grant, healthFile, infect, readHealthFile, waitFor, waitForDiseases, waitForPlaceholder, waitForSession, writeHealthFile, type Server } from '../support/server.js';
-import { ask, GROUND, hold, isBeingHurt, say, useOnSelf } from '../support/player.js';
-import { basins, downgradeTo4, query, saved } from '../support/database.js';
-import { SET_BASIN } from '../support/permissions.js';
+import { test, expect } from '@plugwright/runner';
+import { consoleLines, expectErrors, failOnServerErrors, healthFile, infect, readHealthFile, waitFor, waitForDiseases, waitForPlaceholder, waitForSession, writeHealthFile, type Server } from '../support/server.js';
+import { ask, isBeingHurt, rejoin, take } from '../support/player.js';
+import { basins, downgradeTo4, saved, expectSoundDatabase } from '../support/database.js';
+import { placeCauldron, registerBasin } from '../support/basin.js';
 
 failOnServerErrors();
 
@@ -16,22 +16,12 @@ const healthWarnings = (server: Server) => consoleLines(server).filter(line => /
 
 test('upgrade: a 4.x database keeps every row, and the old file is kept beside it', RESTARTS, async ({ player, server }) => {
     await waitForSession(server, player);
-    await grant(server, player, SET_BASIN);
     await infect(server, player, 'flu');
     await infect(server, player, 'shine');
-    await hold(server, player, 'private_jab');
-    useOnSelf(player);
-    await expect(player).toHaveReceivedMessage('Vaccinated with Private Jab');
-    await hold(server, player, 'pill');
-    useOnSelf(player);
-    await expect(player).toHaveReceivedMessage('You took Pill');
-    await player.teleport(900.5, GROUND, 900.5);
-    await changeWorld(server, `minecraft:setblock 902 ${GROUND} 900 minecraft:cauldron`, 'Changed the block');
-    await sleep(500);
-    await player.bot.lookAt(player.bot.entity.position.offset(2, 0.5, 0), true);
-    await sleep(300);
-    await say(player, '/health setbasin');
-    await expect(player).toHaveReceivedMessage('Wash basin registered');
+    await take(server, player, 'private_jab', 'Vaccinated with Private Jab');
+    await take(server, player, 'pill', 'You took Pill');
+    const basin = await placeCauldron(server, player, 900);
+    await registerBasin(server, player);
 
     const name = player.username;
     let before: unknown;
@@ -45,14 +35,12 @@ test('upgrade: a 4.x database keeps every row, and the old file is kept beside i
     expect(saved(server, name).diseases).toEqual(['flu', 'shine']);
     expect(saved(server, name).vaccines).toEqual(['private-jab']);
     expect(Object.keys(saved(server, name).bloodstream)).toEqual(['pill']);
-    expect(basins(server)).toContain(`902 ${GROUND} 900`);
-    expect(query(server, 'PRAGMA integrity_check')[0].integrity_check).toBe('ok');
-    expect(query(server, 'PRAGMA foreign_key_check')).toHaveLength(0);
+    expect(basins(server)).toContain(basin);
+    expectSoundDatabase(server);
     expect(existsSync(healthFile(server, 'database-pre-v3.db'))).toBe(true);
     expect(healthWarnings(server).some(line => line.includes('Upgraded from Health 4.x'))).toBe(true);
 
-    await player.rejoin();
-    await waitForSession(server, player);
+    await rejoin(server, player);
     await waitForDiseases(server, player, 'Flu', 'Shine');
     await waitForPlaceholder(server, player, 'vaccines', 'Private Jab');
 });
@@ -107,7 +95,6 @@ test('startup: a broken configuration disables Health and leaves the database al
     } finally {
         await server.restart({ whileStopped: async () => writeHealthFile(server, 'configuration.yml', original) });
     }
-    await player.rejoin();
-    await waitForSession(server, player);
+    await rejoin(server, player);
     await waitForDiseases(server, player, 'Flu');
 });

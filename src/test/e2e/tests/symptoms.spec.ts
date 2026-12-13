@@ -1,6 +1,6 @@
 import { test, expect, waitUntil, type PlayerWrapper } from '@plugwright/runner';
 import { failOnServerErrors, grant, infect, placeholder, probe, waitFor, waitForDiseases, waitForSession, type Server } from '../support/server.js';
-import { ask, count, isBeingHurt, waitForEffect } from '../support/player.js';
+import { ask, count, isBeingHurt, waitForEffect, watchDeath } from '../support/player.js';
 import { BYPASS } from '../support/permissions.js';
 
 failOnServerErrors();
@@ -88,10 +88,9 @@ test('symptoms: dying does not cure, and the effects return', async ({ player, s
     await waitForSession(server, player);
     await infect(server, player, 'flu');
     await waitForEffect(server, player, 'slowness');
-    let died = false;
-    player.bot.once('death', () => { died = true; });
+    const death = watchDeath(player);
     await server.execute(`minecraft:kill ${player.username}`);
-    await waitUntil(() => died, { message: 'the bot never died' });
+    await death.died();
     await waitForEffect(server, player, 'slowness');
     expect(await placeholder(server, player, 'diseases')).toBe('Flu');
 });

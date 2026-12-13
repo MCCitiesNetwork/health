@@ -1,7 +1,8 @@
 // Console helpers: the probe plugin, LuckPerms, PlaceholderAPI and Health's files.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { afterEach, expect, poll, type PlayerWrapper, type ServerWrapper, type TestContext } from '@plugwright/runner';
+import { stripVTControlCharacters } from 'node:util';
+import { afterEach, expect, poll, waitUntil, type PlayerWrapper, type ServerWrapper, type TestContext } from '@plugwright/runner';
 import { RELOAD } from './permissions.js';
 import { say } from './player.js';
 
@@ -17,6 +18,10 @@ export async function waitFor<T>(what: string, read: () => T | Promise<T>, done:
     }, { timeout, interval: 250, message: () => `${what}; last was ${JSON.stringify(last)}` });
     return value;
 }
+
+/** Whether something becomes true within a time in which it may well not. */
+export const happens = (check: () => boolean | Promise<boolean>, timeout: number): Promise<boolean> =>
+    waitUntil(check, { timeout }).then(() => true, () => false);
 
 export function plain(text: string): string {
     return text.replace(/§./g, '');
@@ -109,7 +114,7 @@ export async function reload(server: Server, player: PlayerWrapper, expected = '
 
 /** What the console has printed since the test began, across restarts. */
 export const consoleLines = (server: Server): string[] =>
-    server.session.consoleLog.slice(server.startIndex).map(line => line.replace(/\x1b\[[0-9;]*m/g, ''));
+    server.session.consoleLog.slice(server.startIndex).map(line => stripVTControlCharacters(line));
 
 const HEALTH_ERROR = /ERROR\]: \[Health\]|Could not pass event \S+ to Health\b|for Health v\S+ generated an exception/;
 let errorsExpected = false;

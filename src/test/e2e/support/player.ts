@@ -1,6 +1,6 @@
 // Bot helpers.
-import { expect, poll, sleep, type PlayerWrapper } from '@plugwright/runner';
-import { probe, waitFor, waitForSession, type Server } from './server.js';
+import { expect, poll, sleep, waitUntil, type PlayerWrapper } from '@plugwright/runner';
+import { happens, probe, waitFor, waitForSession, type Server } from './server.js';
 
 /** Where a player's feet are in the flat test world. */
 export const GROUND = -60;
@@ -80,6 +80,13 @@ export function useOnSelf(player: PlayerWrapper): void {
     player.bot.swingArm('right');
 }
 
+/** Holds a Nexo item, uses it on its holder and waits for `reply`. */
+export async function take(server: Server, player: PlayerWrapper, item: string, reply: string): Promise<void> {
+    await hold(server, player, item);
+    useOnSelf(player);
+    await expect(player).toHaveReceivedMessage(reply);
+}
+
 /** Right-clicks another player with the held item. */
 export async function useOn(player: PlayerWrapper, target: PlayerWrapper): Promise<void> {
     const entity = await poll(() => player.bot.players[target.username]?.entity ?? undefined, {
@@ -112,11 +119,27 @@ export async function waitForEffect(server: Server, player: PlayerWrapper, effec
 export const hits = async (server: Server, player: PlayerWrapper): Promise<number> =>
     Number(await probe(server, 'hits', player.username));
 
+/** Puts the player back to full health. */
+export const heal = (server: Server, player: PlayerWrapper) =>
+    server.execute(`minecraft:effect give ${player.username} minecraft:instant_health 1 5`);
+
 /** Whether a once-a-second damage symptom is hurting the player, who is healed first. */
 export async function isBeingHurt(server: Server, player: PlayerWrapper): Promise<boolean> {
-    await server.execute(`minecraft:effect give ${player.username} minecraft:instant_health 1 5`);
-    await sleep(1200);
+    await heal(server, player);
     const before = await hits(server, player);
-    await sleep(2500);
-    return await hits(server, player) > before;
+    return happens(async () => await hits(server, player) > before, 2500);
+}
+
+/** Watches for the player's death. Call it before what kills them, then await `died()`. */
+export function watchDeath(player: PlayerWrapper): { happened: () => boolean; died: () => Promise<void> } {
+    let dead = false;
+    player.bot.once('death', () => { dead = true; });
+    const happened = () => dead;
+    return { happened, died: () => waitUntil(happened, { message: `${player.username} never died` }) };
+}
+
+/** Leaves, joins again, and waits for Health to load the player. */
+export async function rejoin(server: Server, player: PlayerWrapper): Promise<void> {
+    await player.rejoin();
+    await waitForSession(server, player);
 }

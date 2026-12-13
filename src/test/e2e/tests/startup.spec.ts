@@ -1,6 +1,6 @@
 import { test, expect } from '@plugwright/runner';
 import { failOnServerErrors, placeholder, plain, waitForSession } from '../support/server.js';
-import { query } from '../support/database.js';
+import { expectSoundDatabase } from '../support/database.js';
 import { ask } from '../support/player.js';
 
 failOnServerErrors();
@@ -28,6 +28,5 @@ test('startup: a new player is healthy', async ({ player, server }) => {
 });
 
 test('startup: the database is sound', async ({ server }) => {
-    expect(query(server, 'PRAGMA integrity_check')[0].integrity_check).toBe('ok');
-    expect(query(server, 'PRAGMA foreign_key_check')).toHaveLength(0);
+    expectSoundDatabase(server);
 });

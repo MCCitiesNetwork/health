@@ -1,7 +1,7 @@
 // Treatment and vaccine items, used by real clicks.
 import { test, expect, sleep, waitUntil, type PlayerWrapper } from '@plugwright/runner';
 import { failOnServerErrors, grant, infect, placeholder, probe, waitFor, waitForDiseases, waitForPlaceholder, waitForSession, type Server } from '../support/server.js';
-import { ask, count, hits, hold, messages, pair, useOn, useOnSelf, waitForEffect } from '../support/player.js';
+import { ask, count, hits, hold, messages, pair, useOn, useOnSelf, waitForEffect, rejoin, take, watchDeath } from '../support/player.js';
 import { BLOOD_TEST, BYPASS_REGIONS } from '../support/permissions.js';
 
 failOnServerErrors();
@@ -11,13 +11,6 @@ async function giveRash(server: Server, player: PlayerWrapper): Promise<void> {
     await hold(server, player, 'syrup');
     useOnSelf(player);
     await waitForPlaceholder(server, player, 'side-effects', 'Rash');
-}
-
-/** Resolves once the player dies. Call it before what kills them. */
-function death(player: PlayerWrapper): { happened: () => boolean } {
-    let died = false;
-    player.bot.once('death', () => { died = true; });
-    return { happened: () => died };
 }
 
 test('treatment: an item cures its user, is used up, and announces it', async ({ player, server }) => {
@@ -37,9 +30,7 @@ test('treatment: the wrong item cures nothing and causes a side effect that ends
     await waitForSession(server, player);
     await infect(server, player, 'wound');
     await server.execute(`minecraft:effect give ${player.username} minecraft:regeneration 60 3`);
-    await hold(server, player, 'syrup');
-    useOnSelf(player);
-    await expect(player).toHaveReceivedMessage('Your skin itches.');
+    await take(server, player, 'syrup', 'Your skin itches.');
     await waitForEffect(server, player, 'weakness');
     await ask(player, '/health sideeffects', 'Rash');
     await waitForDiseases(server, player, 'Wound');
@@ -51,8 +42,7 @@ test('treatment: the wrong item cures nothing and causes a side effect that ends
 test('side effects: one survives a rejoin, then still ends', async ({ player, server }) => {
     await waitForSession(server, player);
     await giveRash(server, player);
-    await player.rejoin();
-    await waitForSession(server, player);
+    await rejoin(server, player);
     expect(await placeholder(server, player, 'side-effects')).toBe('Rash');
     await waitForPlaceholder(server, player, 'side-effects', 'nothing');
     await waitForEffect(server, player, 'weakness', false);
@@ -95,9 +85,7 @@ test('treatment: an item for others only, and one for oneself only', async ({ pl
     await pair(server, player, patient, 110);
     await infect(server, player, 'flu');
     await infect(server, patient, 'flu');
-    await hold(server, player, 'injection');
-    useOnSelf(player);
-    await expect(player).toHaveReceivedMessage('can’t be used on yourself');
+    await take(server, player, 'injection', 'can’t be used on yourself');
     await useOn(player, patient);
     await waitForDiseases(server, patient);
     await infect(server, patient, 'flu');
@@ -134,12 +122,12 @@ test('treatment: doses show in a blood test, fade, and too many kill', { timeout
         await sleep(500);
         return messages(player).some(m => m.includes('Nothing in the bloodstream'));
     }, { timeout: 50000, interval: 3000, message: 'the dose never faded' });
-    const died = death(player);
-    for (let dose = 0; dose < 4 && !died.happened(); dose++) {
+    const death = watchDeath(player);
+    for (let dose = 0; dose < 4 && !death.happened(); dose++) {
         useOnSelf(player);
         await sleep(400);
     }
-    await waitUntil(died.happened, { message: 'the overdose did not kill' });
+    await death.died();
     await expect(player).toHaveReceivedMessage('You overdosed on Pill');
     await ask(player, '/health bloodtest', 'Nothing in the bloodstream');
 });
@@ -148,12 +136,12 @@ test('treatment: overdosing someone else tells both, and counts as the medic\'s 
     const patient = await createPlayer();
     await pair(server, player, patient, 140);
     await hold(server, player, 'pill', 5);
-    const died = death(patient);
-    for (let dose = 0; dose < 4 && !died.happened(); dose++) {
+    const death = watchDeath(patient);
+    for (let dose = 0; dose < 4 && !death.happened(); dose++) {
         await useOn(player, patient);
         await sleep(400);
     }
-    await waitUntil(died.happened, { message: 'the overdose did not kill' });
+    await death.died();
     await expect(player).toHaveReceivedMessage(`You overdosed ${patient.username} on Pill`);
     await expect(patient).toHaveReceivedMessage(`${player.username} overdosed you on Pill`);
     expect(await probe(server, 'hurtby', patient.username)).toBe(player.username);
@@ -181,9 +169,7 @@ test('items: holding one shows how to use it', async ({ player, server }) => {
 
 test('vaccine: protects its user from the disease until it expires', { timeout: 60000 }, async ({ player, server }) => {
     await waitForSession(server, player);
-    await hold(server, player, 'short_jab');
-    useOnSelf(player);
-    await expect(player).toHaveReceivedMessage('Vaccinated with Short Jab · protected for 3 seconds');
+    await take(server, player, 'short_jab', 'Vaccinated with Short Jab · protected for 3 seconds');
     expect(await infect(server, player, 'flu')).toContain('is immune to');
     expect(await infect(server, player, 'wound')).toContain('Gave Wound');
     await server.execute(`health treat ${player.username}`);
@@ -193,12 +179,9 @@ test('vaccine: protects its user from the disease until it expires', { timeout: 
 
 test('vaccine: one that runs out while its owner is away no longer protects', { timeout: 60000 }, async ({ player, server }) => {
     await waitForSession(server, player);
-    await hold(server, player, 'short_jab');
-    useOnSelf(player);
-    await expect(player).toHaveReceivedMessage('Vaccinated with Short Jab');
+    await take(server, player, 'short_jab', 'Vaccinated with Short Jab');
     await sleep(3000);
-    await player.rejoin();
-    await waitForSession(server, player);
+    await rejoin(server, player);
     await waitForPlaceholder(server, player, 'vaccines', 'nothing');
     expect(await infect(server, player, 'flu')).toContain('Gave Flu');
 });
@@ -206,9 +189,7 @@ test('vaccine: one that runs out while its owner is away no longer protects', { 
 test('vaccine: given to another player, and the two one-way vaccines', async ({ player, server, createPlayer }) => {
     const patient = await createPlayer();
     await pair(server, player, patient, 120);
-    await hold(server, player, 'nurse_jab');
-    useOnSelf(player);
-    await expect(player).toHaveReceivedMessage('can’t be used on yourself');
+    await take(server, player, 'nurse_jab', 'can’t be used on yourself');
     await useOn(player, patient);
     await expect(player).toHaveReceivedMessage(`Vaccinated ${patient.username} with Nurse Jab · protected for 1 hour`);
     await expect(patient).toHaveReceivedMessage(`${player.username} vaccinated you with Nurse Jab`);

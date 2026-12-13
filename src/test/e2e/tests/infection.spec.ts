@@ -1,7 +1,7 @@
 // Every way to catch a disease, and what stops it.
 import { test, expect, sleep, waitUntil, type PlayerWrapper, type TestContext } from '@plugwright/runner';
-import { changeWorld, failOnServerErrors, grant, infect, waitForDiseases, waitForSession, type Server } from '../support/server.js';
-import { GROUND, hold, holdVanilla, messages, pair, waitForEffect } from '../support/player.js';
+import { changeWorld, failOnServerErrors, grant, infect, waitForDiseases, waitForSession, happens, type Server } from '../support/server.js';
+import { GROUND, hold, holdVanilla, messages, pair, waitForEffect, heal } from '../support/player.js';
 import { BYPASS } from '../support/permissions.js';
 
 failOnServerErrors();
@@ -10,13 +10,11 @@ failOnServerErrors();
 async function until(server: Server, player: PlayerWrapper, disease: string, event: () => Promise<unknown>): Promise<void> {
     for (let attempt = 0; attempt < 8; attempt++) {
         await event();
-        const caught = await waitUntil(() => messages(player).some(m => m.includes(`You caught ${disease}.`)), { timeout: 1500 })
-            .then(() => true, () => false);
-        if (caught) {
+        if (await happens(() => messages(player).some(m => m.includes(`You caught ${disease}.`)), 1500)) {
             await waitForDiseases(server, player, disease);
             return;
         }
-        await server.execute(`minecraft:effect give ${player.username} minecraft:instant_health 1 5`);
+        await heal(server, player);
     }
     throw new Error(`${player.username} never caught ${disease}`);
 }

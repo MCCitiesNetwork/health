@@ -1,7 +1,7 @@
 // What must survive a quit, a reload, a broken file and a restart.
 import { test, expect, sleep } from '@plugwright/runner';
 import { editHealthFile, expectErrors, failOnServerErrors, infect, placeholder, readHealthFile, reload, waitForDiseases, waitForPlaceholder, waitForSession, writeHealthFile } from '../support/server.js';
-import { ask, hold, useOnSelf, waitForEffect } from '../support/player.js';
+import { ask, waitForEffect, rejoin, take } from '../support/player.js';
 import { saved, waitForSaved } from '../support/database.js';
 
 failOnServerErrors();
@@ -11,8 +11,7 @@ const BROKEN = 'id: flu\nname: [unclosed';
 test('persistence: quitting saves, and rejoining restores the disease and its effect', async ({ player, server }) => {
     await waitForSession(server, player);
     await infect(server, player, 'flu');
-    await player.rejoin();
-    await waitForSession(server, player);
+    await rejoin(server, player);
     await waitForDiseases(server, player, 'Flu');
     await waitForEffect(server, player, 'slowness');
     expect(saved(server, player.username).diseases).toEqual(['flu']);
@@ -21,9 +20,7 @@ test('persistence: quitting saves, and rejoining restores the disease and its ef
 test('persistence: ten quick rejoins lose nothing', { timeout: 90000 }, async ({ player, server }) => {
     await waitForSession(server, player);
     await infect(server, player, 'flu');
-    await hold(server, player, 'jab');
-    useOnSelf(player);
-    await expect(player).toHaveReceivedMessage('Vaccinated with Jab');
+    await take(server, player, 'jab', 'Vaccinated with Jab');
     for (let i = 0; i < 10; i++) {
         await player.rejoin();
     }
@@ -35,11 +32,9 @@ test('persistence: ten quick rejoins lose nothing', { timeout: 90000 }, async ({
 test('persistence: a cure is saved too', async ({ player, server }) => {
     await waitForSession(server, player);
     await infect(server, player, 'flu');
-    await player.rejoin();
-    await waitForSession(server, player);
+    await rejoin(server, player);
     await server.execute(`health treat ${player.username}`);
-    await player.rejoin();
-    await waitForSession(server, player);
+    await rejoin(server, player);
     await waitForDiseases(server, player);
     await waitForSaved(server, player, s => s.diseases.length === 0);
 });
@@ -48,13 +43,8 @@ test('persistence: a restart with a sick player online keeps everything', { time
     await waitForSession(server, player);
     await infect(server, player, 'flu');
     await infect(server, player, 'shine');
-    await hold(server, player, 'nurse_jab');
-    await hold(server, player, 'jab');
-    useOnSelf(player);
-    await expect(player).toHaveReceivedMessage('Vaccinated with Jab');
-    await hold(server, player, 'pill');
-    useOnSelf(player);
-    await expect(player).toHaveReceivedMessage('You took Pill');
+    await take(server, player, 'jab', 'Vaccinated with Jab');
+    await take(server, player, 'pill', 'You took Pill');
     const name = player.username;
     await server.restart({
         whileStopped: async () => {
@@ -64,8 +54,7 @@ test('persistence: a restart with a sick player online keeps everything', { time
             expect(Object.keys(rows.bloodstream)).toEqual(['pill']);
         },
     });
-    await player.rejoin();
-    await waitForSession(server, player);
+    await rejoin(server, player);
     await waitForDiseases(server, player, 'Flu', 'Shine');
     expect(await placeholder(server, player, 'vaccines')).toBe('Jab');
 });
@@ -92,8 +81,7 @@ test('reload: a broken disease file changes nothing and loses nobody\'s data', {
     await waitForDiseases(server, player, 'Flu');
     await ask(player, '/health vaccines', 'No active vaccines');
     await ask(player, '/health info disease shine', 'Shine description');
-    await player.rejoin();
-    await waitForSession(server, player);
+    await rejoin(server, player);
     await waitForDiseases(server, player, 'Flu');
 });
 
@@ -106,8 +94,7 @@ test('reload: a broken disease file at startup keeps the saved rows', { timeout:
     await sleep(1000);
     expect(saved(server, name).diseases).toEqual(['flu']);
     await server.restart({ whileStopped: async () => writeHealthFile(server, 'diseases/flu.yml', original) });
-    await player.rejoin();
-    await waitForSession(server, player);
+    await rejoin(server, player);
     await waitForDiseases(server, player, 'Flu');
 });
 

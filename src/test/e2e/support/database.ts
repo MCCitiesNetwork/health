@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, renameSync, rmSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
-import type { PlayerWrapper } from '@plugwright/runner';
+import { expect, type PlayerWrapper } from '@plugwright/runner';
 import { healthFile, waitFor, type Server } from './server.js';
 
 /** The id an offline-mode server gives a name. */
@@ -20,7 +20,7 @@ export interface Saved {
     bloodstream: Record<string, number>;
 }
 
-export function query(server: Server, sql: string, ...params: (string | Buffer)[]): Record<string, unknown>[] {
+function query(server: Server, sql: string, ...params: (string | Buffer)[]): Record<string, unknown>[] {
     const database = new DatabaseSync(healthFile(server, 'database.db'), { readOnly: true });
     try {
         return database.prepare(sql).all(...params) as Record<string, unknown>[];
@@ -46,6 +46,12 @@ export function saved(server: Server, name: string): Saved {
 export const basins = (server: Server): string[] =>
     query(server, 'SELECT blockPosX AS x, blockPosY AS y, blockPosZ AS z FROM BlockPosition')
         .map(row => `${row.x} ${row.y} ${row.z}`);
+
+/** Throws unless the file is intact and every row it refers to exists. */
+export function expectSoundDatabase(server: Server): void {
+    expect(query(server, 'PRAGMA integrity_check')[0].integrity_check).toBe('ok');
+    expect(query(server, 'PRAGMA foreign_key_check')).toHaveLength(0);
+}
 
 export async function waitForSaved(server: Server, player: PlayerWrapper, check: (saved: Saved) => boolean): Promise<void> {
     await waitFor(`saved for ${player.username}`, () => saved(server, player.username), check);

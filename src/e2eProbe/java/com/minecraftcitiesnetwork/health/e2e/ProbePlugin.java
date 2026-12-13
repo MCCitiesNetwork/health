@@ -80,7 +80,7 @@ public final class ProbePlugin extends JavaPlugin implements Listener {
     @NotNull
     private String run(@NotNull String[] args) {
         if (args.length < 2) {
-            throw new IllegalArgumentException("usage: perm|cured|hurtby|hits|health|effects|glowing|dropped <player> [value]");
+            throw new IllegalArgumentException("usage: perm|cured|hurtby|hits|effects|glowing|dropped <player> [value]");
         }
         if (args[0].equals("cured")) {
             return this.cures.getOrDefault(args[1], "none");
@@ -97,7 +97,6 @@ public final class ProbePlugin extends JavaPlugin implements Listener {
         }
         return switch (args[0]) {
             case "perm" -> String.valueOf(player.hasPermission(args[2]));
-            case "health" -> String.valueOf(player.getHealth());
             case "glowing" -> String.valueOf(player.isGlowing());
             case "effects" -> player.getActivePotionEffects().stream()
                     .map(PotionEffect::getType)

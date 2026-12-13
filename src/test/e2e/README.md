@@ -19,9 +19,11 @@ plugwright and mineflayer, which support Minecraft 26.3.
 ## Layout
 
 - `tests/` holds the specs, one file per area.
-- `support/permissions.ts` and `support/database.ts` hold every permission name and all SQL.
+- `support/` holds the bot and console helpers. Every permission name is in its `permissions.ts`, and all
+  SQL in its `database.ts`.
 - `fixtures/server/` is copied into the server before each run: a flat world, short intervals, and one
-  disease, symptom, treatment or vaccine per behaviour, all with a 100% chance.
+  disease, symptom, treatment or vaccine per behaviour. Nothing is left to chance: every chance is
+  0% or 100%.
 - `src/e2eProbe` is a test-only plugin. `/probe` on the console reports what no command shows.
 
 A failing test's server log is in `generated/local/run/logs/latest.log`.
