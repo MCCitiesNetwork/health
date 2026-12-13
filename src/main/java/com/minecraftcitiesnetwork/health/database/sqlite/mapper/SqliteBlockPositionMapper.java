@@ -7,7 +7,7 @@ import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import org.jetbrains.annotations.NotNull;
-import com.minecraftcitiesnetwork.health.database.entity.BlockPositionEntity;
+import com.minecraftcitiesnetwork.health.database.DatabaseBlockPosition;
 import com.minecraftcitiesnetwork.health.database.mapper.BlockPositionMapper;
 
 import java.util.List;
@@ -28,23 +28,23 @@ public interface SqliteBlockPositionMapper extends BlockPositionMapper {
             @Arg(column = "blockPosZ", javaType = int.class)
     })
     @NotNull
-    List<BlockPositionEntity> selectByWorld(@Param("worldId") @NotNull UUID worldId);
+    List<DatabaseBlockPosition> selectByWorld(@Param("worldId") @NotNull UUID worldId);
 
     @Override
     @Insert("""
             INSERT OR IGNORE INTO BlockPosition
                 (blockPosWorld, blockPosX, blockPosY, blockPosZ)
-            VALUES (#{worldId}, #{x}, #{y}, #{z})
+            VALUES (#{worldUID}, #{x}, #{y}, #{z})
             """)
-    void insert(@NotNull BlockPositionEntity entity);
+    void insert(@NotNull DatabaseBlockPosition position);
 
     @Override
     @Delete("""
             DELETE FROM BlockPosition
-            WHERE blockPosWorld = #{worldId}
+            WHERE blockPosWorld = #{worldUID}
               AND blockPosX = #{x}
               AND blockPosY = #{y}
               AND blockPosZ = #{z}
             """)
-    void delete(@NotNull BlockPositionEntity entity);
+    void delete(@NotNull DatabaseBlockPosition position);
 }

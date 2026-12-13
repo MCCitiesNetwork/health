@@ -19,7 +19,6 @@ import java.util.logging.Logger;
 class SqliteSchemaMigratorTest {
 
     private static final Logger LOGGER = Logger.getLogger(SqliteSchemaMigratorTest.class.getName());
-    private static final Path MIGRATIONS_DIR = Path.of("sql/migrations");
 
     @TempDir
     Path dir;
@@ -28,14 +27,11 @@ class SqliteSchemaMigratorTest {
     void rejectsDatabaseWithVersionNewerThanSupported() throws Exception {
         String jdbcUrl = jdbcUrl("newer-db.sqlite");
 
-        SqliteSchemaMigrator.migrate(jdbcUrl, MIGRATIONS_DIR,
-                SqliteSchemaMigrator.defaultMigrations(), LOGGER);
+        migrateAll(jdbcUrl);
 
         writeFutureSchemaVersion(jdbcUrl, 99, "from-the-future");
 
-        SQLException ex = Assertions.assertThrows(SQLException.class, () ->
-                SqliteSchemaMigrator.migrate(jdbcUrl, MIGRATIONS_DIR,
-                        SqliteSchemaMigrator.defaultMigrations(), LOGGER));
+        SQLException ex = Assertions.assertThrows(SQLException.class, () -> migrateAll(jdbcUrl));
         Assertions.assertTrue(
                 ex.getMessage().contains("newer"),
                 "expected message to mention 'newer', was: " + ex.getMessage());
@@ -45,12 +41,9 @@ class SqliteSchemaMigratorTest {
     void exactMaxVersionIsAccepted() throws Exception {
         String jdbcUrl = jdbcUrl("equal-db.sqlite");
 
-        SqliteSchemaMigrator.migrate(jdbcUrl, MIGRATIONS_DIR,
-                SqliteSchemaMigrator.defaultMigrations(), LOGGER);
+        migrateAll(jdbcUrl);
         // Re-running with the same migration list must be a no-op, not a downgrade.
-        Assertions.assertDoesNotThrow(() ->
-                SqliteSchemaMigrator.migrate(jdbcUrl, MIGRATIONS_DIR,
-                        SqliteSchemaMigrator.defaultMigrations(), LOGGER));
+        Assertions.assertDoesNotThrow(() -> migrateAll(jdbcUrl));
     }
 
     @Test
@@ -144,15 +137,14 @@ class SqliteSchemaMigratorTest {
         String jdbcUrl = versionTwoDatabase("database.db");
         UnaryOperator<Path> unwritable = database -> this.dir.resolve("no-such-folder/copy.db");
 
-        Assertions.assertThrows(SQLException.class, () -> SqliteSchemaMigrator.migrate(jdbcUrl, MIGRATIONS_DIR,
-                SqliteSchemaMigrator.defaultMigrations(), LOGGER, unwritable));
+        Assertions.assertThrows(SQLException.class, () -> SqliteSchemaMigrator.migrate(jdbcUrl, LOGGER, unwritable));
 
         Assertions.assertEquals("2", select(jdbcUrl, "SELECT MAX(version) FROM schema_version"));
         Assertions.assertEquals("flu", select(jdbcUrl, "SELECT disease_id FROM PLAYER_DISEASE_LOOKUP"));
     }
 
     private static boolean migrateAll(String jdbcUrl) throws Exception {
-        return SqliteSchemaMigrator.migrate(jdbcUrl, MIGRATIONS_DIR, SqliteSchemaMigrator.defaultMigrations(), LOGGER);
+        return SqliteSchemaMigrator.migrate(jdbcUrl, LOGGER);
     }
 
     /** A database as 4.x left it: the shipped V1 and V2 scripts, the old version table and one row everywhere. */

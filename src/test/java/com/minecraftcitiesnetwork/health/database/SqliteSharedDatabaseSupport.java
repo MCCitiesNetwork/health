@@ -22,12 +22,7 @@ public final class SqliteSharedDatabaseSupport {
         loadDriver();
         String jdbcUrl = jdbcUrl(sqliteFile);
         try {
-            SqliteSchemaMigrator.migrate(
-                    jdbcUrl,
-                    Path.of("sql/migrations"),
-                    SqliteSchemaMigrator.defaultMigrations(),
-                    LOGGER
-            );
+            SqliteSchemaMigrator.migrate(jdbcUrl, LOGGER);
         } catch (IOException ex) {
             throw new SQLException(ex);
         }

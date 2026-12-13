@@ -1,6 +1,5 @@
 package com.minecraftcitiesnetwork.health.database.mapper;
 
-import org.apache.ibatis.session.SqlSession;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import com.minecraftcitiesnetwork.health.database.SqlSessionWrapper;
@@ -36,17 +35,15 @@ abstract class AbstractMapperTest {
     }
 
     protected void inSession(Consumer<SqlSessionWrapper> action) {
-        try (SqlSessionWrapper wrapper = database.openSession();
-             SqlSession session = wrapper.session()) {
-            action.accept(wrapper);
+        try (SqlSessionWrapper session = database.openSession()) {
+            action.accept(session);
             session.commit();
         }
     }
 
     protected <T> T inSessionReturning(Function<SqlSessionWrapper, T> action) {
-        try (SqlSessionWrapper wrapper = database.openSession();
-             SqlSession session = wrapper.session()) {
-            T result = action.apply(wrapper);
+        try (SqlSessionWrapper session = database.openSession()) {
+            T result = action.apply(session);
             session.commit();
             return result;
         }

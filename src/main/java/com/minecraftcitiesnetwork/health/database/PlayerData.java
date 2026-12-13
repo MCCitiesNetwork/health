@@ -5,7 +5,6 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -20,13 +19,6 @@ public class PlayerData {
 
     public PlayerData(@NotNull UUID uuid) {
         this(uuid, Collections.emptySet(), Collections.emptySet(), Collections.emptySet(), Collections.emptyMap());
-    }
-
-    public PlayerData(@NotNull UUID uuid,
-                      @NotNull Collection<SymptomHolderData> diseases,
-                      @NotNull Collection<SymptomHolderData> treatments,
-                      @NotNull Collection<VaccineRecord> vaccines) {
-        this(uuid, diseases, treatments, vaccines, Collections.emptyMap());
     }
 
     public PlayerData(@NotNull UUID uuid,
@@ -72,16 +64,6 @@ public class PlayerData {
     @NotNull
     public UUID uuid() {
         return this.uuid;
-    }
-
-    @NotNull
-    public Collection<SymptomHolderData> diseases() {
-        return List.copyOf(this.diseases.values());
-    }
-
-    @NotNull
-    public Collection<SymptomHolderData> treatmentSideEffects() {
-        return List.copyOf(this.treatments.values());
     }
 
     @NotNull

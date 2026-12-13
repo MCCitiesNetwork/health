@@ -69,12 +69,7 @@ public final class TestState {
         try {
             this.tempDbFile = Files.createTempFile("health-test-", ".sqlite");
             String jdbcUrl = "jdbc:sqlite:" + this.tempDbFile.toAbsolutePath();
-            SqliteSchemaMigrator.migrate(
-                    jdbcUrl,
-                    Path.of("sql/migrations"),
-                    SqliteSchemaMigrator.defaultMigrations(),
-                    this.plugin.getLogger()
-            );
+            SqliteSchemaMigrator.migrate(jdbcUrl, this.plugin.getLogger());
             this.database = new SqliteDatabase(jdbcUrl);
         } catch (IOException | SQLException ex) {
             throw new RuntimeException("Failed to initialize test database", ex);

@@ -5,11 +5,11 @@ import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import org.jetbrains.annotations.NotNull;
-import com.minecraftcitiesnetwork.health.database.mapper.TreatmentMapper;
+import com.minecraftcitiesnetwork.health.database.mapper.ModelIdMapper;
 
 import java.util.List;
 
-public interface SqliteTreatmentMapper extends TreatmentMapper {
+public interface SqliteTreatmentMapper extends ModelIdMapper {
 
     @Override
     @Select("SELECT treatmentId FROM Treatment")
@@ -17,10 +17,10 @@ public interface SqliteTreatmentMapper extends TreatmentMapper {
     List<String> selectAllIds();
 
     @Override
-    @Insert("INSERT INTO Treatment(treatmentId) VALUES(#{treatmentId})")
-    void insert(@Param("treatmentId") @NotNull String treatmentId);
+    @Insert("INSERT INTO Treatment(treatmentId) VALUES(#{id})")
+    void insert(@Param("id") @NotNull String id);
 
     @Override
-    @Delete("DELETE FROM Treatment WHERE treatmentId = #{treatmentId}")
-    void deleteById(@Param("treatmentId") @NotNull String treatmentId);
+    @Delete("DELETE FROM Treatment WHERE treatmentId = #{id}")
+    void deleteById(@Param("id") @NotNull String id);
 }

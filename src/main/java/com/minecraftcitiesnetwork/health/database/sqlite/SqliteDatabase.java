@@ -3,7 +3,6 @@ package com.minecraftcitiesnetwork.health.database.sqlite;
 import org.apache.ibatis.datasource.pooled.PooledDataSource;
 import org.apache.ibatis.mapping.Environment;
 import org.apache.ibatis.session.Configuration;
-import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.apache.ibatis.session.SqlSessionFactoryBuilder;
 import org.apache.ibatis.transaction.jdbc.JdbcTransactionFactory;
@@ -74,16 +73,6 @@ public class SqliteDatabase implements Database {
     @Override
     public @NotNull SqlSessionWrapper openSession() {
         return new SqliteSqlSession(this.sessionFactory.openSession());
-    }
-
-    @Override
-    public @NotNull SqlSessionWrapper openSession(boolean autoCommit) {
-        return new SqliteSqlSession(this.sessionFactory.openSession(autoCommit));
-    }
-
-    @Override
-    public @NotNull SqlSessionWrapper openSession(@NotNull ExecutorType executorType, boolean autoCommit) {
-        return new SqliteSqlSession(this.sessionFactory.openSession(executorType, autoCommit));
     }
 
     @Override

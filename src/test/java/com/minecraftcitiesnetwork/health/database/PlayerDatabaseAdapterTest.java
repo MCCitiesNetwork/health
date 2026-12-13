@@ -8,6 +8,7 @@ import org.junit.jupiter.api.io.TempDir;
 import com.minecraftcitiesnetwork.health.database.sqlite.SqliteDatabase;
 import com.minecraftcitiesnetwork.health.disease.Disease;
 import com.minecraftcitiesnetwork.health.disease.ItemTreatment;
+import com.minecraftcitiesnetwork.health.disease.LoadedModels;
 import com.minecraftcitiesnetwork.health.disease.LoadedModels.Category;
 import com.minecraftcitiesnetwork.health.disease.MockInfectionCriteriaData;
 import com.minecraftcitiesnetwork.health.disease.Symptom;
@@ -21,7 +22,10 @@ import com.minecraftcitiesnetwork.health.disease.model.infection.InfectionData;
 import com.minecraftcitiesnetwork.health.utils.registry.SimpleRegistry;
 
 import java.nio.file.Path;
+import java.sql.Connection;
+import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Collections;
@@ -45,6 +49,12 @@ class PlayerDatabaseAdapterTest extends AbstractSqliteDatabaseTest {
 
     private String jdbcUrl() {
         return "jdbc:sqlite:" + dbFile.toAbsolutePath();
+    }
+
+    private static void sync(PlayerDatabaseAdapter adapter, List<Disease> diseases, List<Symptom> symptoms,
+                             List<Treatment> treatments, List<Vaccine> vaccines) {
+        adapter.syncModels(new LoadedModels(new Category<>(symptoms, true), new Category<>(diseases, true),
+                new Category<>(treatments, true), new Category<>(vaccines, true)));
     }
 
     private record TestModels(Disease disease, Symptom symptom, Vaccine vaccine) {
@@ -98,8 +108,8 @@ class PlayerDatabaseAdapterTest extends AbstractSqliteDatabaseTest {
         try (SqliteDatabase database = new SqliteDatabase(jdbcUrl())) {
             PlayerDatabaseAdapter adapter = new PlayerDatabaseAdapter(database, LOGGER);
             PlayerData data = adapter.getPlayerData(UUID.randomUUID());
-            Assertions.assertTrue(data.diseases().isEmpty());
-            Assertions.assertTrue(data.treatmentSideEffects().isEmpty());
+            Assertions.assertTrue(data.diseaseData().isEmpty());
+            Assertions.assertTrue(data.treatmentData().isEmpty());
             Assertions.assertTrue(data.vaccines().isEmpty());
         }
     }
@@ -113,9 +123,7 @@ class PlayerDatabaseAdapterTest extends AbstractSqliteDatabaseTest {
 
         try (SqliteDatabase database = new SqliteDatabase(jdbcUrl())) {
             PlayerDatabaseAdapter adapter = new PlayerDatabaseAdapter(database, LOGGER);
-            adapter.updateDiseases(new Category<>(List.of(models.disease()), true));
-            adapter.updateSymptoms(new Category<>(List.of(models.symptom()), true));
-            adapter.updateVaccines(new Category<>(List.of(models.vaccine()), true));
+            sync(adapter, List.of(models.disease()), List.of(models.symptom()), List.of(), List.of(models.vaccine()));
 
             PlayerData written = new PlayerData(playerId);
             written.addDiseaseSymptoms("cold", List.of("sniffles"));
@@ -126,10 +134,10 @@ class PlayerDatabaseAdapterTest extends AbstractSqliteDatabaseTest {
             PlayerData read = adapter.getPlayerData(playerId);
             assertEquivalent(written, read);
 
-            adapter.removePlayerData(playerId);
+            adapter.savePlayerData(new PlayerData(playerId));
             PlayerData afterRemove = adapter.getPlayerData(playerId);
-            Assertions.assertTrue(afterRemove.diseases().isEmpty());
-            Assertions.assertTrue(afterRemove.treatmentSideEffects().isEmpty());
+            Assertions.assertTrue(afterRemove.diseaseData().isEmpty());
+            Assertions.assertTrue(afterRemove.treatmentData().isEmpty());
             Assertions.assertTrue(afterRemove.vaccines().isEmpty());
         }
     }
@@ -163,7 +171,7 @@ class PlayerDatabaseAdapterTest extends AbstractSqliteDatabaseTest {
 
         try (SqliteDatabase database = new SqliteDatabase(jdbcUrl())) {
             PlayerDatabaseAdapter adapter = new PlayerDatabaseAdapter(database, LOGGER);
-            adapter.updateTreatments(new Category<>(List.of(painkiller, antibiotic), true));
+            sync(adapter, List.of(), List.of(), List.of(painkiller, antibiotic), List.of());
 
             PlayerData written = new PlayerData(playerId);
             written.setBloodstreamLevel("painkiller", 10);
@@ -173,7 +181,7 @@ class PlayerDatabaseAdapterTest extends AbstractSqliteDatabaseTest {
             PlayerData read = adapter.getPlayerData(playerId);
             Assertions.assertEquals(Map.of("painkiller", 10, "antibiotic", 3), read.bloodstream());
 
-            adapter.removePlayerData(playerId);
+            adapter.savePlayerData(new PlayerData(playerId));
             PlayerData afterRemove = adapter.getPlayerData(playerId);
             Assertions.assertTrue(afterRemove.bloodstream().isEmpty());
         }
@@ -189,12 +197,44 @@ class PlayerDatabaseAdapterTest extends AbstractSqliteDatabaseTest {
 
         try (SqliteDatabase database = new SqliteDatabase(jdbcUrl())) {
             PlayerDatabaseAdapter adapter = new PlayerDatabaseAdapter(database, LOGGER);
-            adapter.updateDiseases(new Category<>(List.of(models.disease()), true));
-            adapter.updateSymptoms(new Category<>(List.of(models.symptom()), true));
+            sync(adapter, List.of(models.disease()), List.of(models.symptom()), List.of(), List.of());
 
             adapter.savePlayerData(List.of(stale, healthy));
 
             assertEquivalent(healthy, adapter.getPlayerData(healthy.uuid()));
+        }
+    }
+
+    @Test
+    void aFailedWriteIsUndoneAndTheOtherPlayersAreStillSaved() throws SQLException {
+        TestModels models = testModels();
+        PlayerData failing = new PlayerData(UUID.randomUUID());
+        failing.addDiseaseSymptoms("cold", List.of("sniffles"));
+        PlayerData healthy = new PlayerData(UUID.randomUUID());
+        healthy.addDiseaseSymptoms("cold", List.of("sniffles"));
+        try (SqliteDatabase database = new SqliteDatabase(jdbcUrl())) {
+            PlayerDatabaseAdapter adapter = new PlayerDatabaseAdapter(database, LOGGER);
+            sync(adapter, List.of(models.disease()), List.of(models.symptom()),
+                    List.of(testTreatment("syrup", new SimpleRegistry<>("diseases"))), List.of());
+            adapter.savePlayerData(failing);
+
+            failing.setBloodstreamLevel("syrup", 5);
+            execute("CREATE TRIGGER fail BEFORE INSERT ON PlayerBloodstream BEGIN SELECT RAISE(ABORT, 'no'); END");
+            try {
+                adapter.savePlayerData(List.of(failing, healthy));
+            } finally {
+                execute("DROP TRIGGER fail");
+            }
+
+            Assertions.assertEquals(Set.of("cold"), adapter.getPlayerData(failing.uuid()).diseaseData().keySet());
+            assertEquivalent(healthy, adapter.getPlayerData(healthy.uuid()));
+        }
+    }
+
+    private void execute(String sql) throws SQLException {
+        try (Connection connection = DriverManager.getConnection(jdbcUrl());
+             Statement statement = connection.createStatement()) {
+            statement.execute(sql);
         }
     }
 
@@ -209,8 +249,7 @@ class PlayerDatabaseAdapterTest extends AbstractSqliteDatabaseTest {
 
         try (SqliteDatabase database = new SqliteDatabase(jdbcUrl())) {
             PlayerDatabaseAdapter adapter = new PlayerDatabaseAdapter(database, LOGGER);
-            adapter.updateDiseases(new Category<>(List.of(models.disease()), true));
-            adapter.updateSymptoms(new Category<>(List.of(models.symptom()), true));
+            sync(adapter, List.of(models.disease()), List.of(models.symptom()), List.of(), List.of());
 
             adapter.savePlayerData(data);
 
@@ -226,11 +265,12 @@ class PlayerDatabaseAdapterTest extends AbstractSqliteDatabaseTest {
 
         try (SqliteDatabase database = new SqliteDatabase(jdbcUrl())) {
             PlayerDatabaseAdapter adapter = new PlayerDatabaseAdapter(database, LOGGER);
-            adapter.updateDiseases(new Category<>(List.of(models.disease()), true));
-            adapter.updateSymptoms(new Category<>(List.of(models.symptom()), true));
+            sync(adapter, List.of(models.disease()), List.of(models.symptom()), List.of(), List.of());
             adapter.savePlayerData(infected);
 
-            adapter.updateDiseases(new Category<>(List.of(disease("flu")), false));
+            adapter.syncModels(new LoadedModels(new Category<>(List.of(), true),
+                    new Category<>(List.of(disease("flu")), false), new Category<>(List.of(), true),
+                    new Category<>(List.of(), true)));
 
             Assertions.assertEquals(Set.of("cold"), adapter.getPlayerData(infected.uuid()).diseaseData().keySet());
         }
@@ -244,11 +284,10 @@ class PlayerDatabaseAdapterTest extends AbstractSqliteDatabaseTest {
 
         try (SqliteDatabase database = new SqliteDatabase(jdbcUrl())) {
             PlayerDatabaseAdapter adapter = new PlayerDatabaseAdapter(database, LOGGER);
-            adapter.updateDiseases(new Category<>(List.of(models.disease()), true));
-            adapter.updateSymptoms(new Category<>(List.of(models.symptom()), true));
+            sync(adapter, List.of(models.disease()), List.of(models.symptom()), List.of(), List.of());
             adapter.savePlayerData(infected);
 
-            adapter.updateDiseases(new Category<>(List.of(disease("flu")), true));
+            sync(adapter, List.of(disease("flu")), List.of(), List.of(), List.of());
 
             Assertions.assertEquals(Set.of(), adapter.getPlayerData(infected.uuid()).diseaseData().keySet());
         }
@@ -271,9 +310,7 @@ class PlayerDatabaseAdapterTest extends AbstractSqliteDatabaseTest {
 
         try (SqliteDatabase database = new SqliteDatabase(jdbcUrl())) {
             PlayerDatabaseAdapter adapter = new PlayerDatabaseAdapter(database, LOGGER);
-            adapter.updateDiseases(new Category<>(List.of(models.disease()), true));
-            adapter.updateSymptoms(new Category<>(List.of(models.symptom()), true));
-            adapter.updateVaccines(new Category<>(List.of(models.vaccine()), true));
+            sync(adapter, List.of(models.disease()), List.of(models.symptom()), List.of(), List.of(models.vaccine()));
             adapter.savePlayerData(written);
         }
 

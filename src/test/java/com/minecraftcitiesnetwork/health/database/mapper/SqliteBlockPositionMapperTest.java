@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import com.minecraftcitiesnetwork.health.database.entity.BlockPositionEntity;
+import com.minecraftcitiesnetwork.health.database.DatabaseBlockPosition;
 
 import java.nio.file.Path;
 import java.sql.SQLException;
@@ -25,9 +25,9 @@ class SqliteBlockPositionMapperTest extends AbstractMapperTest {
     void insertAndSelectByWorldReturnsOnlyThatWorldsRows() {
         UUID worldA = UUID.randomUUID();
         UUID worldB = UUID.randomUUID();
-        BlockPositionEntity a1 = new BlockPositionEntity(worldA, 1, 2, 3);
-        BlockPositionEntity a2 = new BlockPositionEntity(worldA, 4, 5, 6);
-        BlockPositionEntity b1 = new BlockPositionEntity(worldB, 7, 8, 9);
+        DatabaseBlockPosition a1 = new DatabaseBlockPosition(worldA, 1, 2, 3);
+        DatabaseBlockPosition a2 = new DatabaseBlockPosition(worldA, 4, 5, 6);
+        DatabaseBlockPosition b1 = new DatabaseBlockPosition(worldB, 7, 8, 9);
 
         inSession(w -> {
             w.blockPositionMapper().insert(a1);
@@ -35,7 +35,7 @@ class SqliteBlockPositionMapperTest extends AbstractMapperTest {
             w.blockPositionMapper().insert(b1);
         });
 
-        List<BlockPositionEntity> loaded = inSessionReturning(w -> w.blockPositionMapper().selectByWorld(worldA));
+        List<DatabaseBlockPosition> loaded = inSessionReturning(w -> w.blockPositionMapper().selectByWorld(worldA));
         Assertions.assertEquals(2, loaded.size());
         Assertions.assertTrue(loaded.contains(a1));
         Assertions.assertTrue(loaded.contains(a2));
@@ -44,22 +44,22 @@ class SqliteBlockPositionMapperTest extends AbstractMapperTest {
     @Test
     void insertIsIdempotentOnPrimaryKeyCollision() {
         UUID world = UUID.randomUUID();
-        BlockPositionEntity row = new BlockPositionEntity(world, 1, 2, 3);
+        DatabaseBlockPosition row = new DatabaseBlockPosition(world, 1, 2, 3);
 
         inSession(w -> {
             w.blockPositionMapper().insert(row);
             w.blockPositionMapper().insert(row);
         });
 
-        List<BlockPositionEntity> loaded = inSessionReturning(w -> w.blockPositionMapper().selectByWorld(world));
+        List<DatabaseBlockPosition> loaded = inSessionReturning(w -> w.blockPositionMapper().selectByWorld(world));
         Assertions.assertEquals(1, loaded.size());
     }
 
     @Test
     void deleteRemovesMatchingRowOnly() {
         UUID world = UUID.randomUUID();
-        BlockPositionEntity keep = new BlockPositionEntity(world, 1, 2, 3);
-        BlockPositionEntity remove = new BlockPositionEntity(world, 4, 5, 6);
+        DatabaseBlockPosition keep = new DatabaseBlockPosition(world, 1, 2, 3);
+        DatabaseBlockPosition remove = new DatabaseBlockPosition(world, 4, 5, 6);
 
         inSession(w -> {
             w.blockPositionMapper().insert(keep);
@@ -67,7 +67,7 @@ class SqliteBlockPositionMapperTest extends AbstractMapperTest {
         });
         inSession(w -> w.blockPositionMapper().delete(remove));
 
-        List<BlockPositionEntity> loaded = inSessionReturning(w -> w.blockPositionMapper().selectByWorld(world));
+        List<DatabaseBlockPosition> loaded = inSessionReturning(w -> w.blockPositionMapper().selectByWorld(world));
         Assertions.assertEquals(List.of(keep), loaded);
     }
 }

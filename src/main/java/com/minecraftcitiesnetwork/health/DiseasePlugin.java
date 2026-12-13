@@ -69,12 +69,7 @@ public class DiseasePlugin extends JavaPlugin {
 
     private void openDatabase() throws IOException, SQLException {
         String jdbcUrl = databaseJdbcUrl();
-        boolean renamed = SqliteSchemaMigrator.migrate(
-                jdbcUrl,
-                Path.of("sql/migrations"),
-                SqliteSchemaMigrator.defaultMigrations(),
-                getLogger()
-        );
+        boolean renamed = SqliteSchemaMigrator.migrate(jdbcUrl, getLogger());
         if (renamed) {
             getLogger().warning("Upgraded from Health 4.x. Permissions were renamed too, and the old names no "
                     + "longer work: see docs/upgrading-to-5.0.md in the Health repository.");
@@ -139,10 +134,7 @@ public class DiseasePlugin extends JavaPlugin {
 
     private void updateDatabaseModel(@NotNull LoadedModels models) {
         try {
-            this.playerDatabaseAdapter.updateDiseases(models.diseases());
-            this.playerDatabaseAdapter.updateSymptoms(models.symptoms());
-            this.playerDatabaseAdapter.updateTreatments(models.treatments());
-            this.playerDatabaseAdapter.updateVaccines(models.vaccines());
+            this.playerDatabaseAdapter.syncModels(models);
         } catch (RuntimeException ex) {
             getLogger().log(Level.SEVERE, "Failed to update database to latest game model data!", ex);
         }

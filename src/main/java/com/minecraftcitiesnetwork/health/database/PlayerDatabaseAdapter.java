@@ -1,23 +1,16 @@
 package com.minecraftcitiesnetwork.health.database;
 
-import org.apache.ibatis.session.SqlSession;
 import com.minecraftcitiesnetwork.health.database.entity.PlayerBloodstreamRow;
 import com.minecraftcitiesnetwork.health.database.entity.PlayerDiseaseRow;
 import com.minecraftcitiesnetwork.health.database.entity.PlayerTreatmentRow;
 import com.minecraftcitiesnetwork.health.database.entity.VaccinationRecordRow;
-import com.minecraftcitiesnetwork.health.database.mapper.DiseaseMapper;
+import com.minecraftcitiesnetwork.health.database.mapper.ModelIdMapper;
 import com.minecraftcitiesnetwork.health.database.mapper.PlayerBloodstreamMapper;
 import com.minecraftcitiesnetwork.health.database.mapper.PlayerDiseaseMapper;
 import com.minecraftcitiesnetwork.health.database.mapper.PlayerTreatmentMapper;
-import com.minecraftcitiesnetwork.health.database.mapper.SymptomMapper;
-import com.minecraftcitiesnetwork.health.database.mapper.TreatmentMapper;
 import com.minecraftcitiesnetwork.health.database.mapper.VaccinationRecordMapper;
-import com.minecraftcitiesnetwork.health.database.mapper.VaccineMapper;
-import com.minecraftcitiesnetwork.health.disease.Disease;
+import com.minecraftcitiesnetwork.health.disease.LoadedModels;
 import com.minecraftcitiesnetwork.health.disease.LoadedModels.Category;
-import com.minecraftcitiesnetwork.health.disease.Symptom;
-import com.minecraftcitiesnetwork.health.disease.Treatment;
-import com.minecraftcitiesnetwork.health.disease.Vaccine;
 import com.minecraftcitiesnetwork.health.utils.registry.Identifiable;
 import org.jetbrains.annotations.NotNull;
 
@@ -28,8 +21,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.function.Consumer;
-import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
@@ -49,90 +40,43 @@ public class PlayerDatabaseAdapter {
                              @NotNull Set<String> treatments, @NotNull Set<String> vaccines) {
 
         @NotNull
-        static StoredIds read(@NotNull SqlSessionWrapper wrapper) {
+        static StoredIds read(@NotNull SqlSessionWrapper session) {
             return new StoredIds(
-                    Set.copyOf(wrapper.diseaseMapper().selectAllIds()),
-                    Set.copyOf(wrapper.symptomMapper().selectAllIds()),
-                    Set.copyOf(wrapper.treatmentMapper().selectAllIds()),
-                    Set.copyOf(wrapper.vaccineMapper().selectAllIds()));
+                    Set.copyOf(session.diseaseMapper().selectAllIds()),
+                    Set.copyOf(session.symptomMapper().selectAllIds()),
+                    Set.copyOf(session.treatmentMapper().selectAllIds()),
+                    Set.copyOf(session.vaccineMapper().selectAllIds()));
         }
     }
 
-    public void updateDiseases(@NotNull Category<Disease> diseases) {
-        Set<String> ids = diseases.models().stream().map(Identifiable::id).collect(Collectors.toUnmodifiableSet());
-        try (SqlSessionWrapper wrapper = this.database.openSession();
-             SqlSession session = wrapper.session()) {
-            DiseaseMapper mapper = wrapper.diseaseMapper();
-            syncIds(ids, diseases.safeToPrune(),
-                    mapper::selectAllIds, mapper::insert, mapper::deleteById);
+    /** Makes the stored ids match the loaded models, all or nothing. Nothing is deleted from an incomplete category. */
+    public void syncModels(@NotNull LoadedModels models) {
+        try (SqlSessionWrapper session = this.database.openSession()) {
+            syncIds(session.diseaseMapper(), models.diseases());
+            syncIds(session.symptomMapper(), models.symptoms());
+            syncIds(session.treatmentMapper(), models.treatments());
+            syncIds(session.vaccineMapper(), models.vaccines());
             session.commit();
         }
     }
 
-    public void updateSymptoms(@NotNull Category<Symptom> symptoms) {
-        Set<String> ids = symptoms.models().stream().map(Identifiable::id).collect(Collectors.toUnmodifiableSet());
-        try (SqlSessionWrapper wrapper = this.database.openSession();
-             SqlSession session = wrapper.session()) {
-            SymptomMapper mapper = wrapper.symptomMapper();
-            syncIds(ids, symptoms.safeToPrune(),
-                    mapper::selectAllIds, mapper::insert, mapper::deleteById);
-            session.commit();
+    private static void syncIds(@NotNull ModelIdMapper mapper, @NotNull Category<?> category) {
+        Set<String> loaded = category.models().stream().map(Identifiable::id).collect(Collectors.toSet());
+        Set<String> stored = Set.copyOf(mapper.selectAllIds());
+        if (category.safeToPrune()) {
+            stored.stream().filter(id -> !loaded.contains(id)).forEach(mapper::deleteById);
         }
-    }
-
-    public void updateTreatments(@NotNull Category<Treatment> treatments) {
-        Set<String> ids = treatments.models().stream().map(Identifiable::id).collect(Collectors.toUnmodifiableSet());
-        try (SqlSessionWrapper wrapper = this.database.openSession();
-             SqlSession session = wrapper.session()) {
-            TreatmentMapper mapper = wrapper.treatmentMapper();
-            syncIds(ids, treatments.safeToPrune(),
-                    mapper::selectAllIds, mapper::insert, mapper::deleteById);
-            session.commit();
-        }
-    }
-
-    public void updateVaccines(@NotNull Category<Vaccine> vaccines) {
-        Set<String> ids = vaccines.models().stream().map(Identifiable::id).collect(Collectors.toUnmodifiableSet());
-        try (SqlSessionWrapper wrapper = this.database.openSession();
-             SqlSession session = wrapper.session()) {
-            VaccineMapper mapper = wrapper.vaccineMapper();
-            syncIds(ids, vaccines.safeToPrune(),
-                    mapper::selectAllIds, mapper::insert, mapper::deleteById);
-            session.commit();
-        }
-    }
-
-    private static void syncIds(@NotNull Set<String> desired,
-                                boolean prune,
-                                @NotNull Supplier<List<String>> selectAll,
-                                @NotNull Consumer<String> insert,
-                                @NotNull Consumer<String> delete) {
-        Set<String> existing = new HashSet<>(selectAll.get());
-        if (existing.size() == desired.size() && existing.containsAll(desired)) {
-            return;
-        }
-        for (String id : existing) {
-            if (prune && !desired.contains(id)) {
-                delete.accept(id);
-            }
-        }
-        for (String id : desired) {
-            if (!existing.contains(id)) {
-                insert.accept(id);
-            }
-        }
+        loaded.stream().filter(id -> !stored.contains(id)).forEach(mapper::insert);
     }
 
     @NotNull
     public PlayerData getPlayerData(@NotNull UUID playerUuid) {
-        try (SqlSessionWrapper wrapper = this.database.openSession();
-             SqlSession session = wrapper.session()) {
-            List<PlayerDiseaseRow> diseaseRows = wrapper.playerDiseaseMapper().selectByPlayer(playerUuid);
-            List<PlayerTreatmentRow> treatmentRows = wrapper.playerTreatmentMapper().selectByPlayer(playerUuid);
-            List<VaccinationRecordRow> vaccineRows = wrapper.vaccinationRecordMapper().selectByPlayer(playerUuid);
-            List<PlayerBloodstreamRow> bloodstreamRows = wrapper.playerBloodstreamMapper().selectByPlayer(playerUuid);
-            session.commit();
-            return composePlayerData(playerUuid, diseaseRows, treatmentRows, vaccineRows, bloodstreamRows);
+        try (SqlSessionWrapper session = this.database.openSession()) {
+            return composePlayerData(playerUuid,
+                    session.playerDiseaseMapper().selectByPlayer(playerUuid),
+                    session.playerTreatmentMapper().selectByPlayer(playerUuid),
+                    session.vaccinationRecordMapper().selectByPlayer(playerUuid),
+                    session.playerBloodstreamMapper().selectByPlayer(playerUuid));
         }
     }
 
@@ -164,31 +108,35 @@ public class PlayerDatabaseAdapter {
     }
 
     public void savePlayerData(@NotNull PlayerData playerData) {
-        try (SqlSessionWrapper wrapper = this.database.openSession();
-             SqlSession session = wrapper.session()) {
-            writePlayer(wrapper, StoredIds.read(wrapper), playerData);
+        try (SqlSessionWrapper session = this.database.openSession()) {
+            writePlayer(session, StoredIds.read(session), playerData);
             session.commit();
         }
     }
 
-    /** Saves each player in their own transaction, so one failure is logged and costs nobody else their save. */
+    /** Commits each player separately, so one failure is logged and costs nobody else their save. */
     public void savePlayerData(@NotNull Collection<PlayerData> players) {
-        for (PlayerData playerData : players) {
-            try {
-                savePlayerData(playerData);
-            } catch (RuntimeException ex) {
-                this.logger.log(Level.SEVERE, "Failed to save player data for " + playerData.uuid(), ex);
+        try (SqlSessionWrapper session = this.database.openSession()) {
+            StoredIds stored = StoredIds.read(session);
+            for (PlayerData playerData : players) {
+                try {
+                    writePlayer(session, stored, playerData);
+                    session.commit();
+                } catch (RuntimeException ex) {
+                    session.rollback();
+                    this.logger.log(Level.SEVERE, "Failed to save player data for " + playerData.uuid(), ex);
+                }
             }
         }
     }
 
-    private void writePlayer(@NotNull SqlSessionWrapper wrapper, @NotNull StoredIds stored,
+    private void writePlayer(@NotNull SqlSessionWrapper session, @NotNull StoredIds stored,
                              @NotNull PlayerData playerData) {
         UUID uuid = playerData.uuid();
-        PlayerDiseaseMapper diseaseMapper = wrapper.playerDiseaseMapper();
-        PlayerTreatmentMapper treatmentMapper = wrapper.playerTreatmentMapper();
-        VaccinationRecordMapper vaccinationMapper = wrapper.vaccinationRecordMapper();
-        PlayerBloodstreamMapper bloodstreamMapper = wrapper.playerBloodstreamMapper();
+        PlayerDiseaseMapper diseaseMapper = session.playerDiseaseMapper();
+        PlayerTreatmentMapper treatmentMapper = session.playerTreatmentMapper();
+        VaccinationRecordMapper vaccinationMapper = session.vaccinationRecordMapper();
+        PlayerBloodstreamMapper bloodstreamMapper = session.playerBloodstreamMapper();
 
         diseaseMapper.deleteByPlayer(uuid);
         treatmentMapper.deleteByPlayer(uuid);
@@ -234,16 +182,5 @@ public class PlayerDatabaseAdapter {
         this.logger.warning(() -> "Not saving " + kind + " '" + id + "' for player " + player
                 + ": it is no longer a known " + kind + ".");
         return false;
-    }
-
-    public void removePlayerData(@NotNull UUID playerUuid) {
-        try (SqlSessionWrapper wrapper = this.database.openSession();
-             SqlSession session = wrapper.session()) {
-            wrapper.playerDiseaseMapper().deleteByPlayer(playerUuid);
-            wrapper.playerTreatmentMapper().deleteByPlayer(playerUuid);
-            wrapper.vaccinationRecordMapper().deleteByPlayer(playerUuid);
-            wrapper.playerBloodstreamMapper().deleteByPlayer(playerUuid);
-            session.commit();
-        }
     }
 }
