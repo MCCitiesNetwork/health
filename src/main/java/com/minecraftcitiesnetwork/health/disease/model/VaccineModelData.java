@@ -1,6 +1,5 @@
 package com.minecraftcitiesnetwork.health.disease.model;
 
-import net.kyori.adventure.key.KeyPattern;
 import net.kyori.adventure.text.Component;
 import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 import org.spongepowered.configurate.objectmapping.meta.Required;
@@ -12,7 +11,7 @@ import java.util.List;
 
 @ConfigSerializable
 public record VaccineModelData(
-        @Setting @Required @NotNull @KeyPattern String id,
+        @Setting @Required @NotNull String id,
         @Setting @Required @NotNull Component name,
         @Setting("nexo-id") @Required @NotNull String nexoId,
         @Setting("self-administerable") @NotNull Boolean selfAdministerable,
