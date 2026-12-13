@@ -14,6 +14,7 @@ import com.minecraftcitiesnetwork.health.database.mapper.TreatmentMapper;
 import com.minecraftcitiesnetwork.health.database.mapper.VaccinationRecordMapper;
 import com.minecraftcitiesnetwork.health.database.mapper.VaccineMapper;
 import com.minecraftcitiesnetwork.health.disease.Disease;
+import com.minecraftcitiesnetwork.health.disease.LoadedModels.Category;
 import com.minecraftcitiesnetwork.health.disease.Symptom;
 import com.minecraftcitiesnetwork.health.disease.Treatment;
 import com.minecraftcitiesnetwork.health.disease.Vaccine;
@@ -57,47 +58,52 @@ public class PlayerDatabaseAdapter {
         }
     }
 
-    public void updateDiseases(@Nonnull Collection<Disease> diseases) {
-        Set<String> ids = diseases.stream().map(Identifiable::id).collect(Collectors.toUnmodifiableSet());
+    public void updateDiseases(@Nonnull Category<Disease> diseases) {
+        Set<String> ids = diseases.models().stream().map(Identifiable::id).collect(Collectors.toUnmodifiableSet());
         try (SqlSessionWrapper wrapper = this.database.openSession();
              SqlSession session = wrapper.session()) {
             DiseaseMapper mapper = wrapper.diseaseMapper();
-            syncIds(ids, mapper::selectAllIds, mapper::insert, mapper::deleteById);
+            syncIds(ids, diseases.safeToPrune(),
+                    mapper::selectAllIds, mapper::insert, mapper::deleteById);
             session.commit();
         }
     }
 
-    public void updateSymptoms(@Nonnull Collection<Symptom> symptoms) {
-        Set<String> ids = symptoms.stream().map(Identifiable::id).collect(Collectors.toUnmodifiableSet());
+    public void updateSymptoms(@Nonnull Category<Symptom> symptoms) {
+        Set<String> ids = symptoms.models().stream().map(Identifiable::id).collect(Collectors.toUnmodifiableSet());
         try (SqlSessionWrapper wrapper = this.database.openSession();
              SqlSession session = wrapper.session()) {
             SymptomMapper mapper = wrapper.symptomMapper();
-            syncIds(ids, mapper::selectAllIds, mapper::insert, mapper::deleteById);
+            syncIds(ids, symptoms.safeToPrune(),
+                    mapper::selectAllIds, mapper::insert, mapper::deleteById);
             session.commit();
         }
     }
 
-    public void updateTreatments(@Nonnull Collection<Treatment> treatments) {
-        Set<String> ids = treatments.stream().map(Identifiable::id).collect(Collectors.toUnmodifiableSet());
+    public void updateTreatments(@Nonnull Category<Treatment> treatments) {
+        Set<String> ids = treatments.models().stream().map(Identifiable::id).collect(Collectors.toUnmodifiableSet());
         try (SqlSessionWrapper wrapper = this.database.openSession();
              SqlSession session = wrapper.session()) {
             TreatmentMapper mapper = wrapper.treatmentMapper();
-            syncIds(ids, mapper::selectAllIds, mapper::insert, mapper::deleteById);
+            syncIds(ids, treatments.safeToPrune(),
+                    mapper::selectAllIds, mapper::insert, mapper::deleteById);
             session.commit();
         }
     }
 
-    public void updateVaccines(@Nonnull Collection<Vaccine> vaccines) {
-        Set<String> ids = vaccines.stream().map(Identifiable::id).collect(Collectors.toUnmodifiableSet());
+    public void updateVaccines(@Nonnull Category<Vaccine> vaccines) {
+        Set<String> ids = vaccines.models().stream().map(Identifiable::id).collect(Collectors.toUnmodifiableSet());
         try (SqlSessionWrapper wrapper = this.database.openSession();
              SqlSession session = wrapper.session()) {
             VaccineMapper mapper = wrapper.vaccineMapper();
-            syncIds(ids, mapper::selectAllIds, mapper::insert, mapper::deleteById);
+            syncIds(ids, vaccines.safeToPrune(),
+                    mapper::selectAllIds, mapper::insert, mapper::deleteById);
             session.commit();
         }
     }
 
     private static void syncIds(@Nonnull Set<String> desired,
+                                boolean prune,
                                 @Nonnull Supplier<List<String>> selectAll,
                                 @Nonnull Consumer<String> insert,
                                 @Nonnull Consumer<String> delete) {
@@ -106,7 +112,7 @@ public class PlayerDatabaseAdapter {
             return;
         }
         for (String id : existing) {
-            if (!desired.contains(id)) {
+            if (prune && !desired.contains(id)) {
                 delete.accept(id);
             }
         }

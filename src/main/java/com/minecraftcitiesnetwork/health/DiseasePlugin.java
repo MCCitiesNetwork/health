@@ -7,10 +7,7 @@ import com.minecraftcitiesnetwork.health.database.Database;
 import com.minecraftcitiesnetwork.health.database.PlayerDatabaseAdapter;
 import com.minecraftcitiesnetwork.health.database.sqlite.SqliteDatabase;
 import com.minecraftcitiesnetwork.health.database.sqlite.SqliteSchemaMigrator;
-import com.minecraftcitiesnetwork.health.disease.Disease;
-import com.minecraftcitiesnetwork.health.disease.Symptom;
-import com.minecraftcitiesnetwork.health.disease.Treatment;
-import com.minecraftcitiesnetwork.health.disease.Vaccine;
+import com.minecraftcitiesnetwork.health.disease.LoadedModels;
 import com.minecraftcitiesnetwork.health.listener.PlayerListener;
 import com.minecraftcitiesnetwork.health.localization.MessageContainer;
 import com.minecraftcitiesnetwork.health.localization.MessageDefinitions;
@@ -37,9 +34,9 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.SQLException;
-import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.logging.Level;
 
 public class DiseasePlugin extends JavaPlugin {
 
@@ -145,26 +142,21 @@ public class DiseasePlugin extends JavaPlugin {
                 this.bloodstreamManager);
     }
 
-    private void updateDatabaseModel() {
-        Collection<Disease> diseases = this.diseaseManager.diseaseRegistry().values();
-        Collection<Symptom> symptoms = this.diseaseManager.symptomRegistry().values();
-        Collection<Treatment> treatments = this.diseaseManager.treatmentRegistry().values();
-        Collection<Vaccine> vaccines = this.diseaseManager.vaccineRegistry().values();
+    private void updateDatabaseModel(@Nonnull LoadedModels models) {
         try {
-            this.playerDatabaseAdapter.updateDiseases(diseases);
-            this.playerDatabaseAdapter.updateSymptoms(symptoms);
-            this.playerDatabaseAdapter.updateTreatments(treatments);
-            this.playerDatabaseAdapter.updateVaccines(vaccines);
+            this.playerDatabaseAdapter.updateDiseases(models.diseases());
+            this.playerDatabaseAdapter.updateSymptoms(models.symptoms());
+            this.playerDatabaseAdapter.updateTreatments(models.treatments());
+            this.playerDatabaseAdapter.updateVaccines(models.vaccines());
         } catch (RuntimeException ex) {
-            getLogger().severe("Failed to update database to latest game model data!");
-            ex.printStackTrace();
+            getLogger().log(Level.SEVERE, "Failed to update database to latest game model data!", ex);
         }
     }
 
     @Override
     public void onEnable() {
         loadManagers();
-        updateDatabaseModel();
+        updateDatabaseModel(this.diseaseManager.loadedModels());
         PlayerFactory playerFactory = new SimplePlayerFactory(this,
                 this.diseaseManager,
                 this.playerManager,
@@ -192,7 +184,8 @@ public class DiseasePlugin extends JavaPlugin {
         this.messageContainer.load(state.messages());
         this.configurationManager.reload(this);
         this.diseaseManager.reload(this);
-        this.executorUtil.runAsync(this::updateDatabaseModel);
+        LoadedModels models = this.diseaseManager.loadedModels();
+        this.executorUtil.runAsync(() -> updateDatabaseModel(models));
         this.playerManager.reload(this);
         this.commandManager.reload(this);
         this.washBasinManager.reload(this);
