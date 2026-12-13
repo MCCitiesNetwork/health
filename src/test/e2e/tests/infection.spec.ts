@@ -1,6 +1,6 @@
 // Every way to catch a disease, and what stops it.
 import { test, expect, sleep, waitUntil, type PlayerWrapper } from '@plugwright/runner';
-import { grant, infect, probe, waitForDiseases, waitForSession, type Server } from '../support/server.js';
+import { changeWorld, grant, infect, probe, waitForDiseases, waitForSession, type Server } from '../support/server.js';
 import { holdVanilla } from '../support/player.js';
 import { BYPASS } from '../support/permissions.js';
 
@@ -35,7 +35,7 @@ test('infection: standing in a listed biome', async ({ player, server }) => {
     await waitForSession(server, player);
     await player.teleport(400.5, GROUND, 400.5);
     await waitForDiseases(server, player);
-    await server.execute(`minecraft:fillbiome 392 -64 392 408 -52 408 minecraft:jungle`);
+    await changeWorld(server, 'minecraft:fillbiome 392 -64 392 408 -52 408 minecraft:jungle', 'biome entry/entries set');
     await waitForDiseases(server, player, 'Jungle Fever');
 });
 

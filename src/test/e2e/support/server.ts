@@ -27,6 +27,14 @@ export async function probe(server: Server, ...args: string[]): Promise<string> 
     return line.slice('probe: '.length);
 }
 
+/** Repeats a block command until it is done: the server refuses it while a chunk it touches is
+ *  still loading, as just after a teleport. */
+export async function changeWorld(server: Server, command: string, done: string): Promise<void> {
+    let reply = '';
+    await waitUntil(async () => (reply = plain(await server.execute(command))).includes(done), { timeout: 10000, message: 'x' })
+        .catch(() => { throw new Error(`${command}: ${JSON.stringify(reply)}`); });
+}
+
 /** Sets a permission through LuckPerms and waits until the online player has that value. */
 export async function grant(server: Server, player: PlayerWrapper, node: string, value = true): Promise<void> {
     await server.execute(`lp user ${player.username} permission set ${node} ${value}`);

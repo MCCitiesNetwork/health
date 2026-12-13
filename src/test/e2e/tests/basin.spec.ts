@@ -1,5 +1,5 @@
 import { test, expect, sleep, waitUntil, type PlayerWrapper } from '@plugwright/runner';
-import { grant, reload, waitForSession, type Server } from '../support/server.js';
+import { changeWorld, grant, reload, waitForSession, type Server } from '../support/server.js';
 import { messages, say } from '../support/player.js';
 import { basins } from '../support/database.js';
 import { SET_BASIN } from '../support/permissions.js';
@@ -9,7 +9,7 @@ const GROUND = -60;
 /** Puts a cauldron two blocks in front of the player and looks at it. */
 async function cauldron(server: Server, player: PlayerWrapper, x: number): Promise<string> {
     await player.teleport(x + 0.5, GROUND, 600.5);
-    await server.execute(`minecraft:setblock ${x + 2} ${GROUND} 600 minecraft:cauldron`);
+    await changeWorld(server, `minecraft:setblock ${x + 2} ${GROUND} 600 minecraft:cauldron`, 'Changed the block');
     const at = () => player.bot.blockAt(player.bot.entity.position.offset(2, 0, 0));
     await waitUntil(() => at()?.name === 'cauldron', { message: 'the bot never saw the cauldron' });
     await player.bot.lookAt(at()!.position.offset(0.5, 0.5, 0.5), true);

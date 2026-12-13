@@ -50,19 +50,21 @@ export async function ask(player: PlayerWrapper, command: string, reply: string 
 /** Gives the player a Nexo item and holds it. */
 export async function hold(server: Server, player: PlayerWrapper, item: string, amount = 1): Promise<void> {
     await server.execute(`minecraft:clear ${player.username}`);
-    await server.execute(`nexo give ${player.username} e2e_${item} ${amount}`);
-    await holdSlot(player, 'paper', amount);
+    const reply = await server.execute(`nexo give e2e_${item} ${amount} ${player.username}`);
+    await holdSlot(player, 'paper', amount, reply);
 }
 
 /** Gives the player a vanilla item and holds it. */
 export async function holdVanilla(server: Server, player: PlayerWrapper, item: string, amount = 1): Promise<void> {
     await server.execute(`minecraft:clear ${player.username}`);
-    await server.execute(`minecraft:give ${player.username} ${item} ${amount}`);
-    await holdSlot(player, item, amount);
+    const reply = await server.execute(`minecraft:give ${player.username} ${item} ${amount}`);
+    await holdSlot(player, item, amount, reply);
 }
 
-async function holdSlot(player: PlayerWrapper, item: string, amount: number): Promise<void> {
-    await waitUntil(() => count(player, item) === amount, { message: `${player.username} never got ${item}` });
+async function holdSlot(player: PlayerWrapper, item: string, amount: number, reply: string): Promise<void> {
+    await waitUntil(() => count(player, item) === amount, {
+        message: `${player.username} never got ${item}; the server said ${JSON.stringify(reply)}`,
+    });
     await player.bot.equip(player.bot.inventory.items().find(i => i.name === item)!, 'hand');
     await sleep(200);
 }
