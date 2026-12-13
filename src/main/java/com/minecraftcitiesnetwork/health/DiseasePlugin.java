@@ -14,6 +14,7 @@ import com.minecraftcitiesnetwork.health.localization.MessageDefinitions;
 import com.minecraftcitiesnetwork.health.localization.MessagesYamlLoader;
 import com.minecraftcitiesnetwork.health.manager.IManager;
 import com.minecraftcitiesnetwork.health.configuration.PluginConfiguration;
+import com.minecraftcitiesnetwork.health.configuration.PluginRootConfig;
 import com.minecraftcitiesnetwork.health.manager.impl.BloodstreamManager;
 import com.minecraftcitiesnetwork.health.manager.impl.CommandManager;
 import com.minecraftcitiesnetwork.health.manager.impl.ConfigurationManager;
@@ -34,13 +35,16 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.SQLException;
+import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.logging.Level;
 
 public class DiseasePlugin extends JavaPlugin {
 
-    private final ExecutorUtil executorUtil = new ExecutorUtil(this);
+    private static final Duration SHUTDOWN_TIMEOUT = Duration.ofSeconds(30);
+
+    private ExecutorUtil executorUtil;
 
     private Database database;
     private BlockDatabaseAdapter blockDatabaseAdapter;
@@ -59,34 +63,19 @@ public class DiseasePlugin extends JavaPlugin {
 
     private List<IManager> managers;
 
-    private CompletableFuture<Void> reloadTask;
+    private ReloadPipeline<PluginState> reloadPipeline;
 
-    @Override
-    public void onLoad() {
-        try {
-            initDataFolder();
-            this.messageContainer = loadMessages();
-        } catch (IOException ex) {
-            ex.printStackTrace();
-            getServer().getPluginManager().disablePlugin(this);
-            return;
-        }
-        try {
-            String jdbcUrl = databaseJdbcUrl();
-            SqliteSchemaMigrator.migrate(
-                    jdbcUrl,
-                    Path.of("sql/migrations"),
-                    SqliteSchemaMigrator.defaultMigrations(),
-                    getLogger()
-            );
-            this.database = new SqliteDatabase(jdbcUrl);
-            this.blockDatabaseAdapter = new BlockDatabaseAdapter(this.database);
-            this.playerDatabaseAdapter = new PlayerDatabaseAdapter(this.database, getLogger());
-        } catch (IOException | SQLException ex) {
-            getLogger().severe("Failed to load databases!");
-            ex.printStackTrace();
-            getServer().getPluginManager().disablePlugin(this);
-        }
+    private void openDatabase() throws IOException, SQLException {
+        String jdbcUrl = databaseJdbcUrl();
+        SqliteSchemaMigrator.migrate(
+                jdbcUrl,
+                Path.of("sql/migrations"),
+                SqliteSchemaMigrator.defaultMigrations(),
+                getLogger()
+        );
+        this.database = new SqliteDatabase(jdbcUrl);
+        this.blockDatabaseAdapter = new BlockDatabaseAdapter(this.database);
+        this.playerDatabaseAdapter = new PlayerDatabaseAdapter(this.database, getLogger());
     }
 
     private void loadManagers() {
@@ -155,6 +144,21 @@ public class DiseasePlugin extends JavaPlugin {
 
     @Override
     public void onEnable() {
+        try {
+            start();
+        } catch (IOException | SQLException | RuntimeException ex) {
+            getLogger().log(Level.SEVERE, "Health could not start; disabling.", ex);
+            getServer().getPluginManager().disablePlugin(this);
+        }
+    }
+
+    private void start() throws IOException, SQLException {
+        initDataFolder();
+        this.messageContainer = loadMessages();
+        openDatabase();
+        this.executorUtil = new ExecutorUtil(this);
+        this.reloadPipeline = new ReloadPipeline<>(this::loadState, this::applyState,
+                this.executorUtil.asyncExecutor(), this.executorUtil::runSync, getLogger());
         loadManagers();
         updateDatabaseModel(this.diseaseManager.loadedModels());
         PlayerFactory playerFactory = new SimplePlayerFactory(this,
@@ -169,9 +173,17 @@ public class DiseasePlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        // Queued saves are older than what the managers are about to write, so they have to land first.
+        if (this.executorUtil != null) {
+            this.executorUtil.close(SHUTDOWN_TIMEOUT);
+        }
         if (this.managers != null) {
             for (IManager manager : this.managers) {
-                manager.unload();
+                try {
+                    manager.unload();
+                } catch (RuntimeException ex) {
+                    getLogger().log(Level.SEVERE, "Failed to unload " + manager.getClass().getSimpleName(), ex);
+                }
             }
         }
         if (this.database != null) {
@@ -179,36 +191,37 @@ public class DiseasePlugin extends JavaPlugin {
         }
     }
 
-    private void reload(@Nonnull PluginState state) {
-        this.messageContainer.clear();
+    /** Re-reads every file. On any failure the returned future fails and everything stays as it was. */
+    @Nonnull
+    public CompletableFuture<Void> reload() {
+        getLogger().info("Reloading Health");
+        return this.reloadPipeline.run();
+    }
+
+    @Nonnull
+    private PluginState loadState() throws IOException {
+        MessageDefinitions messages = loadMessageDefinitions();
+        PluginRootConfig configuration = this.pluginConfiguration.read();
+        LoadedModels models = this.diseaseManager.modelLoader().load();
+        if (!models.complete()) {
+            throw new IOException("Some disease, symptom, treatment or vaccine files did not load; "
+                    + "see the warnings above");
+        }
+        return new PluginState(messages, configuration, models);
+    }
+
+    private void applyState(@Nonnull PluginState state) {
         this.messageContainer.load(state.messages());
-        this.configurationManager.reload(this);
-        this.diseaseManager.reload(this);
-        LoadedModels models = this.diseaseManager.loadedModels();
-        this.executorUtil.runAsync(() -> updateDatabaseModel(models));
+        this.pluginConfiguration.apply(state.configuration());
+        this.diseaseManager.apply(state.models());
+        this.executorUtil.runAsync(() -> updateDatabaseModel(state.models()));
         this.playerManager.reload(this);
         this.commandManager.reload(this);
         this.washBasinManager.reload(this);
         this.bloodstreamManager.reload(this);
         this.placeholderManager.reload(this);
         this.essentialsManager.reload(this);
-        this.reloadTask = null;
         getLogger().info("Reload complete!");
-    }
-
-    @Nonnull
-    public synchronized CompletableFuture<Void> reload() {
-        if (this.reloadTask != null && !this.reloadTask.isDone()) {
-            return this.reloadTask;
-        }
-        getLogger().info("Reloading Health");
-        CompletableFuture<PluginState> futureSettings = this.executorUtil.runAsync(this::loadState);
-        this.reloadTask = futureSettings.thenAccept(instance -> this.executorUtil.runSync(() -> reload(instance)));
-        return this.reloadTask;
-    }
-
-    private PluginState loadState() throws IOException {
-        return new PluginState(loadMessageDefinitions());
     }
 
     @Nonnull
@@ -244,7 +257,7 @@ public class DiseasePlugin extends JavaPlugin {
     private void initDataFolder() throws IOException {
         File dataFolder = getDataFolder();
         if (!dataFolder.isDirectory()) {
-            Files.createDirectory(dataFolder.toPath());
+            Files.createDirectories(dataFolder.toPath());
         }
     }
 

@@ -8,6 +8,7 @@ import javax.annotation.Nonnull;
 import java.time.Duration;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -69,6 +70,12 @@ public class ExecutorUtil {
             Thread.currentThread().interrupt();
         }
         return false;
+    }
+
+    /** The database thread, for APIs that take an {@link Executor}. Throws once closed. */
+    @Nonnull
+    public Executor asyncExecutor() {
+        return this.executor;
     }
 
     public void runSync(Runnable runnable) {

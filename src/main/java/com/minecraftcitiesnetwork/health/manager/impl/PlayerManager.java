@@ -137,8 +137,13 @@ public class PlayerManager implements IManager {
         this.users.values().forEach(OnlinePlayer::reload);
     }
 
+    /** Saves on the calling thread. Queued saves must have finished first, or an older one could win. */
     @Override
     public void unload() {
+        if (this.saveTask != null) {
+            this.saveTask.cancel();
+            this.saveTask = null;
+        }
         if (this.updateTask != null) {
             this.updateTask.cancel();
             this.updateTask = null;

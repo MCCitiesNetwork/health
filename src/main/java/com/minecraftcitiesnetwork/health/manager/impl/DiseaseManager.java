@@ -11,7 +11,6 @@ import org.bukkit.World;
 import org.bukkit.Server;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
-import org.jetbrains.annotations.NotNull;
 import com.minecraftcitiesnetwork.health.configuration.PluginConfiguration;
 import com.minecraftcitiesnetwork.health.configuration.Scope;
 import com.minecraftcitiesnetwork.health.disease.Disease;
@@ -103,15 +102,6 @@ public class DiseaseManager implements IManager {
 
     @Override
     public void unload() {
-    }
-
-    @Override
-    public void reload(@NotNull Plugin plugin) {
-        try {
-            apply(this.modelLoader.load());
-        } catch (IOException ex) {
-            plugin.getLogger().log(Level.SEVERE, "Could not read the disease data folders", ex);
-        }
     }
 
     /** Replaces every model in use, and re-reads the settings this manager takes from the configuration. */

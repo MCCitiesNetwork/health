@@ -5,7 +5,6 @@ import org.spongepowered.configurate.ConfigurateException;
 
 import javax.annotation.Nonnull;
 import java.io.File;
-import java.nio.file.Path;
 
 /**
  * Loads {@code configuration.yml} into {@link PluginRootConfig} (Configurate {@code @ConfigSerializable} records).
@@ -15,7 +14,7 @@ public final class PluginConfiguration {
     private static final String FILE_STEM = "configuration";
 
     private File file;
-    private PluginRootConfig root;
+    private volatile PluginRootConfig root;
 
     @Nonnull
     public PluginRootConfig root() {
@@ -27,17 +26,22 @@ public final class PluginConfiguration {
         if (!this.file.exists()) {
             plugin.saveResource(FILE_STEM + ".yml", false);
         }
-        reload();
-        plugin.getLogger().info(FILE_STEM + ".yml loaded successfully !");
-    }
-
-    public void reload() {
-        Path path = this.file.toPath();
         try {
-            this.root = YamlMappingLoader.loadPluginRoot(path);
+            apply(read());
         } catch (ConfigurateException e) {
             throw new IllegalStateException("Failed to load " + FILE_STEM + ".yml", e);
         }
+        plugin.getLogger().info(FILE_STEM + ".yml loaded successfully !");
+    }
+
+    /** Reads the file without putting it into effect. Safe off the main thread. */
+    @Nonnull
+    public PluginRootConfig read() throws ConfigurateException {
+        return YamlMappingLoader.loadPluginRoot(this.file.toPath());
+    }
+
+    public void apply(@Nonnull PluginRootConfig loaded) {
+        this.root = loaded;
     }
 
     @Nonnull

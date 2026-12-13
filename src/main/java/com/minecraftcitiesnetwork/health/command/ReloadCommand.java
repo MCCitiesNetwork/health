@@ -36,15 +36,14 @@ public class ReloadCommand<C extends CommandSourceStack> implements CloudCommand
     private void handleCommand(@Nonnull CommandContext<C> context) {
         CommandSender sender = context.sender().getSender();
         sender.sendMessage(this.messageContainer.prefixedMessageFor("reload.commencing"));
-        this.plugin.reload().thenAccept(unused -> notifyReloadResult(sender));
+        this.plugin.reload().whenComplete((unused, exception) -> notifyReloadResult(sender, exception == null));
     }
 
-    private void notifyReloadResult(@Nonnull CommandSender sender) {
+    private void notifyReloadResult(@Nonnull CommandSender sender, boolean succeeded) {
         if (!this.plugin.isEnabled()) {
-            sender.sendMessage(this.messageContainer.prefixedMessageFor("reload.failed"));
             return;
         }
-        this.executorUtil.runSync(() ->
-                sender.sendMessage(this.messageContainer.prefixedMessageFor("reload.complete")));
+        String key = succeeded ? "reload.complete" : "reload.failed";
+        this.executorUtil.runSync(() -> sender.sendMessage(this.messageContainer.prefixedMessageFor(key)));
     }
 }
