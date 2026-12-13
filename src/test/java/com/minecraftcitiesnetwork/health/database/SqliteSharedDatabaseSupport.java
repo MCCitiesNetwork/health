@@ -74,7 +74,6 @@ public final class SqliteSharedDatabaseSupport {
     }
 
     public static String jdbcUrl(@NotNull Path sqliteFile) {
-        String url = sqliteFile.toAbsolutePath().toString();
-        return url.startsWith("jdbc:sqlite:") ? url : "jdbc:sqlite:" + url;
+        return "jdbc:sqlite:" + sqliteFile.toAbsolutePath();
     }
 }

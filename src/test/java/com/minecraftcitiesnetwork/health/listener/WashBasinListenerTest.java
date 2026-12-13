@@ -2,6 +2,7 @@ package com.minecraftcitiesnetwork.health.listener;
 
 import com.minecraftcitiesnetwork.health.TestState;
 import com.minecraftcitiesnetwork.health.basin.WashBasinController;
+import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
@@ -15,21 +16,19 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
-import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
 class WashBasinListenerTest {
 
     private TestState testState;
     private WashBasinListener listener;
-    private PlayerMock player;
+    private OnlinePlayer player;
     private Block basin;
 
     @BeforeEach
     void init() {
         this.testState = new TestState();
-        this.player = this.testState.server().addPlayer();
-        this.testState.playerManager().loadUser(this.player.getUniqueId());
-        this.basin = this.player.getWorld().getBlockAt(10, 5, 10);
+        this.player = this.testState.joinedPlayer();
+        this.basin = this.player.getPlayer().getWorld().getBlockAt(10, 5, 10);
         this.basin.setType(Material.CAULDRON);
         WashBasinController controller = new WashBasinController(this.testState.plugin(),
                 this.testState.databaseExecutor(), this.testState.mainThreadExecutor(),
@@ -63,12 +62,12 @@ class WashBasinListenerTest {
     /** Clicks the middle of a face. The server reports a point for right clicks only. */
     private void click(Action action, BlockFace face) {
         Vector point = new Vector(0.5, 0.5, 0.5).add(face.getDirection().multiply(0.5));
-        this.listener.onPlayerInteract(new PlayerInteractEvent(this.player, action, null, this.basin, face,
+        this.listener.onPlayerInteract(new PlayerInteractEvent(this.player.getPlayer(), action, null, this.basin, face,
                 EquipmentSlot.HAND, action == Action.RIGHT_CLICK_BLOCK ? point : null));
     }
 
     private boolean washed() {
-        return this.testState.playerManager().getOnlinePlayer(this.player).keyValueStore()
+        return this.player.keyValueStore()
                 .value(WashBasinController.WASH_BASIN_LAST_INTERACTION).isPresent();
     }
 }

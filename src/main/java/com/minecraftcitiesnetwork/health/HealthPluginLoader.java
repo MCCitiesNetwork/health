@@ -36,7 +36,7 @@ public final class HealthPluginLoader implements PluginLoader {
         classpathBuilder.addLibrary(resolver);
     }
 
-    private static @NotNull List<String> libraries() {
+    static @NotNull List<String> libraries() {
         try (InputStream stream = HealthPluginLoader.class.getResourceAsStream(LIBRARIES)) {
             if (stream == null) {
                 throw new IllegalStateException("No " + LIBRARIES + " in the jar");

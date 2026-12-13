@@ -1,5 +1,6 @@
 package com.minecraftcitiesnetwork.health.database.mapper;
 
+import com.minecraftcitiesnetwork.health.database.SqliteSharedDatabaseSupport;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -87,7 +88,7 @@ class SqliteVaccinationRecordMapperTest extends AbstractMapperTest {
 
         inSession(w -> w.vaccineMapper().insert("covax"));
         // Write raw epoch-millis text to simulate legacy rows written by the pre-MyBatis code.
-        String jdbcUrl = "jdbc:sqlite:" + dbFile.toAbsolutePath();
+        String jdbcUrl = SqliteSharedDatabaseSupport.jdbcUrl(dbFile);
         try (Connection connection = DriverManager.getConnection(jdbcUrl);
              Statement stmt = connection.createStatement()) {
             byte[] uuidBytes = uuidToBytes(player);

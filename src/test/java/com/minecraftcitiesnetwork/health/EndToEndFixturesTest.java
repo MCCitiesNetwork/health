@@ -31,8 +31,7 @@ class EndToEndFixturesTest {
 
         LoadedModels models = new GameModelLoader(fixtures, Logger.getLogger("test")).load();
 
-        Assertions.assertTrue(models.diseases().complete() && models.symptoms().complete()
-                && models.treatments().complete() && models.vaccines().complete());
+        Assertions.assertTrue(models.complete());
         Assertions.assertEquals(12, models.diseases().models().size());
         Assertions.assertEquals(6, models.symptoms().models().size());
         Assertions.assertEquals(4, models.treatments().models().size());

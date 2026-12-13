@@ -24,7 +24,7 @@ abstract class AbstractMapperTest {
     @BeforeEach
     void openDatabase() throws SQLException {
         SqliteSharedDatabaseSupport.clearAllData(dbFile);
-        database = new SqliteDatabase("jdbc:sqlite:" + dbFile.toAbsolutePath());
+        database = new SqliteDatabase(SqliteSharedDatabaseSupport.jdbcUrl(dbFile));
     }
 
     @AfterEach

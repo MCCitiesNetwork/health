@@ -73,17 +73,6 @@ tasks {
             expand(properties)
         }
     }
-
-    runServer {
-        minecraftVersion(libs.versions.minecraft.get())
-        downloadPlugins {
-            url("https://cdn.modrinth.com/data/1u6JkXh5/versions/YFnqiUlL/worldedit-bukkit-7.4.6.jar")
-            url("https://cdn.modrinth.com/data/DKY9btbd/versions/fiHLM6oY/worldguard-bukkit-7.0.21.jar")
-        }
-        // Nexo is a paid plugin, so its jar stays out of the repository. Point at your own copy with
-        // -PnexoJar=/path/to/nexo.jar or in ~/.gradle/gradle.properties.
-        providers.gradleProperty("nexoJar").orNull?.let { pluginJars.from(file(it)) }
-    }
 }
 
 publishing {
@@ -134,26 +123,35 @@ dependencies {
     "e2eProbeCompileOnly"(libs.annotations)
 }
 
-val e2eProbeJar by tasks.registering(Jar::class) {
+val e2eProbeJar = tasks.register<Jar>("e2eProbeJar") {
     description = "Builds the end-to-end probe plugin."
     archiveClassifier = "e2e-probe"
     destinationDirectory = layout.buildDirectory.dir("e2e/probe")
     from(e2eProbe.output)
 }
 
+// Kept in the Gradle user home, so `clean` does not fetch 200 MB again.
+val e2eDownloads = gradle.gradleUserHomeDir.resolve("caches/health-e2e")
+
 // The Paper build Health compiles against, not the newest one plugwright would download.
-val e2ePaperServer by tasks.registering(PaperServerDownload::class) {
+val e2ePaperServer = tasks.register<PaperServerDownload>("e2ePaperServer") {
     description = "Downloads the Paper server build named by the catalog's paper-api version."
     paperApiVersion.set(libs.versions.paper.api)
     minecraftVersion.set(libs.versions.minecraft)
-    serverJar.set(layout.buildDirectory.file(libs.versions.paper.api.map { "e2e/paper/paper-$it.jar" }))
+    serverJar.set(e2eDownloads.resolve("paper-${libs.versions.paper.api.get()}.jar"))
 }
 
-// Fetched here because plugwright's 120 second start limit would otherwise include this download.
-val e2eMinecraftServer by tasks.registering(MinecraftServerDownload::class) {
-    description = "Downloads the Mojang server jar that the Paper build patches."
-    paperJar.set(e2ePaperServer.flatMap { it.serverJar })
-    cacheDir.set(layout.buildDirectory.dir("e2e/minecraft"))
+// Paper downloads and patches Mojang's server on its first start. Done here because plugwright allows
+// a server 120 seconds to start, and on a slow connection that download alone takes longer.
+val e2ePaperUnpacked = tasks.register<JavaExec>("e2ePaperUnpacked") {
+    description = "Has the Paper server fetch and patch what it needs, without starting it."
+    val directory = e2eDownloads.resolve("unpacked-${libs.versions.paper.api.get()}")
+    classpath(e2ePaperServer.flatMap { it.serverJar })
+    systemProperty("paperclip.patchonly", "true")
+    javaLauncher = javaToolchains.launcherFor(java.toolchain)
+    workingDir = directory
+    outputs.dir(directory)
+    doFirst { directory.mkdirs() }
 }
 
 fun e2ePlugin(plugin: String, address: String, checksum: String) =
@@ -161,28 +159,30 @@ fun e2ePlugin(plugin: String, address: String, checksum: String) =
         description = "Downloads $plugin for the end-to-end test server."
         url.set(address)
         sha512.set(checksum)
-        target.set(layout.buildDirectory.file("e2e/plugins/${address.substringAfterLast('/')}"))
+        target.set(e2eDownloads.resolve(address.substringAfterLast('/')))
     }
 
 val modrinth = "https://cdn.modrinth.com/data"
+val worldEdit = e2ePlugin(
+    "WorldEdit",
+    "$modrinth/1u6JkXh5/versions/YFnqiUlL/worldedit-bukkit-${libs.versions.worldedit.get()}.jar",
+    "1fe3975132857093f971fed9efc601299bfa76fa7885f52a542fee41e7a0165c" +
+        "a9cb3cbcf5ae244474887d774d650b0db6f8f79aa80f98b245dea44f1c1b4152",
+)
+val worldGuard = e2ePlugin(
+    "WorldGuard",
+    "$modrinth/DKY9btbd/versions/fiHLM6oY/worldguard-bukkit-${libs.versions.worldguard.get()}.jar",
+    "4253b97627f93ea007d91e977c15f5f4a3219865589083fa3b523d8b15a2cfe2" +
+        "6d71076c8eb98c0122e7fde618ad3fc44cb986dbd40a222f09678b91a98245c2",
+)
 val e2ePlugins = listOf(
+    worldEdit,
+    worldGuard,
     e2ePlugin(
         "LuckPerms",
         "$modrinth/Vebnzrzj/versions/b0mk8uS6/LuckPerms-Bukkit-${libs.versions.e2e.luckperms.get()}.jar",
         "188a91f0a543d23bfda32385fca6db63d61e49c8a422bd452a260bd9cbc6a7d7" +
             "fe45071199e9fca8f3ce43c2b41ee84fd315bd15464577028ff3951a7d4fab27",
-    ),
-    e2ePlugin(
-        "WorldEdit",
-        "$modrinth/1u6JkXh5/versions/YFnqiUlL/worldedit-bukkit-${libs.versions.worldedit.get()}.jar",
-        "1fe3975132857093f971fed9efc601299bfa76fa7885f52a542fee41e7a0165c" +
-            "a9cb3cbcf5ae244474887d774d650b0db6f8f79aa80f98b245dea44f1c1b4152",
-    ),
-    e2ePlugin(
-        "WorldGuard",
-        "$modrinth/DKY9btbd/versions/fiHLM6oY/worldguard-bukkit-${libs.versions.worldguard.get()}.jar",
-        "4253b97627f93ea007d91e977c15f5f4a3219865589083fa3b523d8b15a2cfe2" +
-            "6d71076c8eb98c0122e7fde618ad3fc44cb986dbd40a222f09678b91a98245c2",
     ),
     e2ePlugin(
         "PlaceholderApi",
@@ -200,16 +200,14 @@ val e2ePlugins = listOf(
 
 // Runs after plugwright's clean and before its provision. Plugwright keeps a server.jar whose
 // .minecraft-version names the requested version, so it runs the pinned build.
-val e2eStage by tasks.registering(Sync::class) {
+val e2eStage = tasks.register<Sync>("e2eStage") {
     description = "Stages the pinned Paper server, its plugins and the test fixtures."
     mustRunAfter("plugwrightCleanLocal")
     val minecraft = libs.versions.minecraft.get()
     into(e2eLocal.runDir)
-    // Keep what the server unpacks on first start, and whatever plugwright itself wrote.
-    preserve { include("cache/**", "libraries/**", "versions/**") }
     from("src/test/e2e/fixtures/server")
     from(e2ePaperServer.flatMap { it.serverJar }) { rename { "server.jar" } }
-    into("cache") { from(e2eMinecraftServer.flatMap { it.cacheDir }) }
+    from(e2ePaperUnpacked)
     into("plugins") {
         e2ePlugins.forEach { plugin -> from(plugin.flatMap { it.target }) }
         from(e2eProbeJar)
@@ -217,6 +215,14 @@ val e2eStage by tasks.registering(Sync::class) {
         from(nexoJar) { rename { "nexo.jar" } }
     }
     doLast { destinationDir.resolve(".minecraft-version").writeText(minecraft) }
+}
+
+tasks.runServer {
+    minecraftVersion(libs.versions.minecraft.get())
+    pluginJars.from(worldEdit.flatMap { it.target }, worldGuard.flatMap { it.target })
+    // Nexo is a paid plugin, so its jar stays out of the repository. Point at your own copy with
+    // -PnexoJar=/path/to/nexo.jar or in ~/.gradle/gradle.properties.
+    nexoJar.orNull?.let { pluginJars.from(file(it)) }
 }
 
 // Plugwright registers its tasks late, so they are matched by name.

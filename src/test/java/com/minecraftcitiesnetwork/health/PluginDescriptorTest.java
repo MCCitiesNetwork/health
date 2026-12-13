@@ -8,7 +8,6 @@ import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -23,8 +22,8 @@ class PluginDescriptorTest {
     }
 
     private static ConfigurationNode descriptor() throws IOException {
-        String yaml = resource("/paper-plugin.yml");
-        return YamlConfigurationLoader.builder().source(() -> new BufferedReader(new StringReader(yaml))).build().load();
+        return YamlConfigurationLoader.builder().url(PluginDescriptorTest.class.getResource("/paper-plugin.yml"))
+                .build().load();
     }
 
     @Test
@@ -49,12 +48,8 @@ class PluginDescriptorTest {
     }
 
     @Test
-    void theLoaderResolvesTheDatabaseLibraries() throws IOException {
-        List<String> libraries;
-        try (BufferedReader reader = new BufferedReader(new InputStreamReader(
-                PluginDescriptorTest.class.getResourceAsStream("/paper-libraries.txt"), StandardCharsets.UTF_8))) {
-            libraries = HealthPluginLoader.parse(reader);
-        }
+    void theLoaderResolvesTheDatabaseLibraries() {
+        List<String> libraries = HealthPluginLoader.libraries();
 
         Assertions.assertEquals(2, libraries.size());
         for (String library : libraries) {

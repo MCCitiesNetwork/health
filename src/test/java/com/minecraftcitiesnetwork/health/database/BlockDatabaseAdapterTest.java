@@ -25,7 +25,7 @@ class BlockDatabaseAdapterTest extends AbstractSqliteDatabaseTest {
     void roundTripInsertQueryAndRemove() {
         UUID world = UUID.randomUUID();
 
-        try (SqliteDatabase database = new SqliteDatabase("jdbc:sqlite:" + dbFile.toAbsolutePath())) {
+        try (SqliteDatabase database = new SqliteDatabase(SqliteSharedDatabaseSupport.jdbcUrl(dbFile))) {
             BlockDatabaseAdapter adapter = new BlockDatabaseAdapter(database);
 
             var firstPosition = new DatabaseBlockPosition(world, 1, 2, 3);

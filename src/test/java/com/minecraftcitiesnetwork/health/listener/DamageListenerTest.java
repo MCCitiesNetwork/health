@@ -7,6 +7,7 @@ import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import org.bukkit.damage.DamageSource;
 import org.bukkit.damage.DamageType;
 import org.bukkit.entity.EntityType;
+import org.bukkit.entity.Player;
 import org.bukkit.entity.Wolf;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
@@ -14,7 +15,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
 import java.util.Set;
 
@@ -35,10 +35,8 @@ class DamageListenerTest {
     @Test
     @SuppressWarnings({"UnstableApiUsage", "removal"})
     void aBiteIsRecordedAgainstTheMobThatBit() {
-        PlayerMock player = this.testState.server().addPlayer();
-        this.testState.playerManager().loadUser(player.getUniqueId());
-        this.testState.settle();
-        OnlinePlayer victim = this.testState.playerManager().getOnlinePlayer(player);
+        OnlinePlayer victim = this.testState.joinedPlayer();
+        Player player = victim.getPlayer();
         Wolf wolf = player.getWorld().spawn(player.getLocation(), Wolf.class);
 
         new DamageListener(this.testState.playerManager()).onDamageByEntity(new EntityDamageByEntityEvent(wolf, player,

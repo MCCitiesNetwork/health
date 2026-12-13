@@ -47,10 +47,6 @@ class PlayerDatabaseAdapterTest extends AbstractSqliteDatabaseTest {
         prepareDatabase(sharedDbDir, "integration.sqlite");
     }
 
-    private String jdbcUrl() {
-        return "jdbc:sqlite:" + dbFile.toAbsolutePath();
-    }
-
     private static void sync(PlayerDatabaseAdapter adapter, List<Disease> diseases, List<Symptom> symptoms,
                              List<Treatment> treatments, List<Vaccine> vaccines) {
         adapter.syncModels(new LoadedModels(new Category<>(symptoms, true), new Category<>(diseases, true),
@@ -105,7 +101,7 @@ class PlayerDatabaseAdapterTest extends AbstractSqliteDatabaseTest {
 
     @Test
     void unknownPlayerIsEmpty() {
-        try (SqliteDatabase database = new SqliteDatabase(jdbcUrl())) {
+        try (SqliteDatabase database = new SqliteDatabase(SqliteSharedDatabaseSupport.jdbcUrl(dbFile))) {
             PlayerDatabaseAdapter adapter = new PlayerDatabaseAdapter(database, LOGGER);
             PlayerData data = adapter.getPlayerData(UUID.randomUUID());
             Assertions.assertTrue(data.diseaseData().isEmpty());
@@ -121,7 +117,7 @@ class PlayerDatabaseAdapterTest extends AbstractSqliteDatabaseTest {
 
         Instant expiry = Instant.parse("2026-06-01T12:00:00Z");
 
-        try (SqliteDatabase database = new SqliteDatabase(jdbcUrl())) {
+        try (SqliteDatabase database = new SqliteDatabase(SqliteSharedDatabaseSupport.jdbcUrl(dbFile))) {
             PlayerDatabaseAdapter adapter = new PlayerDatabaseAdapter(database, LOGGER);
             sync(adapter, List.of(models.disease()), List.of(models.symptom()), List.of(), List.of(models.vaccine()));
 
@@ -169,7 +165,7 @@ class PlayerDatabaseAdapterTest extends AbstractSqliteDatabaseTest {
         Treatment painkiller = testTreatment("painkiller", diseaseRegistry);
         Treatment antibiotic = testTreatment("antibiotic", diseaseRegistry);
 
-        try (SqliteDatabase database = new SqliteDatabase(jdbcUrl())) {
+        try (SqliteDatabase database = new SqliteDatabase(SqliteSharedDatabaseSupport.jdbcUrl(dbFile))) {
             PlayerDatabaseAdapter adapter = new PlayerDatabaseAdapter(database, LOGGER);
             sync(adapter, List.of(), List.of(), List.of(painkiller, antibiotic), List.of());
 
@@ -195,7 +191,7 @@ class PlayerDatabaseAdapterTest extends AbstractSqliteDatabaseTest {
         PlayerData stale = new PlayerData(UUID.randomUUID());
         stale.addDiseaseSymptoms("gone", List.of("sniffles"));
 
-        try (SqliteDatabase database = new SqliteDatabase(jdbcUrl())) {
+        try (SqliteDatabase database = new SqliteDatabase(SqliteSharedDatabaseSupport.jdbcUrl(dbFile))) {
             PlayerDatabaseAdapter adapter = new PlayerDatabaseAdapter(database, LOGGER);
             sync(adapter, List.of(models.disease()), List.of(models.symptom()), List.of(), List.of());
 
@@ -212,7 +208,7 @@ class PlayerDatabaseAdapterTest extends AbstractSqliteDatabaseTest {
         failing.addDiseaseSymptoms("cold", List.of("sniffles"));
         PlayerData healthy = new PlayerData(UUID.randomUUID());
         healthy.addDiseaseSymptoms("cold", List.of("sniffles"));
-        try (SqliteDatabase database = new SqliteDatabase(jdbcUrl())) {
+        try (SqliteDatabase database = new SqliteDatabase(SqliteSharedDatabaseSupport.jdbcUrl(dbFile))) {
             PlayerDatabaseAdapter adapter = new PlayerDatabaseAdapter(database, LOGGER);
             sync(adapter, List.of(models.disease()), List.of(models.symptom()),
                     List.of(testTreatment("syrup", new SimpleRegistry<>("diseases"))), List.of());
@@ -232,7 +228,7 @@ class PlayerDatabaseAdapterTest extends AbstractSqliteDatabaseTest {
     }
 
     private void execute(String sql) throws SQLException {
-        try (Connection connection = DriverManager.getConnection(jdbcUrl());
+        try (Connection connection = DriverManager.getConnection(SqliteSharedDatabaseSupport.jdbcUrl(dbFile));
              Statement statement = connection.createStatement()) {
             statement.execute(sql);
         }
@@ -247,7 +243,7 @@ class PlayerDatabaseAdapterTest extends AbstractSqliteDatabaseTest {
         data.addDiseaseSymptoms("gone", List.of("sniffles"));
         data.setBloodstreamLevel("gone-treatment", 5);
 
-        try (SqliteDatabase database = new SqliteDatabase(jdbcUrl())) {
+        try (SqliteDatabase database = new SqliteDatabase(SqliteSharedDatabaseSupport.jdbcUrl(dbFile))) {
             PlayerDatabaseAdapter adapter = new PlayerDatabaseAdapter(database, LOGGER);
             sync(adapter, List.of(models.disease()), List.of(models.symptom()), List.of(), List.of());
 
@@ -263,7 +259,7 @@ class PlayerDatabaseAdapterTest extends AbstractSqliteDatabaseTest {
         PlayerData infected = new PlayerData(UUID.randomUUID());
         infected.addDiseaseSymptoms("cold", List.of("sniffles"));
 
-        try (SqliteDatabase database = new SqliteDatabase(jdbcUrl())) {
+        try (SqliteDatabase database = new SqliteDatabase(SqliteSharedDatabaseSupport.jdbcUrl(dbFile))) {
             PlayerDatabaseAdapter adapter = new PlayerDatabaseAdapter(database, LOGGER);
             sync(adapter, List.of(models.disease()), List.of(models.symptom()), List.of(), List.of());
             adapter.savePlayerData(infected);
@@ -282,7 +278,7 @@ class PlayerDatabaseAdapterTest extends AbstractSqliteDatabaseTest {
         PlayerData infected = new PlayerData(UUID.randomUUID());
         infected.addDiseaseSymptoms("cold", List.of("sniffles"));
 
-        try (SqliteDatabase database = new SqliteDatabase(jdbcUrl())) {
+        try (SqliteDatabase database = new SqliteDatabase(SqliteSharedDatabaseSupport.jdbcUrl(dbFile))) {
             PlayerDatabaseAdapter adapter = new PlayerDatabaseAdapter(database, LOGGER);
             sync(adapter, List.of(models.disease()), List.of(models.symptom()), List.of(), List.of());
             adapter.savePlayerData(infected);
@@ -308,13 +304,13 @@ class PlayerDatabaseAdapterTest extends AbstractSqliteDatabaseTest {
         PlayerData written = new PlayerData(playerId);
         written.addDiseaseSymptoms("cold", List.of("sniffles"));
 
-        try (SqliteDatabase database = new SqliteDatabase(jdbcUrl())) {
+        try (SqliteDatabase database = new SqliteDatabase(SqliteSharedDatabaseSupport.jdbcUrl(dbFile))) {
             PlayerDatabaseAdapter adapter = new PlayerDatabaseAdapter(database, LOGGER);
             sync(adapter, List.of(models.disease()), List.of(models.symptom()), List.of(), List.of(models.vaccine()));
             adapter.savePlayerData(written);
         }
 
-        try (SqliteDatabase reopened = new SqliteDatabase(jdbcUrl())) {
+        try (SqliteDatabase reopened = new SqliteDatabase(SqliteSharedDatabaseSupport.jdbcUrl(dbFile))) {
             PlayerDatabaseAdapter adapter = new PlayerDatabaseAdapter(reopened, LOGGER);
             assertEquivalent(written, adapter.getPlayerData(playerId));
         }

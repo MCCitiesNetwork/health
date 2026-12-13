@@ -11,7 +11,6 @@ import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.Duration;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -20,11 +19,6 @@ public class DiseaseTestUtil {
 
     private DiseaseTestUtil() {
 
-    }
-
-    public static <K> void assertCollectionImmutable(@NotNull Collection<K> collection, @NotNull K def) {
-        Assertions.assertThrows(Exception.class, () -> collection.add(def));
-        Assertions.assertThrows(Exception.class, () -> collection.remove(def));
     }
 
     public static <K, V> void assertMapImmutable(@NotNull Map<K, V> map, @NotNull K key, @NotNull V value) {

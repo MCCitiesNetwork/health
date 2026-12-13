@@ -1,5 +1,6 @@
 package com.minecraftcitiesnetwork.health.database.sqlite;
 
+import com.minecraftcitiesnetwork.health.database.SqliteSharedDatabaseSupport;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -189,7 +190,7 @@ class SqliteSchemaMigratorTest {
     }
 
     private String jdbcUrl(String fileName) {
-        return "jdbc:sqlite:" + dir.resolve(fileName).toAbsolutePath();
+        return SqliteSharedDatabaseSupport.jdbcUrl(dir.resolve(fileName));
     }
 
     private static void writeFutureSchemaVersion(String jdbcUrl, int version, String description) throws SQLException {
