@@ -16,13 +16,12 @@ import com.minecraftcitiesnetwork.health.utils.store.KeyValueStore;
 import com.minecraftcitiesnetwork.health.utils.store.TypedKey;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 
 public class MobDamageInfectionCriteria implements InfectionCriteria {
 
     public static final TypedKey<EntityDamageIncident> KEY_ENTITY_DAMAGE_INCIDENT =
-            new TypedKey<>(EntityDamageIncident.class, Keys.create("last-entity-damage"));
+            new TypedKey<>(Keys.create("last-entity-damage"));
 
     private final MobDamageData data;
     private final Component entityListComponent;
@@ -30,8 +29,7 @@ public class MobDamageInfectionCriteria implements InfectionCriteria {
     public MobDamageInfectionCriteria(@NotNull MobDamageData data) {
         this.data = data;
         List<TextComponent> entityNames = data.entityTypes().stream().map(EntityType::name)
-                .map(name -> name.replace("_", " ").toLowerCase(Locale.ENGLISH))
-                .map(Utils::toTitleCase)
+                .map(Utils::readableName)
                 .map(Component::text)
                 .toList();
         this.entityListComponent = CommandUtil.toCommaSeparated(entityNames);

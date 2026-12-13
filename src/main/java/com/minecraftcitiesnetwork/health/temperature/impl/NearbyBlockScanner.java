@@ -26,7 +26,7 @@ final class NearbyBlockScanner {
 
     /** @param name distinguishes this scanner's answers from the others' */
     NearbyBlockScanner(@NotNull @KeyPattern.Value String name, @NotNull Predicate<Block> wanted, int radius) {
-        this.key = new TypedKey<>(Scan.class, Keys.create(name));
+        this.key = new TypedKey<>(Keys.create(name));
         this.wanted = wanted;
         this.radius = radius;
     }

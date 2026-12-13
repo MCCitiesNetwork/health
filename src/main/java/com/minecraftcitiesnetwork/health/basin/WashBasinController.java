@@ -23,8 +23,7 @@ import java.util.concurrent.Executor;
 
 public class WashBasinController {
 
-    public static final TypedKey<Instant> WASH_BASIN_LAST_INTERACTION = new TypedKey<>(Instant.class,
-            Key.key("health:wash-basin-last-interaction"));
+    public static final TypedKey<Instant> WASH_BASIN_LAST_INTERACTION = new TypedKey<>(Key.key("health:wash-basin-last-interaction"));
 
     private final Plugin plugin;
     private final DatabaseExecutor databaseExecutor;

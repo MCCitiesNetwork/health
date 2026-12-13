@@ -3,7 +3,7 @@ package com.minecraftcitiesnetwork.health.command;
 import com.minecraftcitiesnetwork.health.Permissions;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextComponent;
+import net.kyori.adventure.text.JoinConfiguration;
 import org.bukkit.command.CommandSender;
 import org.incendo.cloud.Command;
 import org.incendo.cloud.context.CommandContext;
@@ -58,12 +58,9 @@ public class HelpCommand<C extends CommandSourceStack> implements CloudCommand<C
             sender.sendMessage(this.messageContainer.prefixedMessageFor("help.none"));
             return;
         }
-        TextComponent.Builder builder = Component.text()
-                .append(this.messageContainer.messageFor("help.header"));
-        for (Component line : visible) {
-            builder.appendNewline().append(line);
-        }
-        builder.appendNewline().append(this.messageContainer.messageFor("help.footer"));
-        sender.sendMessage(builder.build());
+        sender.sendMessage(Component.join(JoinConfiguration.newlines(),
+                this.messageContainer.messageFor("help.header"),
+                Component.join(JoinConfiguration.newlines(), visible),
+                this.messageContainer.messageFor("help.footer")));
     }
 }

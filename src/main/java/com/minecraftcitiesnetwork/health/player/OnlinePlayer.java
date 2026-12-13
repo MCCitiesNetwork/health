@@ -185,6 +185,9 @@ public class OnlinePlayer {
     }
 
     private void transmitDiseasesToNearbyPlayers() {
+        if (this.diseases.values().stream().noneMatch(Disease::isContagious)) {
+            return;
+        }
         Location ourLocation = this.player.getLocation();
         World world = this.player.getWorld();
         Map<OnlinePlayer, Double> distanceMap = new HashMap<>();
@@ -233,7 +236,8 @@ public class OnlinePlayer {
             if (!isInfectionCheckDue(disease, now)) {
                 continue;
             }
-            if (disease.canInfect(this) && Utils.shouldRollPercent(disease.getInfectionChance())) {
+            if (!isInfected(disease) && disease.canInfect(this)
+                    && Utils.shouldRollPercent(disease.getInfectionChance())) {
                 addDisease(disease);
             }
             scheduleNextInfectionCheck(disease, now);

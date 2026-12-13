@@ -22,10 +22,8 @@ public class GlowAction extends Action {
     // Paper 1.21.4 supports team names longer than the legacy 16-char limit.
     private static final String TEAM_PREFIX = "_h_glow_";
 
-    @SuppressWarnings("unchecked")
     private static final TypedKey<List<GlowEntry>> KEY_ACTIVE_GLOWS =
-            new TypedKey<>((Class<List<GlowEntry>>) (Class<?>) List.class,
-                    Keys.create("glow-active"));
+            new TypedKey<>(Keys.create("glow-active"));
 
     private final NamedTextColor colour;
     private final int priority;

@@ -1,6 +1,5 @@
 package com.minecraftcitiesnetwork.health.utils;
 
-import io.papermc.paper.util.Tick;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.Duration;
@@ -101,13 +100,5 @@ public final class DurationParser {
         }
 
         return Duration.ofMillis(totalMillis);
-    }
-
-    /**
-     * Convenience wrapper that returns the parsed duration in Minecraft ticks (20 ticks per
-     * second). Sub-tick precision is rounded down via {@link Tick#fromDuration(Duration)}.
-     */
-    public static int parseToTicks(@NotNull String input) {
-        return Tick.tick().fromDuration(parse(input));
     }
 }

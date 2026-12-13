@@ -10,36 +10,33 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 
 public class MessageContainer {
 
-    private final Map<String, Component> messages = new ConcurrentHashMap<>();
-    /** Raw MiniMessage source for scalar keys (for runtime {@code MiniMessage.deserialize} with {@link net.kyori.adventure.text.minimessage.tag.resolver.TagResolver}s). */
-    private final Map<String, String> rawMiniMessages = new ConcurrentHashMap<>();
+    private volatile MessageDefinitions definitions = new MessageDefinitions(Map.of(), Map.of());
 
     public String plaintextMessageFor(@NotNull String key) {
         return PlainTextComponentSerializer.plainText().serialize(messageFor(key));
     }
 
     public Component prefix() {
-        return this.messages.getOrDefault("prefix", Component.empty());
+        return this.definitions.resolvedComponents().getOrDefault("prefix", Component.empty());
     }
 
     /** Whether {@code key} is present, as opposed to present with an empty value. */
     public boolean has(@NotNull String key) {
-        return this.messages.containsKey(key);
+        return this.definitions.resolvedComponents().containsKey(key);
     }
 
     /** Every loaded key, in no particular order. */
     @NotNull
     public Set<String> keys() {
-        return Collections.unmodifiableSet(this.messages.keySet());
+        return Collections.unmodifiableSet(this.definitions.resolvedComponents().keySet());
     }
 
     @NotNull
     public Component messageFor(@NotNull String key) {
-        return this.messages.getOrDefault(key, Component.text(key));
+        return this.definitions.resolvedComponents().getOrDefault(key, Component.text(key));
     }
 
     @NotNull
@@ -53,11 +50,6 @@ public class MessageContainer {
         return prefix().appendSpace().append(template(key, resolvers));
     }
 
-    public void clear() {
-        this.messages.clear();
-        this.rawMiniMessages.clear();
-    }
-
     /**
      * Raw MiniMessage string as loaded from config (for templates using {@code <hover>}, {@code Placeholder}, etc.).
      *
@@ -65,7 +57,7 @@ public class MessageContainer {
      */
     @Nullable
     public String rawMiniMessageFor(@NotNull String key) {
-        return this.rawMiniMessages.get(key);
+        return this.definitions.rawMiniMessageSources().get(key);
     }
 
     /**
@@ -91,9 +83,6 @@ public class MessageContainer {
     }
 
     public void load(@NotNull MessageDefinitions definitions) {
-        this.messages.clear();
-        this.rawMiniMessages.clear();
-        this.messages.putAll(definitions.resolvedComponents());
-        this.rawMiniMessages.putAll(definitions.rawMiniMessageSources());
+        this.definitions = definitions;
     }
 }

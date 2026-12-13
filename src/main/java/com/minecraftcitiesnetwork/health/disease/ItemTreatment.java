@@ -11,7 +11,6 @@ import com.minecraftcitiesnetwork.health.utils.store.TypedKey;
 
 import java.util.Collection;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -22,18 +21,14 @@ public class ItemTreatment implements Treatment {
 
     private final ItemTreatmentModelData data;
     private final Set<Disease> curedDiseases;
-    private final TypedKey<SymptomProfile> profileKey;
+    private final TypedKey<List<Symptom>> profileKey;
 
     public ItemTreatment(
             @NotNull GameModelRegistry<Disease> diseaseRegistry,
             @NotNull ItemTreatmentModelData data
     ) {
         this.data = data;
-        this.curedDiseases = data.curableDiseases().stream()
-                .map(diseaseRegistry::getFor)
-                .filter(Optional::isPresent)
-                .map(Optional::get)
-                .collect(Collectors.toUnmodifiableSet());
+        this.curedDiseases = diseaseRegistry.mapIds(data.curableDiseases()).collect(Collectors.toUnmodifiableSet());
         this.profileKey = PROFILE_MANAGER.createKey(this);
     }
 

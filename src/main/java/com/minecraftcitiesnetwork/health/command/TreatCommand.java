@@ -20,8 +20,7 @@ import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import com.minecraftcitiesnetwork.health.utils.registry.GameModelRegistry;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.ArrayList;
-import java.util.Collection;
+import java.util.List;
 
 public class TreatCommand<C extends CommandSourceStack> implements CloudCommand<C> {
 
@@ -84,38 +83,17 @@ public class TreatCommand<C extends CommandSourceStack> implements CloudCommand<
             sender.sendMessage(finalMessage);
             return;
         }
-        if (!context.flags().contains(this.diseaseFlag)) {
-            // cure all
-            Collection<Disease> diseases = onlinePlayer.getDiseases()
-                    .values()
-                    .stream()
-                    .toList();
-            Collection<Component> diseaseNames = diseases.stream().map(Disease::displayName).toList();
+        List<Disease> cured;
+        if (context.flags().contains(this.diseaseFlag)) {
+            cured = context.flags().getAll(this.diseaseFlag).stream().filter(onlinePlayer::removeDisease).toList();
+        } else {
+            cured = List.copyOf(onlinePlayer.getDiseases().values());
             onlinePlayer.removeAllDiseases();
-            Component cureMessage = CommandUtil.getCureMessage(this.messageContainer, onlinePlayer, diseaseNames);
-            sender.sendMessage(cureMessage);
-            if (!sender.equals(onlinePlayer.getPlayer())) {
-                sendCureMessages(onlinePlayer.getPlayer(), diseases);
-            }
-            return;
         }
-        Collection<Disease> toCure = context.flags().getAll(this.diseaseFlag);
-        Collection<Disease> actuallyCured = new ArrayList<>();
-        for (Disease disease : toCure) {
-            if (onlinePlayer.removeDisease(disease)) {
-                actuallyCured.add(disease);
-            }
+        sender.sendMessage(CommandUtil.getCureMessage(this.messageContainer, onlinePlayer,
+                cured.stream().map(Disease::displayName).toList()));
+        if (!sender.equals(target)) {
+            cured.forEach(disease -> target.sendMessage(disease.data().cureMessage()));
         }
-        Component cureMessage = CommandUtil.getCureMessage(this.messageContainer,
-                onlinePlayer,
-                actuallyCured.stream().map(Disease::displayName).toList());
-        sender.sendMessage(cureMessage);
-        if (!sender.equals(onlinePlayer.getPlayer())) {
-            sendCureMessages(onlinePlayer.getPlayer(), actuallyCured);
-        }
-    }
-
-    private void sendCureMessages(@NotNull Player player, Collection<Disease> cured) {
-        cured.forEach(disease -> player.sendMessage(disease.data().cureMessage()));
     }
 }

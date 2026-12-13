@@ -3,7 +3,6 @@ package com.minecraftcitiesnetwork.health.disease.infection;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Location;
-import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.block.Biome;
 import org.bukkit.entity.Player;
@@ -13,7 +12,6 @@ import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import com.minecraftcitiesnetwork.health.disease.model.infection.BiomeData;
 import com.minecraftcitiesnetwork.health.utils.Utils;
 
-import java.util.Locale;
 import java.util.StringJoiner;
 
 public class BiomeInfectionCriteria implements InfectionCriteria {
@@ -25,9 +23,7 @@ public class BiomeInfectionCriteria implements InfectionCriteria {
         this.data = data;
         StringJoiner stringJoiner = new StringJoiner(", ");
         for (Biome biome : data.allowedBiomes()) {
-            NamespacedKey key = biome.getKey();
-            String path = key.getKey().replace("_", " ").toLowerCase(Locale.ENGLISH);
-            stringJoiner.add(Utils.toTitleCase(path));
+            stringJoiner.add(Utils.readableName(biome.getKey().getKey()));
         }
         this.biomeListText = stringJoiner.toString();
     }

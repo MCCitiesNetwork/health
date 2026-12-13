@@ -8,7 +8,6 @@ import com.minecraftcitiesnetwork.health.utils.registry.GameModelRegistry;
 import com.minecraftcitiesnetwork.health.utils.registry.Identifiable;
 
 import java.time.Instant;
-import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -19,11 +18,7 @@ public class Vaccine implements Identifiable {
 
     public Vaccine(@NotNull GameModelRegistry<Disease> diseaseRegistry, @NotNull VaccineModelData data) {
         this.data = data;
-        this.protectedDiseases = data.protectedDiseases().stream()
-                .map(diseaseRegistry::getFor)
-                .filter(Optional::isPresent)
-                .map(Optional::get)
-                .collect(Collectors.toUnmodifiableSet());
+        this.protectedDiseases = diseaseRegistry.mapIds(data.protectedDiseases()).collect(Collectors.toUnmodifiableSet());
     }
 
     @NotNull

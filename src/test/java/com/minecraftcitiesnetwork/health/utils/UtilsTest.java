@@ -13,8 +13,8 @@ class UtilsTest {
     }
 
     @Test
-    void titleCasesEachWord() {
-        Assertions.assertEquals("Deep Lukewarm Ocean", Utils.toTitleCase("deep lukewarm ocean"));
-        Assertions.assertEquals("Swamp", Utils.toTitleCase("swamp"));
+    void namesAreTitleCasedWordByWord() {
+        Assertions.assertEquals("Deep Lukewarm Ocean", Utils.readableName("DEEP_LUKEWARM_OCEAN"));
+        Assertions.assertEquals("Swamp", Utils.readableName("swamp"));
     }
 }

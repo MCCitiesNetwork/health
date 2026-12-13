@@ -29,8 +29,7 @@ public class EntityProximityCriteria implements InfectionCriteria {
         for (Map.Entry<EntityType, Integer> entry : data.entityProximities().entrySet()) {
             EntityType entityType = entry.getKey();
             String proximity = NumberFormat.getIntegerInstance(Locale.ENGLISH).format(entry.getValue());
-            String entityTypeName = entityType.name().replace("_", " ").toLowerCase(Locale.ENGLISH);
-            String text = Utils.toTitleCase(entityTypeName) + " (" + proximity + ") blocks";
+            String text = Utils.readableName(entityType.name()) + " (" + proximity + ") blocks";
             joiner.add(text);
         }
         this.entityListText = joiner.toString();

@@ -11,14 +11,13 @@ import com.minecraftcitiesnetwork.health.utils.Keys;
 import com.minecraftcitiesnetwork.health.utils.Utils;
 import com.minecraftcitiesnetwork.health.utils.store.TypedKey;
 
-import java.util.Locale;
 import java.util.Optional;
 import java.util.StringJoiner;
 
 public class ConsumptionInfectionCriteria implements InfectionCriteria {
 
     public static final TypedKey<ConsumedItem> KEY_LAST_CONSUMED_ITEM =
-            new TypedKey<>(ConsumedItem.class, Keys.create("last-consumed-item"));
+            new TypedKey<>(Keys.create("last-consumed-item"));
 
     private final ConsumptionData data;
     private final String itemsText;
@@ -27,8 +26,7 @@ public class ConsumptionInfectionCriteria implements InfectionCriteria {
         this.data = data;
         StringJoiner joiner = new StringJoiner(", ");
         for (Material material : data.items()) {
-            String materialName = material.name().replace("_", " ").toLowerCase(Locale.ENGLISH);
-            joiner.add(Utils.toTitleCase(materialName));
+            joiner.add(Utils.readableName(material.name()));
         }
         for (String nexoId : data.nexoItems()) {
             joiner.add(nexoId);

@@ -1,6 +1,7 @@
 package com.minecraftcitiesnetwork.health.papi;
 
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
@@ -23,6 +24,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
 import java.util.logging.Logger;
 
 public class DiseasePlaceholder extends PlaceholderExpansion {
@@ -70,7 +72,7 @@ public class DiseasePlaceholder extends PlaceholderExpansion {
 
     @Override
     public @NotNull List<String> getPlaceholders() {
-        return List.of("temp", "temperature", "diseases", "symptoms", "vaccines", "team_colour");
+        return List.of("temp", "temperature", "diseases", "symptoms", "side-effects", "vaccines", "team_colour");
     }
 
     @NotNull
@@ -102,40 +104,21 @@ public class DiseasePlaceholder extends PlaceholderExpansion {
             case "team_colour", "health_team_colour" -> GlowAction.activeColour(onlinePlayer)
                     .map(DiseasePlaceholder::toLegacyColourCode)
                     .orElse("");
-            case "diseases" -> {
-                Collection<Disease> diseases = onlinePlayer.getDiseases().values();
-                if (diseases.isEmpty()) {
-                    yield this.pluginConfiguration.coloredPlaceholderNone();
-                }
-                var diseaseNames = diseases.stream().map(Disease::displayName).toList();
-                yield PlainTextComponentSerializer.plainText().serialize(CommandUtil.toCommaSeparated(diseaseNames));
-            }
-            case "symptoms" -> {
-                Collection<Symptom> symptoms = onlinePlayer.flattenActiveSymptoms();
-                if (symptoms.isEmpty()) {
-                    yield this.pluginConfiguration.coloredPlaceholderNone();
-                }
-                var symptomNames = symptoms.stream().map(Symptom::name).toList();
-                yield PlainTextComponentSerializer.plainText().serialize(CommandUtil.toCommaSeparated(symptomNames));
-            }
-            case "side-effects" -> {
-                Collection<Symptom> symptoms = onlinePlayer.flattenActiveSideEffects();
-                if (symptoms.isEmpty()) {
-                    yield this.pluginConfiguration.coloredPlaceholderNone();
-                }
-                var symptomNames = symptoms.stream().map(Symptom::name).toList();
-                yield PlainTextComponentSerializer.plainText().serialize(CommandUtil.toCommaSeparated(symptomNames));
-            }
-            case "vaccines" -> {
-                Collection<Vaccine> vaccines = onlinePlayer.getVaccines().values();
-                if (vaccines.isEmpty()) {
-                    yield this.pluginConfiguration.coloredPlaceholderNone();
-                }
-                var vaccineNames = vaccines.stream().map(Vaccine::name).toList();
-                yield PlainTextComponentSerializer.plainText().serialize(CommandUtil.toCommaSeparated(vaccineNames));
-            }
+            case "diseases" -> names(onlinePlayer.getDiseases().values(), Disease::displayName);
+            case "symptoms" -> names(onlinePlayer.flattenActiveSymptoms(), Symptom::name);
+            case "side-effects" -> names(onlinePlayer.flattenActiveSideEffects(), Symptom::name);
+            case "vaccines" -> names(onlinePlayer.getVaccines().values(), Vaccine::name);
             default -> unknownPlaceholder(normalizedParams);
         };
+    }
+
+    @NotNull
+    private <T> String names(@NotNull Collection<T> models, @NotNull Function<T, Component> name) {
+        if (models.isEmpty()) {
+            return this.pluginConfiguration.coloredPlaceholderNone();
+        }
+        return PlainTextComponentSerializer.plainText()
+                .serialize(CommandUtil.toCommaSeparated(models.stream().map(name).toList()));
     }
 
     /** Renders {@code placeholder.unknown} and logs {@code params} once. */

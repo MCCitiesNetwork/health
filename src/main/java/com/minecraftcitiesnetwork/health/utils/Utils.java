@@ -3,8 +3,10 @@ package com.minecraftcitiesnetwork.health.utils;
 import org.jetbrains.annotations.NotNull;
 
 import java.text.DecimalFormat;
-import java.util.StringJoiner;
+import java.util.Arrays;
+import java.util.Locale;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.stream.Collectors;
 
 public class Utils {
 
@@ -28,20 +30,13 @@ public class Utils {
         return value < chance;
     }
 
-    public static String toTitleCase(@NotNull String text) {
-        String[] split = text.split(" ");
-        for (int i = 0; i < split.length; i++) {
-            String raw = split[i];
-            if (raw.length() > 1) {
-                String formatted = Character.toUpperCase(raw.charAt(0)) + raw.substring(1);
-                split[i] = formatted;
-            }
-        }
-        StringJoiner joiner = new StringJoiner(" ");
-        for (String s : split) {
-            joiner.add(s);
-        }
-        return joiner.toString();
+    /** Turns a constant such as {@code DEEP_OCEAN} into {@code Deep Ocean}. */
+    @NotNull
+    public static String readableName(@NotNull String constant) {
+        return Arrays.stream(constant.toLowerCase(Locale.ROOT).split("_"))
+                .filter(word -> !word.isEmpty())
+                .map(word -> Character.toUpperCase(word.charAt(0)) + word.substring(1))
+                .collect(Collectors.joining(" "));
     }
 
     public static String format(double d) {

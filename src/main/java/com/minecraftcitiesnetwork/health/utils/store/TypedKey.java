@@ -3,8 +3,6 @@ package com.minecraftcitiesnetwork.health.utils.store;
 import net.kyori.adventure.key.Key;
 import org.jetbrains.annotations.NotNull;
 
-
-public record TypedKey<T>(@NotNull Class<T> type, @NotNull Key key) {
-
-
+/** Names a value in a {@link KeyValueStore}. Two keys with the same name must have the same type. */
+public record TypedKey<T>(@NotNull Key key) {
 }

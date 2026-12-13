@@ -86,13 +86,9 @@ public class TreatmentUtil {
         Collection<SideEffectData> sideEffects = treatment.sideEffects();
         Collection<Symptom> toApply = new ArrayList<>();
         for (SideEffectData sideEffectData : sideEffects) {
-            boolean shouldApply;
-            if (sideEffectData.cause() == SideEffectCause.UNAVOIDABLE
-            || (misdiagnosis && sideEffectData.cause() == SideEffectCause.MISDIAGNOSIS)) {
-                shouldApply = true;
-            } else {
-                shouldApply = Utils.shouldRollPercent(sideEffectData.chancePercent());
-            }
+            boolean shouldApply = sideEffectData.cause() == SideEffectCause.UNAVOIDABLE
+                    || (misdiagnosis && sideEffectData.cause() == SideEffectCause.MISDIAGNOSIS)
+                    || Utils.shouldRollPercent(sideEffectData.chancePercent());
             if (!shouldApply) {
                 continue;
             }
@@ -117,14 +113,13 @@ public class TreatmentUtil {
             @NotNull Duration duration
     ) {
         int durationTicks = Tick.tick().fromDuration(duration);
+        Runnable removal = () -> this.symptomRegistry.getFor(symptomId)
+                .ifPresent(symptom -> treatment.removeSymptom(target, symptom));
         if (durationTicks <= 0) {
-            this.symptomRegistry.getFor(symptomId)
-                    .ifPresent(symptom -> treatment.removeSymptom(target, symptom));
+            removal.run();
             return;
         }
-        target.getTaskContainer(treatment)
-                .scheduleTask(() -> this.symptomRegistry.getFor(symptomId)
-                        .ifPresent(symptom -> treatment.removeSymptom(target, symptom)), durationTicks);
+        target.getTaskContainer(treatment).scheduleTask(removal, durationTicks);
     }
 
     public void scheduleRemovalForRestoredSideEffects(

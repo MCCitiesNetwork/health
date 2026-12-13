@@ -25,8 +25,7 @@ import java.util.logging.Logger;
 
 public class BiomeModifier implements TempModifier {
 
-    private static final TypedKey<UserBiomeData> KEY_BIOME_DATA = new TypedKey<>(UserBiomeData.class,
-            Key.key("health:biome_data"));
+    private static final TypedKey<UserBiomeData> KEY_BIOME_DATA = new TypedKey<>(Key.key("health:biome_data"));
 
     private final Map<Biome, Double> offsets;
     private final Map<Biome, BiomeStay> stays;

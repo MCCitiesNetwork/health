@@ -34,7 +34,7 @@ public class Disease implements Identifiable, SymptomHolder {
     private final List<InfectionCriteria> infectionCriteria;
     private final List<DiseaseSymptomData> symptoms;
     private final List<Symptom> flattenedSymptoms;
-    private final TypedKey<SymptomProfile> profileKey;
+    private final TypedKey<List<Symptom>> profileKey;
 
     public Disease(@NotNull GameModelRegistry<Symptom> symptomsRegistry, @NotNull DiseaseModelData data) {
         this.data = data;

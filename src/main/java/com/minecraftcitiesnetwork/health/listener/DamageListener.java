@@ -10,9 +10,9 @@ import com.minecraftcitiesnetwork.health.disease.infection.DamageInfectionCriter
 import com.minecraftcitiesnetwork.health.disease.infection.MobDamageInfectionCriteria;
 import com.minecraftcitiesnetwork.health.manager.impl.PlayerManager;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
-import com.minecraftcitiesnetwork.health.utils.DamageCache;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.EnumMap;
 
 public class DamageListener implements Listener {
     private final PlayerManager playerManager;
@@ -32,9 +32,10 @@ public class DamageListener implements Listener {
         }
         EntityDamageEvent.DamageCause damageCause = event.getCause();
         double damage = event.getFinalDamage();
-        DamageCache damageCache = onlinePlayer.transientKVStore()
-                .getOrCreate(DamageInfectionCriteria.KEY_DAMAGE_CACHE, DamageCache::new);
-        damageCache.damage(player.getUniqueId(), damageCause, damage);
+        onlinePlayer.transientKVStore()
+                .getOrCreate(DamageInfectionCriteria.KEY_RECENT_DAMAGE,
+                        () -> new EnumMap<>(EntityDamageEvent.DamageCause.class))
+                .put(damageCause, damage);
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)

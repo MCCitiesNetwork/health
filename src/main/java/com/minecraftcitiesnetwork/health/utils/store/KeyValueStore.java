@@ -12,13 +12,15 @@ public class KeyValueStore {
     private final Map<TypedKey<?>, Object> values = new HashMap<>();
 
     @NotNull
+    @SuppressWarnings("unchecked")
     public <T> Optional<T> value(@NotNull TypedKey<T> key) {
-        return Optional.ofNullable(this.values.get(key)).map(key.type()::cast);
+        return Optional.ofNullable((T) this.values.get(key));
     }
 
     @NotNull
+    @SuppressWarnings("unchecked")
     public <T> T getOrCreate(@NotNull TypedKey<T> key, @NotNull Supplier<T> supplier) {
-        return key.type().cast(this.values.computeIfAbsent(key, unused -> supplier.get()));
+        return (T) this.values.computeIfAbsent(key, unused -> supplier.get());
     }
 
     public <T> void value(@NotNull TypedKey<T> key, @NotNull T value) {

@@ -15,9 +15,8 @@ import java.util.UUID;
 
 public final class TreatmentDamageAttribution {
 
-    @SuppressWarnings("unchecked")
     private static final TypedKey<Map<String, UUID>> KEY_APPLICATORS =
-            new TypedKey<>((Class<Map<String, UUID>>) (Class<?>) Map.class, Keys.create("treatment-damage-applicators"));
+            new TypedKey<>(Keys.create("treatment-damage-applicators"));
 
     private TreatmentDamageAttribution() {
         throw new IllegalStateException("Cannot instantiate static utility class");
