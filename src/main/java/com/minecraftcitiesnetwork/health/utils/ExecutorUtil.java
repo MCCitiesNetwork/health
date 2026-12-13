@@ -1,11 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- *
- * Could not load the following classes:
- *  com.google.common.util.concurrent.ThreadFactoryBuilder
- *  org.bukkit.Bukkit
- *  org.bukkit.plugin.Plugin
- */
 package com.minecraftcitiesnetwork.health.utils;
 
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
@@ -13,6 +5,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
 
 import javax.annotation.Nonnull;
+import java.time.Duration;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
@@ -27,15 +20,9 @@ public class ExecutorUtil {
 
     public ExecutorUtil(@Nonnull Plugin plugin) {
         this.plugin = plugin;
-        this.executor = Executors.newFixedThreadPool(Math.min(Runtime.getRuntime().availableProcessors(), 2),
+        // One thread, so a join's load cannot overtake the save queued when that player quit.
+        this.executor = Executors.newSingleThreadExecutor(
                 new ThreadFactoryBuilder().setNameFormat("Health Database Thread %d").build());
-    }
-
-    public void executeData(Runnable runnable) {
-        if (shutdown) {
-            return;
-        }
-        executor.execute(runnable);
     }
 
     @Nonnull
@@ -63,29 +50,25 @@ public class ExecutorUtil {
         return future;
     }
 
-    public void close() {
-        try {
-            shutdown = true;
-            this.plugin.getLogger().info("Shutting down database executor now...");
-            shutdownAndAwaitTermination();
-        } catch (Exception ex) {
-            ex.printStackTrace();
-        }
-    }
-
-    private void shutdownAndAwaitTermination() {
+    /**
+     * Stops accepting work and waits for what is already queued, which includes player saves.
+     *
+     * @return whether everything queued finished within {@code timeout}
+     */
+    public boolean close(@Nonnull Duration timeout) {
+        this.shutdown = true;
         this.executor.shutdown();
         try {
-            if (this.executor.awaitTermination(60L, TimeUnit.SECONDS)) {
-                this.executor.shutdownNow();
-                if (!this.executor.awaitTermination(60L, TimeUnit.SECONDS)) {
-                    this.plugin.getLogger().severe("Pool did not terminate!");
-                }
+            if (this.executor.awaitTermination(timeout.toMillis(), TimeUnit.MILLISECONDS)) {
+                return true;
             }
-        } catch (InterruptedException ie) {
+            this.plugin.getLogger().severe("Database work did not finish within " + timeout.toSeconds()
+                    + "s; abandoning " + this.executor.shutdownNow().size() + " queued task(s).");
+        } catch (InterruptedException ex) {
             this.executor.shutdownNow();
             Thread.currentThread().interrupt();
         }
+        return false;
     }
 
     public void runSync(Runnable runnable) {
