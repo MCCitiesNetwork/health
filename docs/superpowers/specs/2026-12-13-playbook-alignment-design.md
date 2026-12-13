@@ -145,11 +145,13 @@ table and the LuckPerms commands to apply it.
 
 - All 15 `printStackTrace` calls become `logger.log(Level, message, exception)`.
 - `javax.annotation` nullability becomes JetBrains annotations throughout.
-- Executors are passed as `Executor` parameters. `ExecutorUtil` and its static scheduler call go.
+- Executors are passed as `Executor` parameters. `DatabaseExecutor`, one thread,
+  replaces `ExecutorUtil` and its static scheduler call.
 - A missing configuration key logs one warning per file. A reference copy of each bundled file is
   written to `defaults/`.
 - Permission strings live in `Permissions` as constants.
-- The dummy data written and re-read on every start (`DummyData`, `DevDummyDataYaml`) moves to tests.
+- The dummy data written and re-read on every start (`DummyData`, `DevDummyDataYaml`) is replaced by a
+  hand-written `examples.yml`, copied to `defaults/` and loaded by a test.
 - A test checks that `paper-plugin.yml` declares every permission the code uses, and that no `op`
   node sits under `health.user`.
 

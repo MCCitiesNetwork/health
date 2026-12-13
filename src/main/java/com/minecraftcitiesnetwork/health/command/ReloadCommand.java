@@ -8,21 +8,22 @@ import org.incendo.cloud.context.CommandContext;
 import org.jetbrains.annotations.NotNull;
 import com.minecraftcitiesnetwork.health.DiseasePlugin;
 import com.minecraftcitiesnetwork.health.localization.MessageContainer;
-import com.minecraftcitiesnetwork.health.utils.ExecutorUtil;
+
+import java.util.concurrent.Executor;
 
 
 public class ReloadCommand<C extends CommandSourceStack> implements CloudCommand<C> {
 
     private final MessageContainer messageContainer;
     private final DiseasePlugin plugin;
-    private final ExecutorUtil executorUtil;
+    private final Executor mainThreadExecutor;
 
     public ReloadCommand(@NotNull MessageContainer messageContainer,
-                         @NotNull ExecutorUtil executorUtil,
+                         @NotNull Executor mainThreadExecutor,
                          @NotNull DiseasePlugin plugin) {
         this.messageContainer = messageContainer;
         this.plugin = plugin;
-        this.executorUtil = executorUtil;
+        this.mainThreadExecutor = mainThreadExecutor;
     }
 
     @NotNull
@@ -44,6 +45,6 @@ public class ReloadCommand<C extends CommandSourceStack> implements CloudCommand
             return;
         }
         String key = succeeded ? "reload.complete" : "reload.failed";
-        this.executorUtil.runSync(() -> sender.sendMessage(this.messageContainer.prefixedMessageFor(key)));
+        this.mainThreadExecutor.execute(() -> sender.sendMessage(this.messageContainer.prefixedMessageFor(key)));
     }
 }

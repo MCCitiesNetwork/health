@@ -60,16 +60,17 @@ public final class SqliteSchemaMigrator {
         return DEFAULT_MIGRATIONS;
     }
 
-    public static void migrate(
+    /** @return whether this was a 4.x database, whose tables have now been renamed */
+    public static boolean migrate(
             @NotNull String jdbcUrl,
             @NotNull Path baseResourceDir,
             @NotNull List<MigrationStep> steps,
             @NotNull Logger logger
     ) throws IOException, SQLException {
-        migrate(jdbcUrl, baseResourceDir, steps, logger, SqliteSchemaMigrator::unusedCopyName);
+        return migrate(jdbcUrl, baseResourceDir, steps, logger, SqliteSchemaMigrator::unusedCopyName);
     }
 
-    static void migrate(
+    static boolean migrate(
             @NotNull String jdbcUrl,
             @NotNull Path baseResourceDir,
             @NotNull List<MigrationStep> steps,
@@ -81,7 +82,8 @@ public final class SqliteSchemaMigrator {
         try (Connection connection = dataSource.getConnection()) {
             // Before anything is changed, and outside a transaction, which VACUUM INTO needs.
             connection.setAutoCommit(true);
-            if (isBelowRename(connection)) {
+            boolean renaming = isBelowRename(connection);
+            if (renaming) {
                 Path copy = copyName.apply(Path.of(jdbcUrl.substring(URL_PREFIX.length())));
                 copyDatabase(connection, copy);
                 logger.info("Copied the database to " + copy + " before renaming its tables");
@@ -136,6 +138,7 @@ public final class SqliteSchemaMigrator {
                 connection.commit();
                 logger.info("Applied migration V" + step.version() + ": " + step.description());
             }
+            return renaming;
         } finally {
             dataSource.forceCloseAll();
         }

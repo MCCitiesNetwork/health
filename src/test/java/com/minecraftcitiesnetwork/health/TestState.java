@@ -28,7 +28,7 @@ import com.minecraftcitiesnetwork.health.manager.impl.WashBasinManager;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import com.minecraftcitiesnetwork.health.player.PlayerFactory;
 import com.minecraftcitiesnetwork.health.player.SimplePlayerFactory;
-import com.minecraftcitiesnetwork.health.utils.ExecutorUtil;
+import com.minecraftcitiesnetwork.health.utils.DatabaseExecutor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -43,11 +43,13 @@ import java.sql.Statement;
 import java.time.Duration;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.Executor;
 
 public final class TestState {
 
     private final ServerMock serverMock;
-    private final ExecutorUtil executorUtil;
+    private final DatabaseExecutor databaseExecutor;
+    private final Executor mainThreadExecutor;
     private final Path tempDbFile;
     private final SqliteDatabase database;
     private final PlayerDatabaseAdapter playerDatabaseAdapter;
@@ -62,7 +64,8 @@ public final class TestState {
     public TestState() {
         this.serverMock = MockBukkit.mock();
         this.plugin = MockBukkit.createMockPlugin();
-        this.executorUtil = new ExecutorUtil(this.plugin);
+        this.databaseExecutor = new DatabaseExecutor(this.plugin.getLogger());
+        this.mainThreadExecutor = work -> this.serverMock.getScheduler().runTask(this.plugin, work);
         try {
             this.tempDbFile = Files.createTempFile("health-test-", ".sqlite");
             String jdbcUrl = "jdbc:sqlite:" + this.tempDbFile.toAbsolutePath();
@@ -84,7 +87,7 @@ public final class TestState {
         TemperatureModifiers temperatureModifiers = new TemperatureModifiers(this.plugin, pluginConfiguration);
         EssentialsManager essentialsManager = new EssentialsManager();
         essentialsManager.load(this.plugin);
-        this.playerManager = new PlayerManager(this.plugin, this.executorUtil, this.playerDatabaseAdapter,
+        this.playerManager = new PlayerManager(this.plugin, this.databaseExecutor, this.mainThreadExecutor, this.playerDatabaseAdapter,
                 pluginConfiguration, temperatureModifiers, essentialsManager);
         this.diseaseManager = new DiseaseManager(
                 this.plugin.getLogger(),
@@ -94,7 +97,7 @@ public final class TestState {
                 pluginConfiguration,
                 this.serverMock
         );
-        this.washBasinManager = new WashBasinManager(this.executorUtil, this.blockDatabaseAdapter, this.playerManager,
+        this.washBasinManager = new WashBasinManager(this.databaseExecutor, this.mainThreadExecutor, this.blockDatabaseAdapter, this.playerManager,
                 this.messageContainer);
         this.playerFactory = new SimplePlayerFactory(this.plugin,
                 this.diseaseManager,
@@ -114,7 +117,7 @@ public final class TestState {
 
     /** Finishes all database work, then runs what it scheduled for the main thread. */
     public void settle() {
-        if (!this.executorUtil.close(Duration.ofSeconds(5))) {
+        if (!this.databaseExecutor.close(Duration.ofSeconds(5))) {
             throw new IllegalStateException("database work did not finish");
         }
         this.serverMock.getScheduler().performTicks(2);
@@ -125,7 +128,7 @@ public final class TestState {
     }
 
     public void teardown() {
-        this.executorUtil.close(Duration.ofSeconds(5));
+        this.databaseExecutor.close(Duration.ofSeconds(5));
         this.database.close();
         try {
             Files.deleteIfExists(this.tempDbFile);
@@ -139,8 +142,12 @@ public final class TestState {
         return serverMock;
     }
 
-    public ExecutorUtil executorUtil() {
-        return executorUtil;
+    public Executor databaseExecutor() {
+        return databaseExecutor;
+    }
+
+    public Executor mainThreadExecutor() {
+        return mainThreadExecutor;
     }
 
     public PlayerDatabaseAdapter playerDatabaseAdapter() {

@@ -29,7 +29,7 @@ Nexo is a paid plugin and Health does not enable without it. Never commit its ja
 
 - Deleting a model id cascades to every player's rows for it. Only delete ids when
   `LoadedModels.Category.safeToPrune()` allows it.
-- All database work runs on `ExecutorUtil`'s single thread, so a load cannot overtake a save.
+- All database work runs on `DatabaseExecutor`'s single thread, so a load cannot overtake a save.
 - A failed player load creates no session. Never substitute empty `PlayerData`: it would be saved.
 - `onDisable` drains that thread before the final save and before closing the database.
 - Reload reads everything first and applies it only if every file loaded.
@@ -38,7 +38,10 @@ Nexo is a paid plugin and Health does not enable without it. Never commit its ja
 
 - A new migration needs the `V<n>__*.sql` file and an entry in `SqliteSchemaMigrator`. Never edit a
   shipped one.
-- Declare every permission in `paper-plugin.yml`. A bundle grants its children whatever their default,
+- Permission names are constants in `Permissions`. Declare every one in `paper-plugin.yml`. A bundle grants its children whatever their default,
   so no `default: op` node may sit under `health.user`.
+- `BundledFiles` copies a file to the data folder only when the operator has none, and refreshes the
+  shipped copy in `defaults/`. Never write to the operator's own file.
+- `examples.yml` shows operators each model format; `ExamplesTest` loads it. Update it with the format.
 - Player-facing text belongs in `messages.yml`; `BundledMessagesTest` checks the keys.
 - Design documents and plans are in `docs/superpowers`.

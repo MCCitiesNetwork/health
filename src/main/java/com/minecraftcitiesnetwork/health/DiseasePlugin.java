@@ -1,7 +1,6 @@
 package com.minecraftcitiesnetwork.health;
 
 import org.bukkit.plugin.java.JavaPlugin;
-import com.minecraftcitiesnetwork.health.configuration.DevDummyDataYaml;
 import com.minecraftcitiesnetwork.health.database.BlockDatabaseAdapter;
 import com.minecraftcitiesnetwork.health.database.Database;
 import com.minecraftcitiesnetwork.health.database.PlayerDatabaseAdapter;
@@ -13,6 +12,7 @@ import com.minecraftcitiesnetwork.health.localization.MessageContainer;
 import com.minecraftcitiesnetwork.health.localization.MessageDefinitions;
 import com.minecraftcitiesnetwork.health.localization.MessagesYamlLoader;
 import com.minecraftcitiesnetwork.health.manager.IManager;
+import com.minecraftcitiesnetwork.health.configuration.BundledFiles;
 import com.minecraftcitiesnetwork.health.configuration.PluginConfiguration;
 import com.minecraftcitiesnetwork.health.configuration.PluginRootConfig;
 import com.minecraftcitiesnetwork.health.manager.impl.BloodstreamManager;
@@ -26,10 +26,9 @@ import com.minecraftcitiesnetwork.health.manager.impl.WashBasinManager;
 import com.minecraftcitiesnetwork.health.player.PlayerFactory;
 import com.minecraftcitiesnetwork.health.player.SimplePlayerFactory;
 import com.minecraftcitiesnetwork.health.temperature.TemperatureModifiers;
-import com.minecraftcitiesnetwork.health.utils.ExecutorUtil;
+import com.minecraftcitiesnetwork.health.utils.DatabaseExecutor;
 import org.jetbrains.annotations.NotNull;
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -38,13 +37,16 @@ import java.sql.SQLException;
 import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 import java.util.logging.Level;
 
 public class DiseasePlugin extends JavaPlugin {
 
     private static final Duration SHUTDOWN_TIMEOUT = Duration.ofSeconds(30);
 
-    private ExecutorUtil executorUtil;
+    private BundledFiles bundledFiles;
+    private DatabaseExecutor databaseExecutor;
+    private Executor mainThreadExecutor;
 
     private Database database;
     private BlockDatabaseAdapter blockDatabaseAdapter;
@@ -67,12 +69,16 @@ public class DiseasePlugin extends JavaPlugin {
 
     private void openDatabase() throws IOException, SQLException {
         String jdbcUrl = databaseJdbcUrl();
-        SqliteSchemaMigrator.migrate(
+        boolean renamed = SqliteSchemaMigrator.migrate(
                 jdbcUrl,
                 Path.of("sql/migrations"),
                 SqliteSchemaMigrator.defaultMigrations(),
                 getLogger()
         );
+        if (renamed) {
+            getLogger().warning("Upgraded from Health 4.x. Permissions were renamed too, and the old names no "
+                    + "longer work: see docs/upgrading-to-5.0.md in the Health repository.");
+        }
         this.database = new SqliteDatabase(jdbcUrl);
         this.blockDatabaseAdapter = new BlockDatabaseAdapter(this.database);
         this.playerDatabaseAdapter = new PlayerDatabaseAdapter(this.database, getLogger());
@@ -88,7 +94,7 @@ public class DiseasePlugin extends JavaPlugin {
         this.essentialsManager = new EssentialsManager();
         this.essentialsManager.load(this);
 
-        this.playerManager = new PlayerManager(this, this.executorUtil, this.playerDatabaseAdapter,
+        this.playerManager = new PlayerManager(this, this.databaseExecutor, this.mainThreadExecutor, this.playerDatabaseAdapter,
                 this.pluginConfiguration, temperatureModifiers, this.essentialsManager);
         this.playerManager.load(this);
 
@@ -96,7 +102,7 @@ public class DiseasePlugin extends JavaPlugin {
                 this.pluginConfiguration, getServer());
         this.diseaseManager.load(this);
 
-        this.washBasinManager = new WashBasinManager(this.executorUtil, this.blockDatabaseAdapter, this.playerManager,
+        this.washBasinManager = new WashBasinManager(this.databaseExecutor, this.mainThreadExecutor, this.blockDatabaseAdapter, this.playerManager,
                 this.messageContainer);
         this.washBasinManager.load(this);
 
@@ -112,7 +118,7 @@ public class DiseasePlugin extends JavaPlugin {
 
         this.commandManager = new CommandManager(
                 this,
-                this.executorUtil,
+                this.mainThreadExecutor,
                 this.playerManager,
                 this.diseaseManager,
                 this.washBasinManager,
@@ -154,11 +160,14 @@ public class DiseasePlugin extends JavaPlugin {
 
     private void start() throws IOException, SQLException {
         initDataFolder();
+        this.bundledFiles = new BundledFiles(getDataFolder().toPath(), getLogger());
+        this.bundledFiles.writeReference("examples.yml");
         this.messageContainer = loadMessages();
         openDatabase();
-        this.executorUtil = new ExecutorUtil(this);
+        this.databaseExecutor = new DatabaseExecutor(getLogger());
+        this.mainThreadExecutor = getServer().getScheduler().getMainThreadExecutor(this);
         this.reloadPipeline = new ReloadPipeline<>(this::loadState, this::applyState,
-                this.executorUtil.asyncExecutor(), this.executorUtil::runSync, getLogger());
+                this.databaseExecutor, this.mainThreadExecutor, getLogger());
         loadManagers();
         updateDatabaseModel(this.diseaseManager.loadedModels());
         PlayerFactory playerFactory = new SimplePlayerFactory(this,
@@ -166,16 +175,14 @@ public class DiseasePlugin extends JavaPlugin {
                 this.playerManager,
                 this.messageContainer);
         this.playerManager.setPlayerFactory(playerFactory);
-        saveDummyData();
-        loadDummyData();
         new PlayerListener(this, this.playerManager);
     }
 
     @Override
     public void onDisable() {
         // Queued saves are older than what the managers are about to write, so they have to land first.
-        if (this.executorUtil != null) {
-            this.executorUtil.close(SHUTDOWN_TIMEOUT);
+        if (this.databaseExecutor != null) {
+            this.databaseExecutor.close(SHUTDOWN_TIMEOUT);
         }
         if (this.managers != null) {
             for (IManager manager : this.managers) {
@@ -214,7 +221,7 @@ public class DiseasePlugin extends JavaPlugin {
         this.messageContainer.load(state.messages());
         this.pluginConfiguration.apply(state.configuration());
         this.diseaseManager.apply(state.models());
-        this.executorUtil.runAsync(() -> updateDatabaseModel(state.models()));
+        this.databaseExecutor.execute(() -> updateDatabaseModel(state.models()));
         this.playerManager.reload(this);
         this.commandManager.reload(this);
         this.washBasinManager.reload(this);
@@ -234,24 +241,10 @@ public class DiseasePlugin extends JavaPlugin {
     /** Loads the data folder's {@code messages.yml} over the bundled copy, which supplies absent keys. */
     @NotNull
     private MessageDefinitions loadMessageDefinitions() throws IOException {
-        Path path = resourceYamlPath("messages");
+        Path path = this.bundledFiles.install("messages.yml");
         try (InputStream defaults = getResource("messages.yml")) {
             return MessagesYamlLoader.load(path, defaults);
         }
-    }
-
-    private void loadDummyData() {
-        DevDummyDataYaml.loadExamples(new File(getDataFolder(), "dummy-input.yml"), getLogger());
-    }
-
-    private void saveDummyData() {
-        DevDummyDataYaml.saveTemplates(
-                new File(getDataFolder(), "dummy-data.yml"),
-                DummyData.generateDiseaseData(),
-                DummyData.generateSymptomData(),
-                DummyData.generateItemTreatmentData(),
-                DummyData.generateVaccineData(),
-                getLogger());
     }
 
     private void initDataFolder() throws IOException {
@@ -259,26 +252,6 @@ public class DiseasePlugin extends JavaPlugin {
         if (!dataFolder.isDirectory()) {
             Files.createDirectories(dataFolder.toPath());
         }
-    }
-
-    /**
-     * Ensures {@code resourceName.yml} exists in the data folder (copy from jar) and returns its path.
-     */
-    @NotNull
-    private Path resourceYamlPath(@NotNull String resourceName) throws IOException {
-        String fileName = resourceName + ".yml";
-        File file = new File(getDataFolder(), fileName);
-        if (!file.exists()) {
-            try (FileOutputStream fileOutputStream = new FileOutputStream(file);
-                 InputStream inputStream = getResource(fileName)) {
-                if (inputStream == null) {
-                    getLogger().severe("Failed to copy default resource: " + fileName);
-                } else {
-                    inputStream.transferTo(fileOutputStream);
-                }
-            }
-        }
-        return file.toPath();
     }
 
     /**

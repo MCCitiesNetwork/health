@@ -28,11 +28,11 @@ import com.minecraftcitiesnetwork.health.disease.Vaccine;
 import com.minecraftcitiesnetwork.health.localization.MessageContainer;
 import com.minecraftcitiesnetwork.health.manager.IManager;
 import com.minecraftcitiesnetwork.health.utils.CollectionBuilder;
-import com.minecraftcitiesnetwork.health.utils.ExecutorUtil;
 import com.minecraftcitiesnetwork.health.utils.registry.GameModelRegistry;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
+import java.util.concurrent.Executor;
 
 public class CommandManager implements IManager {
 
@@ -43,7 +43,7 @@ public class CommandManager implements IManager {
 
     public CommandManager(
             @NotNull DiseasePlugin plugin,
-            @NotNull ExecutorUtil executorUtil,
+            @NotNull Executor mainThreadExecutor,
             @NotNull PlayerManager playerManager,
             @NotNull DiseaseManager diseaseManager,
             @NotNull WashBasinManager washBasinManager,
@@ -72,7 +72,7 @@ public class CommandManager implements IManager {
                 .with(new TreatCommand<>(playerManager, diseaseRegistry, messageContainer))
                 .with(new BloodtestCommand<>(messageContainer, playerManager, treatmentRegistry, playerManager.pluginConfiguration()))
                 .with(this.helpCommand)
-                .with(new ReloadCommand<>(messageContainer, executorUtil, plugin))
+                .with(new ReloadCommand<>(messageContainer, mainThreadExecutor, plugin))
                 .with(new GiveDiseaseCommand(diseaseRegistry, playerManager, messageContainer))
                 .toList();
     }

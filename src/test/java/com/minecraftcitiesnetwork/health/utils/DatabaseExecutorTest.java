@@ -1,6 +1,5 @@
 package com.minecraftcitiesnetwork.health.utils;
 
-import com.minecraftcitiesnetwork.health.TestState;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -12,33 +11,32 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.logging.Logger;
 
-class ExecutorUtilTest {
+class DatabaseExecutorTest {
 
-    private TestState testState;
-    private ExecutorUtil executor;
+    private DatabaseExecutor executor;
 
     @BeforeEach
     void init() {
-        this.testState = new TestState();
-        this.executor = this.testState.executorUtil();
+        this.executor = new DatabaseExecutor(Logger.getLogger("test"));
     }
 
     @AfterEach
     void teardown() {
-        this.testState.teardown();
+        this.executor.close(Duration.ofSeconds(5));
     }
 
     @Test
     void workRunsInSubmissionOrder() {
         List<String> ran = new CopyOnWriteArrayList<>();
-        CompletableFuture<Void> save = this.executor.runAsync(() -> {
-            Thread.sleep(200);
+        CompletableFuture<Void> save = CompletableFuture.runAsync(() -> {
+            pause();
             ran.add("save");
-        });
-        CompletableFuture<Void> load = this.executor.runAsync(() -> {
+        }, this.executor);
+        CompletableFuture<Void> load = CompletableFuture.runAsync(() -> {
             ran.add("load");
-        });
+        }, this.executor);
 
         CompletableFuture.allOf(save, load).join();
 
@@ -48,13 +46,13 @@ class ExecutorUtilTest {
     @Test
     void closeWaitsForQueuedWork() {
         List<String> ran = new CopyOnWriteArrayList<>();
-        this.executor.runAsync(() -> {
-            Thread.sleep(200);
+        CompletableFuture.runAsync(() -> {
+            pause();
             ran.add("first");
-        });
-        this.executor.runAsync(() -> {
+        }, this.executor);
+        CompletableFuture.runAsync(() -> {
             ran.add("second");
-        });
+        }, this.executor);
 
         Assertions.assertTrue(this.executor.close(Duration.ofSeconds(5)));
         Assertions.assertEquals(List.of("first", "second"), ran);
@@ -64,17 +62,25 @@ class ExecutorUtilTest {
     void closeInterruptsWorkThatOutlivesTheTimeout() throws InterruptedException {
         CountDownLatch started = new CountDownLatch(1);
         CountDownLatch interrupted = new CountDownLatch(1);
-        this.executor.runAsync(() -> {
+        CompletableFuture.runAsync(() -> {
             started.countDown();
             try {
                 new CountDownLatch(1).await();
             } catch (InterruptedException ex) {
                 interrupted.countDown();
             }
-        });
+        }, this.executor);
         Assertions.assertTrue(started.await(5, TimeUnit.SECONDS));
 
         Assertions.assertFalse(this.executor.close(Duration.ofMillis(100)));
         Assertions.assertTrue(interrupted.await(5, TimeUnit.SECONDS));
+    }
+
+    private static void pause() {
+        try {
+            Thread.sleep(200);
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+        }
     }
 }

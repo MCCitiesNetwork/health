@@ -6,7 +6,6 @@ import org.bukkit.World;
 import org.bukkit.plugin.Plugin;
 import com.minecraftcitiesnetwork.health.database.BlockDatabaseAdapter;
 import com.minecraftcitiesnetwork.health.database.DatabaseBlockPosition;
-import com.minecraftcitiesnetwork.health.utils.ExecutorUtil;
 import com.minecraftcitiesnetwork.health.utils.store.TypedKey;
 import org.jetbrains.annotations.NotNull;
 
@@ -20,6 +19,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 import java.util.logging.Level;
 
 public class WashBasinController {
@@ -28,23 +28,26 @@ public class WashBasinController {
             Key.key("health:wash-basin-last-interaction"));
 
     private final Plugin plugin;
-    private final ExecutorUtil executorUtil;
+    private final Executor databaseExecutor;
+    private final Executor mainThreadExecutor;
     private final BlockDatabaseAdapter databaseAdapter;
     private final Map<UUID, Set<DatabaseBlockPosition>> positions = new HashMap<>();
 
 
-    public WashBasinController(@NotNull Plugin plugin, @NotNull ExecutorUtil executorUtil,
+    public WashBasinController(@NotNull Plugin plugin, @NotNull Executor databaseExecutor,
+                               @NotNull Executor mainThreadExecutor,
                                @NotNull BlockDatabaseAdapter blockDatabaseAdapter) {
         this.plugin = plugin;
-        this.executorUtil = executorUtil;
+        this.databaseExecutor = databaseExecutor;
+        this.mainThreadExecutor = mainThreadExecutor;
         this.databaseAdapter = blockDatabaseAdapter;
     }
 
     /** Re-reads every position. The known ones stay in force until the new ones have loaded. */
     public void reload() {
         List<UUID> worlds = worldIds();
-        this.executorUtil.runAsync(() -> readPositions(worlds))
-                .thenAccept(loaded -> this.executorUtil.runSync(() -> replacePositions(loaded)))
+        CompletableFuture.supplyAsync(() -> readPositions(worlds), this.databaseExecutor)
+                .thenAcceptAsync(this::replacePositions, this.mainThreadExecutor)
                 .exceptionally(exception -> {
                     this.plugin.getLogger().log(Level.WARNING,
                             "Failed to reload wash basins; keeping the known ones", exception);
@@ -93,8 +96,8 @@ public class WashBasinController {
         if (!positionsForWorld.add(position)) {
             return;
         }
-        logFailure(this.executorUtil.runAsync(
-                () -> this.databaseAdapter.insertBlockPositions(Collections.singletonList(position))),
+        logFailure(CompletableFuture.runAsync(
+                () -> this.databaseAdapter.insertBlockPositions(Collections.singletonList(position)), this.databaseExecutor),
                 "Failed to add block position: " + position);
     }
 
@@ -104,8 +107,8 @@ public class WashBasinController {
         if (positionsForWorld == null || !positionsForWorld.remove(position)) {
             return;
         }
-        logFailure(this.executorUtil.runAsync(
-                () -> this.databaseAdapter.removeBlockPositions(Collections.singletonList(position))),
+        logFailure(CompletableFuture.runAsync(
+                () -> this.databaseAdapter.removeBlockPositions(Collections.singletonList(position)), this.databaseExecutor),
                 "Failed to remove block position: " + position);
     }
 

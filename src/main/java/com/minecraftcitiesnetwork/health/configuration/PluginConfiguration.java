@@ -4,16 +4,25 @@ import org.bukkit.plugin.Plugin;
 import org.spongepowered.configurate.ConfigurateException;
 import org.jetbrains.annotations.NotNull;
 
-import java.io.File;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.Set;
 
 /**
  * Loads {@code configuration.yml} into {@link PluginRootConfig} (Configurate {@code @ConfigSerializable} records).
  */
 public final class PluginConfiguration {
 
-    private static final String FILE_STEM = "configuration";
+    /** Maps whose entries the operator chooses, so one they removed is not a missing setting. */
+    static final Set<String> OPERATOR_DEFINED = Set.of(
+            "scope.disabled-regions",
+            "temperature.armor",
+            "temperature.biome-offset",
+            "temperature.biome-stay");
 
-    private File file;
+    private static final String FILE_NAME = "configuration.yml";
+
+    private Path file;
     private volatile PluginRootConfig root;
 
     @NotNull
@@ -22,22 +31,21 @@ public final class PluginConfiguration {
     }
 
     public void initialize(Plugin plugin) {
-        this.file = new File(plugin.getDataFolder(), FILE_STEM + ".yml");
-        if (!this.file.exists()) {
-            plugin.saveResource(FILE_STEM + ".yml", false);
-        }
+        BundledFiles files = new BundledFiles(plugin.getDataFolder().toPath(), plugin.getLogger());
         try {
+            this.file = files.install(FILE_NAME);
             apply(read());
-        } catch (ConfigurateException e) {
-            throw new IllegalStateException("Failed to load " + FILE_STEM + ".yml", e);
+            files.warnAboutMissingKeys(FILE_NAME, OPERATOR_DEFINED);
+        } catch (IOException ex) {
+            throw new IllegalStateException("Failed to load " + FILE_NAME, ex);
         }
-        plugin.getLogger().info(FILE_STEM + ".yml loaded successfully !");
+        plugin.getLogger().info(FILE_NAME + " loaded successfully !");
     }
 
     /** Reads the file without putting it into effect. Safe off the main thread. */
     @NotNull
     public PluginRootConfig read() throws ConfigurateException {
-        return YamlMappingLoader.loadPluginRoot(this.file.toPath());
+        return YamlMappingLoader.loadPluginRoot(this.file);
     }
 
     public void apply(@NotNull PluginRootConfig loaded) {

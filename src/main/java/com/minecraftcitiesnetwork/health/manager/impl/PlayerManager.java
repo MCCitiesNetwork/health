@@ -15,7 +15,6 @@ import com.minecraftcitiesnetwork.health.manager.IManager;
 import com.minecraftcitiesnetwork.health.player.NoOpPlayerFactory;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import com.minecraftcitiesnetwork.health.player.PlayerFactory;
-import com.minecraftcitiesnetwork.health.utils.ExecutorUtil;
 import org.jetbrains.annotations.Nullable;
 
 import java.time.Duration;
@@ -27,6 +26,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
 
@@ -38,7 +38,8 @@ public class PlayerManager implements IManager {
     private long saveIntervalTicks;
     private final Plugin plugin;
     private PlayerFactory playerFactory;
-    private final ExecutorUtil executorUtil;
+    private final Executor databaseExecutor;
+    private final Executor mainThreadExecutor;
     private final PlayerDatabaseAdapter databaseAdapter;
     private final PluginConfiguration pluginConfiguration;
     private final TemperatureModifiers temperatureModifiers;
@@ -50,14 +51,16 @@ public class PlayerManager implements IManager {
 
     public PlayerManager(
             @NotNull Plugin plugin,
-            @NotNull ExecutorUtil executorUtil,
+            @NotNull Executor databaseExecutor,
+            @NotNull Executor mainThreadExecutor,
             @NotNull PlayerDatabaseAdapter databaseAdapter,
             @NotNull PluginConfiguration pluginConfiguration,
             @NotNull TemperatureModifiers temperatureModifiers,
             @NotNull EssentialsManager essentialsManager
     ) {
         this.plugin = plugin;
-        this.executorUtil = executorUtil;
+        this.databaseExecutor = databaseExecutor;
+        this.mainThreadExecutor = mainThreadExecutor;
         this.playerFactory = new NoOpPlayerFactory();
         this.databaseAdapter = databaseAdapter;
         this.pluginConfiguration = pluginConfiguration;
@@ -105,7 +108,7 @@ public class PlayerManager implements IManager {
                 .map(OnlinePlayer::getPlayerData)
                 .map(PlayerData::new)
                 .toList();
-        logFailure(this.executorUtil.runAsync(() -> this.databaseAdapter.savePlayerData(copy)),
+        logFailure(CompletableFuture.runAsync(() -> this.databaseAdapter.savePlayerData(copy), this.databaseExecutor),
                 "Failed to save online players");
     }
 
@@ -152,12 +155,12 @@ public class PlayerManager implements IManager {
     public void savePlayer(@NotNull OnlinePlayer player) {
         String playerName = player.getPlayer().getName();
         PlayerData copy = new PlayerData(player.getPlayerData());
-        logFailure(this.executorUtil.runAsync(() -> this.databaseAdapter.savePlayerData(copy)),
+        logFailure(CompletableFuture.runAsync(() -> this.databaseAdapter.savePlayerData(copy), this.databaseExecutor),
                 "Failed to save player data for player: " + playerName);
     }
 
     public void removePlayer(@NotNull UUID player) {
-        logFailure(this.executorUtil.runAsync(() -> this.databaseAdapter.removePlayerData(player)),
+        logFailure(CompletableFuture.runAsync(() -> this.databaseAdapter.removePlayerData(player), this.databaseExecutor),
                 "Failed to remove player data for " + player);
     }
 
@@ -199,10 +202,10 @@ public class PlayerManager implements IManager {
         }
         CompletableFuture<OnlinePlayer> future = new CompletableFuture<>();
         CompletableFuture<PlayerData> load =
-                this.executorUtil.runAsync(() -> this.databaseAdapter.getPlayerData(playerUuid));
+                CompletableFuture.supplyAsync(() -> this.databaseAdapter.getPlayerData(playerUuid), this.databaseExecutor);
         logFailure(load, "Failed to load player data for " + playerUuid
                 + "; they have no Health session until they rejoin");
-        load.thenAccept(playerData -> this.executorUtil.runSync(() -> startSession(playerData, future)))
+        load.thenAcceptAsync(playerData -> startSession(playerData, future), this.mainThreadExecutor)
                 .exceptionally(exception -> {
                     future.completeExceptionally(exception);
                     return null;

@@ -46,7 +46,7 @@ public class ConsumptionDataSerializer implements TypeSerializer<ConsumptionData
             node.removeChild(KEY_NEXO_ITEMS);
             return;
         }
-        node.node(InfectionCriteriaDataSerializer.KEY_CRITERIA_TYPE, DefaultInfectionCriteria.CONSUMPTION);
+        InfectionCriteriaDataSerializer.serialize(DefaultInfectionCriteria.CONSUMPTION, node);
         if (!obj.items().isEmpty()) {
             node.node(KEY_ITEMS).set(MATERIAL_SET_TYPE, obj.items());
         }

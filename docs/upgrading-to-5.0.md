@@ -91,6 +91,16 @@ changed. If the copy cannot be written, nothing is renamed and Health disables i
 
 Columns change from `snake_case` to `camelCase`, for example `player_uuid` to `playerUuid`.
 
+## Files
+
+- Each start writes the shipped `configuration.yml`, `messages.yml` and `examples.yml` to
+  `plugins/Health/defaults`. Compare them with your own files to see what a version added. Changes made
+  in `defaults` are overwritten.
+- If your `configuration.yml` lacks a setting, the log names it at startup. Health does not edit your
+  file.
+- `dummy-data.yml` is no longer written and `dummy-input.yml` is no longer read. You can delete both.
+  `defaults/examples.yml` shows how to write each kind of disease, symptom, treatment and vaccine.
+
 ## Going back to 4.x
 
 4.x cannot read a 5.0 database. Stop the server, delete `database.db`, `database.db-wal` and

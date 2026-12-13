@@ -41,6 +41,9 @@ class BundledMessagesTest {
             "duration.second-one", "duration.second-other",
             "duration.millisecond-one", "duration.millisecond-other");
 
+    /** Names paths in configuration.yml, some under a section messages.yml also has. Sends no messages. */
+    private static final String SETTINGS_SOURCE = "PluginConfiguration.java";
+
     private static MessageContainer messages;
     private static Set<String> namespaces;
 
@@ -70,6 +73,9 @@ class BundledMessagesTest {
         Set<String> found = new TreeSet<>();
         try (Stream<Path> files = Files.walk(SOURCE_ROOT)) {
             for (Path file : files.filter(p -> p.toString().endsWith(".java")).toList()) {
+                if (file.endsWith(SETTINGS_SOURCE)) {
+                    continue;
+                }
                 Matcher matcher = KEY_LITERAL.matcher(Files.readString(file));
                 while (matcher.find()) {
                     String literal = matcher.group(1);

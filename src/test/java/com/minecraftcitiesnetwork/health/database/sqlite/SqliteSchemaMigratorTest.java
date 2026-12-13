@@ -72,6 +72,15 @@ class SqliteSchemaMigratorTest {
     }
 
     @Test
+    void onlyTheUpgradeFromFourIsReported() throws Exception {
+        String upgraded = versionTwoDatabase("database.db");
+
+        Assertions.assertTrue(migrateAll(upgraded));
+        Assertions.assertFalse(migrateAll(upgraded));
+        Assertions.assertFalse(migrateAll(jdbcUrl("new.db")));
+    }
+
+    @Test
     void theNewTableNamesArePascalCase() throws Exception {
         String jdbcUrl = jdbcUrl("database.db");
 
@@ -142,8 +151,8 @@ class SqliteSchemaMigratorTest {
         Assertions.assertEquals("flu", select(jdbcUrl, "SELECT disease_id FROM PLAYER_DISEASE_LOOKUP"));
     }
 
-    private static void migrateAll(String jdbcUrl) throws Exception {
-        SqliteSchemaMigrator.migrate(jdbcUrl, MIGRATIONS_DIR, SqliteSchemaMigrator.defaultMigrations(), LOGGER);
+    private static boolean migrateAll(String jdbcUrl) throws Exception {
+        return SqliteSchemaMigrator.migrate(jdbcUrl, MIGRATIONS_DIR, SqliteSchemaMigrator.defaultMigrations(), LOGGER);
     }
 
     /** A database as 4.x left it: the shipped V1 and V2 scripts, the old version table and one row everywhere. */
