@@ -39,25 +39,14 @@ permissions:
       health.admin.reload:
         description: "Permission to reload the plugin"
         default: op
-  health.user:
-    description: "User permissions"
-    default: true
-    children:
-      health.user.symptoms:
-        description: "Permission to view symptoms of themselves"
-        default: true
+      # Not under health.user: everyone holds that, and a parent grants its children whatever
+      # their own default is.
       health.user.symptoms.others:
         description: "Permission to view symptoms of others"
         default: op
-      health.user.sideeffects:
-        description: "Permission to view side effects of themselves"
-        default: true
       health.user.sideeffects.others:
         description: "Permission to view side effects of others"
         default: op
-      health.user.temperature:
-        description: "Permission to view their own body temperature"
-        default: true
       health.user.temperature.others:
         description: "Permission to view another player's body temperature"
         default: op
@@ -67,12 +56,25 @@ permissions:
       health.user.bloodtest.others:
         description: "Permission to run a blood test on another player"
         default: op
-      health.user.vaccines:
-        description: "Permission to view vaccines of themselves"
-        default: true
       health.user.vaccines.others:
         description: "Permission to view vaccines of others"
         default: op
+  health.user:
+    description: "User permissions"
+    default: true
+    children:
+      health.user.symptoms:
+        description: "Permission to view symptoms of themselves"
+        default: true
+      health.user.sideeffects:
+        description: "Permission to view side effects of themselves"
+        default: true
+      health.user.temperature:
+        description: "Permission to view their own body temperature"
+        default: true
+      health.user.vaccines:
+        description: "Permission to view vaccines of themselves"
+        default: true
       health.user.list:
         description: "Permission to list game models"
         default: true
