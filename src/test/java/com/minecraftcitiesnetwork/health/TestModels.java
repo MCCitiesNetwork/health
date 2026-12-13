@@ -15,6 +15,7 @@ import com.minecraftcitiesnetwork.health.utils.registry.GameModelRegistry;
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -61,7 +62,7 @@ public final class TestModels {
                                                 @Nullable Integer lethalUnits, @NotNull List<SideEffectData> sideEffects,
                                                 @NotNull Disease... cures) {
         return new Treatment(registry(cures), new TreatmentModelData(id, Component.text(id), "health:" + id,
-                ids(cures), sideEffects, List.of(), true, true, reduction, lethalUnits, false, null));
+                ids(cures), sideEffects, List.of(), true, true, reduction, lethalUnits, false, Map.of()));
     }
 
     private static @NotNull GameModelRegistry<Disease> registry(@NotNull Disease... diseases) {

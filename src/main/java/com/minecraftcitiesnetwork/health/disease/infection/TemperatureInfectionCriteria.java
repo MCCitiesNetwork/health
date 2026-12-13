@@ -13,13 +13,9 @@ import com.minecraftcitiesnetwork.health.utils.model.ComparisonOperator;
 public class TemperatureInfectionCriteria implements InfectionCriteria {
 
     private final TemperatureData data;
-    private final String operatorText;
-    private final String tempText;
 
     public TemperatureInfectionCriteria(@NotNull TemperatureData data) {
         this.data = data;
-        this.operatorText = data.comparisonOperator().operator();
-        this.tempText = Utils.format(data.temperature());
     }
 
     @Override
@@ -40,7 +36,7 @@ public class TemperatureInfectionCriteria implements InfectionCriteria {
     @Override
     public Component buildInfectionMessage(@NotNull MessageContainer messageContainer) {
         return messageContainer.template("infection-method-info.temperature",
-                Placeholder.unparsed("operator", this.operatorText),
-                Placeholder.unparsed("temp", this.tempText));
+                Placeholder.unparsed("operator", this.data.comparisonOperator().operator()),
+                Placeholder.unparsed("temp", Utils.format(this.data.temperature())));
     }
 }

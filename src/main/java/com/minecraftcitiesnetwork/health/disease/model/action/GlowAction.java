@@ -53,14 +53,12 @@ public class GlowAction extends Action {
             if (player.isGlowing()) {
                 player.setGlowing(false);
             }
-            Scoreboard scoreboard = Bukkit.getScoreboardManager().getMainScoreboard();
-            Team currentTeam = scoreboard.getEntryTeam(player.getName());
-            if (currentTeam != null && currentTeam.getName().startsWith(TEAM_PREFIX)) {
-                currentTeam.removeEntry(player.getName());
-                if (currentTeam.getEntries().isEmpty()) {
-                    currentTeam.unregister();
+            glowTeam(player).ifPresent(team -> {
+                team.removeEntry(player.getName());
+                if (team.getEntries().isEmpty()) {
+                    team.unregister();
                 }
-            }
+            });
         } else {
             applyHighestPriority(player, entries);
         }
@@ -71,13 +69,15 @@ public class GlowAction extends Action {
         if (!player.isGlowing()) {
             return Optional.empty();
         }
-        Scoreboard scoreboard = Bukkit.getScoreboardManager().getMainScoreboard();
-        Team team = scoreboard.getEntryTeam(player.getName());
-        if (team == null || !team.getName().startsWith(TEAM_PREFIX)) {
-            return Optional.empty();
-        }
-        String colourKey = team.getName().substring(TEAM_PREFIX.length());
-        return Optional.ofNullable(NamedTextColor.NAMES.value(colourKey));
+        return glowTeam(player)
+                .map(team -> NamedTextColor.NAMES.value(team.getName().substring(TEAM_PREFIX.length())));
+    }
+
+    /** The team colouring the player's glow, if Health put them in one. */
+    @NotNull
+    private static Optional<Team> glowTeam(@NotNull Player player) {
+        return Optional.ofNullable(Bukkit.getScoreboardManager().getMainScoreboard().getEntryTeam(player.getName()))
+                .filter(team -> team.getName().startsWith(TEAM_PREFIX));
     }
 
     private static void applyHighestPriority(Player player, List<GlowEntry> entries) {

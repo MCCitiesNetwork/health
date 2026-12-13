@@ -1,9 +1,7 @@
 package com.minecraftcitiesnetwork.health.disease.infection;
 
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import org.bukkit.entity.EntityType;
 import org.jetbrains.annotations.NotNull;
 import com.minecraftcitiesnetwork.health.localization.MessageContainer;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
@@ -14,8 +12,8 @@ import com.minecraftcitiesnetwork.health.utils.Utils;
 import com.minecraftcitiesnetwork.health.utils.store.KeyValueStore;
 import com.minecraftcitiesnetwork.health.utils.store.TypedKey;
 
-import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 public class MobDamageInfectionCriteria implements InfectionCriteria {
 
@@ -23,15 +21,13 @@ public class MobDamageInfectionCriteria implements InfectionCriteria {
             new TypedKey<>(Keys.create("last-entity-damage"));
 
     private final MobDamageData data;
-    private final Component entityListComponent;
+    private final String entityListText;
 
     public MobDamageInfectionCriteria(@NotNull MobDamageData data) {
         this.data = data;
-        List<TextComponent> entityNames = data.entityTypes().stream().map(EntityType::name)
-                .map(Utils::readableName)
-                .map(Component::text)
-                .toList();
-        this.entityListComponent = Utils.commaSeparated(entityNames);
+        this.entityListText = data.entityTypes().stream()
+                .map(type -> Utils.readableName(type.name()))
+                .collect(Collectors.joining(", "));
     }
 
     @Override
@@ -52,6 +48,6 @@ public class MobDamageInfectionCriteria implements InfectionCriteria {
     @Override
     public Component buildInfectionMessage(@NotNull MessageContainer messageContainer) {
         return messageContainer.template("infection-method-info.mobdamage",
-                Placeholder.component("entity", this.entityListComponent));
+                Placeholder.unparsed("entity", this.entityListText));
     }
 }

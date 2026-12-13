@@ -1,30 +1,36 @@
 package com.minecraftcitiesnetwork.health.disease.model.infection;
 
+import com.minecraftcitiesnetwork.health.configuration.YamlFiles;
 import com.minecraftcitiesnetwork.health.utils.model.Serializers;
 import org.bukkit.Material;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockbukkit.mockbukkit.MockBukkitExtension;
 import org.spongepowered.configurate.ConfigurateException;
-import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Set;
 
 /** {@code ExamplesTest} covers a complete criterion of every type. */
 @ExtendWith(MockBukkitExtension.class)
 class InfectionCriteriaDataSerializerTest {
 
-    private static InfectionCriteriaData read(String yaml) throws ConfigurateException {
-        return YamlConfigurationLoader.builder()
-                .defaultOptions(options -> options.serializers(Serializers.createDefaults()))
-                .buildAndLoadString(yaml).get(InfectionCriteriaData.class);
+    @TempDir
+    Path folder;
+
+    private InfectionCriteriaData read(String yaml) throws IOException {
+        Path file = Files.writeString(this.folder.resolve("criterion.yml"), yaml);
+        return YamlFiles.load(file, Serializers.createDefaults()).get(InfectionCriteriaData.class);
     }
 
     @Test
-    void consumptionNeedsOnlyOneKindOfItem() throws ConfigurateException {
+    void consumptionNeedsOnlyOneKindOfItem() throws IOException {
         Assertions.assertEquals(new ConsumptionData(Set.of(Material.CHICKEN), Set.of()),
                 read("{type: consumption, minecraft-items: [CHICKEN]}"));
         Assertions.assertEquals(new ConsumptionData(Set.of(), Set.of("pancake")),

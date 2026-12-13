@@ -12,7 +12,7 @@ import com.minecraftcitiesnetwork.health.utils.Keys;
 import com.minecraftcitiesnetwork.health.utils.store.TypedKey;
 
 import java.util.Map;
-import java.util.StringJoiner;
+import java.util.stream.Collectors;
 
 public class DamageInfectionCriteria implements InfectionCriteria {
 
@@ -24,15 +24,9 @@ public class DamageInfectionCriteria implements InfectionCriteria {
 
     public DamageInfectionCriteria(@NotNull DamageData data) {
         this.data = data;
-        StringJoiner joiner = new StringJoiner(", ");
-        for (Map.Entry<EntityDamageEvent.DamageCause, Double> entry : data.damageCauses().entrySet()) {
-            EntityDamageEvent.DamageCause damageCause = entry.getKey();
-            String damage = Utils.format(entry.getValue());
-            String damageCauseName = Utils.readableName(damageCause.name());
-            String text = damageCauseName + " (" + damage + " hp)";
-            joiner.add(text);
-        }
-        this.damageListText = joiner.toString();
+        this.damageListText = data.damageCauses().entrySet().stream()
+                .map(entry -> Utils.readableName(entry.getKey().name()) + " (" + Utils.format(entry.getValue()) + " hp)")
+                .collect(Collectors.joining(", "));
     }
 
     @Override

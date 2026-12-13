@@ -14,8 +14,6 @@ import java.util.stream.Collectors;
 
 public class Utils {
 
-    private static final DecimalFormat DECIMAL_FORMAT = new DecimalFormat("#.##", DecimalFormatSymbols.getInstance(Locale.ROOT));
-
     private Utils() {
         throw new IllegalStateException("Static Utils class cannot be instantiated");
     }
@@ -28,14 +26,7 @@ public class Utils {
     }
 
     public static boolean shouldRollPercent(double chance) {
-        if (chance == 100) {
-            return true;
-        }
-        if (chance == 0) {
-            return false;
-        }
-        double value = ThreadLocalRandom.current().nextDouble(0, 100);
-        return value < chance;
+        return ThreadLocalRandom.current().nextDouble(100) < chance;
     }
 
     /** Turns a constant such as {@code DEEP_OCEAN} into {@code Deep Ocean}. */
@@ -50,7 +41,8 @@ public class Utils {
     /** At most two decimals, with a dot whatever the server's language. */
     @NotNull
     public static String format(double d) {
-        return DECIMAL_FORMAT.format(d);
+        // Not shared: a DecimalFormat is not thread-safe, and a reload formats on the database thread.
+        return new DecimalFormat("#.##", DecimalFormatSymbols.getInstance(Locale.ROOT)).format(d);
     }
 
     @NotNull

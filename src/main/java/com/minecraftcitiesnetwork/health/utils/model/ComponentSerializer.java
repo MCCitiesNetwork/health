@@ -12,9 +12,6 @@ public class ComponentSerializer extends ReadOnlySerializer<Component> {
 
     @Override
     public Component deserialize(Type type, ConfigurationNode node) throws SerializationException {
-        if (node.isNull()) {
-            return null;
-        }
         String s = node.getString();
         if (s == null) {
             return null;

@@ -76,7 +76,7 @@ symptom:
   sounds:
   - interval: 30s
     sound: minecraft:block.lava.pop
-    yaw: 0.5
+    yaw: 0.5  # the volume, whatever the name says
     pitch: 0.5
 
 treatment:

@@ -8,6 +8,7 @@ import org.junit.jupiter.api.io.TempDir;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Logger;
 
@@ -102,6 +103,30 @@ class GameModelLoaderTest {
         diseaseFile("100.5");
 
         Assertions.assertFalse(load().diseases().safeToPrune());
+    }
+
+    @Test
+    void aReferenceToAnUnknownModelIsNamedButNotAFailure() throws IOException {
+        Files.writeString(Files.createDirectories(this.dataFolder.resolve("treatments")).resolve("syrup.yml"), """
+                id: syrup
+                name: Syrup
+                nexo-id: syrup
+                curable-diseases: [flue]
+                side-effects:
+                - symptom-id: caugh
+                  duration: 1s
+                  cause: UNAVOIDABLE
+                """);
+        List<String> logged = new ArrayList<>();
+        Logger logger = Logger.getAnonymousLogger();
+        logger.setUseParentHandlers(false);
+        logger.setFilter(record -> logged.add(record.getMessage()));
+
+        LoadedModels models = new GameModelLoader(this.dataFolder, logger).load();
+
+        Assertions.assertTrue(models.treatments().complete());
+        Assertions.assertTrue(logged.containsAll(List.of("treatments/syrup.yml names an unknown disease 'flue'",
+                "treatments/syrup.yml names an unknown symptom 'caugh'")), logged.toString());
     }
 
     @Test

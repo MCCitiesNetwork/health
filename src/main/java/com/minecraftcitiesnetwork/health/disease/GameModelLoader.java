@@ -1,5 +1,7 @@
 package com.minecraftcitiesnetwork.health.disease;
 
+import com.minecraftcitiesnetwork.health.disease.model.SideEffectData;
+import com.minecraftcitiesnetwork.health.disease.model.SymptomData;
 import com.minecraftcitiesnetwork.health.configuration.YamlFiles;
 import com.minecraftcitiesnetwork.health.disease.model.DiseaseModelData;
 import com.minecraftcitiesnetwork.health.disease.model.TreatmentModelData;
@@ -41,19 +43,28 @@ public final class GameModelLoader {
         GameModelRegistry<Disease> diseases = new GameModelRegistry<>();
         TypeSerializerCollection serializers = Serializers.createDefaults();
         return new LoadedModels(
-                loadCategory("symptoms", SymptomModelData.class, Symptom::new, symptoms, serializers),
-                loadCategory("diseases", DiseaseModelData.class, data -> new Disease(symptoms, data), diseases,
+                loadCategory("symptoms", SymptomModelData.class, Symptom::new, data -> Stream.empty(), symptoms,
                         serializers),
+                loadCategory("diseases", DiseaseModelData.class, data -> new Disease(symptoms, data),
+                        data -> unknown("symptom", symptoms, data.symptoms().stream().map(SymptomData::id)),
+                        diseases, serializers),
                 loadCategory("treatments", TreatmentModelData.class,
-                        data -> new Treatment(diseases, data), new GameModelRegistry<>(), serializers),
+                        data -> new Treatment(diseases, data),
+                        data -> Stream.concat(
+                                unknown("disease", diseases, data.curableDiseases().stream()),
+                                unknown("symptom", symptoms, data.sideEffects().stream().map(SideEffectData::symptomId))),
+                        new GameModelRegistry<>(), serializers),
                 loadCategory("vaccines", VaccineModelData.class,
-                        data -> new Vaccine(diseases, data), new GameModelRegistry<>(), serializers));
+                        data -> new Vaccine(diseases, data),
+                        data -> unknown("disease", diseases, data.protectedDiseases().stream()),
+                        new GameModelRegistry<>(), serializers));
     }
 
     private <T extends Identifiable, D> LoadedModels.@NotNull Category<T> loadCategory(
             @NotNull String folderName,
             @NotNull Class<D> dataClass,
             @NotNull Function<D, T> modelFactory,
+            @NotNull Function<D, Stream<String>> unknownReferences,
             @NotNull GameModelRegistry<T> registry,
             @NotNull TypeSerializerCollection serializers
     ) throws IOException {
@@ -68,12 +79,20 @@ public final class GameModelLoader {
             try {
                 D data = YamlFiles.load(file, serializers).require(dataClass);
                 registry.register(modelFactory.apply(data));
+                // Not a failure: one broken file would otherwise take down every file that mentions it.
+                unknownReferences.apply(data).forEach(unknown -> this.logger.warning(
+                        folderName + "/" + file.getFileName() + " names an unknown " + unknown));
             } catch (IOException | RuntimeException ex) {
                 complete = false;
                 this.logger.log(Level.WARNING, "Failed to load " + folderName + "/" + file.getFileName(), ex);
             }
         }
         return new LoadedModels.Category<>(List.copyOf(registry.values()), complete);
+    }
+
+    private static @NotNull Stream<String> unknown(@NotNull String kind, @NotNull GameModelRegistry<?> registry,
+                                                   @NotNull Stream<String> ids) {
+        return ids.filter(id -> registry.getFor(id).isEmpty()).map(id -> kind + " '" + id + "'");
     }
 
     private static @NotNull List<Path> modelFiles(@NotNull Path folder) throws IOException {

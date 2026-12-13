@@ -13,7 +13,7 @@ import java.time.Duration;
 public record SoundData(
         @Setting @Required @NotNull Duration interval,
         @Setting @Required @NotNull Sound sound,
-        @Setting float yaw,
+        @Setting("yaw") float volume,
         @Setting float pitch
 ) {
 

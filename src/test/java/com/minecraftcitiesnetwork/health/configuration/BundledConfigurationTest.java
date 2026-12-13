@@ -1,10 +1,12 @@
 package com.minecraftcitiesnetwork.health.configuration;
 
+import org.bukkit.inventory.EquipmentSlot;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.logging.Logger;
 
@@ -24,6 +26,15 @@ class BundledConfigurationTest {
         Assertions.assertEquals(17.0D, temperature.defaultTemperature());
         Assertions.assertEquals(10.0D, temperature.coldBelow());
         Assertions.assertEquals(30.0D, temperature.hotAbove());
+    }
+
+    @Test
+    void anUnknownArmourSlotIsRefused() throws IOException {
+        Assertions.assertEquals(1.3D, temperature().armor().get(EquipmentSlot.CHEST));
+
+        Path file = this.folder.resolve("configuration.yml");
+        Files.writeString(file, Files.readString(file).replace("CHEST:", "CHESTPLATE:"));
+        Assertions.assertThrows(IOException.class, this::temperature);
     }
 
     @Test

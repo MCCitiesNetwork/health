@@ -50,7 +50,7 @@ public class VomitAction extends Action {
 
         Item item = player.getWorld().dropItem(loc, new ItemStack(material));
         item.setVelocity(direction);
-        item.setPickupDelay(32767);
+        item.setCanPlayerPickup(false);
         item.setPersistent(false);
 
         int despawnRate = 6000;

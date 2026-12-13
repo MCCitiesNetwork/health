@@ -19,13 +19,8 @@ public class MessageContainer {
         return PlainTextComponentSerializer.plainText().serialize(messageFor(key));
     }
 
-    public Component prefix() {
+    private Component prefix() {
         return this.definitions.resolvedComponents().getOrDefault("prefix", Component.empty());
-    }
-
-    /** Whether {@code key} is present, as opposed to present with an empty value. */
-    public boolean has(@NotNull String key) {
-        return this.definitions.resolvedComponents().containsKey(key);
     }
 
     /** Every loaded key, in no particular order. */

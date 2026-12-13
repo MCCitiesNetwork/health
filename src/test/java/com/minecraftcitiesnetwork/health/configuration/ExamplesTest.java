@@ -9,13 +9,13 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockbukkit.mockbukkit.MockBukkitExtension;
-import org.spongepowered.configurate.ConfigurateException;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.objectmapping.meta.Setting;
 import org.spongepowered.configurate.util.NamingSchemes;
-import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
 
+import java.io.IOException;
 import java.lang.reflect.Field;
+import java.nio.file.Path;
 import java.util.Map;
 
 
@@ -23,15 +23,12 @@ import java.util.Map;
 @ExtendWith(MockBukkitExtension.class)
 class ExamplesTest {
 
-    private static ConfigurationNode examples() throws ConfigurateException {
-        return YamlConfigurationLoader.builder()
-                .url(ExamplesTest.class.getResource("/examples.yml"))
-                .defaultOptions(options -> options.serializers(Serializers.createDefaults()))
-                .build().load();
+    private static ConfigurationNode examples() throws IOException {
+        return YamlFiles.load(Path.of("src/main/resources/examples.yml"), Serializers.createDefaults());
     }
 
     @Test
-    void everyOptionIsShown() throws ConfigurateException {
+    void everyOptionIsShown() throws IOException {
         Map<String, Class<? extends Record>> models = Map.of("disease", DiseaseModelData.class,
                 "symptom", SymptomModelData.class, "treatment", TreatmentModelData.class,
                 "vaccine", VaccineModelData.class);
@@ -50,7 +47,7 @@ class ExamplesTest {
     }
 
     @Test
-    void everyExampleLoads() throws ConfigurateException {
+    void everyExampleLoads() throws IOException {
         ConfigurationNode examples = examples();
 
         DiseaseModelData disease = examples.node("disease").require(DiseaseModelData.class);

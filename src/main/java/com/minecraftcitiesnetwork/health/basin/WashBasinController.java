@@ -33,9 +33,9 @@ public class WashBasinController {
 
     /** Reads every stored position. The known ones stay in force until the new ones have loaded. */
     public void reload() {
-        this.databaseExecutor.supply(this.databaseAdapter::getAllPositions,
-                        "Failed to load wash basins; keeping the known ones")
-                .thenAcceptAsync(loaded -> this.positions = new HashSet<>(loaded), this.mainThreadExecutor);
+        this.databaseExecutor.load(this.databaseAdapter::getAllPositions,
+                loaded -> this.positions = new HashSet<>(loaded), this.mainThreadExecutor,
+                "Failed to load wash basins; keeping the known ones");
     }
 
     public boolean isWashBasin(@NotNull Location location) {

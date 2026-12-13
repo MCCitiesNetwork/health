@@ -7,8 +7,6 @@ import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.command.CommandSender;
-import org.bukkit.entity.Entity;
-import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -105,17 +103,10 @@ public final class ProbePlugin extends JavaPlugin implements Listener {
                     .collect(Collectors.joining(",", "[", "]"));
             case "dropped" -> {
                 Material material = Material.valueOf(args[2].toUpperCase(Locale.ROOT));
-                long count = player.getNearbyEntities(8, 8, 8).stream()
-                        .filter(entity -> entity.getType() == EntityType.ITEM)
-                        .filter(entity -> isItem(entity, material))
-                        .count();
-                yield String.valueOf(count);
+                yield String.valueOf(player.getWorld().getNearbyEntitiesByType(Item.class, player.getLocation(), 8,
+                        item -> item.getItemStack().getType() == material).size());
             }
             default -> throw new IllegalArgumentException("unknown probe " + args[0]);
         };
-    }
-
-    private static boolean isItem(@NotNull Entity entity, @NotNull Material material) {
-        return entity instanceof Item item && item.getItemStack().getType() == material;
     }
 }

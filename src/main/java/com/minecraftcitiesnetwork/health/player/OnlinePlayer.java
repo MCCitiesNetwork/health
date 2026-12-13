@@ -2,7 +2,6 @@ package com.minecraftcitiesnetwork.health.player;
 
 import com.minecraftcitiesnetwork.health.database.VaccineRecord;
 import org.bukkit.Location;
-import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import com.minecraftcitiesnetwork.health.Permissions;
@@ -129,10 +128,9 @@ public class OnlinePlayer {
             return;
         }
         Location ourLocation = this.player.getLocation();
-        World world = this.player.getWorld();
         Map<OnlinePlayer, Double> distanceMap = new HashMap<>();
-        for (Player otherPlayer : this.plugin.getServer().getOnlinePlayers()) {
-            if (otherPlayer.equals(this.player) || !otherPlayer.getWorld().equals(world)) {
+        for (Player otherPlayer : this.player.getWorld().getPlayers()) {
+            if (otherPlayer.equals(this.player)) {
                 continue;
             }
             // Null while their records load, and after a failed load.

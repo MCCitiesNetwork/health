@@ -15,7 +15,7 @@ import com.minecraftcitiesnetwork.health.utils.Utils;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
-import java.util.StringJoiner;
+import java.util.stream.Collectors;
 
 public class EntityProximityCriteria implements InfectionCriteria {
 
@@ -24,14 +24,9 @@ public class EntityProximityCriteria implements InfectionCriteria {
 
     public EntityProximityCriteria(@NotNull EntityProximityData data) {
         this.data = data;
-        StringJoiner joiner = new StringJoiner(", ");
-        for (Map.Entry<EntityType, Integer> entry : data.entityProximities().entrySet()) {
-            EntityType entityType = entry.getKey();
-            String proximity = Integer.toString(entry.getValue());
-            String text = Utils.readableName(entityType.name()) + " (" + proximity + ") blocks";
-            joiner.add(text);
-        }
-        this.entityListText = joiner.toString();
+        this.entityListText = data.entityProximities().entrySet().stream()
+                .map(entry -> Utils.readableName(entry.getKey().name()) + " (" + entry.getValue() + ") blocks")
+                .collect(Collectors.joining(", "));
     }
 
     @Override

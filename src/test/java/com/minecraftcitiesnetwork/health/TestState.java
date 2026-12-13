@@ -55,7 +55,7 @@ public final class TestState implements AfterEachCallback {
         this.pluginConfiguration = new PluginConfiguration(
                 new BundledFiles(this.plugin.getDataFolder().toPath(), this.plugin.getLogger()));
         this.databaseExecutor = new DatabaseExecutor(this.plugin.getLogger());
-        this.mainThreadExecutor = work -> this.serverMock.getScheduler().runTask(this.plugin, work);
+        this.mainThreadExecutor = this.serverMock.getScheduler().getMainThreadExecutor(this.plugin);
         try {
             this.pluginConfiguration.apply(this.pluginConfiguration.read());
             this.jdbcUrl = TestDatabases.create(this.plugin.getDataFolder().toPath().resolve("database.db"));

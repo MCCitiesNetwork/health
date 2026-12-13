@@ -9,6 +9,7 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -36,14 +37,15 @@ public final class DatabaseExecutor implements Executor {
         return logFailure(CompletableFuture.runAsync(work, this), failure);
     }
 
-    /** Like {@link #run}, for work with a result. */
+    /** Reads on the database thread, then applies the result on {@code mainThread}. Logs {@code failure} if either throws. */
     @NotNull
-    public <T> CompletableFuture<T> supply(@NotNull Supplier<T> work, @NotNull String failure) {
-        return logFailure(CompletableFuture.supplyAsync(work, this), failure);
+    public <T> CompletableFuture<Void> load(@NotNull Supplier<T> read, @NotNull Consumer<T> apply,
+                                            @NotNull Executor mainThread, @NotNull String failure) {
+        return logFailure(CompletableFuture.supplyAsync(read, this).thenAcceptAsync(apply, mainThread), failure);
     }
 
     @NotNull
-    private <T> CompletableFuture<T> logFailure(@NotNull CompletableFuture<T> work, @NotNull String failure) {
+    private CompletableFuture<Void> logFailure(@NotNull CompletableFuture<Void> work, @NotNull String failure) {
         return work.whenComplete((unused, exception) -> {
             if (exception != null) {
                 this.logger.log(Level.SEVERE, failure, exception);

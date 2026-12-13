@@ -2,7 +2,6 @@ package com.minecraftcitiesnetwork.health.disease.infection;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import org.bukkit.Material;
 import org.jetbrains.annotations.NotNull;
 import com.minecraftcitiesnetwork.health.localization.MessageContainer;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
@@ -12,7 +11,8 @@ import com.minecraftcitiesnetwork.health.utils.Utils;
 import com.minecraftcitiesnetwork.health.utils.store.TypedKey;
 
 import java.util.Optional;
-import java.util.StringJoiner;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class ConsumptionInfectionCriteria implements InfectionCriteria {
 
@@ -24,14 +24,9 @@ public class ConsumptionInfectionCriteria implements InfectionCriteria {
 
     public ConsumptionInfectionCriteria(@NotNull ConsumptionData data) {
         this.data = data;
-        StringJoiner joiner = new StringJoiner(", ");
-        for (Material material : data.items()) {
-            joiner.add(Utils.readableName(material.name()));
-        }
-        for (String nexoId : data.nexoItems()) {
-            joiner.add(nexoId);
-        }
-        this.itemsText = joiner.toString();
+        this.itemsText = Stream.concat(
+                data.items().stream().map(material -> Utils.readableName(material.name())),
+                data.nexoItems().stream()).collect(Collectors.joining(", "));
     }
 
     @Override

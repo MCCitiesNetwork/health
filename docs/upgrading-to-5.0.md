@@ -103,6 +103,8 @@ Columns change from `snake_case` to `camelCase`, for example `player_uuid` to `p
   `defaults/examples.yml` shows how to write each kind of disease, symptom, treatment and vaccine.
 - A chance or infection rate outside 0 to 100 is now refused when the file loads, and the log names the
   file. In 4.x it loaded, and caused errors once a player met the disease or took the treatment.
+- The log names any model file that mentions a symptom or disease that does not exist. The file still loads,
+  without the unknown one, as in 4.x.
 
 ## Fixes players will notice
 

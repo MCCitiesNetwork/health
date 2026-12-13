@@ -22,7 +22,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -136,7 +135,7 @@ public class PlayerManager implements IManager {
         this.users.remove(player.getUniqueId());
     }
 
-    /** @return session or null while async join load is in progress (not the same as Cloud rejecting an invalid player name). */
+    /** @return null while their records load, and after a failed load until they rejoin */
     @Nullable
     public OnlinePlayer getOnlinePlayer(@NotNull Player player) {
         return this.users.get(player.getUniqueId());
@@ -145,29 +144,25 @@ public class PlayerManager implements IManager {
     /**
      * Loads a player's records and starts their session.
      *
-     * @return fails when the records could not be read or the player left meanwhile, even if they have
-     *         since rejoined: that join loads its own. No session is created then: an empty one would later
-     *         be saved over the player's real records.
+     * <p>No session is created when the records cannot be read: an empty one would later be saved over the
+     * player's real records. Nor when the player left meanwhile, even if they have since rejoined: that join
+     * loads its own.
      */
-    @NotNull
-    public CompletableFuture<OnlinePlayer> loadUser(@NotNull Player player) {
+    public void loadUser(@NotNull Player player) {
         UUID playerUuid = player.getUniqueId();
-        return this.databaseExecutor.supply(() -> this.databaseAdapter.getPlayerData(playerUuid),
-                        "Failed to load player data for " + playerUuid
-                                + "; they have no Health session until they rejoin")
-                .thenApplyAsync(playerData -> startSession(player, playerData), this.mainThreadExecutor);
+        this.databaseExecutor.load(() -> this.databaseAdapter.getPlayerData(playerUuid),
+                playerData -> startSession(player, playerData), this.mainThreadExecutor,
+                "Failed to start a Health session for " + playerUuid + "; they need to rejoin");
     }
 
-    @NotNull
-    private OnlinePlayer startSession(@NotNull Player player, @NotNull PlayerData playerData) {
+    private void startSession(@NotNull Player player, @NotNull PlayerData playerData) {
         // After a rejoin the server knows them by another Player.
         if (this.plugin.getServer().getPlayer(player.getUniqueId()) != player) {
-            throw new IllegalStateException("Player left while their records were loading: " + playerData.uuid());
+            return;
         }
         OnlinePlayer onlinePlayer = new OnlinePlayer(this.plugin, this.diseaseManager, this, player, playerData);
         this.users.put(playerData.uuid(), onlinePlayer);
         onlinePlayer.reload();
-        return onlinePlayer;
     }
 
     @NotNull

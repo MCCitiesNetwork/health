@@ -32,17 +32,15 @@ public record TreatmentModelData(
      * it never enters the bloodstream, and without a positive bonk threshold it cannot be overdosed on.
      */
     public TreatmentModelData {
-        curableDiseases = curableDiseases == null ? List.of() : List.copyOf(curableDiseases);
-        sideEffects = sideEffects == null ? List.of() : List.copyOf(sideEffects);
-        curedCommands = curedCommands == null ? List.of() : List.copyOf(curedCommands);
+        curableDiseases = List.copyOf(curableDiseases);
+        sideEffects = List.copyOf(sideEffects);
+        curedCommands = List.copyOf(curedCommands);
         selfAdministerable = selfAdministerable == null || selfAdministerable;
         administerableToOthers = administerableToOthers == null || administerableToOthers;
         treatmentReductionMultiplier = treatmentReductionMultiplier == null
                 ? null
                 : Double.valueOf(Math.clamp(treatmentReductionMultiplier, 0.0D, 1.0D));
         bloodstreamBonkUnits = bloodstreamBonkUnits == null || bloodstreamBonkUnits <= 0 ? null : bloodstreamBonkUnits;
-        disabledAdministerableToOthersRegions = disabledAdministerableToOthersRegions == null
-                ? Map.of()
-                : Map.copyOf(disabledAdministerableToOthersRegions);
+        disabledAdministerableToOthersRegions = Map.copyOf(disabledAdministerableToOthersRegions);
     }
 }

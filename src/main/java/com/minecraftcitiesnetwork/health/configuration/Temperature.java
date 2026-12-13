@@ -1,5 +1,6 @@
 package com.minecraftcitiesnetwork.health.configuration;
 
+import org.bukkit.inventory.EquipmentSlot;
 import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 import org.spongepowered.configurate.objectmapping.meta.Required;
 import org.spongepowered.configurate.objectmapping.meta.Setting;
@@ -12,7 +13,7 @@ public record Temperature(
         @Setting("default") @Required double defaultTemperature,
         @Setting("cold-below") @Required double coldBelow,
         @Setting("hot-above") @Required double hotAbove,
-        @Setting @Required Map<String, Double> armor,
+        @Setting @Required Map<EquipmentSlot, Double> armor,
         @Setting("biome-offset") @Required Map<String, Double> biomeOffset,
         @Setting("biome-stay") @Required Map<String, BiomeStay> biomeStay,
         @Setting @Required double nether,

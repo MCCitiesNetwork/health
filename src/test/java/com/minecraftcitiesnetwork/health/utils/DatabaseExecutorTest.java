@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -41,6 +42,23 @@ class DatabaseExecutorTest {
         CompletableFuture.allOf(save, load).join();
 
         Assertions.assertEquals(List.of("save", "load"), ran);
+    }
+
+    @Test
+    void aFailureWhileApplyingWhatWasReadIsLogged() {
+        List<String> logged = new CopyOnWriteArrayList<>();
+        Logger logger = Logger.getAnonymousLogger();
+        logger.setUseParentHandlers(false);
+        logger.setFilter(record -> logged.add(record.getMessage()));
+        DatabaseExecutor logging = new DatabaseExecutor(logger);
+
+        CompletableFuture<Void> load = logging.load(() -> "read", read -> {
+            throw new IllegalStateException(read);
+        }, Runnable::run, "could not apply");
+
+        Assertions.assertThrows(CompletionException.class, load::join);
+        Assertions.assertEquals(List.of("could not apply"), logged);
+        logging.close(Duration.ofSeconds(5));
     }
 
     @Test

@@ -10,7 +10,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
-import java.util.concurrent.CompletableFuture;
 
 class PlayerManagerTest {
 
@@ -19,52 +18,41 @@ class PlayerManagerTest {
     private final PlayerManager playerManager = this.testState.playerManager();
 
     @Test
-    void aSuccessfulLoadCreatesASession() {
-        PlayerMock player = this.testState.server().addPlayer();
-
-        CompletableFuture<OnlinePlayer> loaded = this.playerManager.loadUser(player);
-        this.testState.settle();
-
-        Assertions.assertSame(loaded.join(), this.playerManager.getOnlinePlayer(player));
-    }
-
-    @Test
     void aFailedLoadCreatesNoSession() {
         // A blank session would be saved over the player's real records.
         PlayerMock player = this.testState.server().addPlayer();
         this.testState.dropTable("PlayerDisease");
 
-        CompletableFuture<OnlinePlayer> loaded = this.playerManager.loadUser(player);
+        this.playerManager.loadUser(player);
         this.testState.settle();
 
         Assertions.assertNull(this.playerManager.getOnlinePlayer(player));
-        Assertions.assertTrue(loaded.isCompletedExceptionally());
     }
 
     @Test
-    void aPlayerWhoLeftDuringTheLoadFailsTheFuture() {
+    void aPlayerWhoLeftDuringTheLoadGetsNoSession() {
         PlayerMock player = this.testState.server().addPlayer();
 
-        CompletableFuture<OnlinePlayer> loaded = this.playerManager.loadUser(player);
+        this.playerManager.loadUser(player);
         player.disconnect();
         this.testState.settle();
 
-        Assertions.assertTrue(loaded.isCompletedExceptionally());
+        Assertions.assertNull(this.playerManager.getOnlinePlayer(player));
     }
 
     @Test
     void aLoadFromBeforeARejoinStartsNoSession() {
         PlayerMock left = this.testState.server().addPlayer();
-        CompletableFuture<OnlinePlayer> first = this.playerManager.loadUser(left);
+        this.playerManager.loadUser(left);
         left.disconnect();
         PlayerMock rejoined = new PlayerMock(this.testState.server(), left.getName(), left.getUniqueId());
         this.testState.server().addPlayer(rejoined);
-        CompletableFuture<OnlinePlayer> second = this.playerManager.loadUser(rejoined);
         this.testState.settle();
+        Assertions.assertNull(this.playerManager.getOnlinePlayer(rejoined));
 
-        Assertions.assertTrue(first.isCompletedExceptionally());
-        Assertions.assertSame(second.join(), this.playerManager.getOnlinePlayer(rejoined));
-        Assertions.assertSame(rejoined, second.join().getPlayer());
+        this.playerManager.loadUser(rejoined);
+        this.testState.settle();
+        Assertions.assertSame(rejoined, this.playerManager.getOnlinePlayer(rejoined).getPlayer());
     }
 
     @Test

@@ -6,9 +6,9 @@ import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import com.minecraftcitiesnetwork.health.temperature.TempModifier;
 import com.minecraftcitiesnetwork.health.utils.Keys;
 import com.minecraftcitiesnetwork.health.utils.store.TypedKey;
-import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
+import org.bukkit.block.Block;
 import org.bukkit.block.data.Lightable;
 import org.bukkit.inventory.PlayerInventory;
 import org.jetbrains.annotations.NotNull;
@@ -60,10 +60,10 @@ public class HeatSourceModifier implements TempModifier {
 
     @NotNull
     private Scan lookAround(@NotNull OnlinePlayer onlinePlayer) {
-        Location centre = onlinePlayer.getPlayer().getLocation().toBlockLocation();
+        Block centre = onlinePlayer.getPlayer().getLocation().getBlock();
         long now = System.nanoTime();
         Optional<Scan> last = onlinePlayer.keyValueStore().value(KEY_LAST_SCAN);
-        if (last.isPresent() && now - last.get().time() < MAX_AGE_NANOS && last.get().isAt(centre)) {
+        if (last.isPresent() && now - last.get().time() < MAX_AGE_NANOS && last.get().centre().equals(centre)) {
             return last.get();
         }
         Scan scan = scan(centre, now);
@@ -72,7 +72,7 @@ public class HeatSourceModifier implements TempModifier {
     }
 
     @NotNull
-    private Scan scan(@NotNull Location centre, long now) {
+    private Scan scan(@NotNull Block centre, long now) {
         World world = centre.getWorld();
         int radius = Math.max(this.campfireRadius, this.lavaRadius);
         boolean campfire = false;
@@ -80,9 +80,9 @@ public class HeatSourceModifier implements TempModifier {
         for (int dx = -radius; dx <= radius; dx++) {
             for (int dy = -radius; dy <= radius; dy++) {
                 for (int dz = -radius; dz <= radius; dz++) {
-                    int x = centre.getBlockX() + dx;
-                    int y = centre.getBlockY() + dy;
-                    int z = centre.getBlockZ() + dz;
+                    int x = centre.getX() + dx;
+                    int y = centre.getY() + dy;
+                    int z = centre.getZ() + dz;
                     int distance = Math.max(Math.abs(dx), Math.max(Math.abs(dy), Math.abs(dz)));
                     Material type = world.getType(x, y, z);
                     if (type == Material.CAMPFIRE) {
@@ -102,13 +102,6 @@ public class HeatSourceModifier implements TempModifier {
         return new Scan(centre, now, campfire, lava);
     }
 
-    private record Scan(@NotNull Location centre, long time, boolean campfire, boolean lava) {
-
-        boolean isAt(@NotNull Location other) {
-            return this.centre.getWorld().equals(other.getWorld())
-                    && this.centre.getBlockX() == other.getBlockX()
-                    && this.centre.getBlockY() == other.getBlockY()
-                    && this.centre.getBlockZ() == other.getBlockZ();
-        }
+    private record Scan(@NotNull Block centre, long time, boolean campfire, boolean lava) {
     }
 }

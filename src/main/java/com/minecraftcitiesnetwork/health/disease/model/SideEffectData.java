@@ -17,13 +17,11 @@ public record SideEffectData(
 
     /** An unavoidable side effect needs no chance, and ignores one that is given. */
     public SideEffectData {
-        if (chancePercent == null) {
-            if (cause == SideEffectCause.MISDIAGNOSIS) {
-                throw new IllegalArgumentException("chance-percent is required when the cause is MISDIAGNOSIS");
-            }
+        if (cause == SideEffectCause.UNAVOIDABLE) {
             chancePercent = 0.0D;
-        }
-        if (cause == SideEffectCause.MISDIAGNOSIS) {
+        } else if (chancePercent == null) {
+            throw new IllegalArgumentException("chance-percent is required when the cause is MISDIAGNOSIS");
+        } else {
             Utils.requirePercent(chancePercent, "chance-percent");
         }
     }

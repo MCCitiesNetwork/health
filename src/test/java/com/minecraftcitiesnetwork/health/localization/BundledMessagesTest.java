@@ -102,7 +102,7 @@ class BundledMessagesTest {
         Set<String> used = keysUsedInSource();
         Assertions.assertFalse(used.isEmpty(), "key scan found nothing — the scan itself is broken");
         List<String> missing = Stream.concat(used.stream(), CONCATENATED_KEYS.stream())
-                .filter(key -> !messages.has(key))
+                .filter(key -> !messages.keys().contains(key))
                 .sorted()
                 .toList();
         Assertions.assertTrue(missing.isEmpty(), "messages.yml is missing keys used by code: " + missing);
@@ -147,7 +147,7 @@ class BundledMessagesTest {
         // loading as a present-but-empty key rather than an absent one.
         MessageContainer container = load("sample:\n  blank: \"\"\n");
 
-        Assertions.assertTrue(container.has("sample.blank"));
+        Assertions.assertTrue(container.keys().contains("sample.blank"));
         Assertions.assertEquals("", container.plaintextTemplate("sample.blank"));
     }
 

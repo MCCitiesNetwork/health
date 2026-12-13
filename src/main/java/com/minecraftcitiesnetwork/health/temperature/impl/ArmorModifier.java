@@ -6,17 +6,9 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.PlayerInventory;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.EnumMap;
 import java.util.Map;
 
-public class ArmorModifier implements TempModifier {
-
-    private final Map<EquipmentSlot, Double> temperaturePerArmor = new EnumMap<>(EquipmentSlot.class);
-
-    public ArmorModifier(@NotNull Map<String, Double> settings) {
-        settings.forEach((slot, temperature) ->
-                this.temperaturePerArmor.put(EquipmentSlot.valueOf(slot), temperature));
-    }
+public record ArmorModifier(@NotNull Map<EquipmentSlot, Double> temperaturePerArmor) implements TempModifier {
 
     @Override
     public double getValue(@NotNull OnlinePlayer onlinePlayer) {

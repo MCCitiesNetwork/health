@@ -12,7 +12,7 @@ import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import com.minecraftcitiesnetwork.health.disease.model.infection.BiomeData;
 import com.minecraftcitiesnetwork.health.utils.Utils;
 
-import java.util.StringJoiner;
+import java.util.stream.Collectors;
 
 public class BiomeInfectionCriteria implements InfectionCriteria {
 
@@ -21,11 +21,9 @@ public class BiomeInfectionCriteria implements InfectionCriteria {
 
     public BiomeInfectionCriteria(@NotNull BiomeData data) {
         this.data = data;
-        StringJoiner stringJoiner = new StringJoiner(", ");
-        for (Biome biome : data.allowedBiomes()) {
-            stringJoiner.add(Utils.readableName(biome.getKey().getKey()));
-        }
-        this.biomeListText = stringJoiner.toString();
+        this.biomeListText = data.allowedBiomes().stream()
+                .map(biome -> Utils.readableName(biome.getKey().getKey()))
+                .collect(Collectors.joining(", "));
     }
 
     @Override

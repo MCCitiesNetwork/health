@@ -52,7 +52,7 @@ public class Symptom implements Identifiable {
         }
         for (SoundData sound : this.data.sounds()) {
             repeat(onlinePlayer, sound.intervalTicks(), () -> player.getWorld().playSound(player.getLocation(),
-                    sound.sound(), sound.yaw(), sound.pitch()));
+                    sound.sound(), sound.volume(), sound.pitch()));
         }
     }
 

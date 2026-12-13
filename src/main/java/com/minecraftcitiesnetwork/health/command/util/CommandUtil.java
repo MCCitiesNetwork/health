@@ -77,7 +77,7 @@ public class CommandUtil {
         return messageContainer.prefixedTemplate(headerKey, bulletTag(messageContainer));
     }
 
-    /** When {@code PlayerManager.getOnlinePlayer} is null (session not registered yet). Bad/ offline targets fail in Cloud's {@code PlayerParser} first. */
+    /** For when {@code PlayerManager.getOnlinePlayer} is null: their records are loading, or failed to load. */
     public static void sendSessionNotReady(@NotNull MessageContainer messageContainer, @NotNull Audience audience) {
         audience.sendMessage(messageContainer.prefixedMessageFor("errors.session-not-ready"));
     }
