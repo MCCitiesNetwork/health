@@ -47,7 +47,7 @@ public final class SqliteSharedDatabaseSupport {
                 }
                 statement.execute("PRAGMA foreign_keys = ON");
                 try {
-                    statement.executeUpdate("DELETE FROM sqlite_sequence WHERE name = 'VACCINATION_RECORD'");
+                    statement.executeUpdate("DELETE FROM sqlite_sequence WHERE name = 'VaccinationRecord'");
                 } catch (SQLException ignored) {
                     // sqlite_sequence exists only after first AUTOINCREMENT use
                 }
@@ -57,15 +57,15 @@ public final class SqliteSharedDatabaseSupport {
     }
 
     private static final String[] DELETE_ALL_ROWS_IN_ORDER = {
-            "DELETE FROM VACCINATION_RECORD",
-            "DELETE FROM PLAYER_DISEASE_LOOKUP",
-            "DELETE FROM PLAYER_TREATMENT_LOOKUP",
-            "DELETE FROM PLAYER_BLOODSTREAM",
-            "DELETE FROM BLOCK_POSITION",
-            "DELETE FROM DISEASE",
-            "DELETE FROM SYMPTOM",
-            "DELETE FROM TREATMENT",
-            "DELETE FROM VACCINE",
+            "DELETE FROM VaccinationRecord",
+            "DELETE FROM PlayerDisease",
+            "DELETE FROM PlayerTreatment",
+            "DELETE FROM PlayerBloodstream",
+            "DELETE FROM BlockPosition",
+            "DELETE FROM Disease",
+            "DELETE FROM Symptom",
+            "DELETE FROM Treatment",
+            "DELETE FROM Vaccine",
     };
 
     private SqliteSharedDatabaseSupport() {

@@ -17,27 +17,27 @@ public interface SqlitePlayerTreatmentMapper extends PlayerTreatmentMapper {
 
     @Override
     @Select("""
-            SELECT player_uuid, treatment_id, symptom_id
-            FROM PLAYER_TREATMENT_LOOKUP
-            WHERE player_uuid = #{playerUuid}
+            SELECT playerUuid, treatmentId, symptomId
+            FROM PlayerTreatment
+            WHERE playerUuid = #{playerUuid}
             """)
     @ConstructorArgs({
-            @Arg(column = "player_uuid", javaType = UUID.class),
-            @Arg(column = "treatment_id", javaType = String.class),
-            @Arg(column = "symptom_id", javaType = String.class)
+            @Arg(column = "playerUuid", javaType = UUID.class),
+            @Arg(column = "treatmentId", javaType = String.class),
+            @Arg(column = "symptomId", javaType = String.class)
     })
     @NotNull
     List<PlayerTreatmentRow> selectByPlayer(@Param("playerUuid") @NotNull UUID playerUuid);
 
     @Override
     @Insert("""
-            INSERT INTO PLAYER_TREATMENT_LOOKUP
-                (player_uuid, treatment_id, symptom_id)
+            INSERT INTO PlayerTreatment
+                (playerUuid, treatmentId, symptomId)
             VALUES (#{playerUuid}, #{treatmentId}, #{symptomId})
             """)
     void insert(@NotNull PlayerTreatmentRow row);
 
     @Override
-    @Delete("DELETE FROM PLAYER_TREATMENT_LOOKUP WHERE player_uuid = #{playerUuid}")
+    @Delete("DELETE FROM PlayerTreatment WHERE playerUuid = #{playerUuid}")
     void deleteByPlayer(@Param("playerUuid") @NotNull UUID playerUuid);
 }

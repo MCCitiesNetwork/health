@@ -12,15 +12,15 @@ import java.util.List;
 public interface SqliteDiseaseMapper extends DiseaseMapper {
 
     @Override
-    @Select("SELECT disease_id FROM DISEASE")
+    @Select("SELECT diseaseId FROM Disease")
     @NotNull
     List<String> selectAllIds();
 
     @Override
-    @Insert("INSERT INTO DISEASE(disease_id) VALUES(#{diseaseId})")
+    @Insert("INSERT INTO Disease(diseaseId) VALUES(#{diseaseId})")
     void insert(@Param("diseaseId") @NotNull String diseaseId);
 
     @Override
-    @Delete("DELETE FROM DISEASE WHERE disease_id = #{diseaseId}")
+    @Delete("DELETE FROM Disease WHERE diseaseId = #{diseaseId}")
     void deleteById(@Param("diseaseId") @NotNull String diseaseId);
 }

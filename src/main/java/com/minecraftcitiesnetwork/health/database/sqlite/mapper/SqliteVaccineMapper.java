@@ -12,15 +12,15 @@ import java.util.List;
 public interface SqliteVaccineMapper extends VaccineMapper {
 
     @Override
-    @Select("SELECT vaccine_id FROM VACCINE")
+    @Select("SELECT vaccineId FROM Vaccine")
     @NotNull
     List<String> selectAllIds();
 
     @Override
-    @Insert("INSERT INTO VACCINE(vaccine_id) VALUES(#{vaccineId})")
+    @Insert("INSERT INTO Vaccine(vaccineId) VALUES(#{vaccineId})")
     void insert(@Param("vaccineId") @NotNull String vaccineId);
 
     @Override
-    @Delete("DELETE FROM VACCINE WHERE vaccine_id = #{vaccineId}")
+    @Delete("DELETE FROM Vaccine WHERE vaccineId = #{vaccineId}")
     void deleteById(@Param("vaccineId") @NotNull String vaccineId);
 }

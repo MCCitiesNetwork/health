@@ -92,7 +92,7 @@ class SqliteVaccinationRecordMapperTest extends AbstractMapperTest {
              Statement stmt = connection.createStatement()) {
             byte[] uuidBytes = uuidToBytes(player);
             stmt.execute(
-                    "INSERT INTO VACCINATION_RECORD(player_uuid, vaccine_id, vaccine_expiry_date) VALUES ("
+                    "INSERT INTO VaccinationRecord(playerUuid, vaccineId, vaccineExpiryDate) VALUES ("
                             + "x'" + bytesToHex(uuidBytes) + "', 'covax', '" + expiry.toEpochMilli() + "')"
             );
         }

@@ -45,7 +45,7 @@ class PlayerManagerTest {
     void aFailedLoadCreatesNoSession() {
         // A blank session would be saved over the player's real records.
         PlayerMock player = this.testState.server().addPlayer();
-        this.testState.dropTable("PLAYER_DISEASE_LOOKUP");
+        this.testState.dropTable("PlayerDisease");
 
         CompletableFuture<OnlinePlayer> loaded = this.playerManager.getOrLoadUser(player.getUniqueId(), true);
         this.testState.settle();

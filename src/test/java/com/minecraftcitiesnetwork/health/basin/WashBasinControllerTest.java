@@ -54,7 +54,7 @@ class WashBasinControllerTest {
         this.testState.blockDatabaseAdapter().insertBlockPositions(
                 List.of(DatabaseBlockPosition.of(this.location)));
         this.controller.loadFromDatabase();
-        this.testState.dropTable("BLOCK_POSITION");
+        this.testState.dropTable("BlockPosition");
 
         this.controller.reload();
         this.testState.settle();

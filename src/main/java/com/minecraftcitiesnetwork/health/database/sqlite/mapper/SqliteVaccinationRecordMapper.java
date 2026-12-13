@@ -18,27 +18,27 @@ public interface SqliteVaccinationRecordMapper extends VaccinationRecordMapper {
 
     @Override
     @Select("""
-            SELECT player_uuid, vaccine_id, vaccine_expiry_date
-            FROM VACCINATION_RECORD
-            WHERE player_uuid = #{playerUuid}
+            SELECT playerUuid, vaccineId, vaccineExpiryDate
+            FROM VaccinationRecord
+            WHERE playerUuid = #{playerUuid}
             """)
     @ConstructorArgs({
-            @Arg(column = "player_uuid", javaType = UUID.class),
-            @Arg(column = "vaccine_id", javaType = String.class),
-            @Arg(column = "vaccine_expiry_date", javaType = Instant.class)
+            @Arg(column = "playerUuid", javaType = UUID.class),
+            @Arg(column = "vaccineId", javaType = String.class),
+            @Arg(column = "vaccineExpiryDate", javaType = Instant.class)
     })
     @NotNull
     List<VaccinationRecordRow> selectByPlayer(@Param("playerUuid") @NotNull UUID playerUuid);
 
     @Override
     @Insert("""
-            INSERT INTO VACCINATION_RECORD
-                (player_uuid, vaccine_id, vaccine_expiry_date)
+            INSERT INTO VaccinationRecord
+                (playerUuid, vaccineId, vaccineExpiryDate)
             VALUES (#{playerUuid}, #{vaccineId}, #{vaccineExpiryDate})
             """)
     void insert(@NotNull VaccinationRecordRow row);
 
     @Override
-    @Delete("DELETE FROM VACCINATION_RECORD WHERE player_uuid = #{playerUuid}")
+    @Delete("DELETE FROM VaccinationRecord WHERE playerUuid = #{playerUuid}")
     void deleteByPlayer(@Param("playerUuid") @NotNull UUID playerUuid);
 }

@@ -34,17 +34,17 @@ export function saved(server: Server, name: string): Saved {
     const id = offlineId(name);
     const ids = (sql: string) => query(server, sql, id).map(row => String(row.id));
     return {
-        diseases: ids('SELECT DISTINCT disease_id AS id FROM PLAYER_DISEASE_LOOKUP WHERE player_uuid = ? ORDER BY id'),
-        treatments: ids('SELECT DISTINCT treatment_id AS id FROM PLAYER_TREATMENT_LOOKUP WHERE player_uuid = ? ORDER BY id'),
-        vaccines: ids('SELECT vaccine_id AS id FROM VACCINATION_RECORD WHERE player_uuid = ? ORDER BY id'),
+        diseases: ids('SELECT DISTINCT diseaseId AS id FROM PlayerDisease WHERE playerUuid = ? ORDER BY id'),
+        treatments: ids('SELECT DISTINCT treatmentId AS id FROM PlayerTreatment WHERE playerUuid = ? ORDER BY id'),
+        vaccines: ids('SELECT vaccineId AS id FROM VaccinationRecord WHERE playerUuid = ? ORDER BY id'),
         bloodstream: Object.fromEntries(
-            query(server, 'SELECT treatment_id AS id, internal_amount AS amount FROM PLAYER_BLOODSTREAM WHERE player_uuid = ?', id)
+            query(server, 'SELECT treatmentId AS id, internalAmount AS amount FROM PlayerBloodstream WHERE playerUuid = ?', id)
                 .map(row => [String(row.id), Number(row.amount)])),
     };
 }
 
 export const basins = (server: Server): string[] =>
-    query(server, 'SELECT block_pos_x AS x, block_pos_y AS y, block_pos_z AS z FROM BLOCK_POSITION')
+    query(server, 'SELECT blockPosX AS x, blockPosY AS y, blockPosZ AS z FROM BlockPosition')
         .map(row => `${row.x} ${row.y} ${row.z}`);
 
 export async function waitForSaved(server: Server, player: PlayerWrapper | string, check: (saved: Saved) => boolean): Promise<void> {
