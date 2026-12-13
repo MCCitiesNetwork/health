@@ -79,12 +79,13 @@ public class OnlinePlayer {
         this.messageContainer = messageContainer;
         this.player = player;
         this.playerData = playerData;
-        this.temperature = this.getDefaultTemp();
+        this.temperature = playerManager.getDefaultTemp();
     }
 
     public void reload() {
         shutdownTasks();
         this.diseases.clear();
+        this.treatments.clear();
         this.vaccines.clear();
         this.keyValueStore.clear();
         this.transientKVStore.clear();
@@ -284,10 +285,6 @@ public class OnlinePlayer {
         for (Disease disease : this.diseases.values()) {
             disease.removeEffects(this);
         }
-    }
-
-    private double getDefaultTemp() {
-        return this.playerManager.getDefaultTemp();
     }
 
     public boolean addDisease(@NotNull Disease disease) {

@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.time.Duration;
 import java.util.List;
 
 class WashBasinControllerTest {
@@ -33,7 +34,7 @@ class WashBasinControllerTest {
     @Test
     void aPlacedBasinIsStoredBeforeTheExecutorCloses() {
         this.controller.addPositionAsync(this.location);
-        this.testState.settle();
+        this.testState.databaseExecutor().close(Duration.ofSeconds(5));
 
         Assertions.assertEquals(List.of(DatabaseBlockPosition.of(this.location)),
                 this.testState.blockDatabaseAdapter().getAllPositions(this.location.getWorld().getUID()));
@@ -54,7 +55,8 @@ class WashBasinControllerTest {
     void aFailedReloadKeepsTheKnownBasins() {
         this.testState.blockDatabaseAdapter().insertBlockPositions(
                 List.of(DatabaseBlockPosition.of(this.location)));
-        this.controller.loadFromDatabase();
+        this.controller.reload();
+        this.testState.settle();
         this.testState.dropTable("BlockPosition");
 
         this.controller.reload();

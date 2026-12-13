@@ -4,10 +4,13 @@ import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.Duration;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Supplier;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /** The one thread all database work runs on, so a join's load cannot overtake the save queued at that quit. */
@@ -25,6 +28,27 @@ public final class DatabaseExecutor implements Executor {
     @Override
     public void execute(@NotNull Runnable work) {
         this.executor.execute(work);
+    }
+
+    /** Runs {@code work} on the database thread, logging {@code failure} if it throws. */
+    @NotNull
+    public CompletableFuture<Void> run(@NotNull Runnable work, @NotNull String failure) {
+        return logFailure(CompletableFuture.runAsync(work, this), failure);
+    }
+
+    /** Like {@link #run}, for work with a result. */
+    @NotNull
+    public <T> CompletableFuture<T> supply(@NotNull Supplier<T> work, @NotNull String failure) {
+        return logFailure(CompletableFuture.supplyAsync(work, this), failure);
+    }
+
+    @NotNull
+    private <T> CompletableFuture<T> logFailure(@NotNull CompletableFuture<T> work, @NotNull String failure) {
+        return work.whenComplete((unused, exception) -> {
+            if (exception != null) {
+                this.logger.log(Level.SEVERE, failure, exception);
+            }
+        });
     }
 
     /**

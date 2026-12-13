@@ -10,6 +10,8 @@ import com.minecraftcitiesnetwork.health.utils.registry.Identifiable;
 import com.minecraftcitiesnetwork.health.utils.registry.SimpleRegistry;
 import org.jetbrains.annotations.NotNull;
 
+import org.spongepowered.configurate.serialize.TypeSerializerCollection;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -37,20 +39,23 @@ public final class GameModelLoader {
         // Diseases look up symptoms, and treatments and vaccines look up diseases, so order matters.
         GameModelRegistry<Symptom> symptoms = new SimpleRegistry<>("loading:symptoms");
         GameModelRegistry<Disease> diseases = new SimpleRegistry<>("loading:diseases");
+        TypeSerializerCollection serializers = Serializers.createDefaults();
         return new LoadedModels(
-                loadCategory("symptoms", SymptomModelData.class, Symptom::new, symptoms),
-                loadCategory("diseases", DiseaseModelData.class, data -> new Disease(symptoms, data), diseases),
+                loadCategory("symptoms", SymptomModelData.class, Symptom::new, symptoms, serializers),
+                loadCategory("diseases", DiseaseModelData.class, data -> new Disease(symptoms, data), diseases,
+                        serializers),
                 loadCategory("treatments", ItemTreatmentModelData.class,
-                        data -> new ItemTreatment(diseases, data), new SimpleRegistry<>("loading:treatments")),
+                        data -> new ItemTreatment(diseases, data), new SimpleRegistry<>("loading:treatments"), serializers),
                 loadCategory("vaccines", VaccineModelData.class,
-                        data -> new Vaccine(diseases, data), new SimpleRegistry<>("loading:vaccines")));
+                        data -> new Vaccine(diseases, data), new SimpleRegistry<>("loading:vaccines"), serializers));
     }
 
     private <T extends Identifiable, D> LoadedModels.@NotNull Category<T> loadCategory(
             @NotNull String folderName,
             @NotNull Class<D> dataClass,
             @NotNull Function<D, T> modelFactory,
-            @NotNull GameModelRegistry<T> registry
+            @NotNull GameModelRegistry<T> registry,
+            @NotNull TypeSerializerCollection serializers
     ) throws IOException {
         Path folder = this.dataFolder.resolve(folderName);
         if (!Files.isDirectory(folder)) {
@@ -61,7 +66,7 @@ public final class GameModelLoader {
         boolean complete = true;
         for (Path file : modelFiles(folder)) {
             try {
-                D data = YamlMappingLoader.loadModelData(file, dataClass, Serializers.createDefaults());
+                D data = YamlMappingLoader.load(file, dataClass, serializers);
                 registry.register(modelFactory.apply(data));
             } catch (IOException | RuntimeException ex) {
                 complete = false;

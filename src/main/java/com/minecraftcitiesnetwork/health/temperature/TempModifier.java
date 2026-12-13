@@ -1,18 +1,12 @@
 package com.minecraftcitiesnetwork.health.temperature;
 
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
+import org.jetbrains.annotations.NotNull;
 
-public abstract class TempModifier {
-    private String typeId;
+/** Something that makes a player warmer or colder than the default temperature. */
+@FunctionalInterface
+public interface TempModifier {
 
-    public TempModifier(String typeId) {
-        this.typeId = typeId;
-    }
-
-    public abstract double getValue(OnlinePlayer onlinePlayer);
-
-    public String getTypeId() {
-        return this.typeId;
-    }
+    /** @return how many degrees to add for this player right now */
+    double getValue(@NotNull OnlinePlayer onlinePlayer);
 }
-

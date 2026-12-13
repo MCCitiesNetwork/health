@@ -23,7 +23,6 @@ class PlayerManagerTest {
     void init() {
         this.testState = new TestState();
         this.playerManager = this.testState.playerManager();
-        this.playerManager.setPlayerFactory(this.testState.playerFactory());
     }
 
     @AfterEach
@@ -35,7 +34,7 @@ class PlayerManagerTest {
     void aSuccessfulLoadCreatesASession() {
         PlayerMock player = this.testState.server().addPlayer();
 
-        CompletableFuture<OnlinePlayer> loaded = this.playerManager.getOrLoadUser(player.getUniqueId(), true);
+        CompletableFuture<OnlinePlayer> loaded = this.playerManager.loadUser(player.getUniqueId());
         this.testState.settle();
 
         Assertions.assertSame(loaded.join(), this.playerManager.getOnlinePlayer(player));
@@ -47,7 +46,7 @@ class PlayerManagerTest {
         PlayerMock player = this.testState.server().addPlayer();
         this.testState.dropTable("PlayerDisease");
 
-        CompletableFuture<OnlinePlayer> loaded = this.playerManager.getOrLoadUser(player.getUniqueId(), true);
+        CompletableFuture<OnlinePlayer> loaded = this.playerManager.loadUser(player.getUniqueId());
         this.testState.settle();
 
         Assertions.assertNull(this.playerManager.getOnlinePlayer(player));
@@ -58,7 +57,7 @@ class PlayerManagerTest {
     void aPlayerWhoLeftDuringTheLoadFailsTheFuture() {
         PlayerMock player = this.testState.server().addPlayer();
 
-        CompletableFuture<OnlinePlayer> loaded = this.playerManager.getOrLoadUser(player.getUniqueId(), true);
+        CompletableFuture<OnlinePlayer> loaded = this.playerManager.loadUser(player.getUniqueId());
         player.disconnect();
         this.testState.settle();
 

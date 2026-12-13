@@ -17,7 +17,8 @@ Nexo is a paid plugin and Health does not enable without it. Never commit its ja
 ## Layout
 
 - `DiseasePlugin` wires everything by hand. `HealthPluginLoader` downloads the JDBC driver and MyBatis.
-- `manager/impl` holds one manager per feature, loaded and unloaded by `DiseasePlugin`.
+- `DiseasePlugin.loadState` reads every file, at startup and on reload. `manager/impl` holds what uses the result;
+  an `IManager` also has tasks to start, stop and reload.
 - `database` holds MyBatis mappers: a neutral interface plus a `Sqlite` one carrying the SQL.
 - `disease/GameModelLoader` reads the operator's model files into `LoadedModels`.
 - `src/test/e2e` holds the end-to-end specs and `src/e2eProbe` their helper plugin; see the README there.

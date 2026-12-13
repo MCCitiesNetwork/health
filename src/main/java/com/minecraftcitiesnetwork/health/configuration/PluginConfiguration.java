@@ -1,11 +1,9 @@
 package com.minecraftcitiesnetwork.health.configuration;
 
-import org.bukkit.plugin.Plugin;
-import org.spongepowered.configurate.ConfigurateException;
 import org.jetbrains.annotations.NotNull;
 
+import com.minecraftcitiesnetwork.health.utils.model.Serializers;
 import java.io.IOException;
-import java.nio.file.Path;
 import java.util.Set;
 
 /**
@@ -22,30 +20,25 @@ public final class PluginConfiguration {
 
     private static final String FILE_NAME = "configuration.yml";
 
-    private Path file;
+    private final BundledFiles files;
     private volatile PluginRootConfig root;
+
+    public PluginConfiguration(@NotNull BundledFiles files) {
+        this.files = files;
+    }
 
     @NotNull
     public PluginRootConfig root() {
         return this.root;
     }
 
-    public void initialize(Plugin plugin) {
-        BundledFiles files = new BundledFiles(plugin.getDataFolder().toPath(), plugin.getLogger());
-        try {
-            this.file = files.install(FILE_NAME);
-            apply(read());
-            files.warnAboutMissingKeys(FILE_NAME, OPERATOR_DEFINED);
-        } catch (IOException ex) {
-            throw new IllegalStateException("Failed to load " + FILE_NAME, ex);
-        }
-        plugin.getLogger().info(FILE_NAME + " loaded successfully !");
-    }
-
     /** Reads the file without putting it into effect. Safe off the main thread. */
     @NotNull
-    public PluginRootConfig read() throws ConfigurateException {
-        return YamlMappingLoader.loadPluginRoot(this.file);
+    public PluginRootConfig read() throws IOException {
+        PluginRootConfig loaded = YamlMappingLoader.load(this.files.install(FILE_NAME), PluginRootConfig.class,
+                Serializers.createDefaults());
+        this.files.warnAboutMissingKeys(FILE_NAME, OPERATOR_DEFINED);
+        return loaded;
     }
 
     public void apply(@NotNull PluginRootConfig loaded) {

@@ -1,17 +1,10 @@
 package com.minecraftcitiesnetwork.health.utils;
 
-import org.bukkit.Location;
-import org.bukkit.Material;
-import org.bukkit.World;
-import org.bukkit.block.Block;
 import org.jetbrains.annotations.NotNull;
 
 import java.text.DecimalFormat;
-import java.util.Objects;
 import java.util.StringJoiner;
 import java.util.concurrent.ThreadLocalRandom;
-import java.util.function.BiPredicate;
-import java.util.function.Predicate;
 
 public class Utils {
 
@@ -54,45 +47,4 @@ public class Utils {
     public static String format(double d) {
         return DECIMAL_FORMAT.format(d).replace(",", ".");
     }
-
-    public static boolean findBlockNearby(@NotNull BiPredicate<Block, Material> processor,
-                                          @NotNull Location source,
-                                          int radius) {
-        World world = Objects.requireNonNull(source.getWorld(), "Source world cannot be null!");
-        int blockX = source.getBlockX();
-        int blockY = source.getBlockY();
-        int blockZ = source.getBlockZ();
-        for (int x = blockX - radius; x <= blockX + radius; ++x) {
-            for (int y = blockY - radius; y <= blockY + radius; ++y) {
-                for (int z = blockZ - radius; z <= blockZ + radius; ++z) {
-                    Block block = world.getBlockAt(x, y, z);
-                    if (processor.test(block, block.getType())) {
-                        return true;
-                    }
-                }
-            }
-        }
-        return false;
-    }
-
-    public static boolean findBlockNearby(@NotNull Predicate<Block> processor,
-                                          @NotNull Location source,
-                                          int radius) {
-        World world = Objects.requireNonNull(source.getWorld(), "Source world cannot be null!");
-        int blockX = source.getBlockX();
-        int blockY = source.getBlockY();
-        int blockZ = source.getBlockZ();
-        for (int x = blockX - radius; x <= blockX + radius; ++x) {
-            for (int y = blockY - radius; y <= blockY + radius; ++y) {
-                for (int z = blockZ - radius; z <= blockZ + radius; ++z) {
-                    Block block = world.getBlockAt(x, y, z);
-                    if (processor.test(block)) {
-                        return true;
-                    }
-                }
-            }
-        }
-        return false;
-    }
 }
-

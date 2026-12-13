@@ -15,7 +15,6 @@ import com.minecraftcitiesnetwork.health.utils.Utils;
 import com.minecraftcitiesnetwork.health.utils.registry.GameModelRegistry;
 import com.minecraftcitiesnetwork.health.utils.store.KeyValueStore;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -33,9 +32,6 @@ public class TreatmentUtil {
     private final Server server;
 
     private final Logger logger;
-    @Nullable
-    private String generalInfection;
-    private Duration washBasinEffective;
 
     public TreatmentUtil(
             @NotNull GameModelRegistry<Symptom> symptomRegistry,
@@ -49,15 +45,6 @@ public class TreatmentUtil {
         this.logger = logger;
         this.pluginConfiguration = pluginConfiguration;
         this.server = server;
-        reloadFromConfiguration();
-    }
-
-    /** Reload disease-related options from {@code disease.*} in {@link PluginConfiguration}. */
-    public void reloadFromConfiguration() {
-        DiseaseSettings disease = this.pluginConfiguration.root().disease();
-        String raw = disease.generalInfectionDiseaseId();
-        this.generalInfection = (raw == null || raw.isBlank()) ? null : raw;
-        this.washBasinEffective = disease.washBasinEffective();
     }
 
     public void applyTreatment(@NotNull OnlinePlayer applicator,
@@ -164,12 +151,14 @@ public class TreatmentUtil {
             @NotNull OnlinePlayer applicator,
             @NotNull OnlinePlayer target
     ) {
-        if (this.generalInfection == null) {
+        DiseaseSettings settings = this.pluginConfiguration.root().disease();
+        String generalInfection = settings.generalInfectionDiseaseId();
+        if (generalInfection == null || generalInfection.isBlank()) {
             return;
         }
-        Optional<Disease> optionalDisease = this.diseaseRegistry.getFor(this.generalInfection);
+        Optional<Disease> optionalDisease = this.diseaseRegistry.getFor(generalInfection);
         if (optionalDisease.isEmpty()) {
-            this.logger.warning(() -> "Failed to apply general infection! Missing disease with id: " + this.generalInfection);
+            this.logger.warning(() -> "Failed to apply general infection! Missing disease with id: " + generalInfection);
             return;
         }
         Disease disease = optionalDisease.get();
@@ -179,10 +168,9 @@ public class TreatmentUtil {
             return;
         }
         Instant instant = optionalWashBasinInteraction.get();
-        if (Instant.now().isAfter(instant.plus(this.washBasinEffective))) {
+        if (Instant.now().isAfter(instant.plus(settings.washBasinEffective()))) {
             return;
         }
         target.addDisease(disease);
     }
-
 }

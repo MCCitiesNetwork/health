@@ -25,7 +25,6 @@ class DamageListenerTest {
     @BeforeEach
     void init() {
         this.testState = new TestState();
-        this.testState.playerManager().setPlayerFactory(this.testState.playerFactory());
     }
 
     @AfterEach
@@ -37,7 +36,7 @@ class DamageListenerTest {
     @SuppressWarnings({"UnstableApiUsage", "removal"})
     void aBiteIsRecordedAgainstTheMobThatBit() {
         PlayerMock player = this.testState.server().addPlayer();
-        this.testState.playerManager().getOrLoadUser(player.getUniqueId(), true);
+        this.testState.playerManager().loadUser(player.getUniqueId());
         this.testState.settle();
         OnlinePlayer victim = this.testState.playerManager().getOnlinePlayer(player);
         Wolf wolf = player.getWorld().spawn(player.getLocation(), Wolf.class);

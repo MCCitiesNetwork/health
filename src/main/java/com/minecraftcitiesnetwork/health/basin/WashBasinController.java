@@ -9,6 +9,7 @@ import com.minecraftcitiesnetwork.health.database.DatabaseBlockPosition;
 import com.minecraftcitiesnetwork.health.utils.store.TypedKey;
 import org.jetbrains.annotations.NotNull;
 
+import com.minecraftcitiesnetwork.health.utils.DatabaseExecutor;
 import java.time.Instant;
 import java.util.Collections;
 import java.util.HashMap;
@@ -18,9 +19,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
-import java.util.logging.Level;
 
 public class WashBasinController {
 
@@ -28,13 +27,13 @@ public class WashBasinController {
             Key.key("health:wash-basin-last-interaction"));
 
     private final Plugin plugin;
-    private final Executor databaseExecutor;
+    private final DatabaseExecutor databaseExecutor;
     private final Executor mainThreadExecutor;
     private final BlockDatabaseAdapter databaseAdapter;
     private final Map<UUID, Set<DatabaseBlockPosition>> positions = new HashMap<>();
 
 
-    public WashBasinController(@NotNull Plugin plugin, @NotNull Executor databaseExecutor,
+    public WashBasinController(@NotNull Plugin plugin, @NotNull DatabaseExecutor databaseExecutor,
                                @NotNull Executor mainThreadExecutor,
                                @NotNull BlockDatabaseAdapter blockDatabaseAdapter) {
         this.plugin = plugin;
@@ -43,29 +42,11 @@ public class WashBasinController {
         this.databaseAdapter = blockDatabaseAdapter;
     }
 
-    /** Re-reads every position. The known ones stay in force until the new ones have loaded. */
+    /** Reads every stored position. The known ones stay in force until the new ones have loaded. */
     public void reload() {
-        List<UUID> worlds = worldIds();
-        CompletableFuture.supplyAsync(() -> readPositions(worlds), this.databaseExecutor)
-                .thenAcceptAsync(this::replacePositions, this.mainThreadExecutor)
-                .exceptionally(exception -> {
-                    this.plugin.getLogger().log(Level.WARNING,
-                            "Failed to reload wash basins; keeping the known ones", exception);
-                    return null;
-                });
-    }
-
-    public void loadFromDatabase() {
-        try {
-            replacePositions(readPositions(worldIds()));
-        } catch (RuntimeException ex) {
-            this.plugin.getLogger().log(Level.SEVERE, "Failed to load wash basins", ex);
-        }
-    }
-
-    @NotNull
-    private List<UUID> worldIds() {
-        return this.plugin.getServer().getWorlds().stream().map(World::getUID).toList();
+        List<UUID> worlds = this.plugin.getServer().getWorlds().stream().map(World::getUID).toList();
+        this.databaseExecutor.supply(() -> readPositions(worlds), "Failed to load wash basins; keeping the known ones")
+                .thenAcceptAsync(this::replacePositions, this.mainThreadExecutor);
     }
 
     @NotNull
@@ -96,8 +77,7 @@ public class WashBasinController {
         if (!positionsForWorld.add(position)) {
             return;
         }
-        logFailure(CompletableFuture.runAsync(
-                () -> this.databaseAdapter.insertBlockPositions(Collections.singletonList(position)), this.databaseExecutor),
+        this.databaseExecutor.run(() -> this.databaseAdapter.insertBlockPositions(List.of(position)),
                 "Failed to add block position: " + position);
     }
 
@@ -107,15 +87,7 @@ public class WashBasinController {
         if (positionsForWorld == null || !positionsForWorld.remove(position)) {
             return;
         }
-        logFailure(CompletableFuture.runAsync(
-                () -> this.databaseAdapter.removeBlockPositions(Collections.singletonList(position)), this.databaseExecutor),
+        this.databaseExecutor.run(() -> this.databaseAdapter.removeBlockPositions(List.of(position)),
                 "Failed to remove block position: " + position);
-    }
-
-    private void logFailure(@NotNull CompletableFuture<Void> work, @NotNull String message) {
-        work.exceptionally(exception -> {
-            this.plugin.getLogger().log(Level.WARNING, message, exception);
-            return null;
-        });
     }
 }

@@ -1,8 +1,8 @@
 package com.minecraftcitiesnetwork.health.manager.impl;
 
+import com.minecraftcitiesnetwork.health.basin.WashBasinController;
 import com.minecraftcitiesnetwork.health.Permissions;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
-import org.bukkit.plugin.Plugin;
 import org.incendo.cloud.Command;
 import org.incendo.cloud.execution.ExecutionCoordinator;
 import org.incendo.cloud.paper.PaperCommandManager;
@@ -26,7 +26,6 @@ import com.minecraftcitiesnetwork.health.disease.Symptom;
 import com.minecraftcitiesnetwork.health.disease.Treatment;
 import com.minecraftcitiesnetwork.health.disease.Vaccine;
 import com.minecraftcitiesnetwork.health.localization.MessageContainer;
-import com.minecraftcitiesnetwork.health.manager.IManager;
 import com.minecraftcitiesnetwork.health.utils.CollectionBuilder;
 import com.minecraftcitiesnetwork.health.utils.registry.GameModelRegistry;
 import org.jetbrains.annotations.NotNull;
@@ -34,7 +33,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 import java.util.concurrent.Executor;
 
-public class CommandManager implements IManager {
+public class CommandManager {
 
     private final List<CloudCommand<CommandSourceStack>> commands;
 
@@ -46,7 +45,7 @@ public class CommandManager implements IManager {
             @NotNull Executor mainThreadExecutor,
             @NotNull PlayerManager playerManager,
             @NotNull DiseaseManager diseaseManager,
-            @NotNull WashBasinManager washBasinManager,
+            @NotNull WashBasinController washBasinController,
             @NotNull MessageContainer messageContainer
             ) {
         this.commandManager = PaperCommandManager.builder()
@@ -64,7 +63,7 @@ public class CommandManager implements IManager {
                 .withAll(symptomModelCommands(messageContainer, symptomRegistry))
                 .withAll(treatmentModelCommands(messageContainer, treatmentRegistry))
                 .withAll(vaccineModelCommands(messageContainer, vaccineRegistry))
-                .with(new SetBasinCommand<>(washBasinManager.washBasinController(), messageContainer))
+                .with(new SetBasinCommand<>(washBasinController, messageContainer))
                 .with(new SymptomsCommand<>(messageContainer, playerManager))
                 .with(new VaccinesCommand<>(messageContainer, playerManager))
                 .with(new SideEffectsCommand<>(messageContainer, playerManager))
@@ -193,8 +192,8 @@ public class CommandManager implements IManager {
         );
     }
 
-    @Override
-    public void load(Plugin plugin) {
+    /** Called once: the commands stay the same when the configuration is reloaded. */
+    public void register() {
         Command.Builder<CommandSourceStack> builder = this.commandManager.commandBuilder("health");
         for (CloudCommand<CommandSourceStack> command : this.commands) {
             var configuredBuilder = command.configure(builder);
@@ -202,10 +201,4 @@ public class CommandManager implements IManager {
         }
         this.commandManager.command(builder.handler(this.helpCommand::handle));
     }
-
-    @Override
-    public void unload() {
-        // commands won't change even if configuration changes
-    }
 }
-

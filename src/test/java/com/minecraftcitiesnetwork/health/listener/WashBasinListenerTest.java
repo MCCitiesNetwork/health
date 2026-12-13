@@ -27,9 +27,8 @@ class WashBasinListenerTest {
     @BeforeEach
     void init() {
         this.testState = new TestState();
-        this.testState.playerManager().setPlayerFactory(this.testState.playerFactory());
         this.player = this.testState.server().addPlayer();
-        this.testState.playerManager().getOrLoadUser(this.player.getUniqueId(), true);
+        this.testState.playerManager().loadUser(this.player.getUniqueId());
         this.basin = this.player.getWorld().getBlockAt(10, 5, 10);
         this.basin.setType(Material.CAULDRON);
         WashBasinController controller = new WashBasinController(this.testState.plugin(),

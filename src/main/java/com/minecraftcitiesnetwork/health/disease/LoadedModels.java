@@ -13,12 +13,6 @@ public record LoadedModels(
         @NotNull Category<Vaccine> vaccines
 ) {
 
-    /** Stands in when nothing could be read. Never safe to prune from. */
-    public static @NotNull LoadedModels none() {
-        return new LoadedModels(new Category<>(List.of(), false), new Category<>(List.of(), false),
-                new Category<>(List.of(), false), new Category<>(List.of(), false));
-    }
-
     /** Whether every file in every category loaded. */
     public boolean complete() {
         return this.symptoms.complete() && this.diseases.complete()
