@@ -1,6 +1,6 @@
 package com.minecraftcitiesnetwork.health.disease;
 
-import com.minecraftcitiesnetwork.health.configuration.YamlMappingLoader;
+import com.minecraftcitiesnetwork.health.configuration.YamlFiles;
 import com.minecraftcitiesnetwork.health.disease.model.DiseaseModelData;
 import com.minecraftcitiesnetwork.health.disease.model.TreatmentModelData;
 import com.minecraftcitiesnetwork.health.disease.model.VaccineModelData;
@@ -8,7 +8,6 @@ import com.minecraftcitiesnetwork.health.disease.model.SymptomModelData;
 import com.minecraftcitiesnetwork.health.utils.model.Serializers;
 import com.minecraftcitiesnetwork.health.utils.registry.GameModelRegistry;
 import com.minecraftcitiesnetwork.health.utils.registry.Identifiable;
-import com.minecraftcitiesnetwork.health.utils.registry.SimpleRegistry;
 import org.jetbrains.annotations.NotNull;
 
 import org.spongepowered.configurate.serialize.TypeSerializerCollection;
@@ -38,17 +37,17 @@ public final class GameModelLoader {
 
     public @NotNull LoadedModels load() throws IOException {
         // Diseases look up symptoms, and treatments and vaccines look up diseases, so order matters.
-        GameModelRegistry<Symptom> symptoms = new SimpleRegistry<>();
-        GameModelRegistry<Disease> diseases = new SimpleRegistry<>();
+        GameModelRegistry<Symptom> symptoms = new GameModelRegistry<>();
+        GameModelRegistry<Disease> diseases = new GameModelRegistry<>();
         TypeSerializerCollection serializers = Serializers.createDefaults();
         return new LoadedModels(
                 loadCategory("symptoms", SymptomModelData.class, Symptom::new, symptoms, serializers),
                 loadCategory("diseases", DiseaseModelData.class, data -> new Disease(symptoms, data), diseases,
                         serializers),
                 loadCategory("treatments", TreatmentModelData.class,
-                        data -> new Treatment(diseases, data), new SimpleRegistry<>(), serializers),
+                        data -> new Treatment(diseases, data), new GameModelRegistry<>(), serializers),
                 loadCategory("vaccines", VaccineModelData.class,
-                        data -> new Vaccine(diseases, data), new SimpleRegistry<>(), serializers));
+                        data -> new Vaccine(diseases, data), new GameModelRegistry<>(), serializers));
     }
 
     private <T extends Identifiable, D> LoadedModels.@NotNull Category<T> loadCategory(
@@ -67,7 +66,7 @@ public final class GameModelLoader {
         boolean complete = true;
         for (Path file : modelFiles(folder)) {
             try {
-                D data = YamlMappingLoader.load(file, dataClass, serializers);
+                D data = YamlFiles.load(file, serializers).require(dataClass);
                 registry.register(modelFactory.apply(data));
             } catch (IOException | RuntimeException ex) {
                 complete = false;

@@ -61,7 +61,7 @@ class TreatmentSideEffectTest {
     private OnlinePlayer setupAndApplySideEffect() {
         this.testState.diseaseManager().symptomRegistry().register(TestModels.symptom(SYMPTOM_ID));
         Treatment treatment = TestModels.treatment("test-iv-fluids",
-                new SideEffectData(SYMPTOM_ID, SIDE_EFFECT_DURATION, 0, SideEffectCause.UNAVOIDABLE));
+                new SideEffectData(SYMPTOM_ID, SIDE_EFFECT_DURATION, null, SideEffectCause.UNAVOIDABLE));
         this.testState.diseaseManager().treatmentRegistry().register(treatment);
 
         OnlinePlayer onlinePlayer = this.testState.createOnlinePlayer();

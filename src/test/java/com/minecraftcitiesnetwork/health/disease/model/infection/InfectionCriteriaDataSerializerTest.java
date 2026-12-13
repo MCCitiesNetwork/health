@@ -11,8 +11,6 @@ import org.mockbukkit.mockbukkit.MockBukkitExtension;
 import org.spongepowered.configurate.ConfigurateException;
 import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
 
-import java.io.BufferedReader;
-import java.io.StringReader;
 import java.util.Set;
 
 /** {@code ExamplesTest} covers a complete criterion of every type. */
@@ -21,9 +19,8 @@ class InfectionCriteriaDataSerializerTest {
 
     private static InfectionCriteriaData read(String yaml) throws ConfigurateException {
         return YamlConfigurationLoader.builder()
-                .source(() -> new BufferedReader(new StringReader(yaml)))
                 .defaultOptions(options -> options.serializers(Serializers.createDefaults()))
-                .build().load().get(InfectionCriteriaData.class);
+                .buildAndLoadString(yaml).get(InfectionCriteriaData.class);
     }
 
     @Test

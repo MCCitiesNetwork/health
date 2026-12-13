@@ -6,8 +6,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -47,9 +45,7 @@ class BundledFilesTest {
     }
 
     private static String bundled(String name) throws IOException {
-        try (InputStream resource = BundledFilesTest.class.getResourceAsStream("/" + name)) {
-            return new String(resource.readAllBytes(), StandardCharsets.UTF_8);
-        }
+        return Files.readString(Path.of("src/main/resources", name));
     }
 
     @Test

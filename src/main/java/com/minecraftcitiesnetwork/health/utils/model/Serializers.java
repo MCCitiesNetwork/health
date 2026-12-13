@@ -6,8 +6,6 @@ import org.bukkit.Sound;
 import org.bukkit.block.Biome;
 import org.bukkit.potion.PotionEffectType;
 import org.spongepowered.configurate.serialize.TypeSerializerCollection;
-import com.minecraftcitiesnetwork.health.disease.model.SideEffectData;
-import com.minecraftcitiesnetwork.health.disease.model.SideEffectDataSerializer;
 import com.minecraftcitiesnetwork.health.disease.model.action.Action;
 import com.minecraftcitiesnetwork.health.disease.model.action.serializer.ActionSerializer;
 import com.minecraftcitiesnetwork.health.disease.model.infection.InfectionCriteriaData;
@@ -27,7 +25,6 @@ public class Serializers {
                 .register(Component.class, new ComponentSerializer())
                 .registerExact(ComparisonOperator.class, new ComparisonOperatorSerializer())
                 .registerExact(Duration.class, new DurationSerializer())
-                .registerExact(SideEffectData.class, new SideEffectDataSerializer())
                 .register(Sound.class, RegistrySerializer.create(RegistryKey.SOUND_EVENT))
                 .register(PotionEffectType.class, RegistrySerializer.create(RegistryKey.MOB_EFFECT))
                 .register(Biome.class, RegistrySerializer.create(RegistryKey.BIOME))

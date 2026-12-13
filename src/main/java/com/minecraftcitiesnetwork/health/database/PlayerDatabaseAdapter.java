@@ -15,8 +15,6 @@ import com.minecraftcitiesnetwork.health.utils.registry.Identifiable;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -72,37 +70,17 @@ public class PlayerDatabaseAdapter {
     @NotNull
     public PlayerData getPlayerData(@NotNull UUID playerUuid) {
         try (SqlSessionWrapper session = this.database.openSession()) {
-            return composePlayerData(playerUuid,
-                    session.playerDiseaseMapper().selectByPlayer(playerUuid),
-                    session.playerTreatmentMapper().selectByPlayer(playerUuid),
-                    session.vaccinationRecordMapper().selectByPlayer(playerUuid),
-                    session.playerBloodstreamMapper().selectByPlayer(playerUuid));
+            PlayerData data = new PlayerData(playerUuid);
+            session.playerDiseaseMapper().selectByPlayer(playerUuid)
+                    .forEach(row -> data.addDiseaseSymptoms(row.diseaseId(), List.of(row.symptomId())));
+            session.playerTreatmentMapper().selectByPlayer(playerUuid)
+                    .forEach(row -> data.addTreatmentSymptoms(row.treatmentId(), List.of(row.symptomId())));
+            session.vaccinationRecordMapper().selectByPlayer(playerUuid)
+                    .forEach(row -> data.addVaccine(new VaccineRecord(row.vaccineId(), row.vaccineExpiryDate())));
+            session.playerBloodstreamMapper().selectByPlayer(playerUuid)
+                    .forEach(row -> data.setBloodstreamLevel(row.treatmentId(), row.internalAmount()));
+            return data;
         }
-    }
-
-    @NotNull
-    private static PlayerData composePlayerData(@NotNull UUID playerUuid,
-                                                @NotNull List<PlayerDiseaseRow> diseaseRows,
-                                                @NotNull List<PlayerTreatmentRow> treatmentRows,
-                                                @NotNull List<VaccinationRecordRow> vaccineRows,
-                                                @NotNull List<PlayerBloodstreamRow> bloodstreamRows) {
-        Map<String, SymptomHolderData> diseases = new HashMap<>();
-        for (PlayerDiseaseRow row : diseaseRows) {
-            diseases.computeIfAbsent(row.diseaseId(), SymptomHolderData::new).addSymptom(row.symptomId());
-        }
-        Map<String, SymptomHolderData> treatments = new HashMap<>();
-        for (PlayerTreatmentRow row : treatmentRows) {
-            treatments.computeIfAbsent(row.treatmentId(), SymptomHolderData::new).addSymptom(row.symptomId());
-        }
-        Set<VaccineRecord> vaccines = new HashSet<>(vaccineRows.size());
-        for (VaccinationRecordRow row : vaccineRows) {
-            vaccines.add(new VaccineRecord(row.vaccineId(), row.vaccineExpiryDate()));
-        }
-        Map<String, Integer> bloodstream = HashMap.newHashMap(bloodstreamRows.size());
-        for (PlayerBloodstreamRow row : bloodstreamRows) {
-            bloodstream.put(row.treatmentId(), row.internalAmount());
-        }
-        return new PlayerData(playerUuid, diseases.values(), treatments.values(), vaccines, bloodstream);
     }
 
     public void savePlayerData(@NotNull PlayerData playerData) {

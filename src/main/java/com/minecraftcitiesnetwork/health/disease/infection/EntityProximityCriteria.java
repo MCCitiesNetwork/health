@@ -13,6 +13,7 @@ import com.minecraftcitiesnetwork.health.disease.model.infection.EntityProximity
 import com.minecraftcitiesnetwork.health.utils.Utils;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Map;
 import java.util.StringJoiner;
 
@@ -38,10 +39,7 @@ public class EntityProximityCriteria implements InfectionCriteria {
         Player player = subject.getPlayer();
         Location location = player.getLocation();
         Map<EntityType, Integer> proximities = this.data.entityProximities();
-        int maxRadius = proximities.values().stream().max(Integer::compare).orElse(-1);
-        if (maxRadius == -1) {
-            return false;
-        }
+        int maxRadius = Collections.max(proximities.values());
         Collection<? extends Entity> nearbyEntities = location.getNearbyLivingEntities(maxRadius);
         return nearbyEntities.stream().anyMatch(entity -> proximities.containsKey(entity.getType()));
     }

@@ -1,7 +1,7 @@
 // Who may run what. Each refusal is checked against the same command allowed.
 import { test, expect } from '@plugwright/runner';
 import { failOnServerErrors, grant, holds, infect, placeholder, waitForDiseases, waitForSession } from '../support/server.js';
-import { ask, messages } from '../support/player.js';
+import { ask } from '../support/player.js';
 import * as P from '../support/permissions.js';
 
 const REFUSED = /permission|Unknown command|Unknown or incomplete|Incorrect argument|Invalid syntax/i;
@@ -45,9 +45,9 @@ test('commands: an ordinary player reads their own health', async ({ player, ser
     await ask(player, '/health info treatment syrup', 'Flu');
     await ask(player, '/health info symptom cough', 'You start coughing.');
     await ask(player, '/health info disease flu --simple', 'Flu');
-    expect(messages(player).some(m => m.includes('Flu description'))).toBe(false);
+    await expect(player).not.toHaveReceivedMessage('Flu description');
     await ask(player, '/health help', '/health symptoms');
-    expect(messages(player).some(m => m.includes('/health reload'))).toBe(false);
+    await expect(player).not.toHaveReceivedMessage('/health reload');
 });
 
 test('commands: model ids are suggested', async ({ player, server }) => {

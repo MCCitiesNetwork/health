@@ -86,7 +86,7 @@ treatment:
   curable-diseases:
   - example-disease
   side-effects:
-  # MISDIAGNOSIS applies when nothing was cured, UNAVOIDABLE always.
+  # UNAVOIDABLE always applies. MISDIAGNOSIS applies when nothing was cured, and otherwise by its chance.
   - symptom-id: example-symptom
     duration: 10s
     cause: MISDIAGNOSIS
@@ -94,6 +94,8 @@ treatment:
   - symptom-id: example-symptom
     duration: 1s
     cause: UNAVOIDABLE
+  # Whether damage from its side effects counts as dealt by whoever gave it.
+  side-effect-damage-from-applicator: false
   cured-commands:
   - say %treater% treated %player%
   self-administerable: true

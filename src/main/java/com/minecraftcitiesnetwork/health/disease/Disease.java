@@ -7,7 +7,6 @@ import com.minecraftcitiesnetwork.health.disease.infection.InfectionCriteria;
 import com.minecraftcitiesnetwork.health.disease.model.DiseaseModelData;
 import com.minecraftcitiesnetwork.health.disease.model.TransmissionData;
 import com.minecraftcitiesnetwork.health.disease.model.infection.InfectionCriteriaData;
-import com.minecraftcitiesnetwork.health.disease.model.infection.InfectionData;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import com.minecraftcitiesnetwork.health.utils.Utils;
 import com.minecraftcitiesnetwork.health.utils.registry.GameModelRegistry;
@@ -15,15 +14,12 @@ import com.minecraftcitiesnetwork.health.utils.registry.GameModelRegistry;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
 
 public class Disease implements SymptomHolder {
 
     private final DiseaseModelData data;
     private final List<InfectionCriteria> infectionCriteria;
     private final List<DiseaseSymptomData> symptoms;
-    private final List<Symptom> flattenedSymptoms;
 
     public Disease(@NotNull GameModelRegistry<Symptom> symptomsRegistry, @NotNull DiseaseModelData data) {
         this.data = data;
@@ -31,15 +27,10 @@ public class Disease implements SymptomHolder {
                 .map(InfectionCriteriaData::createCriteria)
                 .toList();
         this.symptoms = this.data.symptoms().stream()
-                .map(symptomData -> {
-                    Optional<Symptom> optionalSymptom = symptomsRegistry.getFor(symptomData.id());
-                    return optionalSymptom.map(symptom -> new DiseaseSymptomData(symptom, symptomData)).orElse(null);
-                })
-                .filter(Objects::nonNull)
+                .flatMap(symptomData -> symptomsRegistry.getFor(symptomData.id())
+                        .map(symptom -> new DiseaseSymptomData(symptom, symptomData)).stream())
                 .toList();
-        this.flattenedSymptoms = this.symptoms.stream().map(DiseaseSymptomData::symptom).toList();
     }
-
 
     @NotNull
     @Override
@@ -47,13 +38,8 @@ public class Disease implements SymptomHolder {
         return this.data.id();
     }
 
-    public boolean canInfect(@NotNull OnlinePlayer subject){
-        for (InfectionCriteria criteria : this.infectionCriteria) {
-            if (criteria.canInfect(subject)) {
-                return true;
-            }
-        }
-        return false;
+    public boolean canInfect(@NotNull OnlinePlayer subject) {
+        return this.infectionCriteria.stream().anyMatch(criteria -> criteria.canInfect(subject));
     }
 
     public @NotNull List<InfectionCriteria> infectionCriteria() {
@@ -100,11 +86,7 @@ public class Disease implements SymptomHolder {
         return this.data.infectionData().infectionChancePercent();
     }
 
-    /**
-     * Per-disease cadence at which {@code OnlinePlayer} re-evaluates infection criteria and rolls
-     * the {@code infection-chance-percent}. Defaults to {@link InfectionData#DEFAULT_CHECK_INTERVAL}
-     * when not set in the disease config.
-     */
+    /** How often a player is checked against the infection criteria. */
     @NotNull
     public Duration getCheckInterval() {
         return this.data.infectionData().checkInterval();
@@ -126,7 +108,7 @@ public class Disease implements SymptomHolder {
 
     @NotNull
     public List<Symptom> symptoms() {
-        return this.flattenedSymptoms;
+        return this.symptoms.stream().map(DiseaseSymptomData::symptom).toList();
     }
 
     @NotNull
@@ -135,4 +117,3 @@ public class Disease implements SymptomHolder {
         return onlinePlayer.symptoms(onlinePlayer.getPlayerData().diseaseSymptoms(this.id()));
     }
 }
-

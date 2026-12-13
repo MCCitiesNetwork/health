@@ -35,15 +35,6 @@ public class CommandUtil {
     private static final NumberFormat TEMPERATURE_FORMAT =
             new DecimalFormat("##.#", DecimalFormatSymbols.getInstance(Locale.ROOT));
 
-    /**
-     * Up to two decimal places, so values under 1% do not render as {@code "0%"}. Pinned to
-     * {@link Locale#ROOT} rather than the JVM default so output does not vary by server.
-     */
-    private static final NumberFormat PERCENT_FORMAT =
-            new DecimalFormat("#,##0.##'%'", DecimalFormatSymbols.getInstance(Locale.ROOT));
-
-    private static final NumberFormat INTEGER_FORMAT = NumberFormat.getIntegerInstance(Locale.ROOT);
-
     private CommandUtil() {
 
     }
@@ -114,7 +105,7 @@ public class CommandUtil {
                 contagious ? "messages.boolean-yes" : "messages.boolean-no");
         Component transmissionRadius = contagious
                 ? messageContainer.template("messages.disease-info-radius",
-                        Placeholder.unparsed("blocks", INTEGER_FORMAT.format(transmission.radius())))
+                        Placeholder.unparsed("blocks", Integer.toString(transmission.radius())))
                 : messageContainer.messageFor("messages.not-applicable");
         Component transmissionChance = contagious
                 ? messageContainer.template("messages.disease-info-chance",
@@ -162,10 +153,10 @@ public class CommandUtil {
         return TEMPERATURE_FORMAT.format(temp);
     }
 
-    /** Formats a 0–100 percentage for display, keeping up to two decimals. See {@link #PERCENT_FORMAT}. */
+    /** Formats a 0–100 percentage for display, keeping up to two decimals. */
     @NotNull
     public static String formatPercent(double percent) {
-        return PERCENT_FORMAT.format(percent);
+        return Utils.format(percent) + "%";
     }
 
     @NotNull

@@ -111,10 +111,6 @@ public final class TestState implements AfterEachCallback {
         return mainThreadExecutor;
     }
 
-    public PlayerDatabaseAdapter playerDatabaseAdapter() {
-        return playerDatabaseAdapter;
-    }
-
     public BlockDatabaseAdapter blockDatabaseAdapter() {
         return blockDatabaseAdapter;
     }

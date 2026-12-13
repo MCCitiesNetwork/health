@@ -3,7 +3,6 @@ package com.minecraftcitiesnetwork.health.configuration;
 import org.jetbrains.annotations.NotNull;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.serialize.TypeSerializerCollection;
-import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -65,23 +64,16 @@ public final class BundledFiles {
     @NotNull
     public ConfigurationNode read(@NotNull String name, @NotNull Set<String> operatorDefined,
                                   @NotNull TypeSerializerCollection serializers) throws IOException {
-        ConfigurationNode operator = load(install(name), serializers);
+        ConfigurationNode operator = YamlFiles.load(install(name), serializers);
         List<String> missing = new ArrayList<>();
-        fillMissing("", load(this.dataFolder.resolve(REFERENCE_FOLDER).resolve(name), serializers), operator,
+        fillMissing("", YamlFiles.load(this.dataFolder.resolve(REFERENCE_FOLDER).resolve(name), serializers), operator,
                 operatorDefined, missing);
         if (!missing.isEmpty()) {
             missing.sort(null);
-            this.logger.warning(name + " is missing settings: " + missing
+            this.logger.warning(name + " is missing keys: " + missing
                     + ". Using the values from " + REFERENCE_FOLDER + "/" + name + ".");
         }
         return operator;
-    }
-
-    @NotNull
-    private static ConfigurationNode load(@NotNull Path file, @NotNull TypeSerializerCollection serializers)
-            throws IOException {
-        return YamlConfigurationLoader.builder().path(file)
-                .defaultOptions(options -> options.serializers(serializers)).build().load();
     }
 
     private static void fillMissing(@NotNull String path, @NotNull ConfigurationNode bundled,

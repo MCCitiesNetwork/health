@@ -1,7 +1,7 @@
 // Cauldrons and wash basins.
-import { expect, sleep, waitUntil, type PlayerWrapper } from '@plugwright/runner';
+import { sleep, waitUntil, type PlayerWrapper } from '@plugwright/runner';
 import { SET_BASIN } from './permissions.js';
-import { GROUND, say } from './player.js';
+import { ask, GROUND } from './player.js';
 import { changeWorld, grant, type Server } from './server.js';
 
 /** The block two in front of a player, where `placeCauldron` puts one. */
@@ -24,6 +24,5 @@ export const waitForCauldron = (player: PlayerWrapper) =>
 /** Makes the cauldron the player looks at a wash basin. */
 export async function registerBasin(server: Server, player: PlayerWrapper): Promise<void> {
     await grant(server, player, SET_BASIN);
-    await say(player, '/health setbasin');
-    await expect(player).toHaveReceivedMessage('Wash basin registered');
+    await ask(player, '/health setbasin', 'Wash basin registered');
 }

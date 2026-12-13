@@ -23,7 +23,6 @@ import org.jetbrains.annotations.NotNull;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,9 +34,6 @@ public class OnlinePlayer {
 
     private final Player player;
 
-    private final Map<String, Disease> diseases = new HashMap<>();
-    private final Map<String, Vaccine> vaccines = new HashMap<>();
-    private final Map<String, Treatment> treatments = new HashMap<>();
     private final KeyValueStore keyValueStore = new KeyValueStore();
     private final KeyValueStore transientKVStore = new KeyValueStore();
 
@@ -47,6 +43,7 @@ public class OnlinePlayer {
 
     private final Plugin plugin;
     private final Map<Object, TaskContainer> taskContainers = new HashMap<>();
+
     /**
      * Tracks the next allowed infection check time per disease id so each disease can have its
      * own configured {@code check-interval} without spawning a Bukkit task per disease.
@@ -69,26 +66,11 @@ public class OnlinePlayer {
 
     public void reload() {
         shutdownTasks();
-        this.diseases.clear();
-        this.treatments.clear();
-        this.vaccines.clear();
         this.keyValueStore.clear();
         this.transientKVStore.clear();
         this.nextInfectionCheck.clear();
-        for (String id : this.playerData.diseaseData().keySet()) {
-            this.diseaseManager.diseaseRegistry().getFor(id).ifPresent(disease -> {
-                this.diseases.put(id, disease);
-                disease.restoreEffects(this);
-            });
-        }
-        for (String id : this.playerData.treatmentData().keySet()) {
-            this.diseaseManager.treatmentRegistry().getFor(id).ifPresent(treatment -> {
-                this.treatments.put(id, treatment);
-                treatment.restoreEffects(this);
-            });
-        }
-        this.diseaseManager.vaccineRegistry().mapIds(this.playerData.vaccines().keySet())
-                .forEach(vaccine -> this.vaccines.put(vaccine.id(), vaccine));
+        getDiseases().forEach(disease -> disease.restoreEffects(this));
+        activeTreatments().forEach(treatment -> treatment.restoreEffects(this));
     }
 
     @NotNull
@@ -142,7 +124,8 @@ public class OnlinePlayer {
     }
 
     private void transmitDiseasesToNearbyPlayers() {
-        if (this.diseases.values().stream().noneMatch(Disease::isContagious)) {
+        List<Disease> contagious = getDiseases().stream().filter(Disease::isContagious).toList();
+        if (contagious.isEmpty()) {
             return;
         }
         Location ourLocation = this.player.getLocation();
@@ -159,30 +142,23 @@ public class OnlinePlayer {
             }
         }
 
-        for (Disease disease : this.diseases.values()) {
+        for (Disease disease : contagious) {
             disease.tryTransmitInfection(this.playerManager.disabledRegions(), distanceMap);
         }
-
     }
 
     public boolean isVulnerableTo(@NotNull Disease disease) {
         if (player.hasPermission(Permissions.BYPASS_PERMISSION)) {
             return false;
         }
-        for (Vaccine vaccine : this.vaccines.values()) {
-            if (vaccine.isProtected(disease)) {
-                return false;
-            }
-        }
-        return true;
+        return getVaccines().stream().noneMatch(vaccine -> vaccine.isProtected(disease));
     }
 
     public void checkVaccinationStatus() {
         Instant now = Instant.now();
         for (VaccineRecord record : this.playerData.vaccines().values()) {
-            Vaccine vaccine = this.vaccines.get(record.vaccineId());
-            if (vaccine != null && now.isAfter(record.protectionExpiry())) {
-                removeVaccine(vaccine);
+            if (now.isAfter(record.protectionExpiry())) {
+                this.playerData.removeVaccine(record.vaccineId());
             }
         }
     }
@@ -240,93 +216,75 @@ public class OnlinePlayer {
     /** Starts the effects of every disease again, as after a respawn. */
     public void restartDiseaseEffects() {
         removeEffects();
-        this.diseases.values().forEach(disease -> disease.restoreEffects(this));
+        getDiseases().forEach(disease -> disease.restoreEffects(this));
     }
 
     public void removeEffects() {
-        this.diseases.values().forEach(disease -> disease.removeEffects(this));
+        getDiseases().forEach(disease -> disease.removeEffects(this));
     }
 
     public boolean addDisease(@NotNull Disease disease) {
-        if (this.diseases.containsKey(disease.id()) || !isVulnerableTo(disease)) {
+        if (isInfected(disease) || !isVulnerableTo(disease)) {
             return false;
         }
-        this.diseases.put(disease.id(), disease);
         disease.applyTo(this);
         return true;
     }
 
     /** @return false if the player did not have it */
     public boolean removeDisease(@NotNull Disease disease) {
-        Disease active = this.diseases.remove(disease.id());
-        if (active == null) {
+        if (!isInfected(disease)) {
             return false;
         }
-        active.removeEffects(this);
+        disease.removeEffects(this);
         this.playerData.removeDisease(disease.id());
         return true;
     }
 
     public void removeAllDiseases() {
         removeEffects();
-        this.diseases.clear();
         this.playerData.clearDiseases();
     }
 
     public boolean isInfected(@NotNull Disease disease) {
-        return this.diseases.containsKey(disease.id());
+        return this.playerData.hasDisease(disease.id());
     }
 
     /** Also renews one the player already has. */
     public void addVaccine(@NotNull Vaccine vaccine) {
-        this.vaccines.put(vaccine.id(), vaccine);
         this.playerData.addVaccine(new VaccineRecord(vaccine.id(),
                 Instant.now().plus(vaccine.data().protectionLength())));
     }
 
-    public void removeVaccine(@NotNull Vaccine vaccine) {
-        this.vaccines.remove(vaccine.id());
-        this.playerData.removeVaccine(vaccine.id());
-    }
-
-    public boolean isVaccinated(@NotNull Vaccine vaccine) {
-        return this.vaccines.containsKey(vaccine.id());
-    }
-
-    public void addTreatment(@NotNull Treatment treatment) {
-        this.treatments.put(treatment.id(), treatment);
-        this.playerData.addTreatment(treatment.id());
-    }
-
     public void removeAllTreatments() {
-        this.treatments.values().forEach(treatment -> treatment.removeEffects(this));
-        this.treatments.clear();
+        activeTreatments().forEach(treatment -> treatment.removeEffects(this));
         this.playerData.clearTreatments();
     }
 
     @NotNull
-    public Map<String, Disease> getDiseases() {
-        return Collections.unmodifiableMap(this.diseases);
+    public List<Disease> getDiseases() {
+        return this.diseaseManager.diseaseRegistry().mapIds(this.playerData.diseaseData().keySet()).toList();
     }
 
     @NotNull
-    public Map<String, Treatment> getTreatments() {
-        return Collections.unmodifiableMap(this.treatments);
+    public List<Vaccine> getVaccines() {
+        return this.diseaseManager.vaccineRegistry().mapIds(this.playerData.vaccines().keySet()).toList();
     }
 
+    /** The treatments with a side effect still running. */
     @NotNull
-    public Map<String, Vaccine> getVaccines() {
-        return Collections.unmodifiableMap(this.vaccines);
+    private List<Treatment> activeTreatments() {
+        return this.diseaseManager.treatmentRegistry().mapIds(this.playerData.treatmentData().keySet()).toList();
     }
 
     @NotNull
     public List<Symptom> flattenActiveSymptoms() {
-        return activeSymptoms(this.diseases.values());
+        return activeSymptoms(getDiseases());
     }
 
     @NotNull
     public List<Symptom> flattenActiveSideEffects() {
-        return activeSymptoms(this.treatments.values());
+        return activeSymptoms(activeTreatments());
     }
 
     @NotNull

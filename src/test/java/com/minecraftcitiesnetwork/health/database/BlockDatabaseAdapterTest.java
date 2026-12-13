@@ -22,4 +22,15 @@ class BlockDatabaseAdapterTest extends AbstractDatabaseTest {
         adapter.delete(first);
         Assertions.assertEquals(List.of(second), adapter.getAllPositions());
     }
+
+    @Test
+    void aPositionIsStoredOnce() {
+        BlockDatabaseAdapter adapter = new BlockDatabaseAdapter(this.database);
+        DatabaseBlockPosition position = new DatabaseBlockPosition(UUID.randomUUID(), 1, 2, 3);
+
+        adapter.insert(position);
+        adapter.insert(position);
+
+        Assertions.assertEquals(List.of(position), adapter.getAllPositions());
+    }
 }

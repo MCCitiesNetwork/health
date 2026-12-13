@@ -32,10 +32,6 @@ public class SymptomHolderData {
         return Set.copyOf(this.symptoms);
     }
 
-    public void addSymptom(@NotNull String symptom) {
-        this.symptoms.add(symptom);
-    }
-
     public void addSymptoms(@NotNull Collection<String> symptoms) {
         this.symptoms.addAll(symptoms);
     }

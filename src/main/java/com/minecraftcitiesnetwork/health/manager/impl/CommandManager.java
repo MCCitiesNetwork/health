@@ -29,14 +29,13 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 import java.util.concurrent.Executor;
 
-public class CommandManager {
+public final class CommandManager {
 
-    private final List<CloudCommand> commands;
+    private CommandManager() {
+    }
 
-    private final PaperCommandManager<CommandSourceStack> commandManager;
-    private final HelpCommand helpCommand;
-
-    public CommandManager(
+    /** Called once: the commands stay the same when the configuration is reloaded. */
+    public static void register(
             @NotNull DiseasePlugin plugin,
             @NotNull Executor mainThreadExecutor,
             @NotNull PluginConfiguration pluginConfiguration,
@@ -44,18 +43,18 @@ public class CommandManager {
             @NotNull DiseaseManager diseaseManager,
             @NotNull WashBasinController washBasinController,
             @NotNull MessageContainer messageContainer
-            ) {
-        this.commandManager = PaperCommandManager.builder()
+    ) {
+        PaperCommandManager<CommandSourceStack> commandManager = PaperCommandManager.builder()
                 .executionCoordinator(ExecutionCoordinator.simpleCoordinator())
                 .buildOnEnable(plugin);
 
-        this.helpCommand = new HelpCommand(messageContainer);
+        HelpCommand helpCommand = new HelpCommand(messageContainer);
 
         var diseaseRegistry = diseaseManager.diseaseRegistry();
         var symptomRegistry = diseaseManager.symptomRegistry();
         var treatmentRegistry = diseaseManager.treatmentRegistry();
         var vaccineRegistry = diseaseManager.vaccineRegistry();
-        this.commands = List.of(
+        List<CloudCommand> commands = List.of(
                 new InfoGameModelCommand<>(ModelView.DISEASE, Permissions.LIST_DISEASES, diseaseRegistry, messageContainer),
                 new ListGameModelCommand<>(ModelView.DISEASE, Permissions.LIST_DISEASES, diseaseRegistry, messageContainer),
                 new InfoGameModelCommand<>(ModelView.SYMPTOM, Permissions.LIST_SYMPTOMS, symptomRegistry, messageContainer),
@@ -74,7 +73,7 @@ public class CommandManager {
                 new PlayerReadoutCommand<>("vaccines", Permissions.VACCINES,
                         new PlayerTarget(Permissions.VACCINES_OTHERS, playerManager, messageContainer), messageContainer,
                         "messages.player-vaccines.header", "messages.player-vaccines.none",
-                        player -> player.getVaccines().values(), ModelView.VACCINE::listEntry),
+                        OnlinePlayer::getVaccines, ModelView.VACCINE::listEntry),
                 new PlayerReadoutCommand<>("sideeffects", Permissions.SIDE_EFFECTS,
                         new PlayerTarget(Permissions.SIDE_EFFECTS_OTHERS, playerManager, messageContainer),
                         messageContainer, "messages.player-side-effects.header", "messages.player-side-effects.none",
@@ -85,17 +84,14 @@ public class CommandManager {
                         BloodReading::of, BloodReading.line(treatmentRegistry, pluginConfiguration)),
                 new TemperatureCommand(pluginConfiguration, playerManager, messageContainer),
                 new TreatCommand(playerManager, diseaseRegistry, messageContainer),
-                this.helpCommand,
+                helpCommand,
                 new ReloadCommand(messageContainer, mainThreadExecutor, plugin),
                 new GiveDiseaseCommand(diseaseRegistry, playerManager, messageContainer));
-    }
 
-    /** Called once: the commands stay the same when the configuration is reloaded. */
-    public void register() {
-        Command.Builder<CommandSourceStack> builder = this.commandManager.commandBuilder("health");
-        for (CloudCommand command : this.commands) {
-            this.commandManager.command(command.configure(builder));
+        Command.Builder<CommandSourceStack> builder = commandManager.commandBuilder("health");
+        for (CloudCommand command : commands) {
+            commandManager.command(command.configure(builder));
         }
-        this.commandManager.command(builder.handler(this.helpCommand::handle));
+        commandManager.command(builder.handler(helpCommand::handle));
     }
 }

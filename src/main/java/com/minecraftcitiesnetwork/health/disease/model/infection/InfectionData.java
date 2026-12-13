@@ -13,7 +13,7 @@ import java.util.List;
  *
  * <p>Semantics:
  * <ul>
- *   <li>{@code infection-chance-percent} - whole percent (0-100) applied <b>per check</b>. The
+ *   <li>{@code infection-chance-percent} - percent (0-100) applied <b>per check</b>. The
  *       roll only occurs when the player meets at least one of the {@code infection-criterion}
  *       conditions during the check.</li>
  *   <li>{@code check-interval} - how often this disease re-evaluates infection criteria for a
@@ -27,11 +27,6 @@ public record InfectionData(
         @Setting @NotNull Duration checkInterval,
         @Setting @Required @NotNull List<InfectionCriteriaData> infectionCriterion) {
 
-    /**
-     * Default check interval applied when {@code check-interval} is absent. Matches the historical
-     * behavior where infection criteria were re-evaluated once per second on the global player
-     * tick.
-     */
     public static final Duration DEFAULT_CHECK_INTERVAL = Duration.ofSeconds(1);
 
     public InfectionData {

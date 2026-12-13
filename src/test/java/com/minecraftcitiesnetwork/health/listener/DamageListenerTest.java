@@ -29,7 +29,7 @@ class DamageListenerTest {
         Player player = victim.getPlayer();
         Wolf wolf = player.getWorld().spawn(player.getLocation(), Wolf.class);
 
-        new DamageListener(this.testState.playerManager()).onDamageByEntity(new EntityDamageByEntityEvent(wolf, player,
+        new DamageListener(this.testState.playerManager()).onDamage(new EntityDamageByEntityEvent(wolf, player,
                 EntityDamageEvent.DamageCause.ENTITY_ATTACK,
                 DamageSource.builder(DamageType.MOB_ATTACK).withCausingEntity(wolf).withDirectEntity(wolf).build(), 3));
 

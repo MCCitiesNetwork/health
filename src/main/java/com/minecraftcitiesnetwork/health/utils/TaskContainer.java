@@ -20,26 +20,16 @@ public class TaskContainer {
         this.scheduler = plugin.getServer().getScheduler();
     }
 
-    @NotNull
-    public BukkitTask scheduleRepeatingTask(@NotNull Runnable toRun, long intervalTicks) {
-        BukkitTask task = this.scheduler.runTaskTimer(this.plugin, toRun, intervalTicks, intervalTicks);
-        this.tasks.add(task);
-        return task;
+    public void scheduleRepeatingTask(@NotNull Runnable toRun, long intervalTicks) {
+        this.tasks.add(this.scheduler.runTaskTimer(this.plugin, toRun, intervalTicks, intervalTicks));
     }
 
-    public BukkitTask scheduleTask(@NotNull Runnable toRun, long ticks) {
-        BukkitTask task = this.scheduler.runTaskLater(this.plugin, toRun, ticks);
-        this.tasks.add(task);
-        return task;
+    public void scheduleTask(@NotNull Runnable toRun, long ticks) {
+        this.tasks.add(this.scheduler.runTaskLater(this.plugin, toRun, ticks));
     }
 
     public void shutdownTasks() {
-        for (BukkitTask task : this.tasks) {
-            if (!task.isCancelled()) {
-                task.cancel();
-            }
-        }
+        this.tasks.forEach(BukkitTask::cancel);
         this.tasks.clear();
     }
-
 }

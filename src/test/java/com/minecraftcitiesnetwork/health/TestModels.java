@@ -11,7 +11,7 @@ import com.minecraftcitiesnetwork.health.disease.model.TransmissionData;
 import com.minecraftcitiesnetwork.health.disease.model.TreatmentModelData;
 import com.minecraftcitiesnetwork.health.disease.model.VaccineModelData;
 import com.minecraftcitiesnetwork.health.disease.model.infection.InfectionData;
-import com.minecraftcitiesnetwork.health.utils.registry.SimpleRegistry;
+import com.minecraftcitiesnetwork.health.utils.registry.GameModelRegistry;
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
@@ -34,7 +34,7 @@ public final class TestModels {
     }
 
     public static @NotNull Disease disease(@NotNull String id, @Nullable TransmissionData transmission) {
-        return new Disease(new SimpleRegistry<>(), new DiseaseModelData(id, Component.text(id),
+        return new Disease(new GameModelRegistry<>(), new DiseaseModelData(id, Component.text(id),
                 Component.text("description"), Component.text("cured"), Component.text("infected"),
                 new InfectionData(0, null, List.of()), transmission, List.of()));
     }
@@ -64,8 +64,8 @@ public final class TestModels {
                 ids(cures), sideEffects, List.of(), true, true, reduction, lethalUnits, false, null));
     }
 
-    private static @NotNull SimpleRegistry<Disease> registry(@NotNull Disease... diseases) {
-        SimpleRegistry<Disease> registry = new SimpleRegistry<>();
+    private static @NotNull GameModelRegistry<Disease> registry(@NotNull Disease... diseases) {
+        GameModelRegistry<Disease> registry = new GameModelRegistry<>();
         for (Disease disease : diseases) {
             registry.register(disease);
         }

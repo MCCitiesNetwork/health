@@ -163,7 +163,11 @@ public class PlayerManager implements IManager {
             throw new IllegalStateException("Player left while their records were loading: " + playerData.uuid());
         }
         OnlinePlayer onlinePlayer = new OnlinePlayer(this.plugin, this.diseaseManager, this, player, playerData);
-        this.users.put(playerData.uuid(), onlinePlayer);
+        OnlinePlayer previous = this.users.put(playerData.uuid(), onlinePlayer);
+        if (previous != null) {
+            // They rejoined before their first load had finished, so nothing ended that session.
+            previous.shutdownTasks();
+        }
         onlinePlayer.reload();
         return onlinePlayer;
     }

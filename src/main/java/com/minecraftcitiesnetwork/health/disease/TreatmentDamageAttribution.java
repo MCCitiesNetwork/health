@@ -36,15 +36,7 @@ public final class TreatmentDamageAttribution {
     }
 
     public static void clearApplicator(@NotNull OnlinePlayer target, @NotNull String treatmentId) {
-        Optional<Map<String, UUID>> optional = target.keyValueStore().value(KEY_APPLICATORS);
-        if (optional.isEmpty()) {
-            return;
-        }
-        Map<String, UUID> applicators = optional.get();
-        applicators.remove(treatmentId);
-        if (applicators.isEmpty()) {
-            target.keyValueStore().remove(KEY_APPLICATORS);
-        }
+        target.keyValueStore().value(KEY_APPLICATORS).ifPresent(applicators -> applicators.remove(treatmentId));
     }
 
     public static void applyDamage(
@@ -75,14 +67,8 @@ public final class TreatmentDamageAttribution {
         if (!(holder instanceof Treatment treatment) || !treatment.data().sideEffectDamageFromApplicator()) {
             return Optional.empty();
         }
-        Optional<Map<String, UUID>> optional = victim.keyValueStore().value(KEY_APPLICATORS);
-        if (optional.isEmpty()) {
-            return Optional.empty();
-        }
-        UUID applicatorId = optional.get().get(treatment.id());
-        if (applicatorId == null) {
-            return Optional.empty();
-        }
-        return Optional.ofNullable(Bukkit.getPlayer(applicatorId));
+        return victim.keyValueStore().value(KEY_APPLICATORS)
+                .map(applicators -> applicators.get(treatment.id()))
+                .map(Bukkit::getPlayer);
     }
 }

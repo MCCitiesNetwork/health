@@ -59,7 +59,6 @@ public class TreatmentService {
             patient.getPlayer().damage(overdoseDamage(patient.getPlayer()), overdoseSource(patient, applicator));
             return;
         }
-        patient.addTreatment(treatment);
         boolean cured = cure(treatment, patient);
         applySideEffects(treatment, applicator, patient, !cured);
         tryApplyGeneralInfection(applicator, patient);
@@ -101,7 +100,7 @@ public class TreatmentService {
         TreatmentDamageAttribution.setApplicator(patient, treatment, applicator);
         for (SideEffectData sideEffect : treatment.data().sideEffects()) {
             boolean shouldApply = sideEffect.cause() == SideEffectCause.UNAVOIDABLE
-                    || (misdiagnosis && sideEffect.cause() == SideEffectCause.MISDIAGNOSIS)
+                    || misdiagnosis
                     || Utils.shouldRollPercent(sideEffect.chancePercent());
             if (!shouldApply) {
                 continue;

@@ -10,7 +10,6 @@ import com.minecraftcitiesnetwork.health.configuration.BiomeStay;
 import com.minecraftcitiesnetwork.health.configuration.Temperature;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import com.minecraftcitiesnetwork.health.temperature.TempModifier;
-import com.minecraftcitiesnetwork.health.temperature.UserBiomeData;
 import com.minecraftcitiesnetwork.health.utils.store.TypedKey;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -23,7 +22,10 @@ import java.util.logging.Logger;
 
 public class BiomeModifier implements TempModifier {
 
-    private static final TypedKey<UserBiomeData> KEY_BIOME_DATA = new TypedKey<>(Keys.create("biome-data"));
+    private record BiomeEntry(@NotNull Biome biome, long time) {
+    }
+
+    private static final TypedKey<BiomeEntry> KEY_BIOME_DATA = new TypedKey<>(Keys.create("biome-data"));
 
     private final Map<Biome, Double> offsets;
     private final Map<Biome, BiomeStay> stays;
@@ -50,7 +52,7 @@ public class BiomeModifier implements TempModifier {
 
     @Override
     public double getValue(@NotNull OnlinePlayer player) {
-        UserBiomeData current = markCurrentBiome(player);
+        BiomeEntry current = markCurrentBiome(player);
         double temp = this.offsets.getOrDefault(current.biome(), 0.0);
         BiomeStay stay = this.stays.get(current.biome());
         if (stay != null) {
@@ -61,16 +63,14 @@ public class BiomeModifier implements TempModifier {
     }
 
     @NotNull
-    private static UserBiomeData markCurrentBiome(@NotNull OnlinePlayer onlinePlayer) {
+    private static BiomeEntry markCurrentBiome(@NotNull OnlinePlayer onlinePlayer) {
         Player player = onlinePlayer.getPlayer();
         Biome currentBiome = player.getLocation().getBlock().getBiome();
-        Optional<UserBiomeData> optional = onlinePlayer.keyValueStore().value(KEY_BIOME_DATA);
+        Optional<BiomeEntry> optional = onlinePlayer.keyValueStore().value(KEY_BIOME_DATA);
         if (optional.isPresent() && optional.get().biome().equals(currentBiome)) {
-            // If they are still in the same biome don't do anything
             return optional.get();
         }
-        // Mark that the current biome the player is in
-        UserBiomeData biomeData = new UserBiomeData(currentBiome, System.currentTimeMillis());
+        BiomeEntry biomeData = new BiomeEntry(currentBiome, System.currentTimeMillis());
         onlinePlayer.keyValueStore().value(KEY_BIOME_DATA, biomeData);
         return biomeData;
     }
@@ -84,5 +84,4 @@ public class BiomeModifier implements TempModifier {
         NamespacedKey key = NamespacedKey.fromString(rawKey.trim().toLowerCase(Locale.ROOT));
         return key == null ? null : RegistryAccess.registryAccess().getRegistry(RegistryKey.BIOME).get(key);
     }
-
 }

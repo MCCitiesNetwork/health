@@ -4,48 +4,29 @@ import java.util.Set;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
 
 public class PlayerData {
 
     private final UUID uuid;
-    private final Map<String, SymptomHolderData> diseases;
-    private final Map<String, SymptomHolderData> treatments;
-    private final Map<String, VaccineRecord> vaccines;
-    private final Map<String, Integer> bloodstream;
+    private final Map<String, SymptomHolderData> diseases = new HashMap<>();
+    private final Map<String, SymptomHolderData> treatments = new HashMap<>();
+    private final Map<String, VaccineRecord> vaccines = new HashMap<>();
+    private final Map<String, Integer> bloodstream = new HashMap<>();
 
     public PlayerData(@NotNull UUID uuid) {
-        this(uuid, Collections.emptySet(), Collections.emptySet(), Collections.emptySet(), Collections.emptyMap());
-    }
-
-    public PlayerData(@NotNull UUID uuid,
-                      @NotNull Collection<SymptomHolderData> diseases,
-                      @NotNull Collection<SymptomHolderData> treatments,
-                      @NotNull Collection<VaccineRecord> vaccines,
-                      @NotNull Map<String, Integer> bloodstream) {
         this.uuid = uuid;
-        this.diseases = HashMap.newHashMap(diseases.size());
-        this.treatments = HashMap.newHashMap(treatments.size());
-        this.vaccines = HashMap.newHashMap(vaccines.size());
-        this.bloodstream = HashMap.newHashMap(bloodstream.size());
-        for (VaccineRecord vaccineRecord : vaccines) {
-            this.vaccines.put(vaccineRecord.vaccineId(), vaccineRecord);
-        }
-        for (SymptomHolderData symptomHolderData : diseases) {
-            this.diseases.put(symptomHolderData.modelId(), new SymptomHolderData(symptomHolderData));
-        }
-        for (SymptomHolderData symptomHolderData : treatments) {
-            this.treatments.put(symptomHolderData.modelId(), new SymptomHolderData(symptomHolderData));
-        }
-        bloodstream.forEach(this::setBloodstreamLevel);
     }
 
+    /** A copy that later changes to {@code other} do not reach. */
     public PlayerData(@NotNull PlayerData other) {
-        this(other.uuid, other.diseases.values(), other.treatments.values(), other.vaccines.values(), other.bloodstream);
+        this(other.uuid);
+        other.diseases.forEach((id, holder) -> this.diseases.put(id, new SymptomHolderData(holder)));
+        other.treatments.forEach((id, holder) -> this.treatments.put(id, new SymptomHolderData(holder)));
+        this.vaccines.putAll(other.vaccines);
+        this.bloodstream.putAll(other.bloodstream);
     }
 
     @NotNull
@@ -85,8 +66,8 @@ public class PlayerData {
         return holder == null ? Set.of() : holder.symptoms();
     }
 
-    public void addTreatment(@NotNull String treatment) {
-        this.treatments.computeIfAbsent(treatment, SymptomHolderData::new);
+    public boolean hasDisease(@NotNull String disease) {
+        return this.diseases.containsKey(disease);
     }
 
     public void addDiseaseSymptoms(@NotNull String disease, @NotNull Collection<String> symptoms) {
@@ -119,11 +100,6 @@ public class PlayerData {
         this.treatments.clear();
     }
 
-    @NotNull
-    public Optional<VaccineRecord> vaccine(@NotNull String vaccineId) {
-        return Optional.ofNullable(this.vaccines.get(vaccineId));
-    }
-
     public void addVaccine(@NotNull VaccineRecord vaccine) {
         this.vaccines.put(vaccine.vaccineId(), vaccine);
     }
@@ -154,4 +130,3 @@ public class PlayerData {
         this.bloodstream.clear();
     }
 }
-

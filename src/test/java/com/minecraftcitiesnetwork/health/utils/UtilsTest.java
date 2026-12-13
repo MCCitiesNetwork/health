@@ -9,6 +9,7 @@ class UtilsTest {
     void formatsDecimalsWithADotRegardlessOfLocale() {
         Assertions.assertEquals("17.5", Utils.format(17.5D));
         Assertions.assertEquals("0", Utils.format(0D));
+        Assertions.assertEquals("0.5", Utils.format(0.5D));
         Assertions.assertEquals("-1.25", Utils.format(-1.25D));
     }
 

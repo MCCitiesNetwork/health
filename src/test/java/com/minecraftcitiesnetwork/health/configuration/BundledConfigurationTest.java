@@ -3,13 +3,10 @@ package com.minecraftcitiesnetwork.health.configuration;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import com.minecraftcitiesnetwork.health.utils.model.Serializers;
 
 import java.io.IOException;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.logging.Logger;
 
 /**
  * Object mapping of {@code configuration.yml} is otherwise only exercised at server start, so a
@@ -20,20 +17,13 @@ class BundledConfigurationTest {
     @TempDir
     Path folder;
 
-    private static String bundled() throws IOException {
-        try (InputStream bundled = BundledConfigurationTest.class.getResourceAsStream("/configuration.yml")) {
-            return new String(bundled.readAllBytes(), StandardCharsets.UTF_8);
-        }
-    }
-
-    private Temperature temperatureIn(String yaml) throws IOException {
-        Path file = Files.writeString(this.folder.resolve("configuration.yml"), yaml);
-        return YamlMappingLoader.load(file, PluginRootConfig.class, Serializers.createDefaults()).temperature();
+    private Temperature temperature() throws IOException {
+        return new PluginConfiguration(new BundledFiles(this.folder, Logger.getLogger("test"))).read().temperature();
     }
 
     @Test
     void bundledConfigurationDeserializes() throws IOException {
-        Temperature temperature = temperatureIn(bundled());
+        Temperature temperature = temperature();
         Assertions.assertEquals(17.0D, temperature.defaultTemperature());
         Assertions.assertEquals(10.0D, temperature.coldBelow());
         Assertions.assertEquals(30.0D, temperature.hotAbove());
@@ -41,7 +31,7 @@ class BundledConfigurationTest {
 
     @Test
     void bandForClassifiesAgainstTheConfiguredThresholds() throws IOException {
-        Temperature temperature = temperatureIn(bundled());
+        Temperature temperature = temperature();
         Assertions.assertEquals(Temperature.Band.COLD, temperature.bandFor(9.9D));
         Assertions.assertEquals(Temperature.Band.NORMAL, temperature.bandFor(10.0D));
         Assertions.assertEquals(Temperature.Band.NORMAL, temperature.bandFor(30.0D));

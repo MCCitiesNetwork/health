@@ -24,7 +24,8 @@ import org.junit.jupiter.api.Test;
 class PlayerDatabaseAdapterTest extends AbstractDatabaseTest {
 
     private static final List<Disease> COLD = List.of(TestModels.disease("cold"));
-    private static final List<Symptom> SNIFFLES = List.of(TestModels.symptom("sniffles"));
+    private static final List<Symptom> SYMPTOMS =
+            List.of(TestModels.symptom("sniffles"), TestModels.symptom("fever"));
     private static final List<Treatment> TREATMENTS =
             List.of(TestModels.treatment("painkiller"), TestModels.treatment("antibiotic"));
     private static final List<Vaccine> VACCINES = List.of(TestModels.vaccine("covax"));
@@ -42,7 +43,7 @@ class PlayerDatabaseAdapterTest extends AbstractDatabaseTest {
     }
 
     private void sync(List<Disease> diseases) {
-        this.adapter.syncModels(new LoadedModels(new Category<>(SNIFFLES, true), new Category<>(diseases, true),
+        this.adapter.syncModels(new LoadedModels(new Category<>(SYMPTOMS, true), new Category<>(diseases, true),
                 new Category<>(TREATMENTS, true), new Category<>(VACCINES, true)));
     }
 
@@ -63,8 +64,9 @@ class PlayerDatabaseAdapterTest extends AbstractDatabaseTest {
 
     @Test
     void everyKindOfRecordIsReadBackAndThenCleared() {
-        PlayerData written = playerWith("cold");
-        written.addTreatmentSymptoms("painkiller", List.of("sniffles"));
+        PlayerData written = new PlayerData(UUID.randomUUID());
+        written.addDiseaseSymptoms("cold", List.of("sniffles", "fever"));
+        written.addTreatmentSymptoms("painkiller", List.of("sniffles", "fever"));
         written.addVaccine(new VaccineRecord("covax", Instant.parse("2026-06-01T12:00:00Z")));
         written.setBloodstreamLevel("painkiller", 10);
         written.setBloodstreamLevel("antibiotic", 3);
@@ -75,6 +77,27 @@ class PlayerDatabaseAdapterTest extends AbstractDatabaseTest {
         PlayerData cleared = new PlayerData(written.uuid());
         this.adapter.savePlayerData(cleared);
         assertStored(cleared);
+    }
+
+    @Test
+    void savingOnePlayerLeavesAnothersRecordsAlone() {
+        // Different in every kind of record, so that a row read for the wrong player shows.
+        PlayerData first = playerWith("cold");
+        first.addTreatmentSymptoms("painkiller", List.of("sniffles"));
+        first.addVaccine(new VaccineRecord("covax", Instant.parse("2026-06-01T12:00:00Z")));
+        first.setBloodstreamLevel("painkiller", 10);
+        PlayerData second = new PlayerData(UUID.randomUUID());
+        second.addDiseaseSymptoms("cold", List.of("fever"));
+        second.addTreatmentSymptoms("antibiotic", List.of("fever"));
+        second.addVaccine(new VaccineRecord("covax", Instant.parse("2027-06-01T12:00:00Z")));
+        second.setBloodstreamLevel("antibiotic", 3);
+
+        this.adapter.savePlayerData(List.of(first, second));
+        assertStored(first);
+        assertStored(second);
+
+        this.adapter.savePlayerData(new PlayerData(first.uuid()));
+        assertStored(second);
     }
 
     @Test

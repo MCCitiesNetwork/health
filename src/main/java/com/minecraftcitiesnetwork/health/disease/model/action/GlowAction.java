@@ -19,7 +19,6 @@ import java.util.Optional;
 public class GlowAction extends Action {
 
     // Team names are prefixed to avoid collisions with other plugins.
-    // Paper 1.21.4 supports team names longer than the legacy 16-char limit.
     private static final String TEAM_PREFIX = "_h_glow_";
 
     private static final TypedKey<List<GlowEntry>> KEY_ACTIVE_GLOWS =

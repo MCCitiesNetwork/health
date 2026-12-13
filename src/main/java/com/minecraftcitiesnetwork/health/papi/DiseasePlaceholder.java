@@ -90,10 +90,10 @@ public class DiseasePlaceholder extends PlaceholderExpansion {
                     // A component needs some text for its colour to be written out.
                     .map(colour -> LegacyComponentSerializer.legacyAmpersand().serialize(Component.text(" ", colour)).trim())
                     .orElse("");
-            case "diseases" -> names(onlinePlayer.getDiseases().values(), Disease::name);
+            case "diseases" -> names(onlinePlayer.getDiseases(), Disease::name);
             case "symptoms" -> names(onlinePlayer.flattenActiveSymptoms(), Symptom::name);
             case "side-effects" -> names(onlinePlayer.flattenActiveSideEffects(), Symptom::name);
-            case "vaccines" -> names(onlinePlayer.getVaccines().values(), Vaccine::name);
+            case "vaccines" -> names(onlinePlayer.getVaccines(), Vaccine::name);
             default -> unknownPlaceholder(normalizedParams);
         };
     }

@@ -4,24 +4,22 @@ import com.minecraftcitiesnetwork.health.disease.Administerable;
 import java.util.stream.Stream;
 import java.util.Optional;
 import com.minecraftcitiesnetwork.health.disease.Disease;
-import com.minecraftcitiesnetwork.health.disease.Treatment;
 import com.minecraftcitiesnetwork.health.disease.LoadedModels;
 import com.minecraftcitiesnetwork.health.disease.Symptom;
 import com.minecraftcitiesnetwork.health.disease.Treatment;
 import com.minecraftcitiesnetwork.health.disease.Vaccine;
 import com.minecraftcitiesnetwork.health.utils.registry.GameModelRegistry;
 import com.minecraftcitiesnetwork.health.utils.registry.Identifiable;
-import com.minecraftcitiesnetwork.health.utils.registry.SimpleRegistry;
 import org.jetbrains.annotations.NotNull;
 
 
 /** Holds the game models in use. */
 public class DiseaseManager {
 
-    private final GameModelRegistry<Treatment> treatmentRegistry = new SimpleRegistry<>();
-    private final GameModelRegistry<Disease> diseaseRegistry = new SimpleRegistry<>();
-    private final GameModelRegistry<Symptom> symptomRegistry = new SimpleRegistry<>();
-    private final GameModelRegistry<Vaccine> vaccineRegistry = new SimpleRegistry<>();
+    private final GameModelRegistry<Treatment> treatmentRegistry = new GameModelRegistry<>();
+    private final GameModelRegistry<Disease> diseaseRegistry = new GameModelRegistry<>();
+    private final GameModelRegistry<Symptom> symptomRegistry = new GameModelRegistry<>();
+    private final GameModelRegistry<Vaccine> vaccineRegistry = new GameModelRegistry<>();
 
     /** Replaces every model in use. */
     public void apply(@NotNull LoadedModels models) {

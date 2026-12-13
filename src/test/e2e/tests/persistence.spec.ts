@@ -1,5 +1,5 @@
 // What must survive a quit, a reload, a broken file and a restart.
-import { test, expect, sleep } from '@plugwright/runner';
+import { test, expect } from '@plugwright/runner';
 import { editHealthFile, expectErrors, failOnServerErrors, infect, placeholder, readHealthFile, reload, waitForDiseases, waitForPlaceholder, waitForSession, writeHealthFile } from '../support/server.js';
 import { ask, waitForEffect, rejoin, take } from '../support/player.js';
 import { saved, waitForSaved } from '../support/database.js';
@@ -91,7 +91,6 @@ test('reload: a broken disease file at startup keeps the saved rows', { timeout:
     const name = player.username;
     const original = readHealthFile(server, 'diseases/flu.yml');
     await server.restart({ whileStopped: async () => writeHealthFile(server, 'diseases/flu.yml', BROKEN) });
-    await sleep(1000);
     expect(saved(server, name).diseases).toEqual(['flu']);
     await server.restart({ whileStopped: async () => writeHealthFile(server, 'diseases/flu.yml', original) });
     await rejoin(server, player);

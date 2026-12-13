@@ -6,8 +6,6 @@ import org.spongepowered.configurate.serialize.SerializationException;
 import org.spongepowered.configurate.serialize.TypeSerializerCollection;
 import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
 
-import java.io.BufferedReader;
-import java.io.StringReader;
 import java.time.Duration;
 
 class DurationSerializerTest {
@@ -32,10 +30,7 @@ class DurationSerializerTest {
     }
 
     private static Duration readScalar(String yamlScalar) throws Exception {
-        YamlConfigurationLoader loader = YamlConfigurationLoader.builder()
-                .defaultOptions(opts -> opts.serializers(SERIALIZERS))
-                .source(() -> new BufferedReader(new StringReader(yamlScalar + "\n")))
-                .build();
-        return loader.load().get(Duration.class);
+        return YamlConfigurationLoader.builder().defaultOptions(options -> options.serializers(SERIALIZERS))
+                .buildAndLoadString(yamlScalar).get(Duration.class);
     }
 }

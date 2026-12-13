@@ -4,10 +4,8 @@ import com.minecraftcitiesnetwork.health.TestModels;
 import com.minecraftcitiesnetwork.health.TestState;
 import com.minecraftcitiesnetwork.health.api.event.TreatmentCuredEvent;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
-import java.util.ArrayList;
 import java.util.List;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.Listener;
+import org.bukkit.event.Event;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -17,7 +15,6 @@ class TreatmentCuredEventTest {
 
     private static final String TREATMENT_ID = "test-decongestant";
 
-    private final List<TreatmentCuredEvent> events = new ArrayList<>();
     @RegisterExtension
     private final TestState testState = new TestState();
     private Treatment treatment;
@@ -28,12 +25,6 @@ class TreatmentCuredEventTest {
         this.disease = TestModels.disease("test-cold");
         this.testState.diseaseManager().diseaseRegistry().register(this.disease);
         this.treatment = TestModels.treatment(TREATMENT_ID, this.disease);
-        this.testState.server().getPluginManager().registerEvents(new Listener() {
-            @EventHandler
-            public void onCured(TreatmentCuredEvent event) {
-                TreatmentCuredEventTest.this.events.add(event);
-            }
-        }, this.testState.plugin());
     }
 
     @Test
@@ -44,8 +35,10 @@ class TreatmentCuredEventTest {
 
         this.testState.treatmentService().administer(this.treatment, doctor, patient);
 
-        Assertions.assertEquals(1, this.events.size());
-        TreatmentCuredEvent event = this.events.getFirst();
+        List<Event> events = this.testState.server().getPluginManager().getFiredEvents()
+                .filter(TreatmentCuredEvent.class::isInstance).toList();
+        Assertions.assertEquals(1, events.size());
+        TreatmentCuredEvent event = (TreatmentCuredEvent) events.getFirst();
         Assertions.assertEquals(doctor.getPlayer(), event.getTreater());
         Assertions.assertEquals(patient.getPlayer(), event.getPatient());
         Assertions.assertEquals(TREATMENT_ID, event.getTreatmentId());
@@ -58,6 +51,6 @@ class TreatmentCuredEventTest {
 
         this.testState.treatmentService().administer(this.treatment, doctor, patient);
 
-        Assertions.assertTrue(this.events.isEmpty());
+        this.testState.server().getPluginManager().assertEventNotFired(TreatmentCuredEvent.class);
     }
 }

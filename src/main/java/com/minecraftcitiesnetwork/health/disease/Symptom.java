@@ -1,18 +1,15 @@
 package com.minecraftcitiesnetwork.health.disease;
 
 import net.kyori.adventure.text.Component;
-import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import com.minecraftcitiesnetwork.health.Permissions;
 import com.minecraftcitiesnetwork.health.disease.model.SymptomModelData;
 import com.minecraftcitiesnetwork.health.disease.model.action.Action;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
-import com.minecraftcitiesnetwork.health.utils.TaskContainer;
 import com.minecraftcitiesnetwork.health.utils.model.SoundData;
 import com.minecraftcitiesnetwork.health.utils.registry.Identifiable;
 
-import java.util.Objects;
 
 public class Symptom implements Identifiable {
 
@@ -39,22 +36,6 @@ public class Symptom implements Identifiable {
         return this.data;
     }
 
-    @Override
-    public boolean equals(Object other) {
-        if (this == other) {
-            return true;
-        }
-        if (!(other instanceof Symptom that)) {
-            return false;
-        }
-        return this.id().equals(that.id());
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hashCode(this.id());
-    }
-
     public void applyEffects(@NotNull OnlinePlayer onlinePlayer,
                              @NotNull SymptomHolder holder,
                              @NotNull EffectSource source) {
@@ -62,36 +43,26 @@ public class Symptom implements Identifiable {
         if (source.announces()) {
             player.sendMessage(this.data.symptomMessage());
         }
-        TaskContainer taskContainer = onlinePlayer.getTaskContainer(this);
         for (Action action : this.data.actions()) {
-            if (action.getInterval() == -1) {
-                if (!player.hasPermission(Permissions.BYPASS_PERMISSION)) {
-                    action.apply(onlinePlayer, holder);
-                }
-            } else {
-                taskContainer.scheduleRepeatingTask(() -> {
-                    if (onlinePlayer.isAfk()) {
-                        return;
-                    }
-                    if (!player.hasPermission(Permissions.BYPASS_PERMISSION)) {
-                        action.apply(onlinePlayer, holder);
-                    }
-                }, action.getInterval());
+            if (action.getInterval() != -1) {
+                repeat(onlinePlayer, action.getInterval(), () -> action.apply(onlinePlayer, holder));
+            } else if (!player.hasPermission(Permissions.BYPASS_PERMISSION)) {
+                action.apply(onlinePlayer, holder);
             }
         }
         for (SoundData sound : this.data.sounds()) {
-            int interval = sound.intervalTicks();
-            taskContainer.scheduleRepeatingTask(() -> {
-                if (onlinePlayer.isAfk() || player.hasPermission(Permissions.BYPASS_PERMISSION)) {
-                    return;
-                }
-                World world = player.getWorld();
-                world.playSound(player.getLocation(),
-                        sound.sound(),
-                        sound.yaw(),
-                        sound.pitch());
-            }, interval);
+            repeat(onlinePlayer, sound.intervalTicks(), () -> player.getWorld().playSound(player.getLocation(),
+                    sound.sound(), sound.yaw(), sound.pitch()));
         }
+    }
+
+    /** Repeats an effect, which pauses while the player is AFK or may bypass symptoms. */
+    private void repeat(@NotNull OnlinePlayer onlinePlayer, int intervalTicks, @NotNull Runnable effect) {
+        onlinePlayer.getTaskContainer(this).scheduleRepeatingTask(() -> {
+            if (!onlinePlayer.isAfk() && !onlinePlayer.getPlayer().hasPermission(Permissions.BYPASS_PERMISSION)) {
+                effect.run();
+            }
+        }, intervalTicks);
     }
 
     public void removeEffects(@NotNull OnlinePlayer onlinePlayer) {

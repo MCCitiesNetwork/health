@@ -15,12 +15,6 @@ import com.minecraftcitiesnetwork.health.TestState;
  * Covers the lethal overdose. The damage type and magnitude are what keep an overdose from
  * destroying the victim's armour — vanilla scales armour durability loss with the damage dealt,
  * and only spares it entirely for damage types tagged {@code bypasses_armor}.
- *
- * <p>These assert {@link TreatmentService#overdoseSource} and {@link TreatmentService#overdoseDamage}
- * rather than driving a full overdose, because MockBukkit 4.3.1 does not implement
- * {@code LivingEntity#damage(double, DamageSource)} and aborts any test that reaches it. What that
- * damage call then does on a real server — armour durability, the death message, which event the
- * server raises — is out of reach here and needs an in-game check.
  */
 class OverdoseTest {
 
@@ -91,5 +85,14 @@ class OverdoseTest {
 
         Assertions.assertEquals(startingHealth, victim.getPlayer().getHealth());
         Assertions.assertNull(victim.getPlayer().getLastDamageCause());
+    }
+
+    @Test
+    void aDoseAtTheThresholdKills() {
+        OnlinePlayer victim = this.testState.createOnlinePlayer();
+
+        this.testState.treatmentService().administer(TestModels.drug("morphine", DOSE_UNITS), victim, victim);
+
+        Assertions.assertTrue(victim.getPlayer().isDead());
     }
 }

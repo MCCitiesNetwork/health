@@ -33,11 +33,13 @@ import com.minecraftcitiesnetwork.health.utils.DatabaseExecutor;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
+import org.spongepowered.configurate.serialize.TypeSerializerCollection;
 
 import java.io.IOException;
 import java.sql.SQLException;
 import java.time.Duration;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.logging.Level;
@@ -99,8 +101,8 @@ public class DiseasePlugin extends JavaPlugin {
         this.managers.forEach(manager -> manager.load(this));
         this.reloadPipeline = new ReloadPipeline<>(this::loadCompleteState, this::applyReloadedState,
                 this.databaseExecutor, mainThreadExecutor, getLogger());
-        new CommandManager(this, mainThreadExecutor, this.pluginConfiguration, this.playerManager, this.diseaseManager,
-                this.washBasinController, this.messageContainer).register();
+        CommandManager.register(this, mainThreadExecutor, this.pluginConfiguration, this.playerManager,
+                this.diseaseManager, this.washBasinController, this.messageContainer);
     }
 
     private void openDatabase() throws IOException, SQLException {
@@ -166,8 +168,8 @@ public class DiseasePlugin extends JavaPlugin {
     private PluginState loadState() throws IOException {
         PluginRootConfig configuration = this.pluginConfiguration.read();
         return new PluginState(
-                // The copy in the jar supplies the keys the operator's file lacks.
-                MessagesYamlLoader.load(this.bundledFiles.install("messages.yml"), getResource("messages.yml")),
+                MessagesYamlLoader.load(this.bundledFiles.read("messages.yml", Set.of(),
+                        TypeSerializerCollection.defaults())),
                 configuration,
                 TemperatureModifiers.create(configuration.temperature(), getLogger()),
                 this.modelLoader.load());

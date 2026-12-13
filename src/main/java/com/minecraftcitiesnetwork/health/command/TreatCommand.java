@@ -74,7 +74,7 @@ public class TreatCommand implements CloudCommand {
             return;
         }
         if (context.flags().isPresent(FLAG_SIDE_EFFECTS)) {
-            String key = onlinePlayer.getTreatments().isEmpty()
+            String key = onlinePlayer.flattenActiveSideEffects().isEmpty()
                     ? "player-cured.side-effects-none"
                     : "player-cured.side-effects";
             Component finalMessage = this.messageContainer.prefixedTemplate(key,
@@ -87,7 +87,7 @@ public class TreatCommand implements CloudCommand {
         if (context.flags().contains(this.diseaseFlag)) {
             cured = context.flags().getAll(this.diseaseFlag).stream().filter(onlinePlayer::removeDisease).toList();
         } else {
-            cured = List.copyOf(onlinePlayer.getDiseases().values());
+            cured = onlinePlayer.getDiseases();
             onlinePlayer.removeAllDiseases();
         }
         sender.sendMessage(CommandUtil.getCureMessage(this.messageContainer, onlinePlayer,

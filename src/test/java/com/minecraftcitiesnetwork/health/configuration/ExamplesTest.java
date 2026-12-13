@@ -11,19 +11,47 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockbukkit.mockbukkit.MockBukkitExtension;
 import org.spongepowered.configurate.ConfigurateException;
 import org.spongepowered.configurate.ConfigurationNode;
+import org.spongepowered.configurate.objectmapping.meta.Setting;
 import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
+
+import java.lang.reflect.Field;
+import java.util.Locale;
+import java.util.Map;
 
 
 /** Operators copy from {@code defaults/examples.yml}, so everything in it has to load. */
 @ExtendWith(MockBukkitExtension.class)
 class ExamplesTest {
 
-    @Test
-    void everyExampleLoads() throws ConfigurateException {
-        ConfigurationNode examples = YamlConfigurationLoader.builder()
+    private static ConfigurationNode examples() throws ConfigurateException {
+        return YamlConfigurationLoader.builder()
                 .url(ExamplesTest.class.getResource("/examples.yml"))
                 .defaultOptions(options -> options.serializers(Serializers.createDefaults()))
                 .build().load();
+    }
+
+    @Test
+    void everyOptionIsShown() throws ConfigurateException {
+        Map<String, Class<? extends Record>> models = Map.of("disease", DiseaseModelData.class,
+                "symptom", SymptomModelData.class, "treatment", TreatmentModelData.class,
+                "vaccine", VaccineModelData.class);
+        for (Map.Entry<String, Class<? extends Record>> model : models.entrySet()) {
+            for (Field field : model.getValue().getDeclaredFields()) {
+                if (!field.isAnnotationPresent(Setting.class)) {
+                    continue;
+                }
+                String key = field.getAnnotation(Setting.class).value();
+                if (key.isEmpty()) {
+                    key = field.getName().replaceAll("([A-Z])", "-$1").toLowerCase(Locale.ROOT);
+                }
+                Assertions.assertFalse(examples().node(model.getKey(), key).virtual(), model.getKey() + ": " + key);
+            }
+        }
+    }
+
+    @Test
+    void everyExampleLoads() throws ConfigurateException {
+        ConfigurationNode examples = examples();
 
         DiseaseModelData disease = examples.node("disease").require(DiseaseModelData.class);
         SymptomModelData symptom = examples.node("symptom").require(SymptomModelData.class);

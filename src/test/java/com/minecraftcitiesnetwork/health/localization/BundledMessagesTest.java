@@ -4,15 +4,17 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.spongepowered.configurate.serialize.TypeSerializerCollection;
+import com.minecraftcitiesnetwork.health.configuration.BundledFiles;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.logging.Logger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -51,7 +53,7 @@ class BundledMessagesTest {
 
     @BeforeAll
     static void loadBundledMessages() throws IOException {
-        messages = load("", true);
+        messages = load("");
         namespaces = new TreeSet<>();
         for (String key : messages.keys()) {
             int dot = key.indexOf('.');
@@ -59,13 +61,12 @@ class BundledMessagesTest {
         }
     }
 
-    /** Loads an operator's file with this content, over the bundled one or alone. */
-    private static MessageContainer load(String yaml, boolean overBundled) throws IOException {
-        Path file = Files.writeString(folder.resolve("messages.yml"), yaml);
+    /** Loads an operator's file with this content, as the plugin does. */
+    private static MessageContainer load(String yaml) throws IOException {
+        Files.writeString(folder.resolve("messages.yml"), yaml);
         MessageContainer container = new MessageContainer();
-        try (InputStream bundled = BundledMessagesTest.class.getResourceAsStream("/messages.yml")) {
-            container.load(MessagesYamlLoader.load(file, overBundled ? bundled : null));
-        }
+        container.load(MessagesYamlLoader.load(new BundledFiles(folder, Logger.getLogger("test"))
+                .read("messages.yml", Set.of(), TypeSerializerCollection.defaults())));
         return container;
     }
 
@@ -144,7 +145,7 @@ class BundledMessagesTest {
     void blankMessageRendersEmptyRatherThanItsKeyName() throws IOException {
         // Setting a key to "" is how an operator switches a message off, so it has to survive
         // loading as a present-but-empty key rather than an absent one.
-        MessageContainer container = load("sample:\n  blank: \"\"\n", false);
+        MessageContainer container = load("sample:\n  blank: \"\"\n");
 
         Assertions.assertTrue(container.has("sample.blank"));
         Assertions.assertEquals("", container.plaintextTemplate("sample.blank"));
@@ -154,17 +155,25 @@ class BundledMessagesTest {
     void legacyPrefixTagIsStrippedFromOperatorFiles() throws IOException {
         // Every pre-4.1 messages.yml writes <prefix> into its messages; the prefix is now prepended
         // by the sending code, so the tag has to be dropped rather than shown literally.
-        MessageContainer container = load("sample:\n  line: \"<prefix> <grey>Reloaded.\"\n", false);
+        MessageContainer container = load("sample:\n  line: \"<prefix> <grey>Reloaded.\"\n");
 
         Assertions.assertEquals("Reloaded.", container.plaintextMessageFor("sample.line"));
     }
 
     @Test
     void operatorFileOverridesBundledDefaultsPerKey() throws IOException {
-        MessageContainer container = load("reload:\n  complete: \"done\"\n", true);
+        MessageContainer container = load("reload:\n  complete: \"done\"\n");
 
         Assertions.assertEquals("done", container.plaintextMessageFor("reload.complete"));
         Assertions.assertEquals(messages.plaintextMessageFor("reload.commencing"),
                 container.plaintextMessageFor("reload.commencing"));
+    }
+
+    @Test
+    void aKeyWithNoValueTakesTheBundledMessage() throws IOException {
+        MessageContainer container = load("reload:\n  complete:\n");
+
+        Assertions.assertEquals(messages.plaintextMessageFor("reload.complete"),
+                container.plaintextMessageFor("reload.complete"));
     }
 }

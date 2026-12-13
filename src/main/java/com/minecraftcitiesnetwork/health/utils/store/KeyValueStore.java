@@ -27,10 +27,6 @@ public class KeyValueStore {
         this.values.put(key, value);
     }
 
-    public void remove(@NotNull TypedKey<?> key) {
-        this.values.remove(key);
-    }
-
     public void clear() {
         this.values.clear();
     }

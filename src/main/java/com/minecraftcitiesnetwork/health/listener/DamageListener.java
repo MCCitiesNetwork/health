@@ -36,20 +36,9 @@ public class DamageListener implements Listener {
                 .getOrCreate(DamageInfectionCriteria.KEY_RECENT_DAMAGE,
                         () -> new EnumMap<>(EntityDamageEvent.DamageCause.class))
                 .put(damageCause, damage);
-    }
-
-    @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
-    public void onDamageByEntity(EntityDamageByEntityEvent event) {
-        if (!(event.getEntity() instanceof Player player)) {
-            return;
+        if (event instanceof EntityDamageByEntityEvent byEntity) {
+            onlinePlayer.transientKVStore().value(MobDamageInfectionCriteria.KEY_ENTITY_DAMAGE_INCIDENT,
+                    new EntityDamageIncident(byEntity.getDamager(), damage));
         }
-        OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(player);
-        if (onlinePlayer == null) {
-            return;
-        }
-        double damage = event.getFinalDamage();
-        EntityDamageIncident damageIncident = new EntityDamageIncident(event.getDamager(), damage);
-        onlinePlayer.transientKVStore().value(MobDamageInfectionCriteria.KEY_ENTITY_DAMAGE_INCIDENT, damageIncident);
     }
 }
-

@@ -5,8 +5,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
@@ -153,9 +151,8 @@ class SqliteSchemaMigratorTest {
     private String versionTwoDatabase(String fileName) throws Exception {
         String jdbcUrl = jdbcUrl(fileName);
         for (String script : new String[]{"V1__initial_schema.sql", "V2__player_bloodstream.sql"}) {
-            try (InputStream sql = getClass().getResourceAsStream("/sql/migrations/" + script)) {
-                TestDatabases.execute(jdbcUrl, new String(sql.readAllBytes(), StandardCharsets.UTF_8).split(";"));
-            }
+            TestDatabases.execute(jdbcUrl,
+                    Files.readString(Path.of("src/main/resources/sql/migrations", script)).split(";"));
         }
         TestDatabases.execute(jdbcUrl,
                 "CREATE TABLE schema_version (version INTEGER NOT NULL PRIMARY KEY, description TEXT NOT NULL,"
