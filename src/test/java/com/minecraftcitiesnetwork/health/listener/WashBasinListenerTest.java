@@ -53,11 +53,23 @@ class WashBasinListenerTest {
         Assertions.assertFalse(washed());
     }
 
-    /** Clicks the middle of a face. The server reports a point for right clicks only. */
+    @Test
+    void theOffHandsShareOfAClickIsIgnored() {
+        // The server reports a right click once for each hand.
+        click(Action.RIGHT_CLICK_BLOCK, BlockFace.UP, EquipmentSlot.OFF_HAND);
+
+        Assertions.assertFalse(washed());
+    }
+
     private void click(Action action, BlockFace face) {
+        click(action, face, EquipmentSlot.HAND);
+    }
+
+    /** Clicks the middle of a face. The server reports a point for right clicks only. */
+    private void click(Action action, BlockFace face, EquipmentSlot hand) {
         Vector point = new Vector(0.5, 0.5, 0.5).add(face.getDirection().multiply(0.5));
         this.listener.onPlayerInteract(new PlayerInteractEvent(this.player.getPlayer(), action, null, this.basin, face,
-                EquipmentSlot.HAND, action == Action.RIGHT_CLICK_BLOCK ? point : null));
+                hand, action == Action.RIGHT_CLICK_BLOCK ? point : null));
     }
 
     private boolean washed() {

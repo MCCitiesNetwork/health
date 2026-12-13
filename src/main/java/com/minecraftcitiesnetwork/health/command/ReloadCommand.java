@@ -37,14 +37,9 @@ public class ReloadCommand implements CloudCommand {
     private void handleCommand(@NotNull CommandContext<CommandSourceStack> context) {
         CommandSender sender = context.sender().getSender();
         sender.sendMessage(this.messageContainer.prefixedMessageFor("reload.commencing"));
-        this.plugin.reload().whenComplete((unused, exception) -> notifyReloadResult(sender, exception == null));
-    }
-
-    private void notifyReloadResult(@NotNull CommandSender sender, boolean succeeded) {
-        if (!this.plugin.isEnabled()) {
-            return;
-        }
-        String key = succeeded ? "reload.complete" : "reload.failed";
-        this.mainThreadExecutor.execute(() -> sender.sendMessage(this.messageContainer.prefixedMessageFor(key)));
+        // When the plugin is disabled meanwhile, the scheduler refuses this and nobody is told.
+        this.plugin.reload().whenCompleteAsync((unused, exception) -> sender.sendMessage(
+                this.messageContainer.prefixedMessageFor(exception == null ? "reload.complete" : "reload.failed")),
+                this.mainThreadExecutor);
     }
 }

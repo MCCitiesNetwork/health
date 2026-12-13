@@ -5,7 +5,6 @@ import com.minecraftcitiesnetwork.health.bloodstream.Bloodstream;
 import com.minecraftcitiesnetwork.health.configuration.DiseaseSettings;
 import com.minecraftcitiesnetwork.health.configuration.PluginConfiguration;
 import com.minecraftcitiesnetwork.health.database.PlayerData;
-import com.minecraftcitiesnetwork.health.disease.model.SideEffectCause;
 import com.minecraftcitiesnetwork.health.localization.MessageContainer;
 import com.minecraftcitiesnetwork.health.manager.impl.DiseaseManager;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
@@ -94,10 +93,7 @@ public class TreatmentService {
     ) {
         TreatmentDamageAttribution.setApplicator(patient, treatment, applicator);
         for (TreatmentSideEffect sideEffect : treatment.sideEffects()) {
-            boolean shouldApply = sideEffect.data().cause() == SideEffectCause.UNAVOIDABLE
-                    || misdiagnosis
-                    || Utils.shouldRollPercent(sideEffect.data().chancePercent());
-            if (shouldApply) {
+            if (misdiagnosis || Utils.shouldRollPercent(sideEffect.data().chancePercent())) {
                 treatment.startSideEffect(patient, sideEffect);
             }
         }

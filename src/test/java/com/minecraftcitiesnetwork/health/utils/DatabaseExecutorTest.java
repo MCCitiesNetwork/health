@@ -32,13 +32,13 @@ class DatabaseExecutorTest {
     @Test
     void workRunsInSubmissionOrder() {
         List<String> ran = new CopyOnWriteArrayList<>();
-        CompletableFuture<Void> save = CompletableFuture.runAsync(() -> {
+        CompletableFuture<Void> save = this.executor.run(() -> {
             pause();
             ran.add("save");
-        }, this.executor);
-        CompletableFuture<Void> load = CompletableFuture.runAsync(() -> {
+        }, "");
+        CompletableFuture<Void> load = this.executor.run(() -> {
             ran.add("load");
-        }, this.executor);
+        }, "");
 
         CompletableFuture.allOf(save, load).join();
 
@@ -62,13 +62,13 @@ class DatabaseExecutorTest {
     @Test
     void closeWaitsForQueuedWork() {
         List<String> ran = new CopyOnWriteArrayList<>();
-        CompletableFuture.runAsync(() -> {
+        this.executor.run(() -> {
             pause();
             ran.add("first");
-        }, this.executor);
-        CompletableFuture.runAsync(() -> {
+        }, "");
+        this.executor.run(() -> {
             ran.add("second");
-        }, this.executor);
+        }, "");
 
         Assertions.assertTrue(this.executor.close(Duration.ofSeconds(5)));
         Assertions.assertEquals(List.of("first", "second"), ran);
@@ -78,14 +78,14 @@ class DatabaseExecutorTest {
     void closeInterruptsWorkThatOutlivesTheTimeout() throws InterruptedException {
         CountDownLatch started = new CountDownLatch(1);
         CountDownLatch interrupted = new CountDownLatch(1);
-        CompletableFuture.runAsync(() -> {
+        this.executor.run(() -> {
             started.countDown();
             try {
                 new CountDownLatch(1).await();
             } catch (InterruptedException ex) {
                 interrupted.countDown();
             }
-        }, this.executor);
+        }, "");
         Assertions.assertTrue(started.await(5, TimeUnit.SECONDS));
 
         Assertions.assertFalse(this.executor.close(Duration.ofMillis(100)));

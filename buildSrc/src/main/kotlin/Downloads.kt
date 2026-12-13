@@ -8,6 +8,7 @@ import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.security.DigestInputStream
 import java.security.MessageDigest
+import java.util.HexFormat
 import org.gradle.api.GradleException
 
 /** Fetches [url] into [target] unless its [algorithm] checksum differs. A target that already matches is kept. */
@@ -42,5 +43,5 @@ internal fun <T> httpGet(url: String, handler: HttpResponse.BodyHandler<T>): T {
 private fun checksum(file: File, algorithm: String): String {
     val digest = MessageDigest.getInstance(algorithm)
     DigestInputStream(file.inputStream(), digest).use { it.transferTo(OutputStream.nullOutputStream()) }
-    return digest.digest().joinToString("") { "%02x".format(it) }
+    return HexFormat.of().formatHex(digest.digest())
 }

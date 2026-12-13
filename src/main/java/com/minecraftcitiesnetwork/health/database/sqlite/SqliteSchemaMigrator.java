@@ -2,7 +2,6 @@ package com.minecraftcitiesnetwork.health.database.sqlite;
 
 import org.apache.ibatis.datasource.unpooled.UnpooledDataSource;
 import org.jetbrains.annotations.NotNull;
-import com.minecraftcitiesnetwork.health.database.MigrationStep;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -50,6 +49,9 @@ public final class SqliteSchemaMigrator {
     private static final int LATEST_VERSION = MIGRATIONS.getLast().version();
 
     private SqliteSchemaMigrator() {
+    }
+
+    private record MigrationStep(int version, @NotNull String description, @NotNull String resourcePath) {
     }
 
     /**

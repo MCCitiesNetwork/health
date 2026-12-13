@@ -80,7 +80,6 @@ public class DiseasePlugin extends JavaPlugin {
         // A model file that does not load is only logged here: the rest of the plugin still works without it.
         PluginState state = loadState();
         openDatabase();
-        syncStoredModels(state.models());
         Executor mainThreadExecutor = getServer().getScheduler().getMainThreadExecutor(this);
         this.databaseExecutor = new DatabaseExecutor(mainThreadExecutor, getLogger());
 
@@ -114,14 +113,6 @@ public class DiseasePlugin extends JavaPlugin {
         }
         this.database = new SqliteDatabase(file);
         this.playerDatabaseAdapter = new PlayerDatabaseAdapter(this.database, getLogger());
-    }
-
-    private void syncStoredModels(@NotNull LoadedModels models) {
-        try {
-            this.playerDatabaseAdapter.syncModels(models);
-        } catch (RuntimeException ex) {
-            getLogger().log(Level.SEVERE, "Failed to update database to latest game model data!", ex);
-        }
     }
 
     private void registerListeners(@NotNull DisabledRegions disabledRegions) {
@@ -200,11 +191,13 @@ public class DiseasePlugin extends JavaPlugin {
         this.diseaseManager.apply(state.models());
         this.playerManager.setTemperatureModifiers(state.temperatureModifiers());
         this.washBasinController.reload();
+        // Queued before any player is loaded or saved, as their rows may only name stored models.
+        this.databaseExecutor.run(() -> this.playerDatabaseAdapter.syncModels(state.models()),
+                "Failed to update database to latest game model data!");
     }
 
     private void applyReloadedState(@NotNull PluginState state) {
         use(state);
-        this.databaseExecutor.execute(() -> syncStoredModels(state.models()));
         this.managers.forEach(manager -> manager.reload(this));
         getLogger().info("Reload complete!");
     }

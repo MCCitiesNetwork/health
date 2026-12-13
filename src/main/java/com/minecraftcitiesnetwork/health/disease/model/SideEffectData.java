@@ -18,7 +18,7 @@ public record SideEffectData(
     /** An unavoidable side effect needs no chance, and ignores one that is given. */
     public SideEffectData {
         if (cause == SideEffectCause.UNAVOIDABLE) {
-            chancePercent = 0.0D;
+            chancePercent = 100.0D;
         } else if (chancePercent == null) {
             throw new IllegalArgumentException("chance-percent is required when the cause is MISDIAGNOSIS");
         } else {

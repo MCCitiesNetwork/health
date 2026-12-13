@@ -15,7 +15,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /** The one thread all database work runs on, so a join's load cannot overtake the save queued at that quit. */
-public final class DatabaseExecutor implements Executor {
+public final class DatabaseExecutor {
 
     private final ExecutorService executor = Executors.newSingleThreadExecutor(
             new ThreadFactoryBuilder().setNameFormat("Health Database Thread %d").build());
@@ -27,23 +27,17 @@ public final class DatabaseExecutor implements Executor {
         this.logger = logger;
     }
 
-    /** @throws java.util.concurrent.RejectedExecutionException once closed */
-    @Override
-    public void execute(@NotNull Runnable work) {
-        this.executor.execute(work);
-    }
-
     /** Runs {@code work} on the database thread, logging {@code failure} if it throws. */
     @NotNull
     public CompletableFuture<Void> run(@NotNull Runnable work, @NotNull String failure) {
-        return logFailure(CompletableFuture.runAsync(work, this), failure);
+        return logFailure(CompletableFuture.runAsync(work, this.executor), failure);
     }
 
     /** Reads on the database thread, then applies the result on the main thread. Logs {@code failure} if either throws. */
     @NotNull
     public <T> CompletableFuture<Void> load(@NotNull Supplier<T> read, @NotNull Consumer<T> apply,
                                             @NotNull String failure) {
-        return logFailure(CompletableFuture.supplyAsync(read, this).thenAcceptAsync(apply, this.mainThread), failure);
+        return logFailure(CompletableFuture.supplyAsync(read, this.executor).thenAcceptAsync(apply, this.mainThread), failure);
     }
 
     @NotNull
