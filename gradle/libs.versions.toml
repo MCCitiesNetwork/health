@@ -1,0 +1,48 @@
+[versions]
+java = "25"
+minecraft = "26.3"
+paper-api = "26.3.build.277-stable"
+annotations = "26.1.0"
+
+# Provided by other plugins on the server
+placeholderapi = "2.12.3"
+essentials = "2.21.2"
+worldedit = "7.4.6"
+worldguard = "7.0.21"
+nexo = "1.31.0"
+
+# Resolved by HealthPluginLoader when the server starts
+sqlite = "3.49.1.0"
+mybatis = "3.5.19"
+
+# Shaded
+configurate = "4.2.0"
+cloud = "2.0.1"
+
+junit = "5.14.5"
+mockbukkit = "4.134.1"
+checkstyle = "14.5.0"
+shadow = "9.6.1"
+run-paper = "3.1.0"
+
+[libraries]
+shadow-gradle-plugin = { module = "com.gradleup.shadow:shadow-gradle-plugin", version.ref = "shadow" }
+paper-api = { module = "io.papermc.paper:paper-api", version.ref = "paper-api" }
+annotations = { module = "org.jetbrains:annotations", version.ref = "annotations" }
+placeholderapi = { module = "me.clip:placeholderapi", version.ref = "placeholderapi" }
+essentials = { module = "net.essentialsx:EssentialsX", version.ref = "essentials" }
+worldedit = { module = "com.sk89q.worldedit:worldedit-bukkit", version.ref = "worldedit" }
+worldguard = { module = "com.sk89q.worldguard:worldguard-bukkit", version.ref = "worldguard" }
+nexo = { module = "com.nexomc:nexo", version.ref = "nexo" }
+sqlite = { module = "org.xerial:sqlite-jdbc", version.ref = "sqlite" }
+mybatis = { module = "org.mybatis:mybatis", version.ref = "mybatis" }
+configurate-yaml = { module = "org.spongepowered:configurate-yaml", version.ref = "configurate" }
+cloud-paper = { module = "org.incendo:cloud-paper", version.ref = "cloud" }
+cloud-minecraft-extras = { module = "org.incendo:cloud-minecraft-extras", version.ref = "cloud" }
+junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
+junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
+junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
+mockbukkit = { module = "org.mockbukkit.mockbukkit:mockbukkit-v26.3", version.ref = "mockbukkit" }
+
+[plugins]
+run-paper = { id = "xyz.jpenilla.run-paper", version.ref = "run-paper" }

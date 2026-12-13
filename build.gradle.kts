@@ -1,12 +1,9 @@
 plugins {
-    java
+    id("health-conventions")
+    id("health-relocation")
     `maven-publish`
-    id("io.github.goooler.shadow") version "8.1.8"
-    id("xyz.jpenilla.run-paper") version "2.3.0"
+    alias(libs.plugins.run.paper)
 }
-
-group = "com.minecraftcitiesnetwork"
-version = "4.1.3"
 
 repositories {
     mavenCentral()
@@ -30,106 +27,59 @@ repositories {
     maven("https://repo.nexomc.com/releases")
 }
 
-java {
-    toolchain.languageVersion.set(JavaLanguageVersion.of(21))
-}
-
 dependencies {
+    compileOnly(libs.paper.api)
 
-    // Minecraft Platform
-    compileOnly("io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT")
+    // Other plugins
+    compileOnly(libs.placeholderapi)
+    compileOnly(libs.essentials)
+    compileOnly(libs.worldedit)
+    compileOnly(libs.worldguard)
+    compileOnly(libs.nexo)
 
-    // Externals APIs
-    compileOnly("net.milkbowl.vault:VaultAPI:1.7")
-    compileOnly("me.clip:placeholderapi:2.11.6")
-    compileOnly("net.essentialsx:EssentialsX:2.21.2")
-    compileOnly("com.sk89q.worldedit:worldedit-bukkit:7.3.0")
-    compileOnly("com.sk89q.worldguard:worldguard-bukkit:7.0.9")
-    compileOnly("com.nexomc:nexo:0.7.0")
+    // Resolved at server start, see paper-libraries.txt
+    compileOnly(libs.sqlite)
+    compileOnly(libs.mybatis)
 
-    // Spigot library-loader dependencies
-    compileOnly("org.xerial:sqlite-jdbc:3.49.1.0")
-    compileOnly("org.apache.commons:commons-lang3:3.12.0")
-    compileOnly("org.mybatis:mybatis:3.5.19")
+    // Shaded
+    implementation(libs.configurate.yaml)
+    implementation(libs.cloud.paper)
+    implementation(libs.cloud.minecraft.extras)
 
-    // Other dependencies
-    implementation("org.spongepowered:configurate-yaml:4.1.2")
-    implementation("org.incendo:cloud-paper:2.0.1")
-    implementation("org.incendo:cloud-minecraft-extras:2.0.1")
-
-    testImplementation("org.mockbukkit.mockbukkit:mockbukkit-v1.21:4.3.1")
-    testImplementation(platform("org.junit:junit-bom:5.11.0"))
-    testImplementation("org.junit.jupiter:junit-jupiter")
-    testImplementation("org.xerial:sqlite-jdbc:3.49.1.0")
-    testImplementation("org.mybatis:mybatis:3.5.19")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    testImplementation(libs.paper.api)
+    testImplementation(libs.mockbukkit)
+    testImplementation(libs.sqlite)
+    testImplementation(libs.mybatis)
 }
 
 tasks {
+    build {
+        dependsOn(shadowJar)
+    }
 
     processResources {
-        val props = mapOf("version" to project.version.toString())
-        inputs.properties(props)
+        val properties = mapOf(
+            "version" to project.version.toString(),
+            "sqlite" to libs.versions.sqlite.get(),
+            "mybatis" to libs.versions.mybatis.get(),
+        )
+        // Declared as inputs so a version change expands the files again.
+        inputs.properties(properties)
         filteringCharset = "UTF-8"
-        filesMatching("plugin.yml") {
-            expand(props)
-        }
-    }
-
-    shadowJar {
-        val packageName = "com.minecraftcitiesnetwork.health.libraries."
-        relocate("org.spongepowered", packageName + "spongepowered")
-        relocate("org.yaml", packageName + "yaml")
-        relocate("io.leangen.geantyref", packageName + "geantyref")
-        relocate("org.incendo.cloud", packageName + "cloud")
-    }
-
-    withType(JavaCompile::class).configureEach {
-        options.encoding = Charsets.UTF_8.name()
-    }
-
-    test {
-        useJUnitPlatform()
-
-        // MockBukkit aborts when a test reaches an unimplemented API method, which JUnit reports as
-        // "skipped" and Gradle counts as success. A suite can therefore go green without running,
-        // so treat any skip as a build failure and name the tests involved.
-        var skipped = 0
-        addTestListener(object : TestListener {
-            override fun beforeSuite(suite: TestDescriptor) = Unit
-            override fun afterSuite(suite: TestDescriptor, result: TestResult) = Unit
-            override fun beforeTest(testDescriptor: TestDescriptor) = Unit
-            override fun afterTest(testDescriptor: TestDescriptor, result: TestResult) {
-                if (result.resultType == TestResult.ResultType.SKIPPED) {
-                    skipped++
-                    logger.error("Skipped test: {}", testDescriptor)
-                }
-            }
-        })
-        doLast {
-            if (skipped > 0) {
-                throw GradleException(
-                    "$skipped test(s) were skipped and did not run. If MockBukkit aborted them on " +
-                        "an unimplemented method, test the logic directly instead of through it."
-                )
-            }
+        filesMatching(listOf("plugin.yml", "paper-plugin.yml", "paper-libraries.txt")) {
+            expand(properties)
         }
     }
 
     runServer {
-        // Configure the Minecraft version for our task.
-        // This is the only required configuration besides applying the plugin.
-        // Your plugin's jar (or shadowJar if present) will be used automatically.
-        minecraftVersion("1.21.4")
-
+        minecraftVersion(libs.versions.minecraft.get())
         downloadPlugins {
-            github("EssentialsX", "essentials", "2.20.1", "EssentialsX-2.20.1.jar")
-            github("MilkBowl", "Vault", "1.7.3", "Vault.jar")
-            // WorldEdit 7.3.6
-            url("https://mediafilez.forgecdn.net/files/5613/179/worldedit-bukkit-7.3.6.jar")
-            // WorldGuard 7.0.11-beta1
-            url("https://mediafilez.forgecdn.net/files/5477/815/worldguard-bukkit-7.0.11-beta1-dist.jar")
+            url("https://cdn.modrinth.com/data/1u6JkXh5/versions/YFnqiUlL/worldedit-bukkit-7.4.6.jar")
+            url("https://cdn.modrinth.com/data/DKY9btbd/versions/fiHLM6oY/worldguard-bukkit-7.0.21.jar")
         }
+        // Nexo is a paid plugin, so its jar stays out of the repository. Point at your own copy with
+        // -PnexoJar=/path/to/nexo.jar or in ~/.gradle/gradle.properties.
+        providers.gradleProperty("nexoJar").orNull?.let { pluginJars.from(file(it)) }
     }
 }
 
