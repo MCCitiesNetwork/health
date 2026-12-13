@@ -107,9 +107,12 @@ JUnit cannot reach this: the plugin class needs a server. Implement directly, ve
 - [x] `onDisable`: `close(30s)` the executor, unload each manager with its failure logged so one cannot
       stop the rest, then close the database. The final player save runs after the queue drains, so an
       older queued save cannot overwrite it.
-- [ ] By hand on a server (not done yet): stop with a player online and check their data after restart; make
-      `database.db` unreadable and check for one SEVERE entry and a disabled plugin; break a model file,
-      run `/health reload`, and check for the failure reply and intact rows.
+- [x] On Paper 26.3 build 277 with Nexo 1.31-dev, WorldEdit 7.4.6 and WorldGuard 7.0.21: clean start;
+      a broken disease and vaccine file at startup and on reload, which kept the stored rows (4.1.2
+      deleted them in the same test); reload after repair; a junk `database.db`, which gave one error
+      and a disabled plugin.
+- [ ] Still to do by hand, with a real client: stop the server with an infected player online, and quit
+      and rejoin quickly; their data must survive both.
 
 ## Task 8: version
 

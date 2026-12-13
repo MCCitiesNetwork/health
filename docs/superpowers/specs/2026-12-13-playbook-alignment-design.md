@@ -56,9 +56,9 @@ queued work is player saves.
   shared build logic to a `health-conventions` plugin in `buildSrc`.
 - Checkstyle and `.editorconfig` come from the playbook. `CLAUDE.md` records the commands and layout.
 - The existing check that fails the build on skipped tests stays.
-- MockBukkit is removed here, not in stage 4, because the version in use targets 1.21. Its tests
-  (`TestState`, `BonkTest` and those built on them) move to fakes and plain-value methods. No
-  behaviour covered today may lose its test; the plan lists each one.
+- MockBukkit stays, moving to its 26.3 artifact. This design first removed it on the belief that no
+  version supported 26.3; one does. Rewriting its tests would risk coverage for no gain. New tests
+  still prefer fakes and plain values.
 - `build.yml` runs `./gradlew build` on JDK 25. It currently runs `shadowJar`, so no tests run in CI.
 - `deploy.yml` fails when the release tag differs from the version, and runs the full build first.
   The existing secret names and repository URL stay.
@@ -156,6 +156,8 @@ table and the LuckPerms commands to apply it.
 
 | Rule | Why |
 | --- | --- |
+| No MockBukkit | See stage 2 |
+| The shaded jar takes the plain name | The published Maven artifact is the thin jar, and renaming it would break whoever compiles against it |
 | Durations as whole seconds | `"30s"` is tested, easier to read, and in operators' files |
 | plugin-infrastructure's `MessageContainer` and `SchemaMigrator` | Health's own message container also handles pre-4.1 files; the migrator needs the version-table rename and backup |
 | A `MessageKeys` class | `BundledMessagesTest` already checks every key the source uses |
