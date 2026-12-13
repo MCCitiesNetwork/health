@@ -149,6 +149,13 @@ val e2ePaperServer by tasks.registering(PaperServerDownload::class) {
     serverJar.set(layout.buildDirectory.file(libs.versions.paper.api.map { "e2e/paper/paper-$it.jar" }))
 }
 
+// Fetched here because plugwright's 120 second start limit would otherwise include this download.
+val e2eMinecraftServer by tasks.registering(MinecraftServerDownload::class) {
+    description = "Downloads the Mojang server jar that the Paper build patches."
+    paperJar.set(e2ePaperServer.flatMap { it.serverJar })
+    cacheDir.set(layout.buildDirectory.dir("e2e/minecraft"))
+}
+
 fun e2ePlugin(plugin: String, address: String, checksum: String) =
     tasks.register<VerifiedDownload>("e2e$plugin") {
         description = "Downloads $plugin for the end-to-end test server."
@@ -202,6 +209,7 @@ val e2eStage by tasks.registering(Sync::class) {
     preserve { include("cache/**", "libraries/**", "versions/**") }
     from("src/test/e2e/fixtures/server")
     from(e2ePaperServer.flatMap { it.serverJar }) { rename { "server.jar" } }
+    into("cache") { from(e2eMinecraftServer.flatMap { it.cacheDir }) }
     into("plugins") {
         e2ePlugins.forEach { plugin -> from(plugin.flatMap { it.target }) }
         from(e2eProbeJar)
