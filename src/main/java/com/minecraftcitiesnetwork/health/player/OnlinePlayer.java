@@ -38,7 +38,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
-import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 public class OnlinePlayer {
@@ -187,13 +186,17 @@ public class OnlinePlayer {
     private void transmitDiseasesToNearbyPlayers() {
         Location ourLocation = this.player.getLocation();
         World world = this.player.getWorld();
-        Map<OnlinePlayer, Double> distanceMap = this.plugin.getServer().getOnlinePlayers()
-                .stream()
-                .filter(Predicate.not(this.player::equals))
-                .filter(otherPlayer -> otherPlayer.getWorld().equals(world))
-                .collect(Collectors.toMap(this.playerManager::getOnlinePlayer,
-                        otherPlayer -> otherPlayer.getLocation().distanceSquared(ourLocation)));
-
+        Map<OnlinePlayer, Double> distanceMap = new HashMap<>();
+        for (Player otherPlayer : this.plugin.getServer().getOnlinePlayers()) {
+            if (otherPlayer.equals(this.player) || !otherPlayer.getWorld().equals(world)) {
+                continue;
+            }
+            // Null while their records load, and after a failed load.
+            OnlinePlayer other = this.playerManager.getOnlinePlayer(otherPlayer);
+            if (other != null) {
+                distanceMap.put(other, otherPlayer.getLocation().distanceSquared(ourLocation));
+            }
+        }
 
         for (Disease disease : this.diseases.values()) {
             disease.tryTransmitInfection(this.diseaseManager, distanceMap);
