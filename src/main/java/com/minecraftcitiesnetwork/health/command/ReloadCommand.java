@@ -1,5 +1,6 @@
 package com.minecraftcitiesnetwork.health.command;
 
+import com.minecraftcitiesnetwork.health.Permissions;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import org.bukkit.command.CommandSender;
 import org.incendo.cloud.Command;
@@ -28,7 +29,7 @@ public class ReloadCommand<C extends CommandSourceStack> implements CloudCommand
     @Override
     public Command.Builder<C> configure(@NotNull Command.Builder<C> builder) {
         return builder.literal("reload")
-                .permission("health.admin.reload")
+                .permission(Permissions.RELOAD)
                 .handler(this::handleCommand);
     }
 

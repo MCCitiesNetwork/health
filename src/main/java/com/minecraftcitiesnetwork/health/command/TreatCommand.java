@@ -1,5 +1,6 @@
 package com.minecraftcitiesnetwork.health.command;
 
+import com.minecraftcitiesnetwork.health.Permissions;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -43,23 +44,32 @@ public class TreatCommand<C extends CommandSourceStack> implements CloudCommand<
                 .withAliases("d")
                 .asRepeatable()
                 .withComponent(RegistryParser.registryParser(Disease.class, diseaseRegistry))
-                .withPermission("health.admin.treat.others")
                 .build();
     }
 
     @Override
     public Command.Builder<C> configure(Command.Builder<C> builder) {
         return builder.literal("treat")
-                .permission("health.admin.treat")
+                .permission(Permissions.TREAT)
                 .required(KEY_PLAYER, PlayerParser.playerParser())
                 .flag(this.diseaseFlag)
                 .flag(FLAG_SIDE_EFFECTS)
                 .handler(this::handle);
     }
 
+    /** The target decides: {@code treat} covers yourself, anyone else needs {@code treat.others}. */
+    static boolean mayTreat(@NotNull CommandSender sender, @NotNull Player target) {
+        return sender.equals(target) || sender.hasPermission(Permissions.TREAT_OTHERS);
+    }
+
     private void handle(@NotNull CommandContext<C> context) {
-        OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(context.get(KEY_PLAYER));
+        Player target = context.get(KEY_PLAYER);
         CommandSender sender = context.sender().getSender();
+        if (!mayTreat(sender, target)) {
+            sender.sendMessage(this.messageContainer.prefixedMessageFor("command.treat.others-denied"));
+            return;
+        }
+        OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(target);
         if (onlinePlayer == null) {
             CommandUtil.sendSessionNotReady(this.messageContainer, sender);
             return;

@@ -1,5 +1,6 @@
 package com.minecraftcitiesnetwork.health.command;
 
+import com.minecraftcitiesnetwork.health.Permissions;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.command.CommandSender;
@@ -26,7 +27,7 @@ public class GiveDiseaseCommand implements CloudCommand<CommandSourceStack> {
     private static final CommandFlag<Player> PLAYER_FLAG = CommandFlag.builder("player")
             .withAliases("p")
             .withComponent(PlayerParser.playerParser())
-            .withPermission("health.admin.givedisease.others")
+            .withPermission(Permissions.GIVE_DISEASE_OTHERS)
             .build();
 
     private final GameModelRegistry<Disease> diseaseRegistry;
@@ -47,7 +48,7 @@ public class GiveDiseaseCommand implements CloudCommand<CommandSourceStack> {
     public @NotNull Command.Builder<CommandSourceStack> configure(@NotNull Command.Builder<CommandSourceStack> builder) {
         return builder.literal("give")
                 .literal("disease")
-                .permission("health.admin.givedisease")
+                .permission(Permissions.GIVE_DISEASE)
                 .required(DISEASE_KEY, RegistryParser.registryParser(Disease.class, this.diseaseRegistry))
                 .flag(PLAYER_FLAG)
                 .handler(this::handle);

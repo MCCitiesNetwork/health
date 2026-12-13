@@ -1,5 +1,6 @@
 package com.minecraftcitiesnetwork.health.command;
 
+import com.minecraftcitiesnetwork.health.Permissions;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
@@ -22,17 +23,17 @@ public class HelpCommand<C extends CommandSourceStack> implements CloudCommand<C
     }
 
     private static final List<Entry> ENTRIES = List.of(
-            new Entry("help.entry.symptoms", "health.user.symptoms"),
-            new Entry("help.entry.sideeffects", "health.user.sideeffects"),
-            new Entry("help.entry.vaccines", "health.user.vaccines"),
-            new Entry("help.entry.bloodtest", "health.user.bloodtest"),
-            new Entry("help.entry.temperature", "health.user.temperature"),
-            new Entry("help.entry.list", "health.user.list"),
-            new Entry("help.entry.info", "health.user.list"),
-            new Entry("help.entry.treat", "health.admin.treat"),
-            new Entry("help.entry.givedisease", "health.admin.givedisease"),
-            new Entry("help.entry.setbasin", "health.admin.setbasin"),
-            new Entry("help.entry.reload", "health.admin.reload"));
+            new Entry("help.entry.symptoms", Permissions.SYMPTOMS),
+            new Entry("help.entry.sideeffects", Permissions.SIDE_EFFECTS),
+            new Entry("help.entry.vaccines", Permissions.VACCINES),
+            new Entry("help.entry.bloodtest", Permissions.BLOOD_TEST),
+            new Entry("help.entry.temperature", Permissions.TEMPERATURE),
+            new Entry("help.entry.list", Permissions.LIST),
+            new Entry("help.entry.info", Permissions.LIST),
+            new Entry("help.entry.treat", Permissions.TREAT),
+            new Entry("help.entry.givedisease", Permissions.GIVE_DISEASE),
+            new Entry("help.entry.setbasin", Permissions.SET_BASIN),
+            new Entry("help.entry.reload", Permissions.RELOAD));
 
     private final MessageContainer messageContainer;
 

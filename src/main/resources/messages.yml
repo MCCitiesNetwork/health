@@ -3,6 +3,8 @@ prefix: "<gradient:#ed213a:#ca242f><bold>HEALTH</bold></gradient> <dark_gray>»<
 command:
   player-only: "<red>That command can only be run by a player."
   specify-player: "<red>From console you must name a player <dark_gray>·</dark_gray> <grey>add <white>--player <name></white>."
+  treat:
+    others-denied: "<red>You can only treat yourself <dark_gray>·</dark_gray> <grey>treating other players needs another permission."
   setbasin:
     no-block: "<red>You aren’t looking at a block <dark_gray>·</dark_gray> <grey>aim at a cauldron within 10 blocks."
     not-cauldron: "<red>That block isn’t a cauldron <dark_gray>·</dark_gray> <grey>wash basins must be placed on cauldrons."

@@ -10,7 +10,10 @@ import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -50,10 +53,36 @@ class PluginPermissionsTest {
 
     @Test
     void theAdminBundleGrantsAccessToOtherPlayersHealth() {
+        Map<String, Boolean> admin = permissions.get("health.admin").getChildren();
         for (String command : new String[]{"symptoms", "sideeffects", "temperature", "bloodtest", "vaccines"}) {
-            Assertions.assertTrue(permissions.get("health.admin").getChildren()
-                    .containsKey("health.user." + command + ".others"), command);
+            Assertions.assertTrue(admin.containsKey("health.command." + command + ".others"), command);
         }
-        Assertions.assertTrue(permissions.get("health.admin").getChildren().containsKey("health.user.bloodtest"));
+        Assertions.assertTrue(admin.containsKey("health.command.bloodtest"));
+    }
+
+    @Test
+    void everyPermissionTheCodeUsesIsDeclaredAndTheReverse() throws IllegalAccessException {
+        Set<String> used = new TreeSet<>(Set.of("health.user", "health.admin"));
+        for (Field field : Permissions.class.getDeclaredFields()) {
+            if (Modifier.isPublic(field.getModifiers())) {
+                used.add((String) field.get(null));
+            }
+        }
+
+        Assertions.assertEquals(used, new TreeSet<>(permissions.keySet()));
+    }
+
+    @Test
+    void everyCommandPermissionIsInExactlyOneBundle() {
+        Set<String> bundled = new TreeSet<>();
+        for (String bundle : new String[]{"health.user", "health.admin"}) {
+            for (String child : permissions.get(bundle).getChildren().keySet()) {
+                Assertions.assertTrue(bundled.add(child), child + " is in both bundles");
+            }
+        }
+        bundled.addAll(permissions.get("health.command.list").getChildren().keySet());
+
+        Assertions.assertEquals(permissions.keySet().stream().filter(name -> name.startsWith("health.command."))
+                .collect(Collectors.toCollection(TreeSet::new)), bundled);
     }
 }

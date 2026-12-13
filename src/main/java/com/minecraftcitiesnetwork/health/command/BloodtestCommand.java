@@ -1,5 +1,6 @@
 package com.minecraftcitiesnetwork.health.command;
 
+import com.minecraftcitiesnetwork.health.Permissions;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
@@ -33,7 +34,7 @@ public class BloodtestCommand<C extends CommandSourceStack> implements CloudComm
     private static final CommandFlag<Player> FLAG_PLAYER = CommandFlag.builder("player")
             .withAliases("p")
             .withComponent(PlayerParser.playerParser())
-            .withPermission("health.user.bloodtest.others")
+            .withPermission(Permissions.BLOOD_TEST_OTHERS)
             .build();
 
     private final MessageContainer messageContainer;
@@ -56,7 +57,7 @@ public class BloodtestCommand<C extends CommandSourceStack> implements CloudComm
     @Override
     public Command.Builder<C> configure(Command.Builder<C> builder) {
         return builder.literal("bloodtest")
-                .permission("health.user.bloodtest")
+                .permission(Permissions.BLOOD_TEST)
                 .flag(FLAG_PLAYER)
                 .handler(this::handle);
     }

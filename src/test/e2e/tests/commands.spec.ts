@@ -74,6 +74,21 @@ test('commands: give disease to another player needs .others', async ({ player, 
     await waitForDiseases(server, other, 'Flu');
 });
 
+test('commands: treating another player needs .others', async ({ player, server, createPlayer }) => {
+    const other = await createPlayer();
+    await waitForSession(server, player);
+    await waitForSession(server, other);
+    await infect(server, player, 'flu');
+    await infect(server, other, 'flu');
+    await grant(server, player, P.TREAT);
+    await ask(player, `/health treat ${other.username}`, 'You can only treat yourself');
+    await waitForDiseases(server, other, 'Flu');
+    await ask(player, `/health treat ${player.username} --disease flu`, 'Cured');
+    await grant(server, player, P.TREAT_OTHERS);
+    await ask(player, `/health treat ${other.username}`, 'Cured');
+    await waitForDiseases(server, other);
+});
+
 test('commands: treat cures one disease or all of them, and clears side effects', async ({ player, server }) => {
     await waitForSession(server, player);
     await infect(server, player, 'flu');

@@ -1,5 +1,6 @@
 package com.minecraftcitiesnetwork.health.manager.impl;
 
+import com.minecraftcitiesnetwork.health.Permissions;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import org.bukkit.plugin.Plugin;
 import org.incendo.cloud.Command;
@@ -83,7 +84,7 @@ public class CommandManager implements IManager {
     ) {
         CommandUtil.MessageProvider<Disease> simpleProvider = CommandUtil::buildDiseaseMessage;
         CommandUtil.MessageProvider<Disease> detailedProvider = CommandUtil::buildDetailedDiseaseMessage;
-        String permission = "health.user.list.diseases";
+        String permission = Permissions.LIST_DISEASES;
         return List.of(
                 new InfoGameModelCommand<>(
                         Disease.class,
@@ -112,7 +113,7 @@ public class CommandManager implements IManager {
     ) {
         CommandUtil.MessageProvider<Symptom> simpleProvider = CommandUtil::buildSymptomMessage;
         CommandUtil.MessageProvider<Symptom> detailedProvider = CommandUtil::buildDetailedSymptomMessage;
-        String permission = "health.user.list.symptoms";
+        String permission = Permissions.LIST_SYMPTOMS;
         return List.of(
                 new InfoGameModelCommand<>(
                         Symptom.class,
@@ -141,7 +142,7 @@ public class CommandManager implements IManager {
     ) {
         CommandUtil.MessageProvider<Treatment> simpleProvider = CommandUtil::buildTreatmentMessage;
         CommandUtil.MessageProvider<Treatment> detailedProvider = CommandUtil::buildDetailedTreatmentMessage;
-        String permission = "health.user.list.treatments";
+        String permission = Permissions.LIST_TREATMENTS;
         return List.of(
                 new InfoGameModelCommand<>(
                         Treatment.class,
@@ -170,7 +171,7 @@ public class CommandManager implements IManager {
     ) {
         CommandUtil.MessageProvider<Vaccine> simpleProvider = CommandUtil::buildVaccineMessage;
         CommandUtil.MessageProvider<Vaccine> detailedProvider = CommandUtil::buildDetailedVaccineMessage;
-        String permission = "health.user.list.vaccines";
+        String permission = Permissions.LIST_VACCINES;
         return List.of(
                 new InfoGameModelCommand<>(
                         Vaccine.class,

@@ -1,5 +1,6 @@
 package com.minecraftcitiesnetwork.health.disease;
 
+import com.minecraftcitiesnetwork.health.Permissions;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
@@ -83,7 +84,7 @@ public class Disease implements Identifiable, SymptomHolder {
         for (Map.Entry<OnlinePlayer, Double> entry : distanceMap.entrySet()) {
             OnlinePlayer player = entry.getKey();
             if (diseaseManager.isDisabledRegion(player.getPlayer().getLocation())
-                    || player.getPlayer().hasPermission("health.bypass")
+                    || player.getPlayer().hasPermission(Permissions.BYPASS_PERMISSION)
                     || player.isInfected(this)
             ) {
                 return;

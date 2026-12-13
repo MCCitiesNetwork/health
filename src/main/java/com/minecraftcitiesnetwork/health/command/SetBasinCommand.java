@@ -1,5 +1,6 @@
 package com.minecraftcitiesnetwork.health.command;
 
+import com.minecraftcitiesnetwork.health.Permissions;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.Material;
@@ -27,7 +28,7 @@ public class SetBasinCommand<C extends CommandSourceStack> implements CloudComma
     @Override
     public Command.Builder<C> configure(Command.Builder<C> builder) {
         return builder.literal("setbasin")
-                .permission("health.admin.setbasin")
+                .permission(Permissions.SET_BASIN)
                 .handler(this::handleCommand);
     }
 

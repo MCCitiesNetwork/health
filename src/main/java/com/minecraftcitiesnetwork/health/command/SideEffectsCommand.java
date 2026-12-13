@@ -1,5 +1,6 @@
 package com.minecraftcitiesnetwork.health.command;
 
+import com.minecraftcitiesnetwork.health.Permissions;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import net.kyori.adventure.text.Component;
 import org.bukkit.command.CommandSender;
@@ -23,7 +24,7 @@ public class SideEffectsCommand<C extends CommandSourceStack> implements CloudCo
     private static final CommandFlag<Player> FLAG_PLAYER = CommandFlag.builder("player")
             .withAliases("p")
             .withComponent(PlayerParser.playerParser())
-            .withPermission("health.user.sideeffects.others")
+            .withPermission(Permissions.SIDE_EFFECTS_OTHERS)
             .build();
 
     private final MessageContainer messageContainer;
@@ -37,7 +38,7 @@ public class SideEffectsCommand<C extends CommandSourceStack> implements CloudCo
     @Override
     public Command.Builder<C> configure(Command.Builder<C> builder) {
         return builder.literal("sideeffects")
-                .permission("health.user.sideeffects")
+                .permission(Permissions.SIDE_EFFECTS)
                 .flag(FLAG_PLAYER)
                 .handler(this::handle);
     }
