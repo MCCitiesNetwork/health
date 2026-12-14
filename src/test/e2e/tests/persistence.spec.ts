@@ -29,6 +29,13 @@ test('persistence: ten quick rejoins lose nothing', { timeout: 90000 }, async ({
     await waitForPlaceholder(server, player, 'vaccines', 'Jab');
 });
 
+test('persistence: a disease without symptoms survives a rejoin', async ({ player, server }) => {
+    await waitForSession(server, player);
+    await infect(server, player, 'carrier');
+    await rejoin(server, player);
+    await waitForDiseases(server, player, 'Carrier');
+});
+
 test('persistence: a cure is saved too', async ({ player, server }) => {
     await waitForSession(server, player);
     await infect(server, player, 'flu');

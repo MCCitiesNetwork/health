@@ -15,7 +15,7 @@ public interface SqlitePlayerDiseaseMapper extends PlayerDiseaseMapper {
 
     @Override
     @Select("""
-            SELECT playerUuid, diseaseId, symptomId
+            SELECT playerUuid, diseaseId
             FROM PlayerDisease
             WHERE playerUuid = #{playerUuid}
             """)
@@ -25,8 +25,8 @@ public interface SqlitePlayerDiseaseMapper extends PlayerDiseaseMapper {
     @Override
     @Insert("""
             INSERT INTO PlayerDisease
-                (playerUuid, diseaseId, symptomId)
-            VALUES (#{playerUuid}, #{diseaseId}, #{symptomId})
+                (playerUuid, diseaseId)
+            VALUES (#{playerUuid}, #{diseaseId})
             """)
     void insert(@NotNull PlayerDiseaseRow row);
 

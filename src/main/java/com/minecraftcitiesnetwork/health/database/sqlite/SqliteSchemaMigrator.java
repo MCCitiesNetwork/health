@@ -44,7 +44,8 @@ public final class SqliteSchemaMigrator {
     private static final List<MigrationStep> MIGRATIONS = List.of(
             new MigrationStep(1, "initial schema", "V1__initial_schema.sql"),
             new MigrationStep(2, "player bloodstream", "V2__player_bloodstream.sql"),
-            new MigrationStep(RENAMED_IN_VERSION, "pascal case tables", "V3__pascal_case_tables.sql")
+            new MigrationStep(RENAMED_IN_VERSION, "pascal case tables", "V3__pascal_case_tables.sql"),
+            new MigrationStep(4, "diseases without symptoms", "V4__diseases_without_symptoms.sql")
     );
     private static final int LATEST_VERSION = MIGRATIONS.getLast().version();
 

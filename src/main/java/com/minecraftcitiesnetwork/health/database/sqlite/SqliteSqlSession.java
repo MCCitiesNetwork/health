@@ -7,12 +7,14 @@ import com.minecraftcitiesnetwork.health.database.mapper.BlockPositionMapper;
 import com.minecraftcitiesnetwork.health.database.mapper.ModelIdMapper;
 import com.minecraftcitiesnetwork.health.database.mapper.PlayerBloodstreamMapper;
 import com.minecraftcitiesnetwork.health.database.mapper.PlayerDiseaseMapper;
+import com.minecraftcitiesnetwork.health.database.mapper.PlayerDiseaseSymptomMapper;
 import com.minecraftcitiesnetwork.health.database.mapper.PlayerTreatmentMapper;
 import com.minecraftcitiesnetwork.health.database.mapper.VaccinationRecordMapper;
 import com.minecraftcitiesnetwork.health.database.sqlite.mapper.SqliteBlockPositionMapper;
 import com.minecraftcitiesnetwork.health.database.sqlite.mapper.SqliteDiseaseMapper;
 import com.minecraftcitiesnetwork.health.database.sqlite.mapper.SqlitePlayerBloodstreamMapper;
 import com.minecraftcitiesnetwork.health.database.sqlite.mapper.SqlitePlayerDiseaseMapper;
+import com.minecraftcitiesnetwork.health.database.sqlite.mapper.SqlitePlayerDiseaseSymptomMapper;
 import com.minecraftcitiesnetwork.health.database.sqlite.mapper.SqlitePlayerTreatmentMapper;
 import com.minecraftcitiesnetwork.health.database.sqlite.mapper.SqliteSymptomMapper;
 import com.minecraftcitiesnetwork.health.database.sqlite.mapper.SqliteTreatmentMapper;
@@ -54,6 +56,11 @@ public record SqliteSqlSession(@NotNull SqlSession session) implements SqlSessio
     @Override
     public @NotNull PlayerDiseaseMapper playerDiseaseMapper() {
         return this.session.getMapper(SqlitePlayerDiseaseMapper.class);
+    }
+
+    @Override
+    public @NotNull PlayerDiseaseSymptomMapper playerDiseaseSymptomMapper() {
+        return this.session.getMapper(SqlitePlayerDiseaseSymptomMapper.class);
     }
 
     @Override

@@ -6,7 +6,6 @@ import java.util.UUID;
 
 public record PlayerDiseaseRow(
         @NotNull UUID playerUuid,
-        @NotNull String diseaseId,
-        @NotNull String symptomId
+        @NotNull String diseaseId
 ) {
 }

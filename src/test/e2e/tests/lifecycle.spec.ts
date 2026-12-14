@@ -37,7 +37,7 @@ test('upgrade: a 4.x database keeps every row, and the old file is kept beside i
     expect(Object.keys(saved(server, name).bloodstream)).toEqual(['pill']);
     expect(basins(server)).toContain(basin);
     expectSoundDatabase(server);
-    expect(existsSync(healthFile(server, 'database-pre-v3.db'))).toBe(true);
+    expect(existsSync(healthFile(server, 'database-pre-v4.db'))).toBe(true);
     expect(healthWarnings(server).some(line => line.includes('Upgraded from Health 4.x'))).toBe(true);
 
     await rejoin(server, player);

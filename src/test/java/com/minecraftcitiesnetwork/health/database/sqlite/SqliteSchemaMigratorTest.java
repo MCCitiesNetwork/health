@@ -43,7 +43,10 @@ class SqliteSchemaMigratorTest {
 
         migrateAll(file);
 
-        Assertions.assertEquals("flu|cough", select(file, "SELECT diseaseId || '|' || symptomId FROM PlayerDisease"));
+        Assertions.assertEquals("flu|cough,flu|rash", select(file,
+                "SELECT group_concat(diseaseId || '|' || symptomId) FROM PlayerDiseaseSymptom"));
+        Assertions.assertEquals("01|flu", select(file,
+                "SELECT group_concat(hex(playerUuid) || '|' || diseaseId) FROM PlayerDisease"));
         Assertions.assertEquals("syrup|rash", select(file, "SELECT treatmentId || '|' || symptomId FROM PlayerTreatment"));
         Assertions.assertEquals("syrup|30", select(file, "SELECT treatmentId || '|' || internalAmount FROM PlayerBloodstream"));
         Assertions.assertEquals("7|jab|2030-01-01T00:00:00Z", select(file, """
@@ -51,7 +54,7 @@ class SqliteSchemaMigratorTest {
                 """));
         Assertions.assertEquals("1|2|3", select(file,
                 "SELECT blockPosX || '|' || blockPosY || '|' || blockPosZ FROM BlockPosition"));
-        Assertions.assertEquals("3", select(file, "SELECT MAX(version) FROM health_schema_version"));
+        Assertions.assertEquals("4", select(file, "SELECT MAX(version) FROM health_schema_version"));
         Assertions.assertEquals("0", select(file, "SELECT COUNT(*) FROM pragma_foreign_key_check"));
     }
 
@@ -70,7 +73,7 @@ class SqliteSchemaMigratorTest {
 
         migrateAll(file);
 
-        Assertions.assertEquals("BlockPosition,Disease,PlayerBloodstream,PlayerDisease,PlayerTreatment,Symptom,"
+        Assertions.assertEquals("BlockPosition,Disease,PlayerBloodstream,PlayerDisease,PlayerDiseaseSymptom,PlayerTreatment,Symptom,"
                 + "Treatment,VaccinationRecord,Vaccine,health_schema_version", select(file, """
                 SELECT group_concat(name, ',') FROM
                 (SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name)
@@ -86,6 +89,7 @@ class SqliteSchemaMigratorTest {
 
         Assertions.assertEquals("0", select(file, """
                 SELECT (SELECT COUNT(*) FROM PlayerDisease) + (SELECT COUNT(*) FROM VaccinationRecord)
+                     + (SELECT COUNT(*) FROM PlayerDiseaseSymptom)
                      + (SELECT COUNT(*) FROM PlayerTreatment) + (SELECT COUNT(*) FROM PlayerBloodstream)
                 """));
     }
@@ -96,7 +100,7 @@ class SqliteSchemaMigratorTest {
 
         migrateAll(file);
 
-        Path copy = this.dir.resolve("database-pre-v3.db");
+        Path copy = this.dir.resolve("database-pre-v4.db");
         Assertions.assertEquals("flu", select(copy, "SELECT disease_id FROM PLAYER_DISEASE_LOOKUP"));
         Assertions.assertEquals("2", select(copy, "SELECT MAX(version) FROM schema_version"));
     }
@@ -104,12 +108,12 @@ class SqliteSchemaMigratorTest {
     @Test
     void anEarlierCopyIsKeptAndANewOneWrittenBesideIt() throws Exception {
         Path file = versionTwoDatabase("database.db");
-        Files.writeString(this.dir.resolve("database-pre-v3.db"), "an earlier copy");
+        Files.writeString(this.dir.resolve("database-pre-v4.db"), "an earlier copy");
 
         migrateAll(file);
 
-        Assertions.assertEquals("an earlier copy", Files.readString(this.dir.resolve("database-pre-v3.db")));
-        Assertions.assertEquals("flu", select(this.dir.resolve("database-pre-v3-2.db"),
+        Assertions.assertEquals("an earlier copy", Files.readString(this.dir.resolve("database-pre-v4.db")));
+        Assertions.assertEquals("flu", select(this.dir.resolve("database-pre-v4-2.db"),
                 "SELECT disease_id FROM PLAYER_DISEASE_LOOKUP"));
     }
 
@@ -120,7 +124,7 @@ class SqliteSchemaMigratorTest {
         migrateAll(file);
         migrateAll(file);
 
-        Assertions.assertFalse(Files.exists(this.dir.resolve("database-pre-v3.db")));
+        Assertions.assertFalse(Files.exists(this.dir.resolve("database-pre-v4.db")));
     }
 
     @Test
@@ -151,7 +155,7 @@ class SqliteSchemaMigratorTest {
                 "INSERT INTO schema_version(version, description) VALUES (1, 'a'), (2, 'b')",
                 "INSERT INTO DISEASE VALUES ('flu')", "INSERT INTO SYMPTOM VALUES ('cough'), ('rash')",
                 "INSERT INTO TREATMENT VALUES ('syrup')", "INSERT INTO VACCINE VALUES ('jab')",
-                "INSERT INTO PLAYER_DISEASE_LOOKUP VALUES (x'01', 'flu', 'cough')",
+                "INSERT INTO PLAYER_DISEASE_LOOKUP VALUES (x'01', 'flu', 'cough'), (x'01', 'flu', 'rash')",
                 "INSERT INTO PLAYER_TREATMENT_LOOKUP VALUES (x'01', 'syrup', 'rash')",
                 "INSERT INTO PLAYER_BLOODSTREAM VALUES (x'01', 'syrup', 30)",
                 "INSERT INTO VACCINATION_RECORD VALUES (7, x'01', 'jab', '2030-01-01T00:00:00Z')",

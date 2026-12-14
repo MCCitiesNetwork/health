@@ -14,6 +14,7 @@ import com.minecraftcitiesnetwork.health.database.sqlite.mapper.SqliteBlockPosit
 import com.minecraftcitiesnetwork.health.database.sqlite.mapper.SqliteDiseaseMapper;
 import com.minecraftcitiesnetwork.health.database.sqlite.mapper.SqlitePlayerBloodstreamMapper;
 import com.minecraftcitiesnetwork.health.database.sqlite.mapper.SqlitePlayerDiseaseMapper;
+import com.minecraftcitiesnetwork.health.database.sqlite.mapper.SqlitePlayerDiseaseSymptomMapper;
 import com.minecraftcitiesnetwork.health.database.sqlite.mapper.SqlitePlayerTreatmentMapper;
 import com.minecraftcitiesnetwork.health.database.sqlite.mapper.SqliteSymptomMapper;
 import com.minecraftcitiesnetwork.health.database.sqlite.mapper.SqliteTreatmentMapper;
@@ -71,6 +72,7 @@ public class SqliteDatabase implements Database {
         configuration.addMapper(SqliteVaccineMapper.class);
         configuration.addMapper(SqliteVaccinationRecordMapper.class);
         configuration.addMapper(SqlitePlayerDiseaseMapper.class);
+        configuration.addMapper(SqlitePlayerDiseaseSymptomMapper.class);
         configuration.addMapper(SqlitePlayerTreatmentMapper.class);
         configuration.addMapper(SqlitePlayerBloodstreamMapper.class);
         return new SqlSessionFactoryBuilder().build(configuration);

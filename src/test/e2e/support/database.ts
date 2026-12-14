@@ -75,7 +75,7 @@ export function downgradeTo4(server: Server): void {
             INSERT INTO TREATMENT SELECT treatmentId FROM now.Treatment;
             INSERT INTO VACCINE SELECT vaccineId FROM now.Vaccine;
             INSERT INTO VACCINATION_RECORD SELECT vaccinationRecordId, playerUuid, vaccineId, vaccineExpiryDate FROM now.VaccinationRecord;
-            INSERT INTO PLAYER_DISEASE_LOOKUP SELECT playerUuid, diseaseId, symptomId FROM now.PlayerDisease;
+            INSERT INTO PLAYER_DISEASE_LOOKUP SELECT playerUuid, diseaseId, symptomId FROM now.PlayerDiseaseSymptom;
             INSERT INTO PLAYER_TREATMENT_LOOKUP SELECT playerUuid, treatmentId, symptomId FROM now.PlayerTreatment;
             INSERT INTO PLAYER_BLOODSTREAM SELECT playerUuid, treatmentId, internalAmount FROM now.PlayerBloodstream;
             INSERT INTO BLOCK_POSITION SELECT blockPosWorld, blockPosX, blockPosY, blockPosZ FROM now.BlockPosition;

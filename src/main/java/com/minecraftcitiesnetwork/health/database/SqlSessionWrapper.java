@@ -5,6 +5,7 @@ import com.minecraftcitiesnetwork.health.database.mapper.BlockPositionMapper;
 import com.minecraftcitiesnetwork.health.database.mapper.ModelIdMapper;
 import com.minecraftcitiesnetwork.health.database.mapper.PlayerBloodstreamMapper;
 import com.minecraftcitiesnetwork.health.database.mapper.PlayerDiseaseMapper;
+import com.minecraftcitiesnetwork.health.database.mapper.PlayerDiseaseSymptomMapper;
 import com.minecraftcitiesnetwork.health.database.mapper.PlayerTreatmentMapper;
 import com.minecraftcitiesnetwork.health.database.mapper.VaccinationRecordMapper;
 
@@ -32,6 +33,9 @@ public interface SqlSessionWrapper extends Closeable {
 
     @NotNull
     PlayerDiseaseMapper playerDiseaseMapper();
+
+    @NotNull
+    PlayerDiseaseSymptomMapper playerDiseaseSymptomMapper();
 
     @NotNull
     PlayerTreatmentMapper playerTreatmentMapper();

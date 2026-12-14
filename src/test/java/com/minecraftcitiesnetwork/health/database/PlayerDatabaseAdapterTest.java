@@ -11,6 +11,7 @@ import com.minecraftcitiesnetwork.health.disease.Vaccine;
 import java.sql.SQLException;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.logging.Logger;
@@ -75,6 +76,27 @@ class PlayerDatabaseAdapterTest extends AbstractDatabaseTest {
         PlayerData cleared = new PlayerData(written.uuid());
         this.adapter.savePlayerData(cleared);
         assertStored(cleared);
+    }
+
+    @Test
+    void aDiseaseWithoutSymptomsIsReadBack() {
+        PlayerData written = new PlayerData(UUID.randomUUID());
+        written.addDiseaseSymptoms("cold", List.of());
+
+        this.adapter.savePlayerData(written);
+
+        assertStored(written);
+    }
+
+    @Test
+    void removingASymptomModelDoesNotCureItsDisease() {
+        PlayerData written = playerWith("cold");
+        this.adapter.savePlayerData(written);
+
+        this.adapter.syncModels(new LoadedModels(new Category<>(List.of(TestModels.symptom("fever")), true),
+                new Category<>(COLD, true), new Category<>(TREATMENTS, true), new Category<>(VACCINES, true)));
+
+        Assertions.assertEquals(Map.of("cold", Set.of()), this.adapter.getPlayerData(written.uuid()).diseaseData());
     }
 
     @Test

@@ -2,11 +2,13 @@ package com.minecraftcitiesnetwork.health.database;
 
 import com.minecraftcitiesnetwork.health.database.entity.PlayerBloodstreamRow;
 import com.minecraftcitiesnetwork.health.database.entity.PlayerDiseaseRow;
+import com.minecraftcitiesnetwork.health.database.entity.PlayerDiseaseSymptomRow;
 import com.minecraftcitiesnetwork.health.database.entity.PlayerTreatmentRow;
 import com.minecraftcitiesnetwork.health.database.entity.VaccinationRecordRow;
 import com.minecraftcitiesnetwork.health.database.mapper.ModelIdMapper;
 import com.minecraftcitiesnetwork.health.database.mapper.PlayerBloodstreamMapper;
 import com.minecraftcitiesnetwork.health.database.mapper.PlayerDiseaseMapper;
+import com.minecraftcitiesnetwork.health.database.mapper.PlayerDiseaseSymptomMapper;
 import com.minecraftcitiesnetwork.health.database.mapper.PlayerTreatmentMapper;
 import com.minecraftcitiesnetwork.health.database.mapper.VaccinationRecordMapper;
 import com.minecraftcitiesnetwork.health.disease.LoadedModels;
@@ -72,6 +74,8 @@ public class PlayerDatabaseAdapter {
         try (SqlSessionWrapper session = this.database.openSession()) {
             PlayerData data = new PlayerData(playerUuid);
             session.playerDiseaseMapper().selectByPlayer(playerUuid)
+                    .forEach(row -> data.addDiseaseSymptoms(row.diseaseId(), List.of()));
+            session.playerDiseaseSymptomMapper().selectByPlayer(playerUuid)
                     .forEach(row -> data.addDiseaseSymptoms(row.diseaseId(), List.of(row.symptomId())));
             session.playerTreatmentMapper().selectByPlayer(playerUuid)
                     .forEach(row -> data.addTreatmentSymptoms(row.treatmentId(), List.of(row.symptomId())));
@@ -110,20 +114,25 @@ public class PlayerDatabaseAdapter {
                              @NotNull PlayerData playerData) {
         UUID uuid = playerData.uuid();
         PlayerDiseaseMapper diseaseMapper = session.playerDiseaseMapper();
+        PlayerDiseaseSymptomMapper diseaseSymptomMapper = session.playerDiseaseSymptomMapper();
         PlayerTreatmentMapper treatmentMapper = session.playerTreatmentMapper();
         VaccinationRecordMapper vaccinationMapper = session.vaccinationRecordMapper();
         PlayerBloodstreamMapper bloodstreamMapper = session.playerBloodstreamMapper();
 
         diseaseMapper.deleteByPlayer(uuid);
+        diseaseSymptomMapper.deleteByPlayer(uuid);
         treatmentMapper.deleteByPlayer(uuid);
         vaccinationMapper.deleteByPlayer(uuid);
         bloodstreamMapper.deleteByPlayer(uuid);
 
         for (Map.Entry<String, Set<String>> disease : playerData.diseaseData().entrySet()) {
+            if (!isStored(stored.diseases(), "disease", disease.getKey(), uuid)) {
+                continue;
+            }
+            diseaseMapper.insert(new PlayerDiseaseRow(uuid, disease.getKey()));
             for (String symptomId : disease.getValue()) {
-                if (isStored(stored.diseases(), "disease", disease.getKey(), uuid)
-                        && isStored(stored.symptoms(), "symptom", symptomId, uuid)) {
-                    diseaseMapper.insert(new PlayerDiseaseRow(uuid, disease.getKey(), symptomId));
+                if (isStored(stored.symptoms(), "symptom", symptomId, uuid)) {
+                    diseaseSymptomMapper.insert(new PlayerDiseaseSymptomRow(uuid, disease.getKey(), symptomId));
                 }
             }
         }
