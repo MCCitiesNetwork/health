@@ -142,9 +142,25 @@ test('treatment: doses show in a blood test, fade, and too many kill', { timeout
     await ask(player, '/health bloodtest', 'Nothing in the bloodstream');
 });
 
+test('treatment: an overdose kills a player who was hurt a moment before', async ({ player, server }) => {
+    await waitForSession(server, player);
+    await hold(server, player, 'pill', 3);
+    for (let dose = 0; dose < 2; dose++) {
+        useOnSelf(player);
+        await sleep(400);
+    }
+    const death = watchDeath(player);
+    expect(await server.execute(`minecraft:damage ${player.username} 5 minecraft:generic`)).toContain('Applied 5');
+    useOnSelf(player);
+    await expect(player).toHaveReceivedMessage('You overdosed on Pill');
+    await death.died();
+});
+
 test('treatment: overdosing someone else tells both, and counts as the medic\'s kill', async ({ player, server, createPlayer }) => {
     const patient = await createPlayer();
     await pair(server, player, patient, 140);
+    // Essentials cancels attacks between players for 5 seconds after a login and 4 after a teleport.
+    await sleep(5500);
     await hold(server, player, 'pill', 5);
     const death = watchDeath(patient);
     for (let dose = 0; dose < 4 && !death.happened(); dose++) {

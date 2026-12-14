@@ -95,4 +95,15 @@ class OverdoseTest {
 
         Assertions.assertTrue(victim.getPlayer().isDead());
     }
+
+    /** The server takes a recent hit's damage off the next one; MockBukkit does not, so this checks the timer. */
+    @Test
+    void anOverdoseIgnoresTheCooldownOfARecentHit() {
+        OnlinePlayer victim = this.testState.createOnlinePlayer();
+        victim.getPlayer().setNoDamageTicks(victim.getPlayer().getMaximumNoDamageTicks());
+
+        this.testState.treatmentService().administer(TestModels.drug("morphine", DOSE_UNITS), victim, victim);
+
+        Assertions.assertEquals(0, victim.getPlayer().getNoDamageTicks());
+    }
 }

@@ -1,11 +1,11 @@
 package com.minecraftcitiesnetwork.health.listener;
 
+import com.destroystokyo.paper.event.player.PlayerPostRespawnEvent;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.event.player.PlayerRespawnEvent;
 import com.minecraftcitiesnetwork.health.manager.impl.PlayerManager;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import org.jetbrains.annotations.NotNull;
@@ -18,8 +18,9 @@ public class PlayerListener implements Listener {
         this.playerManager = playerManager;
     }
 
+    /** Not PlayerRespawnEvent: the server clears potion effects after it. */
     @EventHandler
-    public void onRespawn(PlayerRespawnEvent event) {
+    public void onRespawn(PlayerPostRespawnEvent event) {
         Player player = event.getPlayer();
         OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(player);
         if (onlinePlayer == null) {

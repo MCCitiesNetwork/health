@@ -51,7 +51,10 @@ public class TreatmentService {
         if (addDose(treatment, patient.getPlayerData())) {
             announce(treatment, applicator, patient,
                     "treatment.bonk.self", "treatment.bonk.victim", "treatment.bonk.applicator");
-            patient.getPlayer().damage(overdoseDamage(patient.getPlayer()), overdoseSource(patient, applicator));
+            Player victim = patient.getPlayer();
+            // For half a second after a hit the server takes that hit's damage off the next one, which would spare them.
+            victim.setNoDamageTicks(0);
+            victim.damage(overdoseDamage(victim), overdoseSource(patient, applicator));
             return;
         }
         boolean cured = cure(treatment, patient);

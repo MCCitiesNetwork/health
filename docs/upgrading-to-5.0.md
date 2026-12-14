@@ -121,6 +121,7 @@ Columns change from `snake_case` to `camelCase`, for example `player_uuid` to `p
 - **A `MISDIAGNOSIS` side effect happens only when nothing was cured, and then by its `chance-percent`.** In 4.x
   it was certain when nothing was cured, and the chance applied to patients who were cured.
 - Instant harm that counts as dealt by the medic does 6 damage at level I, as in vanilla, instead of 3.
+- An overdose also kills a player who was hurt in the last half second. In 4.x they could survive it.
 - A symptom with several causes lasts until the last one ends. A repeated dose extends a side effect.
 - A disease that gave the player no symptoms is kept when they leave. In 4.x it was gone when they came back.
 - Lasting side effects come back after a death, for the time they have left.

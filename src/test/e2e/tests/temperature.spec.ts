@@ -78,7 +78,7 @@ test('temperature: the Nether is hot, and a disabled world stops a disease sprea
     cleanup(async () => { await server.execute('minecraft:execute in minecraft:the_nether run forceload remove all'); });
     await changeWorld(server, 'minecraft:execute in minecraft:the_nether run fill 0 200 0 8 200 8 minecraft:glass', 'Successfully filled');
     for (const [bot, x] of [[player, 2], [near, 5]] as [PlayerWrapper, number][]) {
-        await server.execute(`minecraft:execute in minecraft:the_nether run tp ${bot.username} ${x}.5 201 2.5`);
+        await server.execute(`minecraft:execute in minecraft:the_nether run minecraft:tp ${bot.username} ${x}.5 201 2.5`);
     }
     await waitForTemperature(server, player, 21.7);
     await waitForTemperature(server, near, 21.7);
