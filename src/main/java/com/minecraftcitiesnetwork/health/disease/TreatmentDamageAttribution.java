@@ -55,8 +55,9 @@ public final class TreatmentDamageAttribution {
         return type.equals(PotionEffectType.INSTANT_DAMAGE);
     }
 
+    /** As much as the vanilla effect deals. An amplifier of 0 is level I. */
     public static double instantHarmAmount(int amplifier) {
-        return 3.0D * (1 << amplifier);
+        return 6.0D * (1 << amplifier);
     }
 
     @NotNull

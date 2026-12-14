@@ -8,9 +8,9 @@ class TreatmentDamageAttributionTest {
 
     @Test
     void instantHarmAmountMatchesMinecraftScaling() {
-        Assertions.assertEquals(3.0D, TreatmentDamageAttribution.instantHarmAmount(0));
-        Assertions.assertEquals(6.0D, TreatmentDamageAttribution.instantHarmAmount(1));
-        Assertions.assertEquals(12.0D, TreatmentDamageAttribution.instantHarmAmount(2));
+        Assertions.assertEquals(6.0D, TreatmentDamageAttribution.instantHarmAmount(0));
+        Assertions.assertEquals(12.0D, TreatmentDamageAttribution.instantHarmAmount(1));
+        Assertions.assertEquals(24.0D, TreatmentDamageAttribution.instantHarmAmount(2));
     }
 
     @Test

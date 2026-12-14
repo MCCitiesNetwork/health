@@ -74,6 +74,10 @@ class GameModelLoaderTest {
     }
 
     private void diseaseFile(String infectionChance) throws IOException {
+        diseaseFile(infectionChance, "[]", "");
+    }
+
+    private void diseaseFile(String infectionChance, String criteria, String more) throws IOException {
         Path folder = Files.createDirectories(this.dataFolder.resolve("diseases"));
         Files.writeString(folder.resolve("flu.yml"), """
                 id: flu
@@ -83,9 +87,10 @@ class GameModelLoaderTest {
                 infection-message: Infected
                 infection-data:
                   infection-chance-percent: %s
-                  infection-criterion: []
+                  infection-criterion: %s
                 symptoms: []
-                """.formatted(infectionChance));
+                %s
+                """.formatted(infectionChance, criteria, more));
     }
 
     @Test
@@ -104,6 +109,24 @@ class GameModelLoaderTest {
         diseaseFile("100.5");
 
         Assertions.assertFalse(load().diseases().safeToPrune());
+    }
+
+    @Test
+    void aNegativeSpreadRangeIsRefusedWhenTheFileLoads() throws IOException {
+        diseaseFile("100", "[]", "transmission-data: {infection-rate-percent: 5, radius: -3}");
+        Assertions.assertFalse(load().complete());
+
+        diseaseFile("100", "[]", "transmission-data: {infection-rate-percent: 5, radius: 3}");
+        Assertions.assertTrue(load().complete());
+    }
+
+    @Test
+    void aTemperatureCriterionNeedsItsTemperature() throws IOException {
+        diseaseFile("100", "[{type: TEMPERATURE, operator: '>='}]", "");
+        Assertions.assertFalse(load().complete());
+
+        diseaseFile("100", "[{type: TEMPERATURE, operator: '>=', temperature: 0}]", "");
+        Assertions.assertTrue(load().complete());
     }
 
     @Test

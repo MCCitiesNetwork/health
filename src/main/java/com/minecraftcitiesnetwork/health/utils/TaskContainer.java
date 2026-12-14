@@ -14,6 +14,7 @@ public class TaskContainer {
     private final BukkitScheduler scheduler;
 
     private final List<BukkitTask> tasks = new ArrayList<>();
+    private int waiting;
 
     public TaskContainer(@NotNull Plugin plugin) {
         this.plugin = plugin;
@@ -25,7 +26,16 @@ public class TaskContainer {
     }
 
     public void scheduleTask(@NotNull Runnable toRun, long ticks) {
-        this.tasks.add(this.scheduler.runTaskLater(this.plugin, toRun, ticks));
+        this.waiting++;
+        this.tasks.add(this.scheduler.runTaskLater(this.plugin, () -> {
+            this.waiting--;
+            toRun.run();
+        }, ticks));
+    }
+
+    /** Whether a task from {@link #scheduleTask} has yet to run. */
+    public boolean isWaiting() {
+        return this.waiting > 0;
     }
 
     public void shutdownTasks() {

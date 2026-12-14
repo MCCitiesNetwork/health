@@ -19,6 +19,7 @@ import com.minecraftcitiesnetwork.health.disease.model.DiseaseModelData;
 import com.minecraftcitiesnetwork.health.disease.model.TransmissionData;
 import com.minecraftcitiesnetwork.health.localization.DurationFormatter;
 import com.minecraftcitiesnetwork.health.localization.MessageContainer;
+import com.minecraftcitiesnetwork.health.manager.impl.PlayerManager;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import org.jetbrains.annotations.NotNull;
 
@@ -78,8 +79,13 @@ public class CommandUtil {
     }
 
     /** For when {@code PlayerManager.getOnlinePlayer} is null: their records are loading, or failed to load. */
-    public static void sendSessionNotReady(@NotNull MessageContainer messageContainer, @NotNull Audience audience) {
-        audience.sendMessage(messageContainer.prefixedMessageFor("errors.session-not-ready"));
+    public static void sendSessionNotReady(@NotNull MessageContainer messageContainer,
+                                           @NotNull PlayerManager playerManager, @NotNull Audience audience,
+                                           @NotNull Player target) {
+        audience.sendMessage(playerManager.loadFailed(target)
+                ? messageContainer.prefixedTemplate("errors.session-failed",
+                        Placeholder.component("player", target.name()))
+                : messageContainer.prefixedMessageFor("errors.session-not-ready"));
     }
 
     @NotNull

@@ -86,7 +86,7 @@ treatment:
   curable-diseases:
   - example-disease
   side-effects:
-  # UNAVOIDABLE always applies. MISDIAGNOSIS applies when nothing was cured, and otherwise by its chance.
+  # UNAVOIDABLE always applies. MISDIAGNOSIS applies by its chance, and only when nothing was cured.
   - symptom-id: example-symptom
     duration: 10s
     cause: MISDIAGNOSIS
@@ -116,5 +116,6 @@ vaccine:
   administerable-to-others: true
   protected-diseases:
   - example-disease
+  # How many infections it stops. Rolled each time the player would catch one of its diseases.
   protection-rate-percent: 20.0
   protection-length: 7d

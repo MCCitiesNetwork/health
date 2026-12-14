@@ -14,6 +14,8 @@ command:
 
 errors:
   session-not-ready: "<red>Health data is still loading <dark_gray>·</dark_gray> <grey>try again in a moment."
+  # <player>
+  session-failed: "<red>Health data for <white><player></white> could not be loaded <dark_gray>·</dark_gray> <grey>it is tried again when they rejoin."
 
 reload:
   commencing: "<grey>Reloading…"

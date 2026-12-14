@@ -47,13 +47,13 @@ public class HeatSourceModifier implements TempModifier {
     public double getValue(@NotNull OnlinePlayer onlinePlayer) {
         Scan nearby = lookAround(onlinePlayer);
         PlayerInventory inventory = onlinePlayer.getPlayer().getInventory();
-        int lava = 0;
+        double lava = 0;
         if (inventory.getItemInMainHand().getType() == Material.LAVA_BUCKET
                 || inventory.getItemInOffHand().getType() == Material.LAVA_BUCKET) {
-            lava = (int) this.holdLava;
+            lava = this.holdLava;
         }
         if (nearby.lava()) {
-            lava = (int) (lava + this.nearLava);
+            lava += this.nearLava;
         }
         return lava + (nearby.campfire() ? this.campfireTemp : 0.0);
     }

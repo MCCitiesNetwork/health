@@ -51,7 +51,7 @@ public final class PlayerTarget {
         }
         OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(target);
         if (onlinePlayer == null) {
-            CommandUtil.sendSessionNotReady(this.messageContainer, sender);
+            CommandUtil.sendSessionNotReady(this.messageContainer, this.playerManager, sender, target);
         }
         return Optional.ofNullable(onlinePlayer);
     }

@@ -3,6 +3,7 @@ package com.minecraftcitiesnetwork.health.disease;
 import com.minecraftcitiesnetwork.health.disease.model.SideEffectData;
 import com.minecraftcitiesnetwork.health.disease.model.TreatmentModelData;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
+import com.minecraftcitiesnetwork.health.utils.TaskContainer;
 import com.minecraftcitiesnetwork.health.utils.registry.GameModelRegistry;
 import io.papermc.paper.util.Tick;
 import net.kyori.adventure.text.Component;
@@ -104,13 +105,19 @@ public final class Treatment implements Administerable, SymptomHolder {
     }
 
     private void scheduleEnd(@NotNull OnlinePlayer onlinePlayer, @NotNull Symptom symptom, @NotNull Duration duration) {
-        onlinePlayer.getTaskContainer(this)
-                .scheduleTask(() -> endSideEffect(onlinePlayer, symptom), Tick.tick().fromDuration(duration));
+        // Each dose adds a timer, and the side effect ends with the last of them.
+        TaskContainer timers = onlinePlayer.endTimers(new SymptomCause(this, symptom));
+        timers.scheduleTask(() -> {
+            if (!timers.isWaiting()) {
+                endSideEffect(onlinePlayer, symptom);
+            }
+        }, Tick.tick().fromDuration(duration));
     }
 
     private void endSideEffect(@NotNull OnlinePlayer onlinePlayer, @NotNull Symptom symptom) {
         onlinePlayer.getPlayerData().removeTreatmentSymptom(this.id(), symptom.id());
-        symptom.removeEffects(onlinePlayer);
+        onlinePlayer.cancelEndTimers(new SymptomCause(this, symptom));
+        symptom.removeEffects(onlinePlayer, this);
         if (activeSymptoms(onlinePlayer).isEmpty()) {
             TreatmentDamageAttribution.clearApplicator(onlinePlayer, this.id());
         }
@@ -119,7 +126,8 @@ public final class Treatment implements Administerable, SymptomHolder {
     @Override
     public void removeEffects(@NotNull OnlinePlayer onlinePlayer) {
         // Their end timers, which would cut short the same side effect from a later dose.
-        onlinePlayer.shutdownTasks(this);
+        activeSymptoms(onlinePlayer)
+                .forEach(symptom -> onlinePlayer.cancelEndTimers(new SymptomCause(this, symptom)));
         TreatmentDamageAttribution.clearApplicator(onlinePlayer, this.id());
         SymptomHolder.super.removeEffects(onlinePlayer);
     }

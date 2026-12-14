@@ -13,5 +13,8 @@ public record TransmissionData(
 
     public TransmissionData {
         Utils.requirePercent(infectionRatePercent, "infection-rate-percent");
+        if (radius < 0) {
+            throw new IllegalArgumentException("radius must not be negative, not " + radius);
+        }
     }
 }

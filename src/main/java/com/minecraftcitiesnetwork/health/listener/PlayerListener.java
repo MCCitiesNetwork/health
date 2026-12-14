@@ -25,7 +25,7 @@ public class PlayerListener implements Listener {
         if (onlinePlayer == null) {
             return;
         }
-        onlinePlayer.restartDiseaseEffects();
+        onlinePlayer.restoreAfterRespawn();
     }
 
     @EventHandler

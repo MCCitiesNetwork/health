@@ -70,7 +70,7 @@ public class TreatCommand implements CloudCommand {
         }
         OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(target);
         if (onlinePlayer == null) {
-            CommandUtil.sendSessionNotReady(this.messageContainer, sender);
+            CommandUtil.sendSessionNotReady(this.messageContainer, this.playerManager, sender, target);
             return;
         }
         if (context.flags().isPresent(FLAG_SIDE_EFFECTS)) {

@@ -20,6 +20,6 @@ public interface SymptomHolder extends Identifiable {
 
     /** Stops the effects and leaves the records alone. */
     default void removeEffects(@NotNull OnlinePlayer onlinePlayer) {
-        activeSymptoms(onlinePlayer).forEach(symptom -> symptom.removeEffects(onlinePlayer));
+        activeSymptoms(onlinePlayer).forEach(symptom -> symptom.removeEffects(onlinePlayer, this));
     }
 }

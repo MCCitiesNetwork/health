@@ -91,4 +91,12 @@ class HeatSourceModifierTest {
         this.player.getPlayer().teleport(this.location.clone().add(1, 0, 0));
         Assertions.assertEquals(1, modifier.getValue(this.player));
     }
+
+    @Test
+    void lavaHeatKeepsItsDecimals() {
+        blockAt(1).setType(Material.LAVA);
+        this.player.getPlayer().getInventory().setItemInMainHand(new ItemStack(Material.LAVA_BUCKET));
+
+        Assertions.assertEquals(3.6, heat(NO_CAMPFIRE, new Lava(2.4, 1.2)), 1e-9);
+    }
 }

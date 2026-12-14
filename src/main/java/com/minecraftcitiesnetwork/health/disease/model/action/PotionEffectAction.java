@@ -39,6 +39,13 @@ public class PotionEffectAction extends Action {
     }
 
     @Override
+    public void restoreAfterDeath(@NotNull OnlinePlayer onlinePlayer) {
+        if (!this.potionEffect.getType().isInstant()) {
+            this.potionEffect.apply(onlinePlayer.getPlayer());
+        }
+    }
+
+    @Override
     public void remove(OnlinePlayer onlinePlayer) {
         onlinePlayer.getPlayer().removePotionEffect(this.potionEffect.getType());
     }

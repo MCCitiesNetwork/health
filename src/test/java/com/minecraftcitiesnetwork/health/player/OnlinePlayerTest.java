@@ -80,4 +80,13 @@ class OnlinePlayerTest {
         this.player.addDisease(this.flu);
         Assertions.assertFalse(this.player.isInfected(this.flu));
     }
+
+    @Test
+    void aVaccineProtectsOnlyAtItsRate() {
+        Vaccine useless = TestModels.vaccine("useless", 0, this.flu);
+        this.testState.diseaseManager().vaccineRegistry().register(useless);
+        this.player.addVaccine(useless);
+
+        Assertions.assertTrue(this.player.addDisease(this.flu));
+    }
 }

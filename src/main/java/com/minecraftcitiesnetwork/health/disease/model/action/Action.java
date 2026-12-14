@@ -21,5 +21,9 @@ public abstract class Action {
     /** Undoes whatever outlasts {@link #apply}. Most actions leave nothing behind. */
     public void remove(OnlinePlayer onlinePlayer) {
     }
+
+    /** Puts back what dying removed. Most actions lose nothing by it, and what they already did is not repeated. */
+    public void restoreAfterDeath(@NotNull OnlinePlayer onlinePlayer) {
+    }
 }
 

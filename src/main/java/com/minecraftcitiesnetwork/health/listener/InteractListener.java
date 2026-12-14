@@ -100,7 +100,8 @@ public class InteractListener implements Listener {
         OnlinePlayer applicator = this.playerManager.getOnlinePlayer(player);
         OnlinePlayer patient = this.playerManager.getOnlinePlayer(target);
         if (applicator == null || patient == null) {
-            CommandUtil.sendSessionNotReady(this.messageContainer, player);
+            CommandUtil.sendSessionNotReady(this.messageContainer, this.playerManager, player,
+                    applicator == null ? player : target);
             return false;
         }
         this.treatmentService.administer(treatment, applicator, patient);
@@ -117,7 +118,7 @@ public class InteractListener implements Listener {
         }
         OnlinePlayer patient = this.playerManager.getOnlinePlayer(target);
         if (patient == null) {
-            CommandUtil.sendSessionNotReady(this.messageContainer, player);
+            CommandUtil.sendSessionNotReady(this.messageContainer, this.playerManager, player, target);
             return false;
         }
         patient.addVaccine(vaccine);

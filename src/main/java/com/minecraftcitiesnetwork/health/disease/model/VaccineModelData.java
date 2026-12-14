@@ -1,5 +1,6 @@
 package com.minecraftcitiesnetwork.health.disease.model;
 
+import com.minecraftcitiesnetwork.health.utils.Utils;
 import net.kyori.adventure.text.Component;
 import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 import org.spongepowered.configurate.objectmapping.meta.Required;
@@ -23,6 +24,7 @@ public record VaccineModelData(
 
     /** A vaccine that does not say who may give it can be given to anyone. */
     public VaccineModelData {
+        Utils.requirePercent(protectionRatePercent, "protection-rate-percent");
         selfAdministerable = selfAdministerable == null || selfAdministerable;
         administerableToOthers = administerableToOthers == null || administerableToOthers;
         protectedDiseases = List.copyOf(protectedDiseases);

@@ -76,14 +76,14 @@ lp bulkupdate all update permission health.command.reload "permission == health.
 
 ## Database
 
-The first start copies `database.db` to `database-pre-v3.db`, then renames the tables. No rows are
-changed. If the copy cannot be written, nothing is renamed and Health disables itself.
+The first start copies `database.db` to `database-pre-v4.db`, then renames the tables and splits
+one in two. No data is lost. If the copy cannot be written, nothing is changed and Health disables itself.
 
 | 4.x | 5.0 |
 | --- | --- |
 | `DISEASE`, `SYMPTOM`, `TREATMENT`, `VACCINE` | `Disease`, `Symptom`, `Treatment`, `Vaccine` |
 | `VACCINATION_RECORD` | `VaccinationRecord` |
-| `PLAYER_DISEASE_LOOKUP` | `PlayerDisease` |
+| `PLAYER_DISEASE_LOOKUP` | `PlayerDiseaseSymptom`, and `PlayerDisease` with one row per disease a player has |
 | `PLAYER_TREATMENT_LOOKUP` | `PlayerTreatment` |
 | `PLAYER_BLOODSTREAM` | `PlayerBloodstream` |
 | `BLOCK_POSITION` | `BlockPosition` |
@@ -103,6 +103,8 @@ Columns change from `snake_case` to `camelCase`, for example `player_uuid` to `p
   `defaults/examples.yml` shows how to write each kind of disease, symptom, treatment and vaccine.
 - A chance or infection rate outside 0 to 100 is now refused when the file loads, and the log names the
   file. In 4.x it loaded, and caused errors once a player met the disease or took the treatment.
+- A `protection-rate-percent` outside 0 to 100, a negative `radius` and a `TEMPERATURE` criterion without a
+  `temperature` are refused too. In 4.x a negative radius counted as positive, and a missing temperature as 0.
 - The log names any model file that mentions a symptom or disease that does not exist. The file still loads,
   without the unknown one, as in 4.x.
 
@@ -110,10 +112,26 @@ Columns change from `snake_case` to `camelCase`, for example `player_uuid` to `p
 
 - Diseases with a `MOB_DAMAGE` criterion now infect. In 4.x the check looked at the player who was hurt
   instead of the mob, so listing a mob had no effect. Review their `infection-chance-percent` first.
+- **Hand washing works the right way round.** With `general-infection-disease-id` set, a treatment infects the
+  patient when whoever gave it has **not** washed recently. In 4.x it infected them when they had. This includes
+  players who treat themselves.
+- **Vaccines protect at their `protection-rate-percent`.** In 4.x every vaccine stopped every infection,
+  whatever its rate. The rate is rolled each time the player would catch the disease. Set it to `100` to keep
+  full protection.
+- **A `MISDIAGNOSIS` side effect happens only when nothing was cured, and then by its `chance-percent`.** In 4.x
+  it was certain when nothing was cured, and the chance applied to patients who were cured.
+- Instant harm that counts as dealt by the medic does 6 damage at level I, as in vanilla, instead of 3.
+- A symptom with several causes lasts until the last one ends. A repeated dose extends a side effect.
+- A disease that gave the player no symptoms is kept when they leave. In 4.x it was gone when they came back.
+- Lasting side effects come back after a death, for the time they have left.
+- When several symptoms make a player glow, the highest `priority` decides the colour, and removing a glow from
+  its file ends it on reload.
+- For `ENTITY_PROXIMITY`, each mob infects within its own distance. In 4.x the largest one applied to all.
+- Lava heat keeps its decimals, so `2.4` is no longer `2`.
 - A wash basin works from every side. In 4.x clicks on its top, south and east faces did nothing.
 
 ## Going back to 4.x
 
 4.x cannot read a 5.0 database. Stop the server, delete `database.db`, `database.db-wal` and
-`database.db-shm`, rename `database-pre-v3.db` to `database.db`, and install the 4.x jar. Anything that
+`database.db-shm`, rename `database-pre-v4.db` to `database.db`, and install the 4.x jar. Anything that
 happened to players since the upgrade is lost.

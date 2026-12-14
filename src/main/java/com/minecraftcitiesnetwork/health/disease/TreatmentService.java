@@ -5,6 +5,7 @@ import com.minecraftcitiesnetwork.health.bloodstream.Bloodstream;
 import com.minecraftcitiesnetwork.health.configuration.DiseaseSettings;
 import com.minecraftcitiesnetwork.health.configuration.PluginConfiguration;
 import com.minecraftcitiesnetwork.health.database.PlayerData;
+import com.minecraftcitiesnetwork.health.disease.model.SideEffectCause;
 import com.minecraftcitiesnetwork.health.localization.MessageContainer;
 import com.minecraftcitiesnetwork.health.manager.impl.DiseaseManager;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
@@ -93,12 +94,14 @@ public class TreatmentService {
     ) {
         TreatmentDamageAttribution.setApplicator(patient, treatment, applicator);
         for (TreatmentSideEffect sideEffect : treatment.sideEffects()) {
-            if (misdiagnosis || Utils.shouldRollPercent(sideEffect.data().chancePercent())) {
+            boolean possible = misdiagnosis || sideEffect.data().cause() == SideEffectCause.UNAVOIDABLE;
+            if (possible && Utils.shouldRollPercent(sideEffect.data().chancePercent())) {
                 treatment.startSideEffect(patient, sideEffect);
             }
         }
     }
 
+    /** Infects the patient unless the applicator washed their hands recently enough. */
     private void tryApplyGeneralInfection(
             @NotNull OnlinePlayer applicator,
             @NotNull OnlinePlayer target
@@ -107,7 +110,7 @@ public class TreatmentService {
         boolean washed = applicator.keyValueStore().value(WashBasinController.WASH_BASIN_LAST_INTERACTION)
                 .filter(washedAt -> !Instant.now().isAfter(washedAt.plus(settings.washBasinEffective())))
                 .isPresent();
-        if (washed) {
+        if (!washed) {
             Optional.ofNullable(settings.generalInfectionDiseaseId())
                     .flatMap(this.diseaseManager.diseaseRegistry()::getFor)
                     .ifPresent(target::addDisease);

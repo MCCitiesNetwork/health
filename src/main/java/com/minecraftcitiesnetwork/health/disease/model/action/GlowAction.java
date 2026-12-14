@@ -21,7 +21,7 @@ public class GlowAction extends Action {
     // Team names are prefixed to avoid collisions with other plugins.
     private static final String TEAM_PREFIX = "_h_glow_";
 
-    private static final TypedKey<List<GlowEntry>> KEY_ACTIVE_GLOWS =
+    private static final TypedKey<List<GlowAction>> KEY_ACTIVE_GLOWS =
             new TypedKey<>(Keys.create("glow-active"));
 
     private final NamedTextColor colour;
@@ -36,31 +36,25 @@ public class GlowAction extends Action {
     @Override
     public void apply(OnlinePlayer onlinePlayer, @NotNull SymptomHolder holder) {
         Player player = onlinePlayer.getPlayer();
-        List<GlowEntry> entries = onlinePlayer.transientKVStore().getOrCreate(KEY_ACTIVE_GLOWS, ArrayList::new);
-        GlowEntry entry = new GlowEntry(this.priority, this.colour);
-        if (!entries.contains(entry)) {
-            entries.add(entry);
+        List<GlowAction> active = onlinePlayer.keyValueStore().getOrCreate(KEY_ACTIVE_GLOWS, ArrayList::new);
+        if (!active.contains(this)) {
+            active.add(this);
         }
-        applyHighestPriority(player, entries);
+        applyHighestPriority(player, active);
     }
 
     @Override
     public void remove(OnlinePlayer onlinePlayer) {
         Player player = onlinePlayer.getPlayer();
-        List<GlowEntry> entries = onlinePlayer.transientKVStore().getOrCreate(KEY_ACTIVE_GLOWS, ArrayList::new);
-        entries.remove(new GlowEntry(this.priority, this.colour));
-        if (entries.isEmpty()) {
+        List<GlowAction> active = onlinePlayer.keyValueStore().getOrCreate(KEY_ACTIVE_GLOWS, ArrayList::new);
+        active.remove(this);
+        if (active.isEmpty()) {
             if (player.isGlowing()) {
                 player.setGlowing(false);
             }
-            glowTeam(player).ifPresent(team -> {
-                team.removeEntry(player.getName());
-                if (team.getEntries().isEmpty()) {
-                    team.unregister();
-                }
-            });
+            leaveTeam(player);
         } else {
-            applyHighestPriority(player, entries);
+            applyHighestPriority(player, active);
         }
     }
 
@@ -80,15 +74,25 @@ public class GlowAction extends Action {
                 .filter(team -> team.getName().startsWith(TEAM_PREFIX));
     }
 
-    private static void applyHighestPriority(Player player, List<GlowEntry> entries) {
-        GlowEntry winner = entries.stream()
-                .max(Comparator.comparingInt(GlowEntry::priority))
+    private static void leaveTeam(@NotNull Player player) {
+        glowTeam(player).ifPresent(team -> {
+            team.removeEntry(player.getName());
+            if (team.getEntries().isEmpty()) {
+                team.unregister();
+            }
+        });
+    }
+
+    private static void applyHighestPriority(Player player, List<GlowAction> active) {
+        GlowAction winner = active.stream()
+                .max(Comparator.comparingInt(action -> action.priority))
                 .orElseThrow();
         if (!player.isGlowing()) {
             player.setGlowing(true);
         }
-        Team targetTeam = getOrCreateTeam(winner.colour());
+        Team targetTeam = getOrCreateTeam(winner.colour);
         if (!targetTeam.hasEntry(player.getName())) {
+            leaveTeam(player);
             targetTeam.addEntry(player.getName());
         }
     }
@@ -109,6 +113,4 @@ public class GlowAction extends Action {
     private static String teamName(@NotNull NamedTextColor colour) {
         return TEAM_PREFIX + NamedTextColor.NAMES.key(colour);
     }
-
-    private record GlowEntry(int priority, NamedTextColor colour) {}
 }

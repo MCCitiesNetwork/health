@@ -46,6 +46,18 @@ test('side effects: one survives a rejoin, then still ends', async ({ player, se
     await waitForEffect(server, player, 'weakness', false);
 });
 
+test('side effects: one returns after a death, then still ends', async ({ player, server }) => {
+    await waitForSession(server, player);
+    await giveRash(server, player);
+    await waitForEffect(server, player, 'weakness');
+    const death = watchDeath(player);
+    await server.execute(`minecraft:kill ${player.username}`);
+    await death.died();
+    await waitForEffect(server, player, 'weakness');
+    await waitForPlaceholder(server, player, 'side-effects', NOTHING);
+    await waitForEffect(server, player, 'weakness', false);
+});
+
 test('side effects: a command clears them at once', async ({ player, server }) => {
     await waitForSession(server, player);
     await giveRash(server, player);

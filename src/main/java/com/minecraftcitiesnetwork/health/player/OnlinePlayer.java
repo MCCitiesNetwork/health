@@ -5,6 +5,7 @@ import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import com.minecraftcitiesnetwork.health.Permissions;
+import com.minecraftcitiesnetwork.health.disease.SymptomCause;
 import com.minecraftcitiesnetwork.health.disease.SymptomHolder;
 import com.minecraftcitiesnetwork.health.database.PlayerData;
 import com.minecraftcitiesnetwork.health.disease.Disease;
@@ -18,6 +19,7 @@ import com.minecraftcitiesnetwork.health.utils.TaskContainer;
 import com.minecraftcitiesnetwork.health.utils.Utils;
 import com.minecraftcitiesnetwork.health.utils.store.KeyValueStore;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -41,7 +43,9 @@ public class OnlinePlayer {
     private double temperature;
 
     private final Plugin plugin;
-    private final Map<Object, TaskContainer> taskContainers = new HashMap<>();
+    /** The symptoms in effect, each with its repeating tasks. Two causes of one symptom run side by side. */
+    private final Map<SymptomCause, TaskContainer> runningSymptoms = new HashMap<>();
+    private final Map<SymptomCause, TaskContainer> endTimers = new HashMap<>();
 
     /**
      * Tracks the next allowed infection check time per disease id so each disease can have its
@@ -64,7 +68,7 @@ public class OnlinePlayer {
     }
 
     public void reload() {
-        shutdownTasks();
+        stopEffects();
         this.keyValueStore.clear();
         this.transientKVStore.clear();
         this.nextInfectionCheck.clear();
@@ -104,22 +108,44 @@ public class OnlinePlayer {
         this.transientKVStore.clear();
     }
 
+    /** Marks a symptom as in effect, in place of an earlier run from the same cause. */
     @NotNull
-    public TaskContainer getTaskContainer(@NotNull Object holder) {
-        return this.taskContainers.computeIfAbsent(holder,
-                unused -> new TaskContainer(this.plugin));
+    public TaskContainer startSymptom(@NotNull SymptomCause cause) {
+        shutdownTasks(this.runningSymptoms.remove(cause));
+        return this.runningSymptoms.computeIfAbsent(cause, unused -> new TaskContainer(this.plugin));
     }
 
-    public void shutdownTasks(@NotNull Object holder) {
-        TaskContainer container = this.taskContainers.remove(holder);
-        if (container != null) {
-            container.shutdownTasks();
+    /** @return whether the player is now without the symptom, which another cause can keep in effect */
+    public boolean endSymptom(@NotNull SymptomCause cause) {
+        TaskContainer tasks = this.runningSymptoms.remove(cause);
+        shutdownTasks(tasks);
+        return tasks != null
+                && this.runningSymptoms.keySet().stream().noneMatch(other -> other.symptom() == cause.symptom());
+    }
+
+    @NotNull
+    public TaskContainer endTimers(@NotNull SymptomCause cause) {
+        return this.endTimers.computeIfAbsent(cause, unused -> new TaskContainer(this.plugin));
+    }
+
+    public void cancelEndTimers(@NotNull SymptomCause cause) {
+        shutdownTasks(this.endTimers.remove(cause));
+    }
+
+    private static void shutdownTasks(@Nullable TaskContainer tasks) {
+        if (tasks != null) {
+            tasks.shutdownTasks();
         }
     }
 
-    public void shutdownTasks() {
-        this.taskContainers.values().forEach(TaskContainer::shutdownTasks);
-        this.taskContainers.clear();
+    /**
+     * Stops everything running for the player and leaves the records alone. This goes by what was started, not by
+     * the models now loaded, so it also ends what a reload has just removed from its file.
+     */
+    public void stopEffects() {
+        List.copyOf(this.runningSymptoms.keySet()).forEach(cause -> cause.symptom().removeEffects(this, cause.holder()));
+        this.endTimers.values().forEach(TaskContainer::shutdownTasks);
+        this.endTimers.clear();
     }
 
     private void transmitDiseasesToNearbyPlayers() {
@@ -145,11 +171,13 @@ public class OnlinePlayer {
         }
     }
 
+    /** Whether an infection would take hold now. Each vaccine against it stops only its percentage of them. */
     public boolean isVulnerableTo(@NotNull Disease disease) {
         if (player.hasPermission(Permissions.BYPASS_PERMISSION)) {
             return false;
         }
-        return getVaccines().stream().noneMatch(vaccine -> vaccine.isProtected(disease));
+        return getVaccines().stream().noneMatch(vaccine -> vaccine.isProtected(disease)
+                && Utils.shouldRollPercent(vaccine.data().protectionRatePercent()));
     }
 
     public void checkVaccinationStatus() {
@@ -211,13 +239,15 @@ public class OnlinePlayer {
         return this.temperature;
     }
 
-    /** Starts the effects of every disease again, as after a respawn. */
-    public void restartDiseaseEffects() {
-        removeEffects();
+    /** Starts the effects of every disease again, and gives back what dying took from the side effects. */
+    public void restoreAfterRespawn() {
+        removeDiseaseEffects();
         getDiseases().forEach(disease -> disease.restoreEffects(this));
+        activeTreatments().forEach(treatment -> treatment.activeSymptoms(this)
+                .forEach(symptom -> symptom.restoreAfterDeath(this)));
     }
 
-    public void removeEffects() {
+    private void removeDiseaseEffects() {
         getDiseases().forEach(disease -> disease.removeEffects(this));
     }
 
@@ -240,7 +270,7 @@ public class OnlinePlayer {
     }
 
     public void removeAllDiseases() {
-        removeEffects();
+        removeDiseaseEffects();
         this.playerData.clearDiseases();
     }
 

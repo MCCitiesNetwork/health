@@ -6,7 +6,7 @@ curable-diseases:
 side-effects:
 - symptom-id: rash
   duration: 5s
-  chance-percent: 0.0
+  chance-percent: 100.0
   cause: MISDIAGNOSIS
 cured-commands:
 - minecraft:tellraw %treater% "receipt for %player%"

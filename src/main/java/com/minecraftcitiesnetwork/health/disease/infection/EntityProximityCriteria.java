@@ -6,6 +6,7 @@ import org.bukkit.Location;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
+import org.bukkit.util.BoundingBox;
 import org.jetbrains.annotations.NotNull;
 import com.minecraftcitiesnetwork.health.localization.MessageContainer;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
@@ -36,7 +37,11 @@ public class EntityProximityCriteria implements InfectionCriteria {
         Map<EntityType, Integer> proximities = this.data.entityProximities();
         int maxRadius = Collections.max(proximities.values());
         Collection<? extends Entity> nearbyEntities = location.getNearbyLivingEntities(maxRadius);
-        return nearbyEntities.stream().anyMatch(entity -> proximities.containsKey(entity.getType()));
+        return nearbyEntities.stream().anyMatch(entity -> {
+            Integer radius = proximities.get(entity.getType());
+            return radius != null
+                    && BoundingBox.of(location, radius, radius, radius).overlaps(entity.getBoundingBox());
+        });
     }
 
     @NotNull

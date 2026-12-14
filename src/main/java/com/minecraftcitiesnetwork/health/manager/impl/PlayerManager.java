@@ -21,6 +21,7 @@ import java.time.Duration;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -36,6 +37,7 @@ public class PlayerManager implements IManager {
     private final DisabledRegions disabledRegions;
     private final AfkChecker afkChecker;
     private final Map<UUID, OnlinePlayer> users = new ConcurrentHashMap<>();
+    private final Set<UUID> failedLoads = ConcurrentHashMap.newKeySet();
     private List<TempModifier> temperatureModifiers = List.of();
     private BukkitTask updateTask;
     private BukkitTask saveTask;
@@ -115,10 +117,13 @@ public class PlayerManager implements IManager {
         this.updateTask.cancel();
         this.databaseAdapter.savePlayerData(
                 this.users.values().stream().map(OnlinePlayer::getPlayerData).toList());
+        // The server saves players after this, and a glow saved with them would outlast its disease.
+        this.users.values().forEach(OnlinePlayer::stopEffects);
     }
 
     /** Saves a leaving player and stops everything running for them. */
     public void endSession(@NotNull Player player) {
+        this.failedLoads.remove(player.getUniqueId());
         OnlinePlayer onlinePlayer = this.users.get(player.getUniqueId());
         if (onlinePlayer == null) {
             return;
@@ -126,8 +131,7 @@ public class PlayerManager implements IManager {
         PlayerData copy = new PlayerData(onlinePlayer.getPlayerData());
         this.databaseExecutor.run(() -> this.databaseAdapter.savePlayerData(copy),
                 "Failed to save player data for player: " + player.getName());
-        onlinePlayer.removeEffects();
-        onlinePlayer.shutdownTasks();
+        onlinePlayer.stopEffects();
         this.users.remove(player.getUniqueId());
     }
 
@@ -135,6 +139,11 @@ public class PlayerManager implements IManager {
     @Nullable
     public OnlinePlayer getOnlinePlayer(@NotNull Player player) {
         return this.users.get(player.getUniqueId());
+    }
+
+    /** Whether {@link #getOnlinePlayer} will stay null until the player rejoins. */
+    public boolean loadFailed(@NotNull Player player) {
+        return this.failedLoads.contains(player.getUniqueId());
     }
 
     /**
@@ -148,7 +157,12 @@ public class PlayerManager implements IManager {
         UUID playerUuid = player.getUniqueId();
         this.databaseExecutor.load(() -> this.databaseAdapter.getPlayerData(playerUuid),
                 playerData -> startSession(player, playerData),
-                "Failed to start a Health session for " + playerUuid + "; they need to rejoin");
+                "Failed to start a Health session for " + playerUuid + "; they need to rejoin")
+                .whenComplete((unused, failure) -> {
+                    if (failure != null) {
+                        this.failedLoads.add(playerUuid);
+                    }
+                });
     }
 
     private void startSession(@NotNull Player player, @NotNull PlayerData playerData) {

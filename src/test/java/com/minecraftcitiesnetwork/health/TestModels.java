@@ -7,10 +7,12 @@ import com.minecraftcitiesnetwork.health.disease.Treatment;
 import com.minecraftcitiesnetwork.health.disease.Vaccine;
 import com.minecraftcitiesnetwork.health.disease.model.DiseaseModelData;
 import com.minecraftcitiesnetwork.health.disease.model.SideEffectData;
+import com.minecraftcitiesnetwork.health.disease.model.SymptomData;
 import com.minecraftcitiesnetwork.health.disease.model.SymptomModelData;
 import com.minecraftcitiesnetwork.health.disease.model.TransmissionData;
 import com.minecraftcitiesnetwork.health.disease.model.TreatmentModelData;
 import com.minecraftcitiesnetwork.health.disease.model.VaccineModelData;
+import com.minecraftcitiesnetwork.health.disease.model.action.Action;
 import com.minecraftcitiesnetwork.health.disease.model.infection.InfectionData;
 import com.minecraftcitiesnetwork.health.utils.registry.GameModelRegistry;
 import java.time.Duration;
@@ -27,8 +29,9 @@ public final class TestModels {
     private TestModels() {
     }
 
-    public static @NotNull Symptom symptom(@NotNull String id) {
-        return new Symptom(new SymptomModelData(id, Component.text(id), Component.text("message"), List.of(), List.of()));
+    public static @NotNull Symptom symptom(@NotNull String id, @NotNull Action... actions) {
+        return new Symptom(new SymptomModelData(id, Component.text(id), Component.text("message"), List.of(actions),
+                List.of()));
     }
 
     public static @NotNull Disease disease(@NotNull String id) {
@@ -36,14 +39,30 @@ public final class TestModels {
     }
 
     public static @NotNull Disease disease(@NotNull String id, @Nullable TransmissionData transmission) {
-        return new Disease(new GameModelRegistry<>(), new DiseaseModelData(id, Component.text(id),
+        return disease(id, transmission, List.of());
+    }
+
+    /** Whoever catches it gets all of {@code symptoms}. */
+    public static @NotNull Disease diseaseWith(@NotNull String id, @NotNull Symptom... symptoms) {
+        return disease(id, null, List.of(symptoms));
+    }
+
+    private static @NotNull Disease disease(@NotNull String id, @Nullable TransmissionData transmission,
+                                            @NotNull List<Symptom> symptoms) {
+        return new Disease(registry(symptoms.toArray(Symptom[]::new)), new DiseaseModelData(id, Component.text(id),
                 Component.text("description"), Component.text("cured"), Component.text("infected"),
-                new InfectionData(0, null, List.of()), transmission, List.of()));
+                new InfectionData(0, null, List.of()), transmission,
+                symptoms.stream().map(symptom -> new SymptomData(symptom.id(), 100)).toList()));
     }
 
     public static @NotNull Vaccine vaccine(@NotNull String id, @NotNull Disease... protectsFrom) {
+        return vaccine(id, 100, protectsFrom);
+    }
+
+    public static @NotNull Vaccine vaccine(@NotNull String id, double protectionRate,
+                                           @NotNull Disease... protectsFrom) {
         return new Vaccine(registry(protectsFrom), new VaccineModelData(id, Component.text(id), "health:" + id,
-                true, true, ids(protectsFrom), 100, Duration.ofSeconds(100)));
+                true, true, ids(protectsFrom), protectionRate, Duration.ofSeconds(100)));
     }
 
     public static @NotNull Treatment treatment(@NotNull String id, @NotNull Disease... cures) {
@@ -56,8 +75,8 @@ public final class TestModels {
     }
 
     public static @NotNull Treatment treatment(@NotNull String id, @NotNull Symptom symptom,
-                                               @NotNull SideEffectData sideEffect) {
-        return treatment(id, registry(symptom), null, null, List.of(sideEffect));
+                                               @NotNull SideEffectData sideEffect, @NotNull Disease... cures) {
+        return treatment(id, registry(symptom), null, null, List.of(sideEffect), cures);
     }
 
     private static @NotNull Treatment treatment(@NotNull String id, @NotNull GameModelRegistry<Symptom> symptoms,

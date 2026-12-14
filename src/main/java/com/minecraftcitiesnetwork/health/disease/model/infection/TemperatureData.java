@@ -10,7 +10,7 @@ import org.spongepowered.configurate.objectmapping.meta.Setting;
 
 @ConfigSerializable
 public record TemperatureData(
-        @Setting double temperature,
+        @Setting @Required double temperature,
         @Setting("operator") @Required @NotNull ComparisonOperator comparisonOperator
 ) implements InfectionCriteriaData {
 

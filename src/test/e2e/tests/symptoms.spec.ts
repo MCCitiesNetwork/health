@@ -1,5 +1,5 @@
 import { test, expect, waitUntil, type PlayerWrapper } from '@plugwright/runner';
-import { failOnServerErrors, grant, infect, placeholder, probe, waitFor, waitForDiseases, waitForSession, type Server } from '../support/server.js';
+import { editHealthFile, failOnServerErrors, grant, infect, placeholder, probe, reload, waitFor, waitForDiseases, waitForSession, type Server } from '../support/server.js';
 import { ask, count, isBeingHurt, waitForEffect, watchDeath } from '../support/player.js';
 import { BYPASS } from '../support/permissions.js';
 
@@ -66,6 +66,29 @@ test('symptoms: glowing, its team colour, and its end', async ({ player, server 
     await server.execute(`health treat ${player.username}`);
     await waitForGlow(server, player, false);
     expect(await placeholder(server, player, 'team_colour')).toBe('');
+});
+
+test('symptoms: a glow removed from its file ends with the reload', { timeout: 60000 }, async context => {
+    const { player, server } = context;
+    await waitForSession(server, player);
+    await infect(server, player, 'shine');
+    await waitForGlow(server, player, true);
+    editHealthFile(context, 'symptoms/glowing.yml', text => text.replace(/actions:[^]*sounds/, 'actions: []\nsounds'));
+    await reload(server, player);
+    await waitForGlow(server, player, false);
+    await waitForDiseases(server, player, 'Shine');
+});
+
+test('symptoms: one that two diseases cause lasts until both are cured', async ({ player, server }) => {
+    await waitForSession(server, player);
+    await infect(server, player, 'flu');
+    await infect(server, player, 'concussion');
+    await waitForEffect(server, player, 'slowness');
+    await server.execute(`health treat ${player.username} --disease flu`);
+    await waitForDiseases(server, player, 'Concussion');
+    await waitForEffect(server, player, 'slowness');
+    await server.execute(`health treat ${player.username} --disease concussion`);
+    await waitForEffect(server, player, 'slowness', false);
 });
 
 test('symptoms: commands run with the player\'s name', async ({ player, server }) => {
