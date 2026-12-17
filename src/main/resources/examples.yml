@@ -116,6 +116,7 @@ vaccine:
   administerable-to-others: true
   protected-diseases:
   - example-disease
-  # How many infections it stops. Rolled each time the player would catch one of its diseases.
-  protection-rate-percent: 20.0
+  # How many doses take. A dose that takes stops every infection by its diseases until it expires, and one
+  # that does not take stops none. Decided once per dose.
+  protection-rate-percent: 80.0
   protection-length: 7d

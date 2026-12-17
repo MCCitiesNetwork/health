@@ -171,13 +171,16 @@ public class OnlinePlayer {
         }
     }
 
-    /** Whether an infection would take hold now. Each vaccine against it stops only its percentage of them. */
+    /** Whether an infection would take hold now: no dose of a vaccine against it took. */
     public boolean isVulnerableTo(@NotNull Disease disease) {
         if (player.hasPermission(Permissions.BYPASS_PERMISSION)) {
             return false;
         }
-        return getVaccines().stream().noneMatch(vaccine -> vaccine.isProtected(disease)
-                && Utils.shouldRollPercent(vaccine.data().protectionRatePercent()));
+        return this.playerData.vaccines().values().stream().noneMatch(dose ->
+                this.diseaseManager.vaccineRegistry().getFor(dose.vaccineId())
+                        .filter(vaccine -> vaccine.isProtected(disease))
+                        .filter(vaccine -> vaccine.doseTook(this.player.getUniqueId(), dose))
+                        .isPresent());
     }
 
     public void checkVaccinationStatus() {
