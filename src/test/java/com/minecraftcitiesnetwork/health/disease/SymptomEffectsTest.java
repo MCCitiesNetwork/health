@@ -188,6 +188,34 @@ class SymptomEffectsTest {
         Assertions.assertFalse(isWeak());
     }
 
+    private Symptom weaknessFor(int seconds) {
+        return TestModels.symptom("brief-weakness", new PotionEffectAction(ONCE,
+                new PotionData(PotionEffectType.WEAKNESS, Duration.ofSeconds(seconds), 1, false)));
+    }
+
+    @Test
+    void aRespawnGivesBackOnlyTheTimeAnEffectHadLeft() {
+        take(treatment(weaknessFor(10), 60));
+        seconds(4);
+        this.player.getPlayer().removePotionEffect(PotionEffectType.WEAKNESS);
+
+        this.player.restoreAfterRespawn();
+
+        Assertions.assertEquals(6 * 20, this.player.getPlayer().getPotionEffect(PotionEffectType.WEAKNESS)
+                .getDuration());
+    }
+
+    @Test
+    void aRespawnDoesNotRestartAnEffectThatHadRunOut() {
+        take(treatment(weaknessFor(2), 60));
+        seconds(5);
+        this.player.getPlayer().removePotionEffect(PotionEffectType.WEAKNESS);
+
+        this.player.restoreAfterRespawn();
+
+        Assertions.assertFalse(isWeak());
+    }
+
     @Test
     void aRespawnDoesNotRepeatDamageDealtOnce() {
         take(treatment(TestModels.symptom("burn", new DamageAction(ONCE, 2)), 10));
