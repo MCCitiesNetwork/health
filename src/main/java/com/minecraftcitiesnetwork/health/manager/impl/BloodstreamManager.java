@@ -14,7 +14,8 @@ import com.minecraftcitiesnetwork.health.database.PlayerData;
 import com.minecraftcitiesnetwork.health.disease.Treatment;
 import com.minecraftcitiesnetwork.health.manager.IManager;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
-import com.minecraftcitiesnetwork.health.utils.registry.GameModelRegistry;
+
+import java.util.Optional;
 
 
 /**
@@ -23,18 +24,18 @@ import com.minecraftcitiesnetwork.health.utils.registry.GameModelRegistry;
 public class BloodstreamManager implements IManager, Listener {
 
     private final PlayerManager playerManager;
-    private final GameModelRegistry<Treatment> treatmentRegistry;
+    private final DiseaseManager diseaseManager;
     private final PluginConfiguration pluginConfiguration;
 
     private BukkitTask decayTask;
 
     public BloodstreamManager(
             @NotNull PlayerManager playerManager,
-            @NotNull GameModelRegistry<Treatment> treatmentRegistry,
+            @NotNull DiseaseManager diseaseManager,
             @NotNull PluginConfiguration pluginConfiguration
     ) {
         this.playerManager = playerManager;
-        this.treatmentRegistry = treatmentRegistry;
+        this.diseaseManager = diseaseManager;
         this.pluginConfiguration = pluginConfiguration;
     }
 
@@ -71,15 +72,20 @@ public class BloodstreamManager implements IManager, Listener {
 
     private void decayAll() {
         for (OnlinePlayer onlinePlayer : this.playerManager.onlinePlayers()) {
-            decayPlayer(onlinePlayer.getPlayerData());
+            decay(onlinePlayer.getPlayerData());
         }
     }
 
-    private void decayPlayer(@NotNull PlayerData playerData) {
+    void decay(@NotNull PlayerData playerData) {
+        boolean safeToPrune = this.diseaseManager.treatmentsSafeToPrune();
         playerData.bloodstream().forEach((treatmentId, amount) -> {
+            Optional<Treatment> treatment = this.diseaseManager.treatmentRegistry().getFor(treatmentId);
+            if (treatment.isEmpty() && !safeToPrune) {
+                // Its file may only have failed to load: keep the level until the treatments load in full.
+                return;
+            }
             // Gone from the files, or no longer tracked in the blood: what is left must not linger forever.
-            int remaining = this.treatmentRegistry.getFor(treatmentId)
-                    .map(treatment -> treatment.data().treatmentReductionMultiplier())
+            int remaining = treatment.map(known -> known.data().treatmentReductionMultiplier())
                     .map(multiplier -> Bloodstream.decayOnce(amount, multiplier))
                     .orElse(0);
             playerData.setBloodstreamLevel(treatmentId, remaining);

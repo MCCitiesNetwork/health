@@ -20,6 +20,7 @@ public class DiseaseManager {
     private final GameModelRegistry<Disease> diseaseRegistry = new GameModelRegistry<>();
     private final GameModelRegistry<Symptom> symptomRegistry = new GameModelRegistry<>();
     private final GameModelRegistry<Vaccine> vaccineRegistry = new GameModelRegistry<>();
+    private boolean treatmentsSafeToPrune;
 
     /** Replaces every model in use. */
     public void apply(@NotNull LoadedModels models) {
@@ -27,6 +28,15 @@ public class DiseaseManager {
         replaceAll(this.diseaseRegistry, models.diseases());
         replaceAll(this.treatmentRegistry, models.treatments());
         replaceAll(this.vaccineRegistry, models.vaccines());
+        this.treatmentsSafeToPrune = models.treatments().safeToPrune();
+    }
+
+    /**
+     * Whether a treatment missing from the registry was removed from the files. Otherwise its file may only have
+     * failed to load.
+     */
+    public boolean treatmentsSafeToPrune() {
+        return this.treatmentsSafeToPrune;
     }
 
     private static <T extends Identifiable> void replaceAll(@NotNull GameModelRegistry<T> registry,

@@ -96,7 +96,7 @@ public class DiseasePlugin extends JavaPlugin {
         registerListeners(disabledRegions);
         this.managers = List.of(
                 this.playerManager,
-                new BloodstreamManager(this.playerManager, this.diseaseManager.treatmentRegistry(),
+                new BloodstreamManager(this.playerManager, this.diseaseManager,
                         this.pluginConfiguration),
                 new PlaceholderManager(this.playerManager, this.messageContainer, this.pluginConfiguration));
         this.managers.forEach(manager -> manager.load(this));
