@@ -41,7 +41,7 @@ help:
   entry:
     symptoms: "<red>/health symptoms</red> <dark_gray>[--player <name>]</dark_gray> <dark_gray>·</dark_gray> <grey>Symptoms you or another player currently have."
     sideeffects: "<red>/health sideeffects</red> <dark_gray>[--player <name>]</dark_gray> <dark_gray>·</dark_gray> <grey>Side effects from recent treatments."
-    vaccines: "<red>/health vaccines</red> <dark_gray>[--player <name>]</dark_gray> <dark_gray>·</dark_gray> <grey>Vaccines currently protecting you."
+    vaccines: "<red>/health vaccines</red> <dark_gray>[--player <name>]</dark_gray> <dark_gray>·</dark_gray> <grey>Vaccines you currently have."
     bloodtest: "<red>/health bloodtest</red> <dark_gray>[--player <name>]</dark_gray> <dark_gray>·</dark_gray> <grey>Treatments still in the bloodstream."
     temperature: "<red>/health temperature</red> <dark_gray>[--player <name>]</dark_gray> <dark_gray>·</dark_gray> <grey>Current body temperature."
     list: "<red>/health list <diseases|symptoms|treatments|vaccines></red> <dark_gray>·</dark_gray> <grey>Browse everything of one kind."
@@ -129,7 +129,7 @@ messages:
   treatment-cures-none: "<dark_gray>—"
 
   vaccine-info: |
-    <bullet> <grey>Protection:</grey> <white><protection_rate>
+    <bullet> <grey>Doses that take:</grey> <white><protection_rate>
     <bullet> <grey>Lasts:</grey> <white><protection_length>
     <bullet> <grey>Covers:</grey> <protected_diseases>
 
@@ -153,9 +153,9 @@ hold:
 vaccine:
   self-admin-disabled: "<red><vaccine> can’t be used on yourself <dark_gray>·</dark_gray> <grey>someone else has to administer it."
   other-admin-disabled: "<red><vaccine> can’t be given to another player <dark_gray>·</dark_gray> <grey>it is self-administered only."
-  administered-self: "<grey>Vaccinated with <white><vaccine></white> <dark_gray>·</dark_gray> <grey>protected for <white><duration></white>."
-  administered-other: "<grey>Vaccinated <white><target></white> with <white><vaccine></white> <dark_gray>·</dark_gray> <grey>protected for <white><duration></white>."
-  received-other: "<grey><actor> vaccinated you with <white><vaccine></white> <dark_gray>·</dark_gray> <grey>protected for <white><duration></white>."
+  administered-self: "<grey>Vaccinated with <white><vaccine></white> <dark_gray>·</dark_gray> <grey>lasts <white><duration></white>."
+  administered-other: "<grey>Vaccinated <white><target></white> with <white><vaccine></white> <dark_gray>·</dark_gray> <grey>lasts <white><duration></white>."
+  received-other: "<grey><actor> vaccinated you with <white><vaccine></white> <dark_gray>·</dark_gray> <grey>lasts <white><duration></white>."
 
 treatment:
   self-admin-disabled: "<red><treatment> can’t be used on yourself <dark_gray>·</dark_gray> <grey>someone else has to administer it."

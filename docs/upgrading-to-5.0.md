@@ -118,7 +118,8 @@ Columns change from `snake_case` to `camelCase`, for example `player_uuid` to `p
 - **Vaccines protect at their `protection-rate-percent`.** In 4.x every vaccine stopped every infection,
   whatever its rate. Now that share of doses takes: a dose that takes protects fully until it expires, and one
   that does not take protects not at all. It is decided once per dose, so relogging or a restart does not change
-  it, and a new dose is decided again. Set the rate to `100` to keep full protection.
+  it, and a new dose is decided again. Doses players already hold from 4.x are decided the same way, so below
+  `100` some vaccinated players lose their protection on upgrade. Set the rate to `100` to keep full protection.
 - **A `MISDIAGNOSIS` side effect happens only when nothing was cured, and then by its `chance-percent`.** In 4.x
   it was certain when nothing was cured, and the chance applied to patients who were cured.
 - Instant harm that counts as dealt by the medic does 6 damage at level I, as in vanilla, instead of 3.

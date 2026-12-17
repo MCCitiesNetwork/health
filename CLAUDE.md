@@ -34,6 +34,8 @@ Nexo is a paid plugin and Health does not enable without it. Never commit its ja
 - A failed player load creates no session. Never substitute empty `PlayerData`: it would be saved.
 - `onDisable` drains that thread before the final save and before closing the database.
 - Reload reads everything first and applies it only if every file loaded.
+- Whether a vaccine dose took is worked out from the player's UUID, the vaccine id and the expiry to the second
+  (`Vaccine.doseTook`), not stored. Changing that, or any of them, decides every live dose again.
 
 ## Conventions
 
