@@ -195,7 +195,7 @@ test('items: holding one shows how to use it', async ({ player, server }) => {
 
 test('vaccine: protects its user from the disease until it expires', { timeout: 60000 }, async ({ player, server }) => {
     await waitForSession(server, player);
-    await take(server, player, 'short_jab', 'Vaccinated with Short Jab · protected for 3 seconds');
+    await take(server, player, 'short_jab', 'Vaccinated with Short Jab · lasts 3 seconds');
     expect(await infect(server, player, 'flu')).toContain('is immune to');
     expect(await infect(server, player, 'wound')).toContain('Gave Wound');
     await server.execute(`health treat ${player.username}`);
@@ -217,7 +217,7 @@ test('vaccine: given to another player, and the two one-way vaccines', async ({ 
     await pair(server, player, patient, 120);
     await take(server, player, 'nurse_jab', 'can’t be used on yourself');
     await useOn(player, patient);
-    await expect(player).toHaveReceivedMessage(`Vaccinated ${patient.username} with Nurse Jab · protected for 1 hour`);
+    await expect(player).toHaveReceivedMessage(`Vaccinated ${patient.username} with Nurse Jab · lasts 1 hour`);
     await expect(patient).toHaveReceivedMessage(`${player.username} vaccinated you with Nurse Jab`);
     await hold(server, player, 'private_jab');
     await useOn(player, patient);
