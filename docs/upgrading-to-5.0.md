@@ -114,7 +114,7 @@ Columns change from `snake_case` to `camelCase`, for example `player_uuid` to `p
   instead of the mob, so listing a mob had no effect. Review their `infection-chance-percent` first.
 - **Hand washing works the right way round.** With `general-infection-disease-id` set, a treatment infects the
   patient when whoever gave it has **not** washed recently. In 4.x it infected them when they had. This includes
-  players who treat themselves.
+  players who treat themselves. A wash still counts after a `/health reload` or a relog.
 - **Vaccines protect at their `protection-rate-percent`.** In 4.x every vaccine stopped every infection,
   whatever its rate. The rate is rolled each time the player would catch the disease. Set it to `100` to keep
   full protection.

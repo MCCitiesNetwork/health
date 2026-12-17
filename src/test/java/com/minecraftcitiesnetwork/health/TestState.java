@@ -1,6 +1,7 @@
 package com.minecraftcitiesnetwork.health;
 
 import java.nio.file.Path;
+import com.minecraftcitiesnetwork.health.basin.HandWashes;
 import com.minecraftcitiesnetwork.health.disease.TreatmentService;
 import com.minecraftcitiesnetwork.health.disease.DisabledRegions;
 import com.minecraftcitiesnetwork.health.configuration.BundledFiles;
@@ -42,6 +43,7 @@ public final class TestState implements AfterEachCallback {
     private final PlayerDatabaseAdapter playerDatabaseAdapter;
     private final BlockDatabaseAdapter blockDatabaseAdapter;
     private final DiseaseManager diseaseManager;
+    private final HandWashes handWashes = new HandWashes();
     private final TreatmentService treatmentService;
     private final PlayerManager playerManager;
     private final PluginConfiguration pluginConfiguration;
@@ -67,7 +69,7 @@ public final class TestState implements AfterEachCallback {
         this.messageContainer = new MessageContainer();
         this.diseaseManager = new DiseaseManager();
         this.treatmentService = new TreatmentService(this.diseaseManager, this.pluginConfiguration,
-                this.messageContainer, this.serverMock);
+                this.handWashes, this.messageContainer, this.serverMock);
         this.playerManager = new PlayerManager(this.plugin, this.databaseExecutor,
                 this.playerDatabaseAdapter, this.pluginConfiguration, this.diseaseManager,
                 new DisabledRegions(this.pluginConfiguration), player -> false);
@@ -116,6 +118,10 @@ public final class TestState implements AfterEachCallback {
 
     public PlayerManager playerManager() {
         return playerManager;
+    }
+
+    public HandWashes handWashes() {
+        return handWashes;
     }
 
     public TreatmentService treatmentService() {

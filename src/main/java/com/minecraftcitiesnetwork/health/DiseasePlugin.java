@@ -3,6 +3,7 @@ package com.minecraftcitiesnetwork.health;
 import java.nio.file.Path;
 import com.minecraftcitiesnetwork.health.disease.TreatmentService;
 import com.minecraftcitiesnetwork.health.disease.DisabledRegions;
+import com.minecraftcitiesnetwork.health.basin.HandWashes;
 import com.minecraftcitiesnetwork.health.basin.WashBasinController;
 import com.minecraftcitiesnetwork.health.configuration.BundledFiles;
 import com.minecraftcitiesnetwork.health.configuration.PluginConfiguration;
@@ -116,8 +117,9 @@ public class DiseasePlugin extends JavaPlugin {
     }
 
     private void registerListeners(@NotNull DisabledRegions disabledRegions) {
+        HandWashes handWashes = new HandWashes();
         TreatmentService treatmentService = new TreatmentService(this.diseaseManager, this.pluginConfiguration,
-                this.messageContainer, getServer());
+                handWashes, this.messageContainer, getServer());
         List<Listener> listeners = List.of(
                 new PlayerListener(this.playerManager),
                 new ConsumeListener(this.playerManager),
@@ -125,7 +127,7 @@ public class DiseasePlugin extends JavaPlugin {
                 new HoldListener(this.diseaseManager, this.messageContainer),
                 new InteractListener(this.playerManager, this.diseaseManager, treatmentService, disabledRegions,
                         this.messageContainer),
-                new WashBasinListener(this.washBasinController, this.playerManager, this.pluginConfiguration,
+                new WashBasinListener(this.washBasinController, handWashes, this.playerManager, this.pluginConfiguration,
                         this.messageContainer));
         listeners.forEach(listener -> getServer().getPluginManager().registerEvents(listener, this));
     }

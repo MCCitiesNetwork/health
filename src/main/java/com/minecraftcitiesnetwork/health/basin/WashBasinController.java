@@ -1,21 +1,15 @@
 package com.minecraftcitiesnetwork.health.basin;
 
-import com.minecraftcitiesnetwork.health.utils.Keys;
 import org.bukkit.Location;
 import com.minecraftcitiesnetwork.health.database.BlockDatabaseAdapter;
 import com.minecraftcitiesnetwork.health.database.DatabaseBlockPosition;
-import com.minecraftcitiesnetwork.health.utils.store.TypedKey;
 import org.jetbrains.annotations.NotNull;
 
 import com.minecraftcitiesnetwork.health.utils.DatabaseExecutor;
-import java.time.Instant;
 import java.util.HashSet;
 import java.util.Set;
 
 public class WashBasinController {
-
-    public static final TypedKey<Instant> WASH_BASIN_LAST_INTERACTION =
-            new TypedKey<>(Keys.create("wash-basin-last-interaction"));
 
     private final DatabaseExecutor databaseExecutor;
     private final BlockDatabaseAdapter databaseAdapter;

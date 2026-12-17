@@ -17,6 +17,8 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
+import java.time.Instant;
+
 class WashBasinListenerTest {
 
     @RegisterExtension
@@ -34,7 +36,7 @@ class WashBasinListenerTest {
                 this.testState.blockDatabaseAdapter());
         controller.addPositionAsync(this.basin.getLocation());
         this.testState.settle();
-        this.listener = new WashBasinListener(controller, this.testState.playerManager(),
+        this.listener = new WashBasinListener(controller, this.testState.handWashes(), this.testState.playerManager(),
                 this.testState.pluginConfiguration(), this.testState.messageContainer());
     }
 
@@ -73,7 +75,6 @@ class WashBasinListenerTest {
     }
 
     private boolean washed() {
-        return this.player.keyValueStore()
-                .value(WashBasinController.WASH_BASIN_LAST_INTERACTION).isPresent();
+        return this.testState.handWashes().washedSince(this.player.getPlayer().getUniqueId(), Instant.EPOCH);
     }
 }

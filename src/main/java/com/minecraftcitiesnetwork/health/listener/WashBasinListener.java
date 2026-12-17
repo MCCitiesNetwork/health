@@ -10,6 +10,7 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
+import com.minecraftcitiesnetwork.health.basin.HandWashes;
 import com.minecraftcitiesnetwork.health.basin.WashBasinController;
 import com.minecraftcitiesnetwork.health.localization.DurationFormatter;
 import com.minecraftcitiesnetwork.health.localization.MessageContainer;
@@ -23,15 +24,18 @@ import java.time.Instant;
 public class WashBasinListener implements Listener {
 
     private final WashBasinController controller;
+    private final HandWashes handWashes;
     private final PlayerManager playerManager;
     private final PluginConfiguration pluginConfiguration;
     private final MessageContainer messageContainer;
 
     public WashBasinListener(@NotNull WashBasinController controller,
+                             @NotNull HandWashes handWashes,
                              @NotNull PlayerManager playerManager,
                              @NotNull PluginConfiguration pluginConfiguration,
                              @NotNull MessageContainer messageContainer) {
         this.controller = controller;
+        this.handWashes = handWashes;
         this.playerManager = playerManager;
         this.pluginConfiguration = pluginConfiguration;
         this.messageContainer = messageContainer;
@@ -54,7 +58,7 @@ public class WashBasinListener implements Listener {
         if (onlinePlayer == null) {
             return;
         }
-        onlinePlayer.keyValueStore().value(WashBasinController.WASH_BASIN_LAST_INTERACTION, Instant.now());
+        this.handWashes.washed(onlinePlayer.getPlayer().getUniqueId(), Instant.now());
         Duration effective = this.pluginConfiguration.root().disease().washBasinEffective();
         event.getPlayer().sendMessage(this.messageContainer.prefixedTemplate("basin.washed",
                 Placeholder.unparsed("duration",

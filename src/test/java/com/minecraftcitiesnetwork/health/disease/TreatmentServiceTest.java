@@ -2,7 +2,6 @@ package com.minecraftcitiesnetwork.health.disease;
 
 import com.minecraftcitiesnetwork.health.TestModels;
 import com.minecraftcitiesnetwork.health.TestState;
-import com.minecraftcitiesnetwork.health.basin.WashBasinController;
 import com.minecraftcitiesnetwork.health.configuration.DiseaseSettings;
 import com.minecraftcitiesnetwork.health.configuration.PluginRootConfig;
 import com.minecraftcitiesnetwork.health.disease.model.SideEffectCause;
@@ -39,7 +38,7 @@ class TreatmentServiceTest {
     }
 
     private boolean infectsAfterWashing(Duration ago) {
-        this.medic.keyValueStore().value(WashBasinController.WASH_BASIN_LAST_INTERACTION, Instant.now().minus(ago));
+        this.testState.handWashes().washed(this.medic.getPlayer().getUniqueId(), Instant.now().minus(ago));
         return infects();
     }
 
@@ -55,6 +54,15 @@ class TreatmentServiceTest {
         Assertions.assertTrue(infects());
         Assertions.assertFalse(infectsAfterWashing(Duration.ZERO));
         Assertions.assertTrue(infectsAfterWashing(effective.plusSeconds(1)));
+    }
+
+    @Test
+    void washedHandsStayWashedThroughAReload() {
+        this.testState.handWashes().washed(this.medic.getPlayer().getUniqueId(), Instant.now());
+
+        this.medic.reload();
+
+        Assertions.assertFalse(infects());
     }
 
     private boolean causesRash(double chance, boolean hasFlu) {

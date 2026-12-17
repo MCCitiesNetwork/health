@@ -11,7 +11,7 @@ import com.minecraftcitiesnetwork.health.manager.impl.DiseaseManager;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import com.minecraftcitiesnetwork.health.utils.ConsoleCommands;
 import com.minecraftcitiesnetwork.health.utils.Utils;
-import com.minecraftcitiesnetwork.health.basin.WashBasinController;
+import com.minecraftcitiesnetwork.health.basin.HandWashes;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.Server;
@@ -30,17 +30,20 @@ public class TreatmentService {
 
     private final DiseaseManager diseaseManager;
     private final PluginConfiguration pluginConfiguration;
+    private final HandWashes handWashes;
     private final MessageContainer messageContainer;
     private final Server server;
 
     public TreatmentService(
             @NotNull DiseaseManager diseaseManager,
             @NotNull PluginConfiguration pluginConfiguration,
+            @NotNull HandWashes handWashes,
             @NotNull MessageContainer messageContainer,
             @NotNull Server server
     ) {
         this.diseaseManager = diseaseManager;
         this.pluginConfiguration = pluginConfiguration;
+        this.handWashes = handWashes;
         this.messageContainer = messageContainer;
         this.server = server;
     }
@@ -110,9 +113,8 @@ public class TreatmentService {
             @NotNull OnlinePlayer target
     ) {
         DiseaseSettings settings = this.pluginConfiguration.root().disease();
-        boolean washed = applicator.keyValueStore().value(WashBasinController.WASH_BASIN_LAST_INTERACTION)
-                .filter(washedAt -> !Instant.now().isAfter(washedAt.plus(settings.washBasinEffective())))
-                .isPresent();
+        boolean washed = this.handWashes.washedSince(applicator.getPlayer().getUniqueId(),
+                Instant.now().minus(settings.washBasinEffective()));
         if (!washed) {
             Optional.ofNullable(settings.generalInfectionDiseaseId())
                     .flatMap(this.diseaseManager.diseaseRegistry()::getFor)
