@@ -1,5 +1,6 @@
 package com.minecraftcitiesnetwork.health.listener;
 
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -38,7 +39,14 @@ public class DamageListener implements Listener {
                 .put(damageCause, damage);
         if (event instanceof EntityDamageByEntityEvent byEntity) {
             onlinePlayer.transientKVStore().value(MobDamageInfectionCriteria.KEY_ENTITY_DAMAGE_INCIDENT,
-                    new EntityDamageIncident(byEntity.getDamager(), damage));
+                    new EntityDamageIncident(causingEntity(byEntity), damage));
         }
+    }
+
+    /** The mob behind the hit: the skeleton rather than its arrow. The damager when nothing else caused it. */
+    @SuppressWarnings("UnstableApiUsage")
+    private static @NotNull Entity causingEntity(@NotNull EntityDamageByEntityEvent event) {
+        Entity causing = event.getDamageSource().getCausingEntity();
+        return causing != null ? causing : event.getDamager();
     }
 }
