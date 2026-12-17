@@ -18,6 +18,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Function;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -98,10 +99,19 @@ public final class GameModelLoader {
     private static @NotNull List<Path> modelFiles(@NotNull Path folder) throws IOException {
         try (Stream<Path> files = Files.list(folder)) {
             return files.filter(Files::isRegularFile)
-                    // Files such as .DS_Store are not the operator's and must not fail a load.
-                    .filter(file -> !file.getFileName().toString().startsWith("."))
+                    .filter(GameModelLoader::isModelFile)
                     .sorted()
                     .toList();
         }
+    }
+
+    /**
+     * Only YAML files are models. A backup, a readme or a file such as .DS_Store must not fail a load, which would
+     * refuse a reload.
+     */
+    private static boolean isModelFile(@NotNull Path file) {
+        String name = file.getFileName().toString();
+        String lowerCase = name.toLowerCase(Locale.ROOT);
+        return !name.startsWith(".") && (lowerCase.endsWith(".yml") || lowerCase.endsWith(".yaml"));
     }
 }

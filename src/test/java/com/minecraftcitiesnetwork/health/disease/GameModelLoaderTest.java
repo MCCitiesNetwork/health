@@ -157,4 +157,27 @@ class GameModelLoaderTest {
 
         Assertions.assertTrue(load().complete());
     }
+
+    @Test
+    void filesThatAreNotYamlAreIgnored() throws IOException {
+        symptomFile("cough.yml", symptom("cough"));
+        symptomFile("cough.yml.bak", symptom("cough"));
+        symptomFile("readme.txt", "Symptoms go here.");
+
+        LoadedModels models = load();
+
+        Assertions.assertTrue(models.complete());
+        Assertions.assertEquals(List.of("cough"), models.symptoms().models().stream().map(Symptom::id).toList());
+    }
+
+    @Test
+    void yamlFilesLoadWhateverTheirExtensionsCase() throws IOException {
+        symptomFile("cough.yaml", symptom("cough"));
+        symptomFile("fever.YML", symptom("fever"));
+
+        LoadedModels models = load();
+
+        Assertions.assertEquals(List.of("cough", "fever"),
+                models.symptoms().models().stream().map(Symptom::id).sorted().toList());
+    }
 }
