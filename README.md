@@ -94,3 +94,7 @@ To run a test server, pass the path of your own Nexo jar:
 ```
 
 The end-to-end tests are described in [src/test/e2e/README.md](src/test/e2e/README.md).
+
+## Licence
+
+Health is released under the [MIT licence](LICENSE).
