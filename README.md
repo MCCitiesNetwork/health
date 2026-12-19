@@ -25,8 +25,8 @@ Health does not start without Nexo, WorldEdit and WorldGuard.
 
 ## Install
 
-1. [Build the plugin](#build).
-2. Put `build/libs/Health-<version>-all.jar` in your server's `plugins` folder.
+1. Download `Health-<version>-all.jar` from the [releases page](https://github.com/MCCitiesNetwork/health/releases), or [build it](#build).
+2. Put it in your server's `plugins` folder.
 3. Start the server. Paper downloads MyBatis and the SQLite driver.
 4. Add your diseases, symptoms, treatments and vaccines to the folders of those names in
    `plugins/Health`, then run `/health reload`.
