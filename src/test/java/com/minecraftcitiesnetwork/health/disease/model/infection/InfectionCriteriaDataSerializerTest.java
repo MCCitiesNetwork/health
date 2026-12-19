@@ -1,0 +1,58 @@
+package com.minecraftcitiesnetwork.health.disease.model.infection;
+
+import com.minecraftcitiesnetwork.health.configuration.YamlFiles;
+import com.minecraftcitiesnetwork.health.utils.model.Serializers;
+import org.bukkit.Material;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.mockbukkit.mockbukkit.MockBukkitExtension;
+import org.spongepowered.configurate.ConfigurateException;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Set;
+
+/** {@code ExamplesTest} covers a complete criterion of every type. */
+@ExtendWith(MockBukkitExtension.class)
+class InfectionCriteriaDataSerializerTest {
+
+    @TempDir
+    Path folder;
+
+    private InfectionCriteriaData read(String yaml) throws IOException {
+        Path file = Files.writeString(this.folder.resolve("criterion.yml"), yaml);
+        return YamlFiles.load(file, Serializers.createDefaults()).get(InfectionCriteriaData.class);
+    }
+
+    @Test
+    void consumptionNeedsOnlyOneKindOfItem() throws IOException {
+        Assertions.assertEquals(new ConsumptionData(Set.of(Material.CHICKEN), Set.of()),
+                read("{type: consumption, minecraft-items: [CHICKEN]}"));
+        Assertions.assertEquals(new ConsumptionData(Set.of(), Set.of("pancake")),
+                read("{type: CONSUMPTION, nexo-items: [pancake]}"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "{temperature: 1.0}",
+            "{type: SNEEZE}",
+            "{type: BIOME}",
+            "{type: BIOME, allowed-biomes: []}",
+            "{type: BIOME, allowed-biomes: [minecraft:nowhere]}",
+            "{type: CONSUMPTION}",
+            "{type: DAMAGE, damage-thresholds: {FIRE: 0}}",
+            "{type: ENTITY_PROXIMITY, proximities: {ZOMBIE: -1}}",
+            "{type: MOB_DAMAGE, entities: [WOLF]}",
+            "{type: MOB_DAMAGE, entities: [WOLF], damage-threshold: 0}",
+            "{type: TEMPERATURE, temperature: 1.0}",
+            "{type: TEMPERATURE, temperature: 1.0, operator: '=>'}"
+    })
+    void anIncompleteOrInvalidCriterionIsRejected(String yaml) {
+        Assertions.assertThrows(ConfigurateException.class, () -> read(yaml));
+    }
+}

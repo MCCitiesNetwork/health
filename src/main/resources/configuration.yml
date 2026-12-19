@@ -61,10 +61,10 @@ temperature:
       temp: 2.3
 
 disease:
-  # How long after washing the wash basin remains effective for treatment chains.
+  # How long hands stay clean after using a wash basin.
   # Duration string (e.g. "30s", "2m").
   wash-basin-effective: "30s"
-  # Optional: disease id applied after wash basin use (omit or blank to disable)
+  # Optional: disease id given to whoever is treated with unwashed hands (omit or blank to disable)
   # general-infection-disease-id: ""
   # How often each player's bloodstream decays. Duration string ('2m' = 120s).
   bloodstream-reduction-interval: "2m"

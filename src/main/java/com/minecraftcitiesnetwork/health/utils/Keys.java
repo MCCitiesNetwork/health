@@ -2,8 +2,8 @@ package com.minecraftcitiesnetwork.health.utils;
 
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.key.KeyPattern;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 
 public class Keys {
 
@@ -13,7 +13,7 @@ public class Keys {
         throw new IllegalStateException("Cannot instantiate static utility class");
     }
 
-    public static Key create(@Nonnull @KeyPattern.Value String value) {
+    public static Key create(@NotNull @KeyPattern.Value String value) {
         return Key.key(PLUGIN_NAMESPACE, value);
     }
 

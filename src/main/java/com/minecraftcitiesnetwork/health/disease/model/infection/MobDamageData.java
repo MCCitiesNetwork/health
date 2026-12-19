@@ -1,33 +1,34 @@
 package com.minecraftcitiesnetwork.health.disease.model.infection;
 
+import com.minecraftcitiesnetwork.health.disease.infection.InfectionCriteria;
+import com.minecraftcitiesnetwork.health.disease.infection.MobDamageInfectionCriteria;
 import org.bukkit.entity.EntityType;
 import org.jetbrains.annotations.NotNull;
-import com.minecraftcitiesnetwork.health.disease.infection.DefaultInfectionCriteria;
-import com.minecraftcitiesnetwork.health.disease.infection.MobDamageInfectionCriteria;
+import org.spongepowered.configurate.objectmapping.ConfigSerializable;
+import org.spongepowered.configurate.objectmapping.meta.Required;
+import org.spongepowered.configurate.objectmapping.meta.Setting;
 
-import javax.annotation.Nonnull;
 import java.util.Set;
 
-
+@ConfigSerializable
 public record MobDamageData(
-        @Nonnull Set<EntityType> entityTypes,
-        double damageMinThreshold
+        @Setting("entities") @Required @NotNull Set<EntityType> entityTypes,
+        @Setting("damage-threshold") @Required double damageMinThreshold
 ) implements InfectionCriteriaData {
 
-    public MobDamageData(@Nonnull Set<EntityType> entityTypes, double damageMinThreshold) {
-        this.entityTypes = Set.copyOf(entityTypes);
-        this.damageMinThreshold = damageMinThreshold;
+    public MobDamageData {
+        if (entityTypes.isEmpty()) {
+            throw new IllegalArgumentException("entities is empty");
+        }
+        if (damageMinThreshold <= 0) {
+            throw new IllegalArgumentException("Invalid damage-threshold: " + damageMinThreshold);
+        }
+        entityTypes = Set.copyOf(entityTypes);
     }
 
     @NotNull
     @Override
-    public InfectionCriteriaType type() {
-        return DefaultInfectionCriteria.MOB_DAMAGE;
-    }
-
-    @NotNull
-    @Override
-    public MobDamageInfectionCriteria createCriteria() {
+    public InfectionCriteria createCriteria() {
         return new MobDamageInfectionCriteria(this);
     }
 }

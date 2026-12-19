@@ -4,8 +4,8 @@ import com.earth2me.essentials.IEssentials;
 import com.earth2me.essentials.IUser;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 
 /**
  * AFK detection via EssentialsX. This class is only instantiated when Essentials is present so tests
@@ -15,7 +15,7 @@ public final class EssentialsAfkChecker implements AfkChecker {
 
     private final IEssentials essentials;
 
-    public EssentialsAfkChecker(@Nonnull Plugin essentialsPlugin) {
+    public EssentialsAfkChecker(@NotNull Plugin essentialsPlugin) {
         if (!(essentialsPlugin instanceof IEssentials essentialsApi)) {
             throw new IllegalArgumentException("Essentials plugin does not implement IEssentials");
         }
@@ -23,7 +23,7 @@ public final class EssentialsAfkChecker implements AfkChecker {
     }
 
     @Override
-    public boolean isAfk(@Nonnull Player player) {
+    public boolean isAfk(@NotNull Player player) {
         IUser user = this.essentials.getUser(player);
         return user != null && user.isAfk();
     }

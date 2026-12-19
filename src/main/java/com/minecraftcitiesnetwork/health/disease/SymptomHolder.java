@@ -1,25 +1,25 @@
 package com.minecraftcitiesnetwork.health.disease;
 
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
+import com.minecraftcitiesnetwork.health.utils.registry.Identifiable;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
-import java.util.Collection;
 import java.util.List;
 
-public interface SymptomHolder {
+/** Something that gives a player symptoms. The player's records say which ones they have from it. */
+public interface SymptomHolder extends Identifiable {
 
-    void applySymptoms(@Nonnull OnlinePlayer onlinePlayer, @Nonnull Collection<Symptom> symptoms);
+    @NotNull
+    List<Symptom> activeSymptoms(@NotNull OnlinePlayer onlinePlayer);
 
-    void removeSymptom(@Nonnull OnlinePlayer onlinePlayer, @Nonnull Symptom symptom);
+    /** Puts the symptoms in the player's records into effect again. */
+    default void restoreEffects(@NotNull OnlinePlayer onlinePlayer) {
+        activeSymptoms(onlinePlayer)
+                .forEach(symptom -> symptom.applyEffects(onlinePlayer, this, EffectSource.RESTORED));
+    }
 
-    @Nonnull
-    List<Symptom> activeSymptoms(@Nonnull OnlinePlayer onlinePlayer);
-
-    /**
-     * @param source why the effects are being applied; {@link EffectSource#NEW} also messages the player
-     */
-    void applyEffects(@Nonnull OnlinePlayer onlinePlayer, @Nonnull EffectSource source);
-
-    void removeEffects(@Nonnull OnlinePlayer onlinePlayer);
-
+    /** Stops the effects and leaves the records alone. */
+    default void removeEffects(@NotNull OnlinePlayer onlinePlayer) {
+        activeSymptoms(onlinePlayer).forEach(symptom -> symptom.removeEffects(onlinePlayer, this));
+    }
 }

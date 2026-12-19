@@ -1,0 +1,7 @@
+id: short-jab
+name: Short Jab
+nexo-id: e2e_short_jab
+protected-diseases:
+- flu
+protection-rate-percent: 100.0
+protection-length: 3s

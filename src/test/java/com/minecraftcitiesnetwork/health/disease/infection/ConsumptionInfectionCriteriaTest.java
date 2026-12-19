@@ -5,10 +5,10 @@ import com.minecraftcitiesnetwork.health.disease.model.infection.ConsumptionData
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import java.util.Set;
 import org.bukkit.Material;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 class ConsumptionInfectionCriteriaTest {
 
@@ -17,18 +17,13 @@ class ConsumptionInfectionCriteriaTest {
     private static final ConsumedItem PLAIN_COOKIE = new ConsumedItem(Material.COOKIE, null);
     private static final ConsumedItem NEXO_COOKIE = new ConsumedItem(Material.COOKIE, NEXO_COOKIE_ID);
 
-    private TestState testState;
+    @RegisterExtension
+    private final TestState testState = new TestState();
     private OnlinePlayer player;
 
     @BeforeEach
     void init() {
-        this.testState = new TestState();
         this.player = this.testState.createOnlinePlayer();
-    }
-
-    @AfterEach
-    void teardown() {
-        this.testState.teardown();
     }
 
     private ConsumptionInfectionCriteria criteria(Set<Material> items, Set<String> nexoItems) {

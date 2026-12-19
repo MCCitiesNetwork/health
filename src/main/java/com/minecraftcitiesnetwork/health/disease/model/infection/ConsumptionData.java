@@ -1,28 +1,26 @@
 package com.minecraftcitiesnetwork.health.disease.model.infection;
 
+import com.minecraftcitiesnetwork.health.disease.infection.ConsumptionInfectionCriteria;
+import com.minecraftcitiesnetwork.health.disease.infection.InfectionCriteria;
 import org.bukkit.Material;
 import org.jetbrains.annotations.NotNull;
-import com.minecraftcitiesnetwork.health.disease.infection.ConsumptionInfectionCriteria;
-import com.minecraftcitiesnetwork.health.disease.infection.DefaultInfectionCriteria;
-import com.minecraftcitiesnetwork.health.disease.infection.InfectionCriteria;
+import org.spongepowered.configurate.objectmapping.ConfigSerializable;
+import org.spongepowered.configurate.objectmapping.meta.Setting;
 
-import javax.annotation.Nonnull;
 import java.util.Set;
 
+@ConfigSerializable
 public record ConsumptionData(
-        @Nonnull Set<Material> items,
-        @Nonnull Set<String> nexoItems
+        @Setting("minecraft-items") @NotNull Set<Material> items,
+        @Setting @NotNull Set<String> nexoItems
 ) implements InfectionCriteriaData {
 
-    public ConsumptionData(@Nonnull Set<Material> items, @Nonnull Set<String> nexoItems) {
-        this.items = Set.copyOf(items);
-        this.nexoItems = Set.copyOf(nexoItems);
-    }
-
-    @NotNull
-    @Override
-    public InfectionCriteriaType type() {
-        return DefaultInfectionCriteria.CONSUMPTION;
+    public ConsumptionData {
+        if (items.isEmpty() && nexoItems.isEmpty()) {
+            throw new IllegalArgumentException("At least one of minecraft-items or nexo-items must be given");
+        }
+        items = Set.copyOf(items);
+        nexoItems = Set.copyOf(nexoItems);
     }
 
     @NotNull

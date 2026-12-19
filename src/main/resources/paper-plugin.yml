@@ -1,0 +1,133 @@
+name: Health
+version: "${version}"
+main: com.minecraftcitiesnetwork.health.DiseasePlugin
+loader: com.minecraftcitiesnetwork.health.HealthPluginLoader
+api-version: "26.3"
+description: Diseases, symptoms, treatments and vaccines for players.
+authors: [md5sha256, Technofied, zeltuv]
+
+dependencies:
+  server:
+    WorldEdit:
+      load: BEFORE
+      required: true
+      join-classpath: true
+    WorldGuard:
+      load: BEFORE
+      required: true
+      join-classpath: true
+    Nexo:
+      load: BEFORE
+      required: true
+      join-classpath: true
+    PlaceholderAPI:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    Essentials:
+      load: BEFORE
+      required: false
+      join-classpath: true
+
+# Declared flat: a bundle names its children. A child is granted along with its bundle whatever its own
+# default is, so nothing with "default: op" may sit under health.user, which everyone holds.
+permissions:
+  health.bypass:
+    description: "Set to true to become invulnerable to all diseases"
+    default: op
+  health.bypass.treatment-regions:
+    description: "Bypass treatment-disabled regions when treating others"
+    default: op
+  health.admin:
+    description: "Admin permission"
+    default: op
+    children:
+      health.command.treat: true
+      health.command.treat.others: true
+      health.command.give.disease: true
+      health.command.give.disease.others: true
+      health.command.setbasin: true
+      health.command.reload: true
+      health.command.symptoms.others: true
+      health.command.sideeffects.others: true
+      health.command.temperature.others: true
+      health.command.bloodtest: true
+      health.command.bloodtest.others: true
+      health.command.vaccines.others: true
+  health.command.treat:
+    description: "Permission to use /health treat on themselves"
+    default: op
+  health.command.treat.others:
+    description: "Permission to use /health treat on other players"
+    default: op
+  health.command.give.disease:
+    description: "Permission to give themselves a disease"
+    default: op
+  health.command.give.disease.others:
+    description: "Permission to give a player a disease"
+    default: op
+  health.command.setbasin:
+    description: "Permission to use the setbasin command"
+    default: op
+  health.command.reload:
+    description: "Permission to reload the plugin"
+    default: op
+  health.command.symptoms.others:
+    description: "Permission to view symptoms of others"
+    default: op
+  health.command.sideeffects.others:
+    description: "Permission to view side effects of others"
+    default: op
+  health.command.temperature.others:
+    description: "Permission to view another player's body temperature"
+    default: op
+  health.command.bloodtest:
+    description: "Permission to run a blood test on themselves"
+    default: op
+  health.command.bloodtest.others:
+    description: "Permission to run a blood test on another player"
+    default: op
+  health.command.vaccines.others:
+    description: "Permission to view vaccines of others"
+    default: op
+  health.user:
+    description: "User permissions"
+    default: true
+    children:
+      health.command.symptoms: true
+      health.command.sideeffects: true
+      health.command.temperature: true
+      health.command.vaccines: true
+      health.command.list: true
+  health.command.symptoms:
+    description: "Permission to view symptoms of themselves"
+    default: true
+  health.command.sideeffects:
+    description: "Permission to view side effects of themselves"
+    default: true
+  health.command.temperature:
+    description: "Permission to view their own body temperature"
+    default: true
+  health.command.vaccines:
+    description: "Permission to view vaccines of themselves"
+    default: true
+  health.command.list:
+    description: "Permission to list game models"
+    default: true
+    children:
+      health.command.list.diseases: true
+      health.command.list.symptoms: true
+      health.command.list.treatments: true
+      health.command.list.vaccines: true
+  health.command.list.diseases:
+    description: "Permission to list and view diseases"
+    default: true
+  health.command.list.symptoms:
+    description: "Permission to list and view symptoms"
+    default: true
+  health.command.list.treatments:
+    description: "Permission to list and view treatments"
+    default: true
+  health.command.list.vaccines:
+    description: "Permission to list and view vaccines"
+    default: true

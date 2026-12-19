@@ -2,18 +2,16 @@ package com.minecraftcitiesnetwork.health.utils.model;
 
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
-import net.kyori.adventure.key.Key;
 import org.bukkit.Keyed;
+import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
-import org.checkerframework.checker.nullness.qual.Nullable;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.serialize.SerializationException;
-import org.spongepowered.configurate.serialize.TypeSerializer;
 
 import java.lang.reflect.Type;
 import java.util.Locale;
 
-public class RegistrySerializer<T extends Keyed> implements TypeSerializer<T> {
+public class RegistrySerializer<T extends Keyed> extends ReadOnlySerializer<T> {
 
     private final Registry<T> registry;
 
@@ -31,17 +29,11 @@ public class RegistrySerializer<T extends Keyed> implements TypeSerializer<T> {
         if (key == null) {
             return null;
         }
-        return this.registry.get(Key.key(key.toLowerCase(Locale.ENGLISH)));
-    }
-
-    @Override
-    public void serialize(Type type,
-                          @Nullable T obj,
-                          ConfigurationNode node) throws SerializationException {
-        if (obj == null) {
-            node.set(String.class, null);
-            return;
+        NamespacedKey namespacedKey = NamespacedKey.fromString(key.toLowerCase(Locale.ENGLISH));
+        T value = namespacedKey == null ? null : this.registry.get(namespacedKey);
+        if (value == null) {
+            throw new SerializationException("Unknown " + type.getTypeName() + " key: " + key);
         }
-        node.set(obj.key().toString().toLowerCase(Locale.ENGLISH));
+        return value;
     }
 }

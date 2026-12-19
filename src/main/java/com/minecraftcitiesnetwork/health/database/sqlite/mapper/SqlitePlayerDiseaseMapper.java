@@ -1,7 +1,5 @@
 package com.minecraftcitiesnetwork.health.database.sqlite.mapper;
 
-import org.apache.ibatis.annotations.Arg;
-import org.apache.ibatis.annotations.ConstructorArgs;
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Param;
@@ -17,27 +15,22 @@ public interface SqlitePlayerDiseaseMapper extends PlayerDiseaseMapper {
 
     @Override
     @Select("""
-            SELECT player_uuid, disease_id, symptom_id
-            FROM PLAYER_DISEASE_LOOKUP
-            WHERE player_uuid = #{playerUuid}
+            SELECT playerUuid, diseaseId
+            FROM PlayerDisease
+            WHERE playerUuid = #{playerUuid}
             """)
-    @ConstructorArgs({
-            @Arg(column = "player_uuid", javaType = UUID.class),
-            @Arg(column = "disease_id", javaType = String.class),
-            @Arg(column = "symptom_id", javaType = String.class)
-    })
     @NotNull
     List<PlayerDiseaseRow> selectByPlayer(@Param("playerUuid") @NotNull UUID playerUuid);
 
     @Override
     @Insert("""
-            INSERT INTO PLAYER_DISEASE_LOOKUP
-                (player_uuid, disease_id, symptom_id)
-            VALUES (#{playerUuid}, #{diseaseId}, #{symptomId})
+            INSERT INTO PlayerDisease
+                (playerUuid, diseaseId)
+            VALUES (#{playerUuid}, #{diseaseId})
             """)
     void insert(@NotNull PlayerDiseaseRow row);
 
     @Override
-    @Delete("DELETE FROM PLAYER_DISEASE_LOOKUP WHERE player_uuid = #{playerUuid}")
+    @Delete("DELETE FROM PlayerDisease WHERE playerUuid = #{playerUuid}")
     void deleteByPlayer(@Param("playerUuid") @NotNull UUID playerUuid);
 }

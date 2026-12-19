@@ -1,0 +1,12 @@
+id: flu
+name: Flu
+description: Flu description
+cure-message: You recover from Flu.
+infection-message: You caught Flu.
+infection-data:
+  infection-chance-percent: 0.0
+  check-interval: 1s
+  infection-criterion: []
+symptoms:
+- id: cough
+  chance-percent: 100.0

@@ -1,10 +1,14 @@
 package com.minecraftcitiesnetwork.health.utils.registry;
 
-import javax.annotation.Nonnull;
+import net.kyori.adventure.text.Component;
+import org.jetbrains.annotations.NotNull;
+
 
 public interface Identifiable {
 
-    @Nonnull
+    @NotNull
     String id();
 
+    @NotNull
+    Component name();
 }

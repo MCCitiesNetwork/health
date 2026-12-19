@@ -1,51 +1,50 @@
 package com.minecraftcitiesnetwork.health.configuration;
 
-import org.bukkit.plugin.Plugin;
-import org.spongepowered.configurate.ConfigurateException;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
-import java.io.File;
-import java.nio.file.Path;
+import com.minecraftcitiesnetwork.health.utils.model.Serializers;
+import java.io.IOException;
+import java.util.Set;
 
 /**
  * Loads {@code configuration.yml} into {@link PluginRootConfig} (Configurate {@code @ConfigSerializable} records).
  */
 public final class PluginConfiguration {
 
-    private static final String FILE_STEM = "configuration";
+    /** Maps whose entries the operator chooses, so one they removed is not a missing setting. */
+    static final Set<String> OPERATOR_DEFINED = Set.of(
+            "scope.disabled-regions",
+            "temperature.armor",
+            "temperature.biome-offset",
+            "temperature.biome-stay");
 
-    private File file;
-    private PluginRootConfig root;
+    private static final String FILE_NAME = "configuration.yml";
 
-    @Nonnull
+    private final BundledFiles files;
+    private volatile PluginRootConfig root;
+
+    public PluginConfiguration(@NotNull BundledFiles files) {
+        this.files = files;
+    }
+
+    @NotNull
     public PluginRootConfig root() {
         return this.root;
     }
 
-    public void initialize(Plugin plugin) {
-        this.file = new File(plugin.getDataFolder(), FILE_STEM + ".yml");
-        if (!this.file.exists()) {
-            plugin.saveResource(FILE_STEM + ".yml", false);
-        }
-        reload();
-        plugin.getLogger().info(FILE_STEM + ".yml loaded successfully !");
+    /** Reads the file without putting it into effect. Safe off the main thread. */
+    @NotNull
+    public PluginRootConfig read() throws IOException {
+        return this.files.read(FILE_NAME, OPERATOR_DEFINED, Serializers.createDefaults())
+                .require(PluginRootConfig.class);
     }
 
-    public void reload() {
-        Path path = this.file.toPath();
-        try {
-            this.root = YamlMappingLoader.loadPluginRoot(path);
-        } catch (ConfigurateException e) {
-            throw new IllegalStateException("Failed to load " + FILE_STEM + ".yml", e);
-        }
+    public void apply(@NotNull PluginRootConfig loaded) {
+        this.root = loaded;
     }
 
-    @Nonnull
+    @NotNull
     public String coloredPlaceholderNone() {
-        String raw = this.root.placeholders().none();
-        if (raw == null) {
-            return "";
-        }
-        return raw.replace('&', '§');
+        return this.root.placeholders().none().replace('&', '§');
     }
 }

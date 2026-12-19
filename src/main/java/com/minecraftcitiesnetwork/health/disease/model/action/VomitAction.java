@@ -9,8 +9,8 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Vector;
 import com.minecraftcitiesnetwork.health.disease.SymptomHolder;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -20,23 +20,19 @@ public class VomitAction extends Action {
     private final int count;
     private final int despawnTicks;
 
-    public VomitAction(int interval, @Nonnull List<Material> items, int count, int despawnTicks) {
-        super(ActionType.VOMIT, interval);
+    public VomitAction(int interval, @NotNull List<Material> items, int count, int despawnTicks) {
+        super(interval);
         this.items = List.copyOf(items);
         this.count = count;
         this.despawnTicks = despawnTicks;
     }
 
     @Override
-    public void apply(OnlinePlayer onlinePlayer, @Nonnull SymptomHolder holder) {
+    public void apply(OnlinePlayer onlinePlayer, @NotNull SymptomHolder holder) {
         Player player = onlinePlayer.getPlayer();
         for (int i = 0; i < this.count; i++) {
             Bukkit.getScheduler().runTaskLater(onlinePlayer.getPlugin(), () -> dropItem(player), i);
         }
-    }
-
-    @Override
-    public void remove(OnlinePlayer onlinePlayer) {
     }
 
     private void dropItem(Player player) {
@@ -54,25 +50,12 @@ public class VomitAction extends Action {
 
         Item item = player.getWorld().dropItem(loc, new ItemStack(material));
         item.setVelocity(direction);
-        item.setPickupDelay(32767);
+        item.setCanPlayerPickup(false);
         item.setPersistent(false);
 
         int despawnRate = 6000;
         if (this.despawnTicks < despawnRate) {
             item.setTicksLived(despawnRate - this.despawnTicks);
         }
-    }
-
-    @Nonnull
-    public List<Material> getItems() {
-        return this.items;
-    }
-
-    public int getCount() {
-        return this.count;
-    }
-
-    public int getDespawnTicks() {
-        return this.despawnTicks;
     }
 }

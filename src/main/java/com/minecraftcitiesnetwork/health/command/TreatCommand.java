@@ -1,5 +1,6 @@
 package com.minecraftcitiesnetwork.health.command;
 
+import com.minecraftcitiesnetwork.health.Permissions;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -17,12 +18,11 @@ import com.minecraftcitiesnetwork.health.localization.MessageContainer;
 import com.minecraftcitiesnetwork.health.manager.impl.PlayerManager;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import com.minecraftcitiesnetwork.health.utils.registry.GameModelRegistry;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
-import java.util.ArrayList;
-import java.util.Collection;
+import java.util.List;
 
-public class TreatCommand<C extends CommandSourceStack> implements CloudCommand<C> {
+public class TreatCommand implements CloudCommand {
 
     private static final CloudKey<Player> KEY_PLAYER = CloudKey.of("player", Player.class);
     private static final CommandFlag<Void> FLAG_SIDE_EFFECTS = CommandFlag.builder("sideeffects")
@@ -33,39 +33,48 @@ public class TreatCommand<C extends CommandSourceStack> implements CloudCommand<
     private final MessageContainer messageContainer;
 
     public TreatCommand(
-            @Nonnull PlayerManager playerManager,
-            @Nonnull GameModelRegistry<Disease> diseaseRegistry,
-            @Nonnull MessageContainer messageContainer
+            @NotNull PlayerManager playerManager,
+            @NotNull GameModelRegistry<Disease> diseaseRegistry,
+            @NotNull MessageContainer messageContainer
     ) {
         this.playerManager = playerManager;
         this.messageContainer = messageContainer;
-        this.diseaseFlag = CommandFlag.builder("disease")
+        this.diseaseFlag = CommandFlag.<CommandSourceStack>builder("disease")
                 .withAliases("d")
                 .asRepeatable()
-                .withComponent(RegistryParser.registryParser(Disease.class, diseaseRegistry))
-                .withPermission("health.admin.treat.others")
+                .withComponent(RegistryParser.registryParser(Disease.class, diseaseRegistry, messageContainer))
                 .build();
     }
 
     @Override
-    public Command.Builder<C> configure(Command.Builder<C> builder) {
+    public Command.Builder<CommandSourceStack> configure(Command.Builder<CommandSourceStack> builder) {
         return builder.literal("treat")
-                .permission("health.admin.treat")
+                .permission(Permissions.TREAT)
                 .required(KEY_PLAYER, PlayerParser.playerParser())
                 .flag(this.diseaseFlag)
                 .flag(FLAG_SIDE_EFFECTS)
                 .handler(this::handle);
     }
 
-    private void handle(@Nonnull CommandContext<C> context) {
-        OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(context.get(KEY_PLAYER));
+    /** The target decides: {@code treat} covers yourself, anyone else needs {@code treat.others}. */
+    static boolean mayTreat(@NotNull CommandSender sender, @NotNull Player target) {
+        return sender.equals(target) || sender.hasPermission(Permissions.TREAT_OTHERS);
+    }
+
+    private void handle(@NotNull CommandContext<CommandSourceStack> context) {
+        Player target = context.get(KEY_PLAYER);
         CommandSender sender = context.sender().getSender();
+        if (!mayTreat(sender, target)) {
+            sender.sendMessage(this.messageContainer.prefixedMessageFor("command.treat.others-denied"));
+            return;
+        }
+        OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(target);
         if (onlinePlayer == null) {
-            CommandUtil.sendSessionNotReady(this.messageContainer, sender);
+            CommandUtil.sendSessionNotReady(this.messageContainer, this.playerManager, sender, target);
             return;
         }
         if (context.flags().isPresent(FLAG_SIDE_EFFECTS)) {
-            String key = onlinePlayer.getTreatments().isEmpty()
+            String key = onlinePlayer.flattenActiveSideEffects().isEmpty()
                     ? "player-cured.side-effects-none"
                     : "player-cured.side-effects";
             Component finalMessage = this.messageContainer.prefixedTemplate(key,
@@ -74,38 +83,17 @@ public class TreatCommand<C extends CommandSourceStack> implements CloudCommand<
             sender.sendMessage(finalMessage);
             return;
         }
-        if (!context.flags().contains(this.diseaseFlag)) {
-            // cure all
-            Collection<Disease> diseases = onlinePlayer.getDiseases()
-                    .values()
-                    .stream()
-                    .toList();
-            Collection<Component> diseaseNames = diseases.stream().map(Disease::displayName).toList();
+        List<Disease> cured;
+        if (context.flags().contains(this.diseaseFlag)) {
+            cured = context.flags().getAll(this.diseaseFlag).stream().filter(onlinePlayer::removeDisease).toList();
+        } else {
+            cured = onlinePlayer.getDiseases();
             onlinePlayer.removeAllDiseases();
-            Component cureMessage = CommandUtil.getCureMessage(this.messageContainer, onlinePlayer, diseaseNames);
-            sender.sendMessage(cureMessage);
-            if (!sender.equals(onlinePlayer.getPlayer())) {
-                sendCureMessages(onlinePlayer.getPlayer(), diseases);
-            }
-            return;
         }
-        Collection<Disease> toCure = context.flags().getAll(this.diseaseFlag);
-        Collection<Disease> actuallyCured = new ArrayList<>();
-        for (Disease disease : toCure) {
-            if (onlinePlayer.removeDisease(disease)) {
-                actuallyCured.add(disease);
-            }
+        sender.sendMessage(CommandUtil.getCureMessage(this.messageContainer, onlinePlayer,
+                cured.stream().map(Disease::name).toList()));
+        if (!sender.equals(target)) {
+            cured.forEach(disease -> target.sendMessage(disease.data().cureMessage()));
         }
-        Component cureMessage = CommandUtil.getCureMessage(this.messageContainer,
-                onlinePlayer,
-                actuallyCured.stream().map(Disease::displayName).toList());
-        sender.sendMessage(cureMessage);
-        if (!sender.equals(onlinePlayer.getPlayer())) {
-            sendCureMessages(onlinePlayer.getPlayer(), actuallyCured);
-        }
-    }
-
-    private void sendCureMessages(@Nonnull Player player, Collection<Disease> cured) {
-        cured.forEach(disease -> player.sendMessage(disease.data().cureMessage()));
     }
 }

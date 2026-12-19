@@ -1,13 +1,13 @@
 package com.minecraftcitiesnetwork.health.command;
 
-
+import io.papermc.paper.command.brigadier.CommandSourceStack;
 import org.incendo.cloud.Command;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 
-public interface CloudCommand<C> {
+public interface CloudCommand {
 
-    @Nonnull
-    Command.Builder<C> configure(@Nonnull Command.Builder<C> builder);
+    @NotNull
+    Command.Builder<CommandSourceStack> configure(@NotNull Command.Builder<CommandSourceStack> builder);
 
 }

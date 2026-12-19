@@ -1,30 +1,23 @@
 package com.minecraftcitiesnetwork.health.disease;
 
+import com.minecraftcitiesnetwork.health.database.VaccineRecord;
+import com.minecraftcitiesnetwork.health.disease.model.VaccineModelData;
 import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
-import com.minecraftcitiesnetwork.health.database.VaccineRecord;
-import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import com.minecraftcitiesnetwork.health.utils.registry.GameModelRegistry;
-import com.minecraftcitiesnetwork.health.utils.registry.Identifiable;
 
-import javax.annotation.Nonnull;
-import java.time.Instant;
-import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
-public class Vaccine implements Identifiable {
+public final class Vaccine implements Administerable {
 
     private final VaccineModelData data;
     private final Set<Disease> protectedDiseases;
 
-    public Vaccine(@Nonnull GameModelRegistry<Disease> diseaseRegistry, @Nonnull VaccineModelData data) {
+    public Vaccine(@NotNull GameModelRegistry<Disease> diseaseRegistry, @NotNull VaccineModelData data) {
         this.data = data;
-        this.protectedDiseases = data.protectedDiseases().stream()
-                .map(diseaseRegistry::getFor)
-                .filter(Optional::isPresent)
-                .map(Optional::get)
-                .collect(Collectors.toUnmodifiableSet());
+        this.protectedDiseases = diseaseRegistry.mapIds(data.protectedDiseases()).collect(Collectors.toUnmodifiableSet());
     }
 
     @NotNull
@@ -33,43 +26,69 @@ public class Vaccine implements Identifiable {
         return this.data.id();
     }
 
-    @Nonnull
+    @NotNull
+    @Override
     public Component name() {
         return this.data.name();
     }
 
-    @Nonnull
+    @NotNull
+    @Override
+    public String nexoId() {
+        return this.data.nexoId();
+    }
+
+    @Override
+    public boolean selfAdministerable() {
+        return this.data.selfAdministerable();
+    }
+
+    @Override
+    public boolean administerableToOthers() {
+        return this.data.administerableToOthers();
+    }
+
+    @NotNull
     public VaccineModelData data() {
         return this.data;
     }
 
-    @Nonnull
+    @NotNull
     public Set<Disease> protectedDiseases() {
         return this.protectedDiseases;
     }
 
-    public boolean isProtected(@Nonnull Disease disease) {
+    public boolean isProtected(@NotNull Disease disease) {
         return this.protectedDiseases.contains(disease);
     }
 
-    public boolean removeIfInvalid(@Nonnull OnlinePlayer player) {
-        Instant now = Instant.now();
-        boolean expired = player.getPlayerData().vaccine(this.id())
-                .map(vaccineRecord -> now.isAfter(vaccineRecord.protectionExpiry()))
-                .orElse(false);
-        if (expired) {
-            removeFrom(player);
-        }
-        return expired;
+    /**
+     * Whether the dose took, which {@code protection-rate-percent} of doses do. It is decided once per dose: the
+     * same player, vaccine and expiry always give the same answer, so it holds through relogs and restarts, and a
+     * new dose is decided again. Raising the rate takes protection from nobody.
+     */
+    public boolean doseTook(@NotNull UUID player, @NotNull VaccineRecord dose) {
+        return doseDraw(player, dose) < this.data.protectionRatePercent();
     }
 
-    public void applyTo(@Nonnull OnlinePlayer player) {
-        Instant expiry = Instant.now().plus(this.data.protectionLength());
-        player.getPlayerData().addVaccine(new VaccineRecord(this.id(), expiry));
+    /**
+     * A fixed number from 0 up to 100 for the dose. The expiry counts to the second, as a saved one may have lost
+     * the finer part.
+     */
+    private static double doseDraw(@NotNull UUID player, @NotNull VaccineRecord dose) {
+        long hash = mix(player.getMostSignificantBits());
+        hash = mix(hash ^ player.getLeastSignificantBits());
+        hash = mix(hash ^ dose.vaccineId().hashCode());
+        hash = mix(hash ^ dose.protectionExpiry().getEpochSecond());
+        // The top 53 bits as a fraction from 0 up to 1.
+        return (hash >>> 11) * 0x1.0p-53 * 100;
     }
 
-    public void removeFrom(@Nonnull OnlinePlayer player) {
-        player.getPlayerData().removeVaccine(this.id());
+    /** SplitMix64's step, written out so the draws never change with the JDK. */
+    private static long mix(long value) {
+        long z = value + 0x9E3779B97F4A7C15L;
+        z = (z ^ (z >>> 30)) * 0xBF58476D1CE4E5B9L;
+        z = (z ^ (z >>> 27)) * 0x94D049BB133111EBL;
+        return z ^ (z >>> 31);
     }
-
 }

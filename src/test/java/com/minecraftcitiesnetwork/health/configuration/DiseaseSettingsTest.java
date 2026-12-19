@@ -7,22 +7,24 @@ import java.time.Duration;
 
 class DiseaseSettingsTest {
 
-    @Test
-    void defaultsApplyWhenAllFieldsAbsent() {
-        DiseaseSettings settings = new DiseaseSettings(null, null, null, null, null);
-        Assertions.assertEquals(DiseaseSettings.DEFAULT_WASH_BASIN_EFFECTIVE, settings.washBasinEffective());
-        Assertions.assertEquals(DiseaseSettings.DEFAULT_BLOODSTREAM_REDUCTION_INTERVAL,
-                settings.bloodstreamReductionInterval());
-        Assertions.assertEquals(DiseaseSettings.DEFAULT_BLOODSTREAM_DOSE_UNITS, settings.bloodstreamDoseUnits());
-        Assertions.assertEquals(DiseaseSettings.DEFAULT_BLOOD_TEST_DISPLAY_DIVISOR,
-                settings.bloodTestDisplayDivisor());
+    private static DiseaseSettings settings(int doseUnits, double displayDivisor) {
+        return new DiseaseSettings(Duration.ofSeconds(30), null, Duration.ofMinutes(2), doseUnits, displayDivisor);
     }
 
     @Test
-    void providedDurationsOverrideDefaults() {
-        DiseaseSettings settings = new DiseaseSettings(
-                Duration.ofSeconds(45), null, Duration.ofMinutes(5), null, null);
-        Assertions.assertEquals(Duration.ofSeconds(45), settings.washBasinEffective());
-        Assertions.assertEquals(Duration.ofMinutes(5), settings.bloodstreamReductionInterval());
+    void positiveValuesAreUsedAsConfigured() {
+        DiseaseSettings settings = settings(3, 25.0D);
+
+        Assertions.assertEquals(3, settings.bloodstreamDoseUnits());
+        Assertions.assertEquals(25.0D, settings.bloodTestDisplayDivisor());
+    }
+
+    @Test
+    void aDoseOrDivisorOfZeroOrLessFallsBackToTheDefault() {
+        DiseaseSettings settings = settings(0, -1.0D);
+
+        Assertions.assertEquals(DiseaseSettings.DEFAULT_BLOODSTREAM_DOSE_UNITS, settings.bloodstreamDoseUnits());
+        Assertions.assertEquals(DiseaseSettings.DEFAULT_BLOOD_TEST_DISPLAY_DIVISOR,
+                settings.bloodTestDisplayDivisor());
     }
 }

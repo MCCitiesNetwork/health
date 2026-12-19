@@ -1,0 +1,15 @@
+id: jungle-fever
+name: Jungle Fever
+description: Jungle Fever description
+cure-message: You recover from Jungle Fever.
+infection-message: You caught Jungle Fever.
+infection-data:
+  infection-chance-percent: 100.0
+  check-interval: 1s
+  infection-criterion:
+  - type: BIOME
+    allowed-biomes:
+    - minecraft:jungle
+symptoms:
+- id: cough
+  chance-percent: 100.0

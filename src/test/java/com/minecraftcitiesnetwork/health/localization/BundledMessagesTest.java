@@ -1,19 +1,20 @@
 package com.minecraftcitiesnetwork.health.localization;
 
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.spongepowered.configurate.serialize.TypeSerializerCollection;
+import com.minecraftcitiesnetwork.health.configuration.BundledFiles;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.logging.Logger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -41,24 +42,32 @@ class BundledMessagesTest {
             "duration.second-one", "duration.second-other",
             "duration.millisecond-one", "duration.millisecond-other");
 
+    /** Names paths in configuration.yml, some under a section messages.yml also has. Sends no messages. */
+    private static final String SETTINGS_SOURCE = "PluginConfiguration.java";
+
+    @TempDir
+    private static Path folder;
+
     private static MessageContainer messages;
     private static Set<String> namespaces;
 
     @BeforeAll
     static void loadBundledMessages() throws IOException {
-        Path empty = Files.createTempFile("messages-overlay", ".yml");
-        try (InputStream bundled = BundledMessagesTest.class.getResourceAsStream("/messages.yml")) {
-            Assertions.assertNotNull(bundled, "messages.yml is missing from the jar resources");
-            messages = new MessageContainer();
-            messages.load(MessagesYamlLoader.load(empty, bundled));
-        } finally {
-            Files.deleteIfExists(empty);
-        }
+        messages = load("");
         namespaces = new TreeSet<>();
         for (String key : messages.keys()) {
             int dot = key.indexOf('.');
             namespaces.add(dot < 0 ? key : key.substring(0, dot));
         }
+    }
+
+    /** Loads an operator's file with this content, as the plugin does. */
+    private static MessageContainer load(String yaml) throws IOException {
+        Files.writeString(folder.resolve("messages.yml"), yaml);
+        MessageContainer container = new MessageContainer();
+        container.load(MessagesYamlLoader.load(new BundledFiles(folder, Logger.getLogger("test"))
+                .read("messages.yml", Set.of(), TypeSerializerCollection.defaults())));
+        return container;
     }
 
     /**
@@ -70,6 +79,9 @@ class BundledMessagesTest {
         Set<String> found = new TreeSet<>();
         try (Stream<Path> files = Files.walk(SOURCE_ROOT)) {
             for (Path file : files.filter(p -> p.toString().endsWith(".java")).toList()) {
+                if (file.endsWith(SETTINGS_SOURCE)) {
+                    continue;
+                }
                 Matcher matcher = KEY_LITERAL.matcher(Files.readString(file));
                 while (matcher.find()) {
                     String literal = matcher.group(1);
@@ -90,7 +102,7 @@ class BundledMessagesTest {
         Set<String> used = keysUsedInSource();
         Assertions.assertFalse(used.isEmpty(), "key scan found nothing — the scan itself is broken");
         List<String> missing = Stream.concat(used.stream(), CONCATENATED_KEYS.stream())
-                .filter(key -> !messages.has(key))
+                .filter(key -> !messages.keys().contains(key))
                 .sorted()
                 .toList();
         Assertions.assertTrue(missing.isEmpty(), "messages.yml is missing keys used by code: " + missing);
@@ -133,49 +145,35 @@ class BundledMessagesTest {
     void blankMessageRendersEmptyRatherThanItsKeyName() throws IOException {
         // Setting a key to "" is how an operator switches a message off, so it has to survive
         // loading as a present-but-empty key rather than an absent one.
-        Path file = Files.createTempFile("messages-blank", ".yml");
-        try {
-            Files.writeString(file, "sample:\n  blank: \"\"\n");
-            MessageContainer container = new MessageContainer();
-            container.load(MessagesYamlLoader.load(file, null));
-            Assertions.assertTrue(container.has("sample.blank"));
-            Assertions.assertEquals("", container.plaintextTemplate("sample.blank"));
-        } finally {
-            Files.deleteIfExists(file);
-        }
+        MessageContainer container = load("sample:\n  blank: \"\"\n");
+
+        Assertions.assertTrue(container.keys().contains("sample.blank"));
+        Assertions.assertEquals("", container.plaintextTemplate("sample.blank"));
     }
 
     @Test
     void legacyPrefixTagIsStrippedFromOperatorFiles() throws IOException {
         // Every pre-4.1 messages.yml writes <prefix> into its messages; the prefix is now prepended
         // by the sending code, so the tag has to be dropped rather than shown literally.
-        Path file = Files.createTempFile("messages-legacy", ".yml");
-        try {
-            Files.writeString(file, "sample:\n  line: \"<prefix> <grey>Reloaded.\"\n");
-            MessageContainer container = new MessageContainer();
-            container.load(MessagesYamlLoader.load(file, null));
-            Assertions.assertEquals("Reloaded.", container.plaintextMessageFor("sample.line"));
-        } finally {
-            Files.deleteIfExists(file);
-        }
+        MessageContainer container = load("sample:\n  line: \"<prefix> <grey>Reloaded.\"\n");
+
+        Assertions.assertEquals("Reloaded.", container.plaintextMessageFor("sample.line"));
     }
 
     @Test
     void operatorFileOverridesBundledDefaultsPerKey() throws IOException {
-        Path file = Files.createTempFile("messages-partial", ".yml");
-        try {
-            Files.writeString(file, "reload:\n  complete: \"done\"\n");
-            MessageContainer container = new MessageContainer();
-            try (InputStream bundled = BundledMessagesTest.class.getResourceAsStream("/messages.yml")) {
-                container.load(MessagesYamlLoader.load(file, bundled));
-            }
-            Assertions.assertEquals("done", container.plaintextMessageFor("reload.complete"));
-            Component untouched = container.messageFor("reload.commencing");
-            Assertions.assertNotEquals("reload.commencing",
-                    PlainTextComponentSerializer.plainText().serialize(untouched),
-                    "a key absent from the operator's file should fall back to the bundled default");
-        } finally {
-            Files.deleteIfExists(file);
-        }
+        MessageContainer container = load("reload:\n  complete: \"done\"\n");
+
+        Assertions.assertEquals("done", container.plaintextMessageFor("reload.complete"));
+        Assertions.assertEquals(messages.plaintextMessageFor("reload.commencing"),
+                container.plaintextMessageFor("reload.commencing"));
+    }
+
+    @Test
+    void aKeyWithNoValueTakesTheBundledMessage() throws IOException {
+        MessageContainer container = load("reload:\n  complete:\n");
+
+        Assertions.assertEquals(messages.plaintextMessageFor("reload.complete"),
+                container.plaintextMessageFor("reload.complete"));
     }
 }

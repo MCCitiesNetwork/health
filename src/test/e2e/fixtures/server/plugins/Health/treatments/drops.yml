@@ -1,0 +1,6 @@
+id: drops
+name: Drops
+nexo-id: e2e_drops
+curable-diseases:
+- flu
+administerable-to-others: false

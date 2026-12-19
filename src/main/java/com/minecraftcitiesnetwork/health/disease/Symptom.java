@@ -1,7 +1,6 @@
 package com.minecraftcitiesnetwork.health.disease;
 
 import net.kyori.adventure.text.Component;
-import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import com.minecraftcitiesnetwork.health.Permissions;
@@ -12,14 +11,12 @@ import com.minecraftcitiesnetwork.health.utils.TaskContainer;
 import com.minecraftcitiesnetwork.health.utils.model.SoundData;
 import com.minecraftcitiesnetwork.health.utils.registry.Identifiable;
 
-import javax.annotation.Nonnull;
-import java.util.Objects;
 
 public class Symptom implements Identifiable {
 
     private final SymptomModelData data;
 
-    public Symptom(@Nonnull SymptomModelData symptomModelData) {
+    public Symptom(@NotNull SymptomModelData symptomModelData) {
         this.data = symptomModelData;
     }
 
@@ -29,76 +26,62 @@ public class Symptom implements Identifiable {
         return this.data.id();
     }
 
-    @Nonnull
+    @NotNull
+    @Override
     public Component name() {
         return this.data.name();
     }
 
-    @Nonnull
+    @NotNull
     public SymptomModelData data() {
         return this.data;
     }
 
-    @Override
-    public boolean equals(Object other) {
-        if (this == other) {
-            return true;
-        }
-        if (!(other instanceof Symptom that)) {
-            return false;
-        }
-        return this.id().equals(that.id());
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hashCode(this.id());
-    }
-
-    public void applyEffects(@Nonnull OnlinePlayer onlinePlayer,
-                             @Nonnull SymptomHolder holder,
-                             @Nonnull EffectSource source) {
+    public void applyEffects(@NotNull OnlinePlayer onlinePlayer,
+                             @NotNull SymptomHolder holder,
+                             @NotNull EffectSource source) {
         Player player = onlinePlayer.getPlayer();
+        TaskContainer tasks = onlinePlayer.startSymptom(new SymptomCause(holder, this));
         if (source.announces()) {
             player.sendMessage(this.data.symptomMessage());
         }
-        TaskContainer taskContainer = onlinePlayer.getTaskContainer(this);
         for (Action action : this.data.actions()) {
-            if (action.getInterval() == -1) {
-                if (!player.hasPermission(Permissions.BYPASS_PERMISSION)) {
-                    action.apply(onlinePlayer, holder);
-                }
-            } else {
-                taskContainer.scheduleRepeatingTask(() -> {
-                    if (onlinePlayer.isAfk()) {
-                        return;
-                    }
-                    if (!player.hasPermission(Permissions.BYPASS_PERMISSION)) {
-                        action.apply(onlinePlayer, holder);
-                    }
-                }, action.getInterval());
+            if (action.getInterval() != -1) {
+                repeat(onlinePlayer, tasks, action.getInterval(), () -> action.apply(onlinePlayer, holder));
+            } else if (!player.hasPermission(Permissions.BYPASS_PERMISSION)) {
+                action.apply(onlinePlayer, holder);
             }
         }
         for (SoundData sound : this.data.sounds()) {
-            int interval = sound.intervalTicks();
-            taskContainer.scheduleRepeatingTask(() -> {
-                if (onlinePlayer.isAfk() || player.hasPermission(Permissions.BYPASS_PERMISSION)) {
-                    return;
-                }
-                World world = player.getWorld();
-                world.playSound(player.getLocation(),
-                        sound.sound(),
-                        sound.yaw(),
-                        sound.pitch());
-            }, interval);
+            repeat(onlinePlayer, tasks, sound.intervalTicks(), () -> player.getWorld().playSound(player.getLocation(),
+                    sound.sound(), sound.volume(), sound.pitch()));
         }
     }
 
-    public void removeEffects(@Nonnull OnlinePlayer onlinePlayer) {
-        Player player = onlinePlayer.getPlayer();
-        onlinePlayer.shutdownTasks(this);
-        for (Action action : this.data.actions()) {
-            action.remove(onlinePlayer);
+    /** Repeats an effect, which pauses while the player is AFK or may bypass symptoms. */
+    private static void repeat(@NotNull OnlinePlayer onlinePlayer, @NotNull TaskContainer tasks, int intervalTicks,
+                               @NotNull Runnable effect) {
+        tasks.scheduleRepeatingTask(() -> {
+            if (!onlinePlayer.isAfk() && !onlinePlayer.getPlayer().hasPermission(Permissions.BYPASS_PERMISSION)) {
+                effect.run();
+            }
+        }, intervalTicks);
+    }
+
+    /** Stops the effects {@code holder} causes. What another cause still keeps up stays. */
+    public void removeEffects(@NotNull OnlinePlayer onlinePlayer, @NotNull SymptomHolder holder) {
+        if (onlinePlayer.endSymptom(new SymptomCause(holder, this))) {
+            this.data.actions().forEach(action -> action.remove(onlinePlayer));
         }
+    }
+
+    /** Gives back lasting effects that dying removed. Repeating ones never stopped. */
+    public void restoreAfterDeath(@NotNull OnlinePlayer onlinePlayer) {
+        if (onlinePlayer.getPlayer().hasPermission(Permissions.BYPASS_PERMISSION)) {
+            return;
+        }
+        this.data.actions().stream()
+                .filter(action -> action.getInterval() == -1)
+                .forEach(action -> action.restoreAfterDeath(onlinePlayer));
     }
 }

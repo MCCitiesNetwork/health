@@ -1,185 +1,148 @@
 package com.minecraftcitiesnetwork.health;
 
-import org.bukkit.plugin.java.JavaPlugin;
-import com.minecraftcitiesnetwork.health.configuration.DevDummyDataYaml;
+import java.nio.file.Path;
+import com.minecraftcitiesnetwork.health.disease.TreatmentService;
+import com.minecraftcitiesnetwork.health.disease.DisabledRegions;
+import com.minecraftcitiesnetwork.health.basin.HandWashes;
+import com.minecraftcitiesnetwork.health.basin.WashBasinController;
+import com.minecraftcitiesnetwork.health.configuration.BundledFiles;
+import com.minecraftcitiesnetwork.health.configuration.PluginConfiguration;
+import com.minecraftcitiesnetwork.health.configuration.PluginRootConfig;
 import com.minecraftcitiesnetwork.health.database.BlockDatabaseAdapter;
 import com.minecraftcitiesnetwork.health.database.Database;
 import com.minecraftcitiesnetwork.health.database.PlayerDatabaseAdapter;
 import com.minecraftcitiesnetwork.health.database.sqlite.SqliteDatabase;
 import com.minecraftcitiesnetwork.health.database.sqlite.SqliteSchemaMigrator;
-import com.minecraftcitiesnetwork.health.disease.Disease;
-import com.minecraftcitiesnetwork.health.disease.Symptom;
-import com.minecraftcitiesnetwork.health.disease.Treatment;
-import com.minecraftcitiesnetwork.health.disease.Vaccine;
+import com.minecraftcitiesnetwork.health.disease.GameModelLoader;
+import com.minecraftcitiesnetwork.health.disease.LoadedModels;
+import com.minecraftcitiesnetwork.health.essentials.AfkChecker;
+import com.minecraftcitiesnetwork.health.listener.ConsumeListener;
+import com.minecraftcitiesnetwork.health.listener.DamageListener;
+import com.minecraftcitiesnetwork.health.listener.HoldListener;
+import com.minecraftcitiesnetwork.health.listener.InteractListener;
 import com.minecraftcitiesnetwork.health.listener.PlayerListener;
+import com.minecraftcitiesnetwork.health.listener.WashBasinListener;
 import com.minecraftcitiesnetwork.health.localization.MessageContainer;
-import com.minecraftcitiesnetwork.health.localization.MessageDefinitions;
 import com.minecraftcitiesnetwork.health.localization.MessagesYamlLoader;
 import com.minecraftcitiesnetwork.health.manager.IManager;
-import com.minecraftcitiesnetwork.health.configuration.PluginConfiguration;
 import com.minecraftcitiesnetwork.health.manager.impl.BloodstreamManager;
 import com.minecraftcitiesnetwork.health.manager.impl.CommandManager;
-import com.minecraftcitiesnetwork.health.manager.impl.ConfigurationManager;
 import com.minecraftcitiesnetwork.health.manager.impl.DiseaseManager;
-import com.minecraftcitiesnetwork.health.manager.impl.EssentialsManager;
 import com.minecraftcitiesnetwork.health.manager.impl.PlaceholderManager;
 import com.minecraftcitiesnetwork.health.manager.impl.PlayerManager;
-import com.minecraftcitiesnetwork.health.manager.impl.WashBasinManager;
-import com.minecraftcitiesnetwork.health.player.PlayerFactory;
-import com.minecraftcitiesnetwork.health.player.SimplePlayerFactory;
 import com.minecraftcitiesnetwork.health.temperature.TemperatureModifiers;
-import com.minecraftcitiesnetwork.health.utils.ExecutorUtil;
-import javax.annotation.Nonnull;
-import java.io.File;
-import java.io.FileOutputStream;
+import com.minecraftcitiesnetwork.health.utils.DatabaseExecutor;
+import org.bukkit.event.Listener;
+import org.bukkit.plugin.java.JavaPlugin;
+import org.jetbrains.annotations.NotNull;
+import org.spongepowered.configurate.serialize.TypeSerializerCollection;
+
 import java.io.IOException;
-import java.io.InputStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.sql.SQLException;
-import java.util.Collection;
+import java.time.Duration;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
+import java.util.logging.Level;
 
 public class DiseasePlugin extends JavaPlugin {
 
-    private final ExecutorUtil executorUtil = new ExecutorUtil(this);
+    private static final Duration SHUTDOWN_TIMEOUT = Duration.ofSeconds(30);
 
-    private Database database;
-    private BlockDatabaseAdapter blockDatabaseAdapter;
-    private PlayerDatabaseAdapter playerDatabaseAdapter;
-    private PlayerManager playerManager;
-
-    private ConfigurationManager configurationManager;
-    private CommandManager commandManager;
-    private DiseaseManager diseaseManager;
-    private EssentialsManager essentialsManager;
-    private PlaceholderManager placeholderManager;
-    private WashBasinManager washBasinManager;
-    private BloodstreamManager bloodstreamManager;
-    private MessageContainer messageContainer;
+    private final MessageContainer messageContainer = new MessageContainer();
+    private BundledFiles bundledFiles;
     private PluginConfiguration pluginConfiguration;
-
-    private List<IManager> managers;
-
-    private CompletableFuture<Void> reloadTask;
-
-    @Override
-    public void onLoad() {
-        try {
-            initDataFolder();
-            this.messageContainer = loadMessages();
-        } catch (IOException ex) {
-            ex.printStackTrace();
-            getServer().getPluginManager().disablePlugin(this);
-            return;
-        }
-        try {
-            String jdbcUrl = databaseJdbcUrl();
-            SqliteSchemaMigrator.migrate(
-                    jdbcUrl,
-                    Path.of("sql/migrations"),
-                    SqliteSchemaMigrator.defaultMigrations(),
-                    getLogger()
-            );
-            this.database = new SqliteDatabase(jdbcUrl);
-            this.blockDatabaseAdapter = new BlockDatabaseAdapter(this.database);
-            this.playerDatabaseAdapter = new PlayerDatabaseAdapter(this.database);
-        } catch (IOException | SQLException ex) {
-            getLogger().severe("Failed to load databases!");
-            ex.printStackTrace();
-            getServer().getPluginManager().disablePlugin(this);
-        }
-    }
-
-    private void loadManagers() {
-        this.pluginConfiguration = new PluginConfiguration();
-        this.configurationManager = new ConfigurationManager(this.pluginConfiguration);
-        this.configurationManager.load(this);
-
-        TemperatureModifiers temperatureModifiers = new TemperatureModifiers(this, this.pluginConfiguration);
-
-        this.essentialsManager = new EssentialsManager();
-        this.essentialsManager.load(this);
-
-        this.playerManager = new PlayerManager(this, this.executorUtil, this.playerDatabaseAdapter,
-                this.pluginConfiguration, temperatureModifiers, this.essentialsManager);
-        this.playerManager.load(this);
-
-        this.diseaseManager = new DiseaseManager(getLogger(), getDataFolder(), this.playerManager, this.messageContainer,
-                this.pluginConfiguration, getServer());
-        this.diseaseManager.load(this);
-
-        this.washBasinManager = new WashBasinManager(this.blockDatabaseAdapter, this.playerManager,
-                this.messageContainer);
-        this.washBasinManager.load(this);
-
-        this.bloodstreamManager = new BloodstreamManager(
-                this.playerManager,
-                this.diseaseManager.treatmentRegistry(),
-                this.pluginConfiguration
-        );
-        this.bloodstreamManager.load(this);
-
-        this.placeholderManager = new PlaceholderManager(this.playerManager, this.messageContainer, this.pluginConfiguration);
-        this.placeholderManager.load(this);
-
-        this.commandManager = new CommandManager(
-                this,
-                this.executorUtil,
-                this.playerManager,
-                this.diseaseManager,
-                this.washBasinManager,
-                this.messageContainer
-        );
-        this.commandManager.load(this);
-
-        this.managers = List.of(
-                this.configurationManager,
-                this.essentialsManager,
-                this.playerManager,
-                this.diseaseManager,
-                this.commandManager,
-                this.placeholderManager,
-                this.washBasinManager,
-                this.bloodstreamManager);
-    }
-
-    private void updateDatabaseModel() {
-        Collection<Disease> diseases = this.diseaseManager.diseaseRegistry().values();
-        Collection<Symptom> symptoms = this.diseaseManager.symptomRegistry().values();
-        Collection<Treatment> treatments = this.diseaseManager.treatmentRegistry().values();
-        Collection<Vaccine> vaccines = this.diseaseManager.vaccineRegistry().values();
-        try {
-            this.playerDatabaseAdapter.updateDiseases(diseases);
-            this.playerDatabaseAdapter.updateSymptoms(symptoms);
-            this.playerDatabaseAdapter.updateTreatments(treatments);
-            this.playerDatabaseAdapter.updateVaccines(vaccines);
-        } catch (RuntimeException ex) {
-            getLogger().severe("Failed to update database to latest game model data!");
-            ex.printStackTrace();
-        }
-    }
+    private GameModelLoader modelLoader;
+    private Database database;
+    private DatabaseExecutor databaseExecutor;
+    private PlayerDatabaseAdapter playerDatabaseAdapter;
+    private DiseaseManager diseaseManager;
+    private PlayerManager playerManager;
+    private WashBasinController washBasinController;
+    private List<IManager> managers = List.of();
+    private ReloadPipeline<PluginState> reloadPipeline;
 
     @Override
     public void onEnable() {
-        loadManagers();
-        updateDatabaseModel();
-        PlayerFactory playerFactory = new SimplePlayerFactory(this,
-                this.diseaseManager,
+        try {
+            start();
+        } catch (IOException | SQLException | RuntimeException ex) {
+            getLogger().log(Level.SEVERE, "Health could not start; disabling.", ex);
+            getServer().getPluginManager().disablePlugin(this);
+        }
+    }
+
+    private void start() throws IOException, SQLException {
+        this.bundledFiles = new BundledFiles(getDataFolder().toPath(), getLogger());
+        this.bundledFiles.writeReference("examples.yml");
+        this.pluginConfiguration = new PluginConfiguration(this.bundledFiles);
+        this.modelLoader = new GameModelLoader(getDataFolder().toPath(), getLogger());
+        // A model file that does not load is only logged here: the rest of the plugin still works without it.
+        PluginState state = loadState();
+        openDatabase();
+        Executor mainThreadExecutor = getServer().getScheduler().getMainThreadExecutor(this);
+        this.databaseExecutor = new DatabaseExecutor(mainThreadExecutor, getLogger());
+
+        this.diseaseManager = new DiseaseManager();
+        DisabledRegions disabledRegions = new DisabledRegions(this.pluginConfiguration);
+        this.playerManager = new PlayerManager(this, this.databaseExecutor, this.playerDatabaseAdapter,
+                this.pluginConfiguration, this.diseaseManager, disabledRegions,
+                AfkChecker.find(this));
+        this.washBasinController = new WashBasinController(this.databaseExecutor,
+                new BlockDatabaseAdapter(this.database));
+        use(state);
+
+        registerListeners(disabledRegions);
+        this.managers = List.of(
                 this.playerManager,
-                this.messageContainer);
-        this.playerManager.setPlayerFactory(playerFactory);
-        saveDummyData();
-        loadDummyData();
-        new PlayerListener(this, this.playerManager);
+                new BloodstreamManager(this.playerManager, this.diseaseManager,
+                        this.pluginConfiguration),
+                new PlaceholderManager(this.playerManager, this.messageContainer, this.pluginConfiguration));
+        this.managers.forEach(manager -> manager.load(this));
+        this.reloadPipeline = new ReloadPipeline<>(this::loadCompleteState, this::applyReloadedState,
+                this.databaseExecutor);
+        CommandManager.register(this, mainThreadExecutor, this.pluginConfiguration, this.playerManager,
+                this.diseaseManager, this.washBasinController, this.messageContainer);
+    }
+
+    private void openDatabase() throws IOException, SQLException {
+        Path file = getDataFolder().toPath().resolve("database.db").toAbsolutePath();
+        if (SqliteSchemaMigrator.migrate(file, getLogger())) {
+            getLogger().warning("Upgraded from Health 4.x. Permissions were renamed too, and the old names no "
+                    + "longer work: see docs/upgrading-to-5.0.md in the Health repository.");
+        }
+        this.database = new SqliteDatabase(file);
+        this.playerDatabaseAdapter = new PlayerDatabaseAdapter(this.database, getLogger());
+    }
+
+    private void registerListeners(@NotNull DisabledRegions disabledRegions) {
+        HandWashes handWashes = new HandWashes();
+        TreatmentService treatmentService = new TreatmentService(this.diseaseManager, this.pluginConfiguration,
+                handWashes, this.messageContainer, getServer());
+        List<Listener> listeners = List.of(
+                new PlayerListener(this.playerManager),
+                new ConsumeListener(this.playerManager),
+                new DamageListener(this.playerManager),
+                new HoldListener(this.diseaseManager, this.messageContainer),
+                new InteractListener(this.playerManager, this.diseaseManager, treatmentService, disabledRegions,
+                        this.messageContainer),
+                new WashBasinListener(this.washBasinController, handWashes, this.playerManager, this.pluginConfiguration,
+                        this.messageContainer));
+        listeners.forEach(listener -> getServer().getPluginManager().registerEvents(listener, this));
     }
 
     @Override
     public void onDisable() {
-        if (this.managers != null) {
-            for (IManager manager : this.managers) {
+        // Queued saves are older than what the managers are about to write, so they have to land first.
+        if (this.databaseExecutor != null) {
+            this.databaseExecutor.close(SHUTDOWN_TIMEOUT);
+        }
+        for (IManager manager : this.managers) {
+            try {
                 manager.unload();
+            } catch (RuntimeException ex) {
+                getLogger().log(Level.SEVERE, "Failed to unload " + manager.getClass().getSimpleName(), ex);
             }
         }
         if (this.database != null) {
@@ -187,100 +150,57 @@ public class DiseasePlugin extends JavaPlugin {
         }
     }
 
-    private void reload(@Nonnull PluginState state) {
-        this.messageContainer.clear();
+    /** Re-reads every file. On any failure the returned future fails and everything stays as it was. */
+    @NotNull
+    public CompletableFuture<Void> reload() {
+        getLogger().info("Reloading Health");
+        return this.reloadPipeline.run();
+    }
+
+    /** Reads every file without putting any of it into effect. */
+    @NotNull
+    private PluginState loadState() throws IOException {
+        PluginRootConfig configuration = this.pluginConfiguration.read();
+        LoadedModels models = this.modelLoader.load();
+        String generalInfection = configuration.disease().generalInfectionDiseaseId();
+        if (generalInfection != null && !generalInfection.isBlank()
+                && models.diseases().models().stream().noneMatch(disease -> disease.id().equals(generalInfection))) {
+            getLogger().warning("general-infection-disease-id in configuration.yml names an unknown disease '"
+                    + generalInfection + "'");
+        }
+        return new PluginState(
+                MessagesYamlLoader.load(this.bundledFiles.read("messages.yml", Set.of(),
+                        TypeSerializerCollection.defaults())),
+                configuration,
+                TemperatureModifiers.create(configuration.temperature(), getLogger()),
+                models);
+    }
+
+    @NotNull
+    private PluginState loadCompleteState() throws IOException {
+        PluginState state = loadState();
+        if (!state.models().complete()) {
+            throw new IOException("Some disease, symptom, treatment or vaccine files did not load; "
+                    + "see the warnings above");
+        }
+        return state;
+    }
+
+    /** Puts what {@link #loadState} read into effect, at startup and on reload. */
+    private void use(@NotNull PluginState state) {
         this.messageContainer.load(state.messages());
-        this.configurationManager.reload(this);
-        this.diseaseManager.reload(this);
-        this.executorUtil.runAsync(this::updateDatabaseModel);
-        this.playerManager.reload(this);
-        this.commandManager.reload(this);
-        this.washBasinManager.reload(this);
-        this.bloodstreamManager.reload(this);
-        this.placeholderManager.reload(this);
-        this.essentialsManager.reload(this);
-        this.reloadTask = null;
+        this.pluginConfiguration.apply(state.configuration());
+        this.diseaseManager.apply(state.models());
+        this.playerManager.setTemperatureModifiers(state.temperatureModifiers());
+        this.washBasinController.reload();
+        // Queued before any player is loaded or saved, as their rows may only name stored models.
+        this.databaseExecutor.run(() -> this.playerDatabaseAdapter.syncModels(state.models()),
+                "Failed to update database to latest game model data!");
+    }
+
+    private void applyReloadedState(@NotNull PluginState state) {
+        use(state);
+        this.managers.forEach(manager -> manager.reload(this));
         getLogger().info("Reload complete!");
     }
-
-    @Nonnull
-    public synchronized CompletableFuture<Void> reload() {
-        if (this.reloadTask != null && !this.reloadTask.isDone()) {
-            return this.reloadTask;
-        }
-        getLogger().info("Reloading Health");
-        CompletableFuture<PluginState> futureSettings = this.executorUtil.runAsync(this::loadState);
-        this.reloadTask = futureSettings.thenAccept(instance -> this.executorUtil.runSync(() -> reload(instance)));
-        return this.reloadTask;
-    }
-
-    private PluginState loadState() throws IOException {
-        return new PluginState(loadMessageDefinitions());
-    }
-
-    @Nonnull
-    private MessageContainer loadMessages() throws IOException {
-        MessageContainer container = new MessageContainer();
-        container.load(loadMessageDefinitions());
-        return container;
-    }
-
-    /** Loads the data folder's {@code messages.yml} over the bundled copy, which supplies absent keys. */
-    @Nonnull
-    private MessageDefinitions loadMessageDefinitions() throws IOException {
-        Path path = resourceYamlPath("messages");
-        try (InputStream defaults = getResource("messages.yml")) {
-            return MessagesYamlLoader.load(path, defaults);
-        }
-    }
-
-    private void loadDummyData() {
-        DevDummyDataYaml.loadExamples(new File(getDataFolder(), "dummy-input.yml"), getLogger());
-    }
-
-    private void saveDummyData() {
-        DevDummyDataYaml.saveTemplates(
-                new File(getDataFolder(), "dummy-data.yml"),
-                DummyData.generateDiseaseData(),
-                DummyData.generateSymptomData(),
-                DummyData.generateItemTreatmentData(),
-                DummyData.generateVaccineData(),
-                getLogger());
-    }
-
-    private void initDataFolder() throws IOException {
-        File dataFolder = getDataFolder();
-        if (!dataFolder.isDirectory()) {
-            Files.createDirectory(dataFolder.toPath());
-        }
-    }
-
-    /**
-     * Ensures {@code resourceName.yml} exists in the data folder (copy from jar) and returns its path.
-     */
-    @Nonnull
-    private Path resourceYamlPath(@Nonnull String resourceName) throws IOException {
-        String fileName = resourceName + ".yml";
-        File file = new File(getDataFolder(), fileName);
-        if (!file.exists()) {
-            try (FileOutputStream fileOutputStream = new FileOutputStream(file);
-                 InputStream inputStream = getResource(fileName)) {
-                if (inputStream == null) {
-                    getLogger().severe("Failed to copy default resource: " + fileName);
-                } else {
-                    inputStream.transferTo(fileOutputStream);
-                }
-            }
-        }
-        return file.toPath();
-    }
-
-    /**
-     * SQLite file in the plugin data folder ({@code database.db}).
-     */
-    @Nonnull
-    private String databaseJdbcUrl() {
-        return "jdbc:sqlite:" + new File(getDataFolder(), "database.db").getAbsolutePath();
-    }
 }
-

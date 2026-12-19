@@ -1,57 +1,48 @@
 package com.minecraftcitiesnetwork.health.command;
 
+import com.minecraftcitiesnetwork.health.configuration.PluginConfiguration;
+import com.minecraftcitiesnetwork.health.Permissions;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import net.kyori.adventure.text.Component;
 import org.bukkit.command.CommandSender;
-import org.bukkit.entity.Player;
 import org.incendo.cloud.Command;
-import org.incendo.cloud.bukkit.parser.PlayerParser;
 import org.incendo.cloud.context.CommandContext;
-import org.incendo.cloud.parser.flag.CommandFlag;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import com.minecraftcitiesnetwork.health.command.util.CommandUtil;
 import com.minecraftcitiesnetwork.health.configuration.Temperature;
-import com.minecraftcitiesnetwork.health.command.util.PlayerFlagUtil;
+import com.minecraftcitiesnetwork.health.command.util.PlayerTarget;
 import com.minecraftcitiesnetwork.health.localization.MessageContainer;
 import com.minecraftcitiesnetwork.health.manager.impl.PlayerManager;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 
-public class TemperatureCommand<C extends CommandSourceStack> implements CloudCommand<C> {
+public class TemperatureCommand implements CloudCommand {
 
-    private static final CommandFlag<Player> FLAG_PLAYER = CommandFlag.builder("player")
-            .withAliases("p")
-            .withComponent(PlayerParser.playerParser())
-            .withPermission("health.user.temperature.others")
-            .build();
 
-    private final PlayerManager playerManager;
+    private final PluginConfiguration pluginConfiguration;
     private final MessageContainer messageContainer;
+    private final PlayerTarget target;
 
-    public TemperatureCommand(@Nonnull PlayerManager playerManager, @Nonnull MessageContainer messageContainer) {
-        this.playerManager = playerManager;
+    public TemperatureCommand(@NotNull PluginConfiguration pluginConfiguration, @NotNull PlayerManager playerManager,
+                              @NotNull MessageContainer messageContainer) {
+        this.pluginConfiguration = pluginConfiguration;
         this.messageContainer = messageContainer;
+        this.target = new PlayerTarget(Permissions.TEMPERATURE_OTHERS, playerManager, messageContainer);
     }
 
     @Override
-    public Command.Builder<C> configure(Command.Builder<C> builder) {
+    public Command.Builder<CommandSourceStack> configure(Command.Builder<CommandSourceStack> builder) {
         return builder.literal("temperature")
-                .permission("health.user.temperature")
-                .flag(FLAG_PLAYER)
-                .handler(this::handle);
+                .permission(Permissions.TEMPERATURE)
+                .flag(this.target.flag())
+                .handler(context -> this.target.resolve(context).ifPresent(player -> show(context, player)));
     }
 
-    private void handle(@Nonnull CommandContext<C> context) {
+    private void show(@NotNull CommandContext<CommandSourceStack> context, @NotNull OnlinePlayer onlinePlayer) {
         CommandSender sender = context.sender().getSender();
-        Player player = PlayerFlagUtil.getOrParsePlayer(context, sender, FLAG_PLAYER, this.messageContainer);
-        OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(player);
-        if (onlinePlayer == null) {
-            CommandUtil.sendSessionNotReady(this.messageContainer, sender);
-            return;
-        }
         double raw = onlinePlayer.getTemperature();
-        Temperature settings = this.playerManager.pluginConfiguration().root().temperature();
+        Temperature settings = this.pluginConfiguration.root().temperature();
         String key = switch (settings.bandFor(raw)) {
             case COLD -> "temperature.line.cold";
             case HOT -> "temperature.line.hot";
@@ -59,7 +50,7 @@ public class TemperatureCommand<C extends CommandSourceStack> implements CloudCo
         };
         Component line = this.messageContainer.prefixedTemplate(key,
                 Placeholder.component("subject",
-                        CommandUtil.possessiveSubject(this.messageContainer, sender, player)),
+                        CommandUtil.possessiveSubject(this.messageContainer, sender, onlinePlayer.getPlayer())),
                 Placeholder.unparsed("temp", CommandUtil.formatTemperature(raw)));
         sender.sendMessage(line);
     }

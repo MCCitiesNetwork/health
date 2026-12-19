@@ -1,0 +1,12 @@
+id: shine
+name: Shine
+description: Shine description
+cure-message: You recover from Shine.
+infection-message: You caught Shine.
+infection-data:
+  infection-chance-percent: 0.0
+  check-interval: 1s
+  infection-criterion: []
+symptoms:
+- id: glowing
+  chance-percent: 100.0

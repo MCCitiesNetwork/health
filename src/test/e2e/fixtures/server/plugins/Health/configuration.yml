@@ -1,0 +1,18 @@
+# Only what the specs need to differ from the shipped file, or change while running. Every other
+# setting takes its shipped value.
+scope:
+  disabled-regions:
+    world:
+      - "quarantine"
+
+temperature:
+  default: 17.0
+  environment:
+    lava:
+      # Enough to count as hot on its own.
+      hold: 60.0
+
+disease:
+  # Short, so a spec can wait for them.
+  wash-basin-effective: "5s"
+  bloodstream-reduction-interval: "10s"

@@ -4,15 +4,20 @@ import org.bukkit.potion.PotionEffectType;
 import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 import org.spongepowered.configurate.objectmapping.meta.Required;
 import org.spongepowered.configurate.objectmapping.meta.Setting;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 import java.time.Duration;
 
+/** @param amplifier the level the effect shows in game: 1 is level I, and anything lower counts as 1 */
 @ConfigSerializable
 public record PotionData(
-        @Setting @Required @Nonnull PotionEffectType potionEffectType,
-        @Setting @Required @Nonnull Duration duration,
+        @Setting @Required @NotNull PotionEffectType potionEffectType,
+        @Setting @Required @NotNull Duration duration,
         @Setting @Required int amplifier,
         @Setting boolean particles
 ) {
+
+    public PotionData {
+        amplifier = Math.max(amplifier, 1);
+    }
 }

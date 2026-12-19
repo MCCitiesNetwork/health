@@ -1,120 +1,87 @@
 package com.minecraftcitiesnetwork.health.temperature.impl;
 
-import net.kyori.adventure.key.Key;
+import com.minecraftcitiesnetwork.health.utils.Keys;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
 import org.bukkit.NamespacedKey;
-import org.bukkit.Registry;
 import org.bukkit.block.Biome;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.Plugin;
 import com.minecraftcitiesnetwork.health.configuration.BiomeStay;
-import com.minecraftcitiesnetwork.health.configuration.PluginConfiguration;
 import com.minecraftcitiesnetwork.health.configuration.Temperature;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
-import com.minecraftcitiesnetwork.health.temperature.BiomeData;
 import com.minecraftcitiesnetwork.health.temperature.TempModifier;
-import com.minecraftcitiesnetwork.health.temperature.UserBiomeData;
 import com.minecraftcitiesnetwork.health.utils.store.TypedKey;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
-import java.util.NoSuchElementException;
 import java.util.Optional;
+import java.util.logging.Logger;
 
-public class BiomeModifier extends TempModifier {
+public class BiomeModifier implements TempModifier {
 
-    public static final TypedKey<UserBiomeData> KEY_BIOME_DATA = new TypedKey<>(UserBiomeData.class,
-            Key.key("health:biome_data"));
+    private record BiomeEntry(@NotNull Biome biome, long time) {
+    }
 
-    private final Map<Biome, Double> tempPerBiome = new HashMap<>();
-    private final Map<Biome, BiomeData> biomeDatas = new HashMap<>();
+    private static final TypedKey<BiomeEntry> KEY_BIOME_DATA = new TypedKey<>(Keys.create("biome-data"));
 
-    public BiomeModifier(@Nonnull Plugin plugin, PluginConfiguration configuration) {
-        super("biome");
-        Temperature temperature = configuration.root().temperature();
-        for (Map.Entry<String, Double> entry : temperature.biomeOffset().entrySet()) {
-            String key = entry.getKey();
-            Biome biome = resolveConfiguredBiome(key);
+    private final Map<Biome, Double> offsets;
+    private final Map<Biome, BiomeStay> stays;
+
+    public BiomeModifier(@NotNull Temperature settings, @NotNull Logger logger) {
+        this.offsets = byBiome(settings.biomeOffset(), "biome-offset", logger);
+        this.stays = byBiome(settings.biomeStay(), "biome-stay", logger);
+        this.stays.values().removeIf(stay -> stay.intervalSeconds() <= 0);
+    }
+
+    private static <T> Map<Biome, T> byBiome(@NotNull Map<String, T> settings, @NotNull String setting,
+                                             @NotNull Logger logger) {
+        Map<Biome, T> byBiome = new HashMap<>();
+        settings.forEach((name, value) -> {
+            Biome biome = resolveConfiguredBiome(name);
             if (biome == null) {
-                plugin.getLogger().warning("Unknown biome in temperature.biome-offset: " + key);
-                continue;
+                logger.warning("Unknown biome in temperature." + setting + ": " + name);
+            } else {
+                byBiome.put(biome, value);
             }
-            this.tempPerBiome.put(biome, entry.getValue());
-        }
-        for (Map.Entry<String, BiomeStay> entry : temperature.biomeStay().entrySet()) {
-            String key = entry.getKey();
-            BiomeStay stay = entry.getValue();
-            int intervalSeconds = stay.intervalSeconds();
-            if (intervalSeconds <= 0) {
-                continue;
-            }
-            Biome biome = resolveConfiguredBiome(key);
-            if (biome == null) {
-                plugin.getLogger().warning("Unknown biome in temperature.biome-stay: " + key);
-                continue;
-            }
-            this.biomeDatas.put(biome, new BiomeData(intervalSeconds, stay.temperature()));
-        }
+        });
+        return byBiome;
     }
 
     @Override
-    public double getValue(OnlinePlayer player) {
-        Biome biome = player.getPlayer().getLocation().getBlock().getBiome();
-        double temp = this.tempPerBiome.getOrDefault(biome, 0.0);
-        UserBiomeData userBiomeData = markCurrentBiome(player);
-        if (this.biomeDatas.containsKey(biome)) {
-            int secondsSinceEntered = (int) ((System.currentTimeMillis() - userBiomeData.time()) / 1000L);
-            int i = secondsSinceEntered / this.biomeDatas.get(biome).getTime();
-            temp += i * this.biomeDatas.get(biome).getTemperature();
+    public double getValue(@NotNull OnlinePlayer player) {
+        BiomeEntry current = markCurrentBiome(player);
+        double temp = this.offsets.getOrDefault(current.biome(), 0.0);
+        BiomeStay stay = this.stays.get(current.biome());
+        if (stay != null) {
+            long secondsSinceEntered = (System.currentTimeMillis() - current.time()) / 1000L;
+            temp += secondsSinceEntered / stay.intervalSeconds() * stay.temperature();
         }
         return temp;
     }
 
-    @Nonnull
-    public UserBiomeData markCurrentBiome(@Nonnull OnlinePlayer onlinePlayer) {
+    @NotNull
+    private static BiomeEntry markCurrentBiome(@NotNull OnlinePlayer onlinePlayer) {
         Player player = onlinePlayer.getPlayer();
         Biome currentBiome = player.getLocation().getBlock().getBiome();
-        Optional<UserBiomeData> optional = onlinePlayer.keyValueStore().value(KEY_BIOME_DATA);
+        Optional<BiomeEntry> optional = onlinePlayer.keyValueStore().value(KEY_BIOME_DATA);
         if (optional.isPresent() && optional.get().biome().equals(currentBiome)) {
-            // If they are still in the same biome don't do anything
             return optional.get();
         }
-        // Mark that the current biome the player is in
-        UserBiomeData biomeData = new UserBiomeData(currentBiome, System.currentTimeMillis());
+        BiomeEntry biomeData = new BiomeEntry(currentBiome, System.currentTimeMillis());
         onlinePlayer.keyValueStore().value(KEY_BIOME_DATA, biomeData);
         return biomeData;
     }
 
     /**
-     * Resolves a config key to a {@link Biome} via {@link RegistryAccess#registryAccess()}
-     * and {@link RegistryKey#BIOME} (replaces deprecated {@link Registry#BIOME}).
      * Bare keys use the {@code minecraft} namespace (e.g. {@code DESERT} → {@code minecraft:desert}).
      * Use {@code namespace:id} for custom biomes.
      */
     @Nullable
-    private static Biome resolveConfiguredBiome(@Nonnull String rawKey) {
-        String trimmed = rawKey.trim();
-        if (trimmed.isEmpty()) {
-            return null;
-        }
-        String lower = trimmed.toLowerCase(Locale.ROOT);
-        NamespacedKey namespacedKey = lower.indexOf(':') >= 0
-                ? NamespacedKey.fromString(lower)
-                : NamespacedKey.minecraft(lower);
-        if (namespacedKey == null) {
-            return null;
-        }
-        try {
-            Registry<Biome> registry = RegistryAccess.registryAccess().getRegistry(RegistryKey.BIOME);
-            return registry.get(namespacedKey);
-        }
-        catch (IllegalArgumentException | NoSuchElementException ex) {
-            return null;
-        }
+    private static Biome resolveConfiguredBiome(@NotNull String rawKey) {
+        NamespacedKey key = NamespacedKey.fromString(rawKey.trim().toLowerCase(Locale.ROOT));
+        return key == null ? null : RegistryAccess.registryAccess().getRegistry(RegistryKey.BIOME).get(key);
     }
-
 }

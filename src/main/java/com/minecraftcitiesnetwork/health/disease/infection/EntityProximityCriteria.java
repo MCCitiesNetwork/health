@@ -6,35 +6,28 @@ import org.bukkit.Location;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
+import org.bukkit.util.BoundingBox;
 import org.jetbrains.annotations.NotNull;
 import com.minecraftcitiesnetwork.health.localization.MessageContainer;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import com.minecraftcitiesnetwork.health.disease.model.infection.EntityProximityData;
 import com.minecraftcitiesnetwork.health.utils.Utils;
 
-import javax.annotation.Nonnull;
-import java.text.NumberFormat;
 import java.util.Collection;
-import java.util.Locale;
+import java.util.Collections;
 import java.util.Map;
-import java.util.StringJoiner;
+import java.util.stream.Collectors;
 
 public class EntityProximityCriteria implements InfectionCriteria {
 
     private final EntityProximityData data;
     private final String entityListText;
 
-    public EntityProximityCriteria(@Nonnull EntityProximityData data) {
+    public EntityProximityCriteria(@NotNull EntityProximityData data) {
         this.data = data;
-        StringJoiner joiner = new StringJoiner(", ");
-        for (Map.Entry<EntityType, Integer> entry : data.entityProximities().entrySet()) {
-            EntityType entityType = entry.getKey();
-            String proximity = NumberFormat.getIntegerInstance(Locale.ENGLISH).format(entry.getValue());
-            String entityTypeName = entityType.name().replace("_", " ").toLowerCase(Locale.ENGLISH);
-            String text = Utils.toTitleCase(entityTypeName) + " (" + proximity + ") blocks";
-            joiner.add(text);
-        }
-        this.entityListText = joiner.toString();
+        this.entityListText = data.entityProximities().entrySet().stream()
+                .map(entry -> Utils.readableName(entry.getKey().name()) + " (" + entry.getValue() + ") blocks")
+                .collect(Collectors.joining(", "));
     }
 
     @Override
@@ -42,17 +35,18 @@ public class EntityProximityCriteria implements InfectionCriteria {
         Player player = subject.getPlayer();
         Location location = player.getLocation();
         Map<EntityType, Integer> proximities = this.data.entityProximities();
-        int maxRadius = proximities.values().stream().max(Integer::compare).orElse(-1);
-        if (maxRadius == -1) {
-            return false;
-        }
+        int maxRadius = Collections.max(proximities.values());
         Collection<? extends Entity> nearbyEntities = location.getNearbyLivingEntities(maxRadius);
-        return nearbyEntities.stream().anyMatch(entity -> proximities.containsKey(entity.getType()));
+        return nearbyEntities.stream().anyMatch(entity -> {
+            Integer radius = proximities.get(entity.getType());
+            return radius != null
+                    && BoundingBox.of(location, radius, radius, radius).overlaps(entity.getBoundingBox());
+        });
     }
 
-    @Nonnull
+    @NotNull
     @Override
-    public Component buildInfectionMessage(@Nonnull MessageContainer messageContainer) {
+    public Component buildInfectionMessage(@NotNull MessageContainer messageContainer) {
         return messageContainer.template("infection-method-info.proximity", Placeholder.unparsed("list", this.entityListText));
     }
 }

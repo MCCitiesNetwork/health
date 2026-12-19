@@ -1,0 +1,12 @@
+name: HealthE2eProbe
+version: '1'
+main: com.minecraftcitiesnetwork.health.e2e.ProbePlugin
+api-version: '26.3'
+description: Test-only state readout for Health's end-to-end tests. Never install on a real server.
+
+dependencies:
+  server:
+    Health:
+      load: BEFORE
+      required: true
+      join-classpath: true

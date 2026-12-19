@@ -1,0 +1,13 @@
+# Bots do not load resource packs, and a test run should not upload one to Nexo's hosting.
+Pack:
+  generation:
+    generate_pack: false
+  import:
+    default_assets: false
+  server:
+    type: NONE
+  dispatch:
+    send_pre_join: false
+    send_on_join: false
+    send_on_reload: false
+    mandatory: false

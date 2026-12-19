@@ -1,0 +1,58 @@
+package com.minecraftcitiesnetwork.health.basin;
+
+import com.minecraftcitiesnetwork.health.TestState;
+import com.minecraftcitiesnetwork.health.database.DatabaseBlockPosition;
+import org.bukkit.Location;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
+
+import java.time.Duration;
+import java.util.List;
+
+class WashBasinControllerTest {
+
+    @RegisterExtension
+    private final TestState testState = new TestState();
+    private WashBasinController controller;
+    private Location location;
+
+    @BeforeEach
+    void init() {
+        this.location = new Location(this.testState.server().addSimpleWorld("world"), 1, 2, 3);
+        this.controller = new WashBasinController(this.testState.databaseExecutor(), this.testState.blockDatabaseAdapter());
+    }
+
+    @Test
+    void aPlacedBasinIsStoredBeforeTheExecutorCloses() {
+        this.controller.addPositionAsync(this.location);
+        this.testState.databaseExecutor().close(Duration.ofSeconds(5));
+
+        Assertions.assertEquals(List.of(DatabaseBlockPosition.of(this.location)),
+                this.testState.blockDatabaseAdapter().getAllPositions());
+    }
+
+    @Test
+    void aReloadReadsTheStoredBasins() {
+        this.testState.blockDatabaseAdapter().insert(DatabaseBlockPosition.of(this.location));
+
+        this.controller.reload();
+        this.testState.settle();
+
+        Assertions.assertTrue(this.controller.isWashBasin(this.location));
+    }
+
+    @Test
+    void aFailedReloadKeepsTheKnownBasins() {
+        this.testState.blockDatabaseAdapter().insert(DatabaseBlockPosition.of(this.location));
+        this.controller.reload();
+        this.testState.settle();
+        this.testState.dropTable("BlockPosition");
+
+        this.controller.reload();
+        this.testState.settle();
+
+        Assertions.assertTrue(this.controller.isWashBasin(this.location));
+    }
+}

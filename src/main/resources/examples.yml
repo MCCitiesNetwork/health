@@ -1,0 +1,122 @@
+# One example of every kind of model file, showing every option. Health never reads this file.
+# Copy the part under "disease" into a file in plugins/Health/diseases, and the same for the others.
+# Durations need a unit: "20t" (ticks), "5s", "30m", "2h". An interval of "-1" applies once and stays.
+
+disease:
+  id: example-disease
+  name: <white>Example Disease
+  description: <gray>What players read about it
+  cure-message: <green>You feel better.
+  infection-message: <red>You feel ill.
+  infection-data:
+    # Rolled at each check, while at least one criterion below is met.
+    infection-chance-percent: 12.5
+    check-interval: 1s
+    infection-criterion:
+    - type: BIOME
+      allowed-biomes:
+      - minecraft:mushroom_fields
+      - minecraft:jungle
+    - type: CONSUMPTION
+      minecraft-items:
+      - CHICKEN
+      - RABBIT
+      nexo-items:
+      - pancake
+    - type: DAMAGE
+      damage-thresholds:
+        FIRE: 3.0
+    - type: ENTITY_PROXIMITY
+      proximities:
+        ZOMBIE: 7
+    - type: MOB_DAMAGE
+      damage-threshold: 4.0
+      entities:
+      - MAGMA_CUBE
+    - type: TEMPERATURE
+      operator: '>='
+      temperature: 38.0
+  # Leave out for a disease that does not spread between players.
+  transmission-data:
+    infection-rate-percent: 5.0
+    radius: 10
+  symptoms:
+  - id: example-symptom
+    chance-percent: 100.0
+
+symptom:
+  id: example-symptom
+  name: Example Symptom
+  symptom-message: You feel a symptom.
+  actions:
+  - interval: 10s
+    type: COMMAND
+    commands:
+    - say %player% coughs
+  - interval: 30s
+    type: DAMAGE
+    damage: 1.0
+  - interval: 20s
+    type: POTION_EFFECT
+    potion-data:
+      potion-effect-type: minecraft:nausea
+      duration: 4s
+      amplifier: 1  # 1 is level I, 2 is level II
+      particles: true
+  - interval: '-1'
+    type: GLOW
+    colour: RED
+    priority: 0
+  - interval: 2m
+    type: VOMIT
+    items:
+    - SOUL_SAND
+    count: 15
+    despawn: 2s
+  sounds:
+  - interval: 30s
+    sound: minecraft:block.lava.pop
+    yaw: 0.5  # the volume, whatever the name says
+    pitch: 0.5
+
+treatment:
+  id: example-treatment
+  name: Example Treatment
+  nexo-id: example_treatment
+  curable-diseases:
+  - example-disease
+  side-effects:
+  # UNAVOIDABLE always applies. MISDIAGNOSIS applies by its chance, and only when nothing was cured.
+  - symptom-id: example-symptom
+    duration: 10s
+    cause: MISDIAGNOSIS
+    chance-percent: 2.5
+  - symptom-id: example-symptom
+    duration: 1s
+    cause: UNAVOIDABLE
+  # Whether damage from its side effects counts as dealt by whoever gave it.
+  side-effect-damage-from-applicator: false
+  cured-commands:
+  - say %treater% treated %player%
+  self-administerable: true
+  administerable-to-others: true
+  # Leave both out for a treatment that does not stay in the bloodstream.
+  treatment-reduction-multiplier: 0.7
+  bloodstream-bonk-units: 50
+  # WorldGuard regions, by world, where it cannot be given to someone else.
+  disabled-administerable-to-others-regions:
+    world:
+    - example-region
+
+vaccine:
+  id: example-vaccine
+  name: Example Vaccine
+  nexo-id: example_vaccine
+  self-administerable: true
+  administerable-to-others: true
+  protected-diseases:
+  - example-disease
+  # How many doses take. A dose that takes stops every infection by its diseases until it expires, and one
+  # that does not take stops none. Decided once per dose.
+  protection-rate-percent: 80.0
+  protection-length: 7d

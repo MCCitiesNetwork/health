@@ -1,0 +1,8 @@
+id: nurse-jab
+name: Nurse Jab
+nexo-id: e2e_nurse_jab
+protected-diseases:
+- flu
+protection-rate-percent: 100.0
+protection-length: 1h
+self-administerable: false

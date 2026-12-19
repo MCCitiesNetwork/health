@@ -4,18 +4,17 @@ import org.apache.ibatis.session.SqlSession;
 import org.jetbrains.annotations.NotNull;
 import com.minecraftcitiesnetwork.health.database.SqlSessionWrapper;
 import com.minecraftcitiesnetwork.health.database.mapper.BlockPositionMapper;
-import com.minecraftcitiesnetwork.health.database.mapper.DiseaseMapper;
+import com.minecraftcitiesnetwork.health.database.mapper.ModelIdMapper;
 import com.minecraftcitiesnetwork.health.database.mapper.PlayerBloodstreamMapper;
 import com.minecraftcitiesnetwork.health.database.mapper.PlayerDiseaseMapper;
+import com.minecraftcitiesnetwork.health.database.mapper.PlayerDiseaseSymptomMapper;
 import com.minecraftcitiesnetwork.health.database.mapper.PlayerTreatmentMapper;
-import com.minecraftcitiesnetwork.health.database.mapper.SymptomMapper;
-import com.minecraftcitiesnetwork.health.database.mapper.TreatmentMapper;
 import com.minecraftcitiesnetwork.health.database.mapper.VaccinationRecordMapper;
-import com.minecraftcitiesnetwork.health.database.mapper.VaccineMapper;
 import com.minecraftcitiesnetwork.health.database.sqlite.mapper.SqliteBlockPositionMapper;
 import com.minecraftcitiesnetwork.health.database.sqlite.mapper.SqliteDiseaseMapper;
 import com.minecraftcitiesnetwork.health.database.sqlite.mapper.SqlitePlayerBloodstreamMapper;
 import com.minecraftcitiesnetwork.health.database.sqlite.mapper.SqlitePlayerDiseaseMapper;
+import com.minecraftcitiesnetwork.health.database.sqlite.mapper.SqlitePlayerDiseaseSymptomMapper;
 import com.minecraftcitiesnetwork.health.database.sqlite.mapper.SqlitePlayerTreatmentMapper;
 import com.minecraftcitiesnetwork.health.database.sqlite.mapper.SqliteSymptomMapper;
 import com.minecraftcitiesnetwork.health.database.sqlite.mapper.SqliteTreatmentMapper;
@@ -30,22 +29,22 @@ public record SqliteSqlSession(@NotNull SqlSession session) implements SqlSessio
     }
 
     @Override
-    public @NotNull DiseaseMapper diseaseMapper() {
+    public @NotNull ModelIdMapper diseaseMapper() {
         return this.session.getMapper(SqliteDiseaseMapper.class);
     }
 
     @Override
-    public @NotNull SymptomMapper symptomMapper() {
+    public @NotNull ModelIdMapper symptomMapper() {
         return this.session.getMapper(SqliteSymptomMapper.class);
     }
 
     @Override
-    public @NotNull TreatmentMapper treatmentMapper() {
+    public @NotNull ModelIdMapper treatmentMapper() {
         return this.session.getMapper(SqliteTreatmentMapper.class);
     }
 
     @Override
-    public @NotNull VaccineMapper vaccineMapper() {
+    public @NotNull ModelIdMapper vaccineMapper() {
         return this.session.getMapper(SqliteVaccineMapper.class);
     }
 
@@ -60,6 +59,11 @@ public record SqliteSqlSession(@NotNull SqlSession session) implements SqlSessio
     }
 
     @Override
+    public @NotNull PlayerDiseaseSymptomMapper playerDiseaseSymptomMapper() {
+        return this.session.getMapper(SqlitePlayerDiseaseSymptomMapper.class);
+    }
+
+    @Override
     public @NotNull PlayerTreatmentMapper playerTreatmentMapper() {
         return this.session.getMapper(SqlitePlayerTreatmentMapper.class);
     }
@@ -67,6 +71,17 @@ public record SqliteSqlSession(@NotNull SqlSession session) implements SqlSessio
     @Override
     public @NotNull PlayerBloodstreamMapper playerBloodstreamMapper() {
         return this.session.getMapper(SqlitePlayerBloodstreamMapper.class);
+    }
+
+    @Override
+    public void commit() {
+        this.session.commit();
+    }
+
+    @Override
+    public void rollback() {
+        // Forced: MyBatis otherwise skips it when no statement it ran marked the session as changed.
+        this.session.rollback(true);
     }
 
     @Override

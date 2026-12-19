@@ -1,0 +1,17 @@
+id: rat-fever
+name: Rat Fever
+description: Rat Fever description
+cure-message: You recover from Rat Fever.
+infection-message: You caught Rat Fever.
+infection-data:
+  infection-chance-percent: 100.0
+  check-interval: 1s
+  infection-criterion:
+  - type: ENTITY_PROXIMITY
+    proximities:
+      SILVERFISH: 5
+      # Never summoned: its wider range must not be used for the silverfish.
+      SNIFFER: 20
+symptoms:
+- id: cough
+  chance-percent: 100.0

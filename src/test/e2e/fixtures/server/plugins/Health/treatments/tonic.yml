@@ -1,0 +1,10 @@
+id: tonic
+name: Tonic
+nexo-id: e2e_tonic
+curable-diseases:
+- flu
+side-effects:
+- symptom-id: bleeding
+  duration: 5s
+  cause: UNAVOIDABLE
+side-effect-damage-from-applicator: true

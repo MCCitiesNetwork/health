@@ -6,8 +6,8 @@ import org.bukkit.potion.PotionEffectType;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import com.minecraftcitiesnetwork.health.utils.Keys;
 import com.minecraftcitiesnetwork.health.utils.store.TypedKey;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -15,20 +15,19 @@ import java.util.UUID;
 
 public final class TreatmentDamageAttribution {
 
-    @SuppressWarnings("unchecked")
     private static final TypedKey<Map<String, UUID>> KEY_APPLICATORS =
-            new TypedKey<>((Class<Map<String, UUID>>) (Class<?>) Map.class, Keys.create("treatment-damage-applicators"));
+            new TypedKey<>(Keys.create("treatment-damage-applicators"));
 
     private TreatmentDamageAttribution() {
         throw new IllegalStateException("Cannot instantiate static utility class");
     }
 
     public static void setApplicator(
-            @Nonnull OnlinePlayer target,
-            @Nonnull Treatment treatment,
-            @Nonnull OnlinePlayer applicator
+            @NotNull OnlinePlayer target,
+            @NotNull Treatment treatment,
+            @NotNull OnlinePlayer applicator
     ) {
-        if (!treatment.sideEffectDamageFromApplicator() || target.equals(applicator)) {
+        if (!treatment.data().sideEffectDamageFromApplicator() || target.equals(applicator)) {
             return;
         }
         Map<String, UUID> applicators = target.keyValueStore()
@@ -36,21 +35,13 @@ public final class TreatmentDamageAttribution {
         applicators.put(treatment.id(), applicator.getPlayer().getUniqueId());
     }
 
-    public static void clearApplicator(@Nonnull OnlinePlayer target, @Nonnull String treatmentId) {
-        Optional<Map<String, UUID>> optional = target.keyValueStore().value(KEY_APPLICATORS);
-        if (optional.isEmpty()) {
-            return;
-        }
-        Map<String, UUID> applicators = optional.get();
-        applicators.remove(treatmentId);
-        if (applicators.isEmpty()) {
-            target.keyValueStore().remove(KEY_APPLICATORS);
-        }
+    public static void clearApplicator(@NotNull OnlinePlayer target, @NotNull String treatmentId) {
+        target.keyValueStore().value(KEY_APPLICATORS).ifPresent(applicators -> applicators.remove(treatmentId));
     }
 
     public static void applyDamage(
-            @Nonnull OnlinePlayer victim,
-            @Nonnull SymptomHolder holder,
+            @NotNull OnlinePlayer victim,
+            @NotNull SymptomHolder holder,
             double amount
     ) {
         Player player = victim.getPlayer();
@@ -60,34 +51,25 @@ public final class TreatmentDamageAttribution {
         );
     }
 
-    public static boolean isInstantHarm(@Nonnull PotionEffectType type) {
+    public static boolean isInstantHarm(@NotNull PotionEffectType type) {
         return type.equals(PotionEffectType.INSTANT_DAMAGE);
     }
 
+    /** As much as the vanilla effect deals. An amplifier of 0 is level I. */
     public static double instantHarmAmount(int amplifier) {
-        return 3.0D * (1 << amplifier);
+        return 6.0D * (1 << amplifier);
     }
 
-    public static boolean shouldApplyInstantHarmDirectly(@Nonnull Player player) {
-        return true;
-    }
-
-    @Nonnull
+    @NotNull
     private static Optional<Player> resolveDamageSource(
-            @Nonnull OnlinePlayer victim,
-            @Nonnull SymptomHolder holder
+            @NotNull OnlinePlayer victim,
+            @NotNull SymptomHolder holder
     ) {
-        if (!(holder instanceof Treatment treatment) || !treatment.sideEffectDamageFromApplicator()) {
+        if (!(holder instanceof Treatment treatment) || !treatment.data().sideEffectDamageFromApplicator()) {
             return Optional.empty();
         }
-        Optional<Map<String, UUID>> optional = victim.keyValueStore().value(KEY_APPLICATORS);
-        if (optional.isEmpty()) {
-            return Optional.empty();
-        }
-        UUID applicatorId = optional.get().get(treatment.id());
-        if (applicatorId == null) {
-            return Optional.empty();
-        }
-        return Optional.ofNullable(Bukkit.getPlayer(applicatorId));
+        return victim.keyValueStore().value(KEY_APPLICATORS)
+                .map(applicators -> applicators.get(treatment.id()))
+                .map(Bukkit::getPlayer);
     }
 }

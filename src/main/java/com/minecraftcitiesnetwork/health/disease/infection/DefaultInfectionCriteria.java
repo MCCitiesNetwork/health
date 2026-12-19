@@ -1,31 +1,32 @@
 package com.minecraftcitiesnetwork.health.disease.infection;
 
-import net.kyori.adventure.key.Key;
-import net.kyori.adventure.key.KeyPattern;
-import com.minecraftcitiesnetwork.health.disease.model.infection.InfectionCriteriaType;
-import com.minecraftcitiesnetwork.health.utils.Keys;
+import com.minecraftcitiesnetwork.health.disease.model.infection.BiomeData;
+import com.minecraftcitiesnetwork.health.disease.model.infection.ConsumptionData;
+import com.minecraftcitiesnetwork.health.disease.model.infection.DamageData;
+import com.minecraftcitiesnetwork.health.disease.model.infection.EntityProximityData;
+import com.minecraftcitiesnetwork.health.disease.model.infection.InfectionCriteriaData;
+import com.minecraftcitiesnetwork.health.disease.model.infection.MobDamageData;
+import com.minecraftcitiesnetwork.health.disease.model.infection.TemperatureData;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
+/** The values an infection criterion's {@code type} can take, with the settings each one reads. */
+public enum DefaultInfectionCriteria {
 
-public enum DefaultInfectionCriteria implements InfectionCriteriaType {
+    BIOME(BiomeData.class),
+    CONSUMPTION(ConsumptionData.class),
+    DAMAGE(DamageData.class),
+    ENTITY_PROXIMITY(EntityProximityData.class),
+    MOB_DAMAGE(MobDamageData.class),
+    TEMPERATURE(TemperatureData.class);
 
-    BIOME("biome"),
-    CONSUMPTION("consumption"),
-    DAMAGE("damage"),
-    ENTITY_PROXIMITY("entity-proximity"),
-    MOB_DAMAGE("mob-damage"),
-    TEMPERATURE("temperature"),
-    BAD_TREATMENT("bad-treatment");
+    private final Class<? extends InfectionCriteriaData> dataClass;
 
-    private final Key key;
-
-    DefaultInfectionCriteria(@Nonnull @KeyPattern.Value String value) {
-        this.key = Keys.create(value);
+    DefaultInfectionCriteria(@NotNull Class<? extends InfectionCriteriaData> dataClass) {
+        this.dataClass = dataClass;
     }
 
-    @Nonnull
-    @Override
-    public Key key() {
-        return this.key;
+    @NotNull
+    public Class<? extends InfectionCriteriaData> dataClass() {
+        return this.dataClass;
     }
 }

@@ -3,7 +3,6 @@ package com.minecraftcitiesnetwork.health.database.sqlite;
 import org.apache.ibatis.datasource.pooled.PooledDataSource;
 import org.apache.ibatis.mapping.Environment;
 import org.apache.ibatis.session.Configuration;
-import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.apache.ibatis.session.SqlSessionFactoryBuilder;
 import org.apache.ibatis.transaction.jdbc.JdbcTransactionFactory;
@@ -15,6 +14,7 @@ import com.minecraftcitiesnetwork.health.database.sqlite.mapper.SqliteBlockPosit
 import com.minecraftcitiesnetwork.health.database.sqlite.mapper.SqliteDiseaseMapper;
 import com.minecraftcitiesnetwork.health.database.sqlite.mapper.SqlitePlayerBloodstreamMapper;
 import com.minecraftcitiesnetwork.health.database.sqlite.mapper.SqlitePlayerDiseaseMapper;
+import com.minecraftcitiesnetwork.health.database.sqlite.mapper.SqlitePlayerDiseaseSymptomMapper;
 import com.minecraftcitiesnetwork.health.database.sqlite.mapper.SqlitePlayerTreatmentMapper;
 import com.minecraftcitiesnetwork.health.database.sqlite.mapper.SqliteSymptomMapper;
 import com.minecraftcitiesnetwork.health.database.sqlite.mapper.SqliteTreatmentMapper;
@@ -22,24 +22,30 @@ import com.minecraftcitiesnetwork.health.database.sqlite.mapper.SqliteVaccinatio
 import com.minecraftcitiesnetwork.health.database.sqlite.mapper.SqliteVaccineMapper;
 
 import javax.sql.DataSource;
+import java.nio.file.Path;
 import java.time.Instant;
 import java.util.Properties;
 import java.util.UUID;
 
 public class SqliteDatabase implements Database {
 
-    private static final String DRIVER_CLASS = "org.sqlite.JDBC";
+    static final String DRIVER_CLASS = "org.sqlite.JDBC";
 
     private final PooledDataSource dataSource;
     private final SqlSessionFactory sessionFactory;
 
-    public SqliteDatabase(@NotNull String jdbcUrl) {
+    public SqliteDatabase(@NotNull Path file) {
         Properties props = new Properties();
         props.setProperty("foreign_keys", "on");
         props.setProperty("journal_mode", "WAL");
-        this.dataSource = new PooledDataSource(DRIVER_CLASS, jdbcUrl, props);
+        this.dataSource = new PooledDataSource(DRIVER_CLASS, jdbcUrl(file), props);
         this.dataSource.setDefaultAutoCommit(false);
         this.sessionFactory = buildSessionFactory(this.dataSource);
+    }
+
+    @NotNull
+    public static String jdbcUrl(@NotNull Path file) {
+        return "jdbc:sqlite:" + file.toAbsolutePath();
     }
 
     @NotNull
@@ -66,6 +72,7 @@ public class SqliteDatabase implements Database {
         configuration.addMapper(SqliteVaccineMapper.class);
         configuration.addMapper(SqliteVaccinationRecordMapper.class);
         configuration.addMapper(SqlitePlayerDiseaseMapper.class);
+        configuration.addMapper(SqlitePlayerDiseaseSymptomMapper.class);
         configuration.addMapper(SqlitePlayerTreatmentMapper.class);
         configuration.addMapper(SqlitePlayerBloodstreamMapper.class);
         return new SqlSessionFactoryBuilder().build(configuration);
@@ -74,16 +81,6 @@ public class SqliteDatabase implements Database {
     @Override
     public @NotNull SqlSessionWrapper openSession() {
         return new SqliteSqlSession(this.sessionFactory.openSession());
-    }
-
-    @Override
-    public @NotNull SqlSessionWrapper openSession(boolean autoCommit) {
-        return new SqliteSqlSession(this.sessionFactory.openSession(autoCommit));
-    }
-
-    @Override
-    public @NotNull SqlSessionWrapper openSession(@NotNull ExecutorType executorType, boolean autoCommit) {
-        return new SqliteSqlSession(this.sessionFactory.openSession(executorType, autoCommit));
     }
 
     @Override

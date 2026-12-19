@@ -64,11 +64,4 @@ class DurationParserTest {
         Assertions.assertThrows(IllegalArgumentException.class, () -> DurationParser.parse("100"));
         Assertions.assertThrows(IllegalArgumentException.class, () -> DurationParser.parse("0"));
     }
-
-    @Test
-    void parseToTicksRoundsToWholeTicks() {
-        Assertions.assertEquals(20, DurationParser.parseToTicks("1s"));
-        Assertions.assertEquals(1, DurationParser.parseToTicks("1t"));
-        Assertions.assertEquals(60, DurationParser.parseToTicks("3s"));
-    }
 }

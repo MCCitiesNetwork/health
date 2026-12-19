@@ -1,5 +1,6 @@
 package com.minecraftcitiesnetwork.health.disease.infection;
 
+import com.minecraftcitiesnetwork.health.utils.Utils;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.jetbrains.annotations.NotNull;
@@ -8,22 +9,13 @@ import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import com.minecraftcitiesnetwork.health.disease.model.infection.TemperatureData;
 import com.minecraftcitiesnetwork.health.utils.model.ComparisonOperator;
 
-import javax.annotation.Nonnull;
-import java.text.DecimalFormat;
-import java.text.NumberFormat;
 
 public class TemperatureInfectionCriteria implements InfectionCriteria {
 
-    private static final NumberFormat TEMPERATURE_FORMAT = new DecimalFormat("##.##");
-
     private final TemperatureData data;
-    private final String operatorText;
-    private final String tempText;
 
-    public TemperatureInfectionCriteria(@Nonnull TemperatureData data) {
+    public TemperatureInfectionCriteria(@NotNull TemperatureData data) {
         this.data = data;
-        this.operatorText = data.comparisonOperator().operator();
-        this.tempText = TEMPERATURE_FORMAT.format(data.temperature());
     }
 
     @Override
@@ -42,9 +34,9 @@ public class TemperatureInfectionCriteria implements InfectionCriteria {
 
     @NotNull
     @Override
-    public Component buildInfectionMessage(@Nonnull MessageContainer messageContainer) {
+    public Component buildInfectionMessage(@NotNull MessageContainer messageContainer) {
         return messageContainer.template("infection-method-info.temperature",
-                Placeholder.unparsed("operator", this.operatorText),
-                Placeholder.unparsed("temp", this.tempText));
+                Placeholder.unparsed("operator", this.data.comparisonOperator().operator()),
+                Placeholder.unparsed("temp", Utils.format(this.data.temperature())));
     }
 }

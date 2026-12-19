@@ -1,26 +1,30 @@
 package com.minecraftcitiesnetwork.health.disease.model.infection;
 
+import com.minecraftcitiesnetwork.health.disease.infection.DamageInfectionCriteria;
+import com.minecraftcitiesnetwork.health.disease.infection.InfectionCriteria;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.jetbrains.annotations.NotNull;
-import com.minecraftcitiesnetwork.health.disease.infection.DamageInfectionCriteria;
-import com.minecraftcitiesnetwork.health.disease.infection.DefaultInfectionCriteria;
-import com.minecraftcitiesnetwork.health.disease.infection.InfectionCriteria;
+import org.spongepowered.configurate.objectmapping.ConfigSerializable;
+import org.spongepowered.configurate.objectmapping.meta.Required;
+import org.spongepowered.configurate.objectmapping.meta.Setting;
 
-import javax.annotation.Nonnull;
-import java.util.EnumMap;
 import java.util.Map;
 
-public record DamageData(@Nonnull Map<EntityDamageEvent.DamageCause, Double> damageCauses)
-        implements InfectionCriteriaData {
+@ConfigSerializable
+public record DamageData(
+        @Setting("damage-thresholds") @Required @NotNull Map<EntityDamageEvent.DamageCause, Double> damageCauses
+) implements InfectionCriteriaData {
 
-    public DamageData(@Nonnull Map<EntityDamageEvent.DamageCause, Double> damageCauses) {
-        this.damageCauses = Map.copyOf(new EnumMap<>(damageCauses));
-    }
-
-    @NotNull
-    @Override
-    public InfectionCriteriaType type() {
-        return DefaultInfectionCriteria.DAMAGE;
+    public DamageData {
+        if (damageCauses.isEmpty()) {
+            throw new IllegalArgumentException("damage-thresholds is empty");
+        }
+        damageCauses.forEach((cause, threshold) -> {
+            if (threshold <= 0) {
+                throw new IllegalArgumentException("Invalid damage threshold for " + cause + ": " + threshold);
+            }
+        });
+        damageCauses = Map.copyOf(damageCauses);
     }
 
     @NotNull

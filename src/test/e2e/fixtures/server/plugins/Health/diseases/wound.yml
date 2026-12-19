@@ -1,0 +1,12 @@
+id: wound
+name: Wound
+description: Wound description
+cure-message: You recover from Wound.
+infection-message: You caught Wound.
+infection-data:
+  infection-chance-percent: 0.0
+  check-interval: 1s
+  infection-criterion: []
+symptoms:
+- id: bleeding
+  chance-percent: 100.0

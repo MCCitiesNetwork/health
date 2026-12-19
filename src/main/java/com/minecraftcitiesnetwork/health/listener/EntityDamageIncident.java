@@ -1,8 +1,8 @@
 package com.minecraftcitiesnetwork.health.listener;
 
 import org.bukkit.entity.Entity;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 
-public record EntityDamageIncident(@Nonnull Entity source, double damage) {
+public record EntityDamageIncident(@NotNull Entity source, double damage) {
 }

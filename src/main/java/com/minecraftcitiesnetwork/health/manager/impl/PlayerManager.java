@@ -1,5 +1,6 @@
 package com.minecraftcitiesnetwork.health.manager.impl;
 
+import com.minecraftcitiesnetwork.health.disease.DisabledRegions;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitScheduler;
@@ -8,97 +9,88 @@ import io.papermc.paper.util.Tick;
 import org.jetbrains.annotations.NotNull;
 import com.minecraftcitiesnetwork.health.configuration.PluginConfiguration;
 import com.minecraftcitiesnetwork.health.temperature.TempModifier;
-import com.minecraftcitiesnetwork.health.temperature.TemperatureModifiers;
 import com.minecraftcitiesnetwork.health.database.PlayerData;
 import com.minecraftcitiesnetwork.health.database.PlayerDatabaseAdapter;
 import com.minecraftcitiesnetwork.health.manager.IManager;
-import com.minecraftcitiesnetwork.health.player.NoOpPlayerFactory;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
-import com.minecraftcitiesnetwork.health.player.PlayerFactory;
-import com.minecraftcitiesnetwork.health.utils.ExecutorUtil;
+import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import com.minecraftcitiesnetwork.health.essentials.AfkChecker;
+import com.minecraftcitiesnetwork.health.utils.DatabaseExecutor;
 import java.time.Duration;
-import java.time.temporal.ChronoUnit;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class PlayerManager implements IManager {
 
-    private static final long SAVE_PERIOD_TICKS = Tick.tick()
-            .fromDuration(Duration.of(600, ChronoUnit.SECONDS));
+    private static final long SAVE_PERIOD_TICKS = Tick.tick().fromDuration(Duration.ofMinutes(10));
 
-    private long saveIntervalTicks;
     private final Plugin plugin;
-    private PlayerFactory playerFactory;
-    private final ExecutorUtil executorUtil;
+    private final DatabaseExecutor databaseExecutor;
     private final PlayerDatabaseAdapter databaseAdapter;
     private final PluginConfiguration pluginConfiguration;
-    private final TemperatureModifiers temperatureModifiers;
-    private final EssentialsManager essentialsManager;
+    private final DiseaseManager diseaseManager;
+    private final DisabledRegions disabledRegions;
+    private final AfkChecker afkChecker;
     private final Map<UUID, OnlinePlayer> users = new ConcurrentHashMap<>();
-    private double defaultTemp;
+    private final Set<UUID> failedLoads = ConcurrentHashMap.newKeySet();
+    private List<TempModifier> temperatureModifiers = List.of();
     private BukkitTask updateTask;
     private BukkitTask saveTask;
 
     public PlayerManager(
-            @Nonnull Plugin plugin,
-            @Nonnull ExecutorUtil executorUtil,
-            @Nonnull PlayerDatabaseAdapter databaseAdapter,
-            @Nonnull PluginConfiguration pluginConfiguration,
-            @Nonnull TemperatureModifiers temperatureModifiers,
-            @Nonnull EssentialsManager essentialsManager
+            @NotNull Plugin plugin,
+            @NotNull DatabaseExecutor databaseExecutor,
+            @NotNull PlayerDatabaseAdapter databaseAdapter,
+            @NotNull PluginConfiguration pluginConfiguration,
+            @NotNull DiseaseManager diseaseManager,
+            @NotNull DisabledRegions disabledRegions,
+            @NotNull AfkChecker afkChecker
     ) {
         this.plugin = plugin;
-        this.executorUtil = executorUtil;
-        this.playerFactory = new NoOpPlayerFactory();
+        this.databaseExecutor = databaseExecutor;
         this.databaseAdapter = databaseAdapter;
         this.pluginConfiguration = pluginConfiguration;
-        this.temperatureModifiers = temperatureModifiers;
-        this.essentialsManager = essentialsManager;
+        this.diseaseManager = diseaseManager;
+        this.disabledRegions = disabledRegions;
+        this.afkChecker = afkChecker;
     }
 
-    public boolean isAfk(@Nonnull Player player) {
-        return this.essentialsManager.isAfk(player);
+    public boolean isAfk(@NotNull Player player) {
+        return this.afkChecker.isAfk(player);
     }
 
-    @Nonnull
-    public PluginConfiguration pluginConfiguration() {
-        return this.pluginConfiguration;
+    @NotNull
+    public DisabledRegions disabledRegions() {
+        return this.disabledRegions;
     }
 
-    @Nonnull
+    @NotNull
     public List<TempModifier> temperatureModifiers() {
-        return this.temperatureModifiers.modifiers();
+        return this.temperatureModifiers;
     }
 
-    public void setPlayerFactory(@Nonnull PlayerFactory playerFactory) {
-        this.playerFactory = Objects.requireNonNull(playerFactory);
+    public void setTemperatureModifiers(@NotNull List<TempModifier> temperatureModifiers) {
+        this.temperatureModifiers = temperatureModifiers;
     }
 
     @Override
-    public void load(Plugin plugin) {
-        this.saveIntervalTicks = SAVE_PERIOD_TICKS;
-        this.loadConfig();
-        if (this.updateTask == null) {
-            this.updateTask = new PlayerUpdateTask(this).scheduleTask(plugin);
-        }
-        if (this.saveTask == null) {
-            BukkitScheduler scheduler = this.plugin.getServer().getScheduler();
-            this.saveTask = scheduler.runTaskTimer(plugin,
-                    this::saveAllPlayers,
-                    this.saveIntervalTicks,
-                    this.saveIntervalTicks);
-        }
-        plugin.getServer().getOnlinePlayers().forEach(player -> getOrLoadUser(player.getUniqueId(), true));
+    public void load(@NotNull Plugin plugin) {
+        BukkitScheduler scheduler = plugin.getServer().getScheduler();
+        this.updateTask = scheduler.runTaskTimer(plugin, this::tickPlayers, 0, 20L);
+        this.saveTask = scheduler.runTaskTimer(plugin, this::saveAllPlayers, SAVE_PERIOD_TICKS, SAVE_PERIOD_TICKS);
+        plugin.getServer().getOnlinePlayers().forEach(this::loadUser);
+    }
+
+    private void tickPlayers() {
+        Collection<OnlinePlayer> onlinePlayers = onlinePlayers();
+        onlinePlayers.forEach(OnlinePlayer::tickStart);
+        onlinePlayers.forEach(OnlinePlayer::tickMiddle);
+        onlinePlayers.forEach(OnlinePlayer::tickEnd);
     }
 
     private void saveAllPlayers() {
@@ -106,119 +98,90 @@ public class PlayerManager implements IManager {
                 .map(OnlinePlayer::getPlayerData)
                 .map(PlayerData::new)
                 .toList();
-        this.executorUtil.runAsync(() -> this.databaseAdapter.savePlayerData(copy));
-    }
-
-    private void blockSaveAllPlayers() {
-        var playerData = this.users.values().stream().map(OnlinePlayer::getPlayerData).toList();
-        this.databaseAdapter.savePlayerData(playerData);
-    }
-
-    public void loadConfig() {
-        this.defaultTemp = this.pluginConfiguration.root().temperature().defaultTemperature();
+        this.databaseExecutor.run(() -> this.databaseAdapter.savePlayerData(copy), "Failed to save online players");
     }
 
     @Override
     public void reload(@NotNull Plugin plugin) {
-        this.saveIntervalTicks = SAVE_PERIOD_TICKS;
-        loadConfig();
         saveAllPlayers();
-        // Reload all online player objects
         this.users.values().forEach(OnlinePlayer::reload);
     }
 
+    /** Saves on the calling thread. Queued saves must have finished first, or an older one could win. */
     @Override
     public void unload() {
-        if (this.updateTask != null) {
-            this.updateTask.cancel();
-            this.updateTask = null;
-            blockSaveAllPlayers();
+        if (this.updateTask == null) {
+            return;
         }
+        this.saveTask.cancel();
+        this.updateTask.cancel();
+        this.databaseAdapter.savePlayerData(
+                this.users.values().stream().map(OnlinePlayer::getPlayerData).toList());
+        // The server saves players after this, and a glow saved with them would outlast its disease.
+        this.users.values().forEach(OnlinePlayer::stopEffects);
     }
 
-    public void savePlayer(@Nonnull OnlinePlayer player) {
-        String playerName = player.getPlayer().getName();
-        PlayerData copy = new PlayerData(player.getPlayerData());
-        this.executorUtil.runAsync(() -> this.databaseAdapter.savePlayerData(copy))
-                .whenComplete((unused, exception) -> {
-                    if (exception != null) {
-                        this.plugin.getLogger()
-                                .severe(() -> "Failed to save player data for player: " + playerName);
-                        exception.printStackTrace();
+    /** Saves a leaving player and stops everything running for them. */
+    public void endSession(@NotNull Player player) {
+        this.failedLoads.remove(player.getUniqueId());
+        OnlinePlayer onlinePlayer = this.users.get(player.getUniqueId());
+        if (onlinePlayer == null) {
+            return;
+        }
+        PlayerData copy = new PlayerData(onlinePlayer.getPlayerData());
+        this.databaseExecutor.run(() -> this.databaseAdapter.savePlayerData(copy),
+                "Failed to save player data for player: " + player.getName());
+        onlinePlayer.stopEffects();
+        this.users.remove(player.getUniqueId());
+    }
+
+    /** @return null while their records load, and after a failed load until they rejoin */
+    @Nullable
+    public OnlinePlayer getOnlinePlayer(@NotNull Player player) {
+        return this.users.get(player.getUniqueId());
+    }
+
+    /** Whether {@link #getOnlinePlayer} will stay null until the player rejoins. */
+    public boolean loadFailed(@NotNull Player player) {
+        return this.failedLoads.contains(player.getUniqueId());
+    }
+
+    /**
+     * Loads a player's records and starts their session.
+     *
+     * <p>No session is created when the records cannot be read: an empty one would later be saved over the
+     * player's real records. Nor when the player left meanwhile, even if they have since rejoined: that join
+     * loads its own.
+     */
+    public void loadUser(@NotNull Player player) {
+        UUID playerUuid = player.getUniqueId();
+        this.databaseExecutor.load(() -> this.databaseAdapter.getPlayerData(playerUuid),
+                playerData -> startSession(player, playerData),
+                "Failed to start a Health session for " + playerUuid + "; they need to rejoin")
+                .whenComplete((unused, failure) -> {
+                    if (failure != null) {
+                        this.failedLoads.add(playerUuid);
                     }
                 });
     }
 
-    public void removePlayer(@Nonnull UUID player) {
-        this.executorUtil.runAsync(() -> this.databaseAdapter.removePlayerData(player));
-    }
-
-    public void removeOnlinePlayer(@Nonnull Player player, boolean save) {
-        OnlinePlayer onlinePlayer = this.users.get(player.getUniqueId());
-        if (save) {
-            savePlayer(onlinePlayer);
+    private void startSession(@NotNull Player player, @NotNull PlayerData playerData) {
+        // After a rejoin the server knows them by another Player.
+        if (this.plugin.getServer().getPlayer(player.getUniqueId()) != player) {
+            return;
         }
-        onlinePlayer.removeEffects();
-        this.users.remove(player.getUniqueId());
+        OnlinePlayer onlinePlayer = new OnlinePlayer(this.plugin, this.diseaseManager, this, player, playerData);
+        this.users.put(playerData.uuid(), onlinePlayer);
+        onlinePlayer.reload();
     }
 
-    /** @return session or null while async join load is in progress (not the same as Cloud rejecting an invalid player name). */
-    @Nullable
-    public OnlinePlayer getOnlinePlayer(@Nonnull Player player) {
-        return this.users.get(player.getUniqueId());
-    }
-
-    @Nonnull
-    public Optional<OnlinePlayer> getOnlinePlayer(@Nonnull String name) {
-        Player player = this.plugin.getServer().getPlayerExact(name);
-        if (player == null) {
-            return Optional.empty();
-        }
-        return Optional.ofNullable(this.users.get(player.getUniqueId()));
-    }
-
-    @Nonnull
-    public OnlinePlayer getOrCreateOnlinePlayer(@Nonnull UUID playerUuid) {
-        return this.users.computeIfAbsent(playerUuid, this::createOnlinePlayer);
-    }
-
-    @Nonnull
-    private OnlinePlayer createOnlinePlayer(@Nonnull UUID playerUuid) {
-        return this.playerFactory.createOnlinePlayer(new PlayerData(playerUuid));
-    }
-
-    public CompletableFuture<OnlinePlayer> getOrLoadUser(@Nonnull UUID playerUuid, boolean forceLoad) {
-        OnlinePlayer existingPlayer = this.users.get(playerUuid);
-        if (existingPlayer != null && !forceLoad) {
-            return CompletableFuture.completedFuture(existingPlayer);
-        }
-        CompletableFuture<OnlinePlayer> future = new CompletableFuture<>();
-        this.executorUtil.runAsync(() -> this.databaseAdapter.getPlayerData(playerUuid)).exceptionally(exception -> {
-            if (exception != null) {
-                this.plugin.getLogger().severe(() -> "Failed to load player data for user: " + playerUuid);
-                exception.printStackTrace();
-            }
-            return null;
-        }).thenAccept(playerData -> this.executorUtil.runSync(() -> {
-            OnlinePlayer onlinePlayer;
-            if (playerData == null) {
-                onlinePlayer = createOnlinePlayer(playerUuid);
-            } else {
-                onlinePlayer = this.playerFactory.createOnlinePlayer(playerData);
-            }
-            this.users.put(playerUuid, onlinePlayer);
-            future.complete(onlinePlayer);
-        }));
-        return future;
-    }
-
-    @Nonnull
+    @NotNull
     public Collection<OnlinePlayer> onlinePlayers() {
         return List.copyOf(this.users.values());
     }
 
     public double getDefaultTemp() {
-        return this.defaultTemp;
+        return this.pluginConfiguration.root().temperature().defaultTemperature();
     }
 }
 

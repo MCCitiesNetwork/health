@@ -1,0 +1,9 @@
+id: rambling
+name: Rambling
+symptom-message: You ramble.
+actions:
+- interval: 1s
+  type: COMMAND
+  commands:
+  - minecraft:tellraw %player% "%player% hears voices"
+sounds: []

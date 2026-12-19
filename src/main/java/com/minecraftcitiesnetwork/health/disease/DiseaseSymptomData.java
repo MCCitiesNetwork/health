@@ -1,8 +1,8 @@
 package com.minecraftcitiesnetwork.health.disease;
 
 import com.minecraftcitiesnetwork.health.disease.model.SymptomData;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 
-public record DiseaseSymptomData(@Nonnull Symptom symptom, @Nonnull SymptomData symptomData) {
+public record DiseaseSymptomData(@NotNull Symptom symptom, @NotNull SymptomData symptomData) {
 }

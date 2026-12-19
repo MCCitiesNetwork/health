@@ -1,35 +1,50 @@
 package com.minecraftcitiesnetwork.health.utils.registry;
 
-import javax.annotation.Nonnull;
+import org.jetbrains.annotations.NotNull;
+
 import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Stream;
 
-public interface GameModelRegistry<T extends Identifiable> {
+/** The models of one kind, by id. */
+public final class GameModelRegistry<T extends Identifiable> {
 
-    @Nonnull String name();
+    private final Map<String, T> items = new HashMap<>();
 
-    void register(@Nonnull T item);
-
-    @Nonnull
-    Optional<T> getFor(@Nonnull String id);
-
-    default <K extends T> Optional<K> getTyped(@Nonnull String id, @Nonnull Class<K> type) {
-        return getFor(id).filter(type::isInstance).map(type::cast);
+    public void register(@NotNull T item) {
+        if (this.items.containsKey(item.id())) {
+            throw new IllegalArgumentException("Already registered: " + item.id());
+        }
+        this.items.put(item.id(), item);
     }
 
-    boolean isRegistered(@Nonnull String id);
-
-    @Nonnull
-    Set<String> ids();
-
-    @Nonnull
-    Collection<T> values();
-
-    default Stream<T> mapIds(@Nonnull Collection<String> ids) {
-        return ids.stream().map(this::getFor).filter(Optional::isPresent).map(Optional::get);
+    @NotNull
+    public Optional<T> getFor(@NotNull String id) {
+        return Optional.ofNullable(this.items.get(id));
     }
 
-    void clear();
+    @NotNull
+    public Set<String> ids() {
+        return Collections.unmodifiableSet(this.items.keySet());
+    }
+
+    @NotNull
+    public Collection<T> values() {
+        return Collections.unmodifiableCollection(this.items.values());
+    }
+
+    /** The models with these ids. An id without a model is left out. */
+    @NotNull
+    public Stream<T> mapIds(@NotNull Collection<String> ids) {
+        return ids.stream().map(this.items::get).filter(Objects::nonNull);
+    }
+
+    public void clear() {
+        this.items.clear();
+    }
 }

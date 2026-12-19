@@ -1,0 +1,8 @@
+id: bleeding
+name: Bleeding
+symptom-message: You are bleeding.
+actions:
+- interval: 1s
+  type: DAMAGE
+  damage: 2.0
+sounds: []

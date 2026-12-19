@@ -1,0 +1,10 @@
+id: carrier
+name: Carrier
+description: Carrier description
+cure-message: You recover from Carrier.
+infection-message: You caught Carrier.
+infection-data:
+  infection-chance-percent: 0.0
+  check-interval: 1s
+  infection-criterion: []
+symptoms: []

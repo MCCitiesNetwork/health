@@ -1,0 +1,15 @@
+id: heatstroke
+name: Heatstroke
+description: Heatstroke description
+cure-message: You recover from Heatstroke.
+infection-message: You caught Heatstroke.
+infection-data:
+  infection-chance-percent: 100.0
+  check-interval: 1s
+  infection-criterion:
+  - type: TEMPERATURE
+    operator: '>='
+    temperature: 60.0
+symptoms:
+- id: cough
+  chance-percent: 100.0

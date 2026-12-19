@@ -1,8 +1,8 @@
 package com.minecraftcitiesnetwork.health.localization;
 
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 import java.time.Duration;
 import java.util.StringJoiner;
 
@@ -16,8 +16,8 @@ public final class DurationFormatter {
     private DurationFormatter() {
     }
 
-    @Nonnull
-    public static String format(@Nonnull MessageContainer messageContainer, @Nonnull Duration duration) {
+    @NotNull
+    public static String format(@NotNull MessageContainer messageContainer, @NotNull Duration duration) {
         if (duration.isZero() || duration.isNegative()) {
             return messageContainer.plaintextMessageFor("duration.zero");
         }
@@ -33,10 +33,10 @@ public final class DurationFormatter {
     }
 
     private static void append(
-            @Nonnull StringJoiner joiner,
-            @Nonnull MessageContainer messageContainer,
+            @NotNull StringJoiner joiner,
+            @NotNull MessageContainer messageContainer,
             long amount,
-            @Nonnull String unitName
+            @NotNull String unitName
     ) {
         if (amount == 0) {
             return;

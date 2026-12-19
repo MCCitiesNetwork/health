@@ -2,7 +2,6 @@ package com.minecraftcitiesnetwork.health.disease.infection;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import org.bukkit.Material;
 import org.jetbrains.annotations.NotNull;
 import com.minecraftcitiesnetwork.health.localization.MessageContainer;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
@@ -11,30 +10,23 @@ import com.minecraftcitiesnetwork.health.utils.Keys;
 import com.minecraftcitiesnetwork.health.utils.Utils;
 import com.minecraftcitiesnetwork.health.utils.store.TypedKey;
 
-import javax.annotation.Nonnull;
-import java.util.Locale;
 import java.util.Optional;
-import java.util.StringJoiner;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class ConsumptionInfectionCriteria implements InfectionCriteria {
 
     public static final TypedKey<ConsumedItem> KEY_LAST_CONSUMED_ITEM =
-            new TypedKey<>(ConsumedItem.class, Keys.create("last-consumed-item"));
+            new TypedKey<>(Keys.create("last-consumed-item"));
 
     private final ConsumptionData data;
     private final String itemsText;
 
-    public ConsumptionInfectionCriteria(@Nonnull ConsumptionData data) {
+    public ConsumptionInfectionCriteria(@NotNull ConsumptionData data) {
         this.data = data;
-        StringJoiner joiner = new StringJoiner(", ");
-        for (Material material : data.items()) {
-            String materialName = material.name().replace("_", " ").toLowerCase(Locale.ENGLISH);
-            joiner.add(Utils.toTitleCase(materialName));
-        }
-        for (String nexoId : data.nexoItems()) {
-            joiner.add(nexoId);
-        }
-        this.itemsText = joiner.toString();
+        this.itemsText = Stream.concat(
+                data.items().stream().map(material -> Utils.readableName(material.name())),
+                data.nexoItems().stream()).collect(Collectors.joining(", "));
     }
 
     @Override
@@ -50,9 +42,9 @@ public class ConsumptionInfectionCriteria implements InfectionCriteria {
         return this.data.items().contains(item.type());
     }
 
-    @Nonnull
+    @NotNull
     @Override
-    public Component buildInfectionMessage(@Nonnull MessageContainer messageContainer) {
+    public Component buildInfectionMessage(@NotNull MessageContainer messageContainer) {
         return messageContainer.template("infection-method-info.consume", Placeholder.unparsed("item", this.itemsText));
     }
 }

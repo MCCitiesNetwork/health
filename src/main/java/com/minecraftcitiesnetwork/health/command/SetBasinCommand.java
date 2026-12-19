@@ -1,5 +1,6 @@
 package com.minecraftcitiesnetwork.health.command;
 
+import com.minecraftcitiesnetwork.health.Permissions;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.Material;
@@ -10,28 +11,28 @@ import org.incendo.cloud.Command;
 import org.incendo.cloud.context.CommandContext;
 import com.minecraftcitiesnetwork.health.basin.WashBasinController;
 import com.minecraftcitiesnetwork.health.localization.MessageContainer;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 
-public class SetBasinCommand<C extends CommandSourceStack> implements CloudCommand<C> {
+public class SetBasinCommand implements CloudCommand {
 
     private final MessageContainer messageContainer;
     private final WashBasinController washBasinController;
 
-    public SetBasinCommand(@Nonnull WashBasinController washBasinController,
-                           @Nonnull MessageContainer messageContainer) {
+    public SetBasinCommand(@NotNull WashBasinController washBasinController,
+                           @NotNull MessageContainer messageContainer) {
         this.washBasinController = washBasinController;
         this.messageContainer = messageContainer;
     }
 
     @Override
-    public Command.Builder<C> configure(Command.Builder<C> builder) {
+    public Command.Builder<CommandSourceStack> configure(Command.Builder<CommandSourceStack> builder) {
         return builder.literal("setbasin")
-                .permission("health.admin.setbasin")
+                .permission(Permissions.SET_BASIN)
                 .handler(this::handleCommand);
     }
 
-    private void handleCommand(@Nonnull CommandContext<C> context) {
+    private void handleCommand(@NotNull CommandContext<CommandSourceStack> context) {
         CommandSender sender = context.sender().getSender();
         if (!(sender instanceof Player player)) {
             sender.sendMessage(this.messageContainer.prefixedMessageFor("command.player-only"));

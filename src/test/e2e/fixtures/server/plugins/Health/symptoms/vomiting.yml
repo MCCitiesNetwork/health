@@ -1,0 +1,11 @@
+id: vomiting
+name: Vomiting
+symptom-message: You feel sick.
+actions:
+- interval: 1s
+  type: VOMIT
+  items:
+  - SOUL_SAND
+  count: 3
+  despawn: 10s
+sounds: []

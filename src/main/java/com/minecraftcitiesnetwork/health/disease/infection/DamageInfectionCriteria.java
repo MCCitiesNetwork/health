@@ -1,57 +1,38 @@
 package com.minecraftcitiesnetwork.health.disease.infection;
 
+import com.minecraftcitiesnetwork.health.utils.Utils;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.jetbrains.annotations.NotNull;
 import com.minecraftcitiesnetwork.health.localization.MessageContainer;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import com.minecraftcitiesnetwork.health.disease.model.infection.DamageData;
-import com.minecraftcitiesnetwork.health.utils.DamageCache;
 import com.minecraftcitiesnetwork.health.utils.Keys;
 import com.minecraftcitiesnetwork.health.utils.store.TypedKey;
 
-import javax.annotation.Nonnull;
-import java.text.DecimalFormat;
-import java.text.NumberFormat;
-import java.util.Locale;
 import java.util.Map;
-import java.util.Optional;
-import java.util.StringJoiner;
+import java.util.stream.Collectors;
 
 public class DamageInfectionCriteria implements InfectionCriteria {
 
-    public static final TypedKey<DamageCache> KEY_DAMAGE_CACHE =
-            new TypedKey<>(DamageCache.class, Keys.create("recent-damage"));
-
-    private static final NumberFormat DAMAGE_FORMAT = new DecimalFormat("##.##");
+    public static final TypedKey<Map<EntityDamageEvent.DamageCause, Double>> KEY_RECENT_DAMAGE =
+            new TypedKey<>(Keys.create("recent-damage"));
 
     private final DamageData data;
     private final String damageListText;
 
-    public DamageInfectionCriteria(@Nonnull DamageData data) {
+    public DamageInfectionCriteria(@NotNull DamageData data) {
         this.data = data;
-        StringJoiner joiner = new StringJoiner(", ");
-        for (Map.Entry<EntityDamageEvent.DamageCause, Double> entry : data.damageCauses().entrySet()) {
-            EntityDamageEvent.DamageCause damageCause = entry.getKey();
-            String damage = DAMAGE_FORMAT.format(entry.getValue());
-            String damageCauseName = damageCause.name().replace("_", " ").toLowerCase(Locale.ENGLISH);
-            String text = damageCauseName + " (" + damage + " hp)";
-            joiner.add(text);
-        }
-        this.damageListText = joiner.toString();
+        this.damageListText = data.damageCauses().entrySet().stream()
+                .map(entry -> Utils.readableName(entry.getKey().name()) + " (" + Utils.format(entry.getValue()) + " hp)")
+                .collect(Collectors.joining(", "));
     }
 
     @Override
     public boolean canInfect(@NotNull OnlinePlayer subject) {
-        Optional<DamageCache> optional = subject.transientKVStore().value(KEY_DAMAGE_CACHE);
-        if (optional.isEmpty()) {
-            return false;
-        }
-        Player player = subject.getPlayer();
-        DamageCache damageCache = optional.get();
-        var sustainedDamage = damageCache.damageValues(player.getUniqueId());
+        Map<EntityDamageEvent.DamageCause, Double> sustainedDamage =
+                subject.transientKVStore().value(KEY_RECENT_DAMAGE).orElse(Map.of());
         for (Map.Entry<EntityDamageEvent.DamageCause, Double> entry : this.data.damageCauses().entrySet()) {
             double minDamage = entry.getValue();
             double actualDamage = sustainedDamage.getOrDefault(entry.getKey(), 0D);
@@ -64,7 +45,7 @@ public class DamageInfectionCriteria implements InfectionCriteria {
 
     @NotNull
     @Override
-    public Component buildInfectionMessage(@Nonnull MessageContainer messageContainer) {
+    public Component buildInfectionMessage(@NotNull MessageContainer messageContainer) {
         return messageContainer.template("infection-method-info.damage", Placeholder.unparsed("list", this.damageListText));
     }
 }

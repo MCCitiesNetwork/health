@@ -1,0 +1,12 @@
+id: rash
+name: Rash
+symptom-message: Your skin itches.
+actions:
+- interval: '-1'
+  type: POTION_EFFECT
+  potion-data:
+    potion-effect-type: minecraft:weakness
+    duration: 600s
+    amplifier: 1
+    particles: false
+sounds: []

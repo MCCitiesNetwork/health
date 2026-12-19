@@ -1,0 +1,9 @@
+id: injection
+name: Injection
+nexo-id: e2e_injection
+curable-diseases:
+- flu
+self-administerable: false
+disabled-administerable-to-others-regions:
+  world:
+  - clinic_closed

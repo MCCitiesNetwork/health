@@ -1,0 +1,7 @@
+id: jab
+name: Jab
+nexo-id: e2e_jab
+protected-diseases:
+- flu
+protection-rate-percent: 100.0
+protection-length: 1h

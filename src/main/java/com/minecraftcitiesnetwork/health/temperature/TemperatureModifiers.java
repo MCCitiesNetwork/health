@@ -1,37 +1,39 @@
 package com.minecraftcitiesnetwork.health.temperature;
 
-import org.bukkit.plugin.Plugin;
-import com.minecraftcitiesnetwork.health.configuration.PluginConfiguration;
+import com.minecraftcitiesnetwork.health.configuration.Environment;
+import com.minecraftcitiesnetwork.health.configuration.Temperature;
 import com.minecraftcitiesnetwork.health.temperature.impl.ArmorModifier;
 import com.minecraftcitiesnetwork.health.temperature.impl.BiomeModifier;
-import com.minecraftcitiesnetwork.health.temperature.impl.CampfireModifier;
-import com.minecraftcitiesnetwork.health.temperature.impl.LavaModifier;
-import com.minecraftcitiesnetwork.health.temperature.impl.NetherModifier;
-import com.minecraftcitiesnetwork.health.temperature.impl.NightModifier;
-import com.minecraftcitiesnetwork.health.temperature.impl.RainModifier;
+import com.minecraftcitiesnetwork.health.temperature.impl.HeatSourceModifier;
+import com.minecraftcitiesnetwork.health.temperature.impl.OutdoorModifier;
+import org.bukkit.World;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
-import java.util.Collections;
 import java.util.List;
+import java.util.logging.Logger;
 
 public final class TemperatureModifiers {
 
-    private final List<TempModifier> modifiers;
-
-    public TemperatureModifiers(@Nonnull Plugin plugin, @Nonnull PluginConfiguration configuration) {
-        this.modifiers = List.of(
-                new BiomeModifier(plugin, configuration),
-                new CampfireModifier(configuration),
-                new LavaModifier(configuration),
-                new NightModifier(configuration),
-                new RainModifier(configuration),
-                new ArmorModifier(configuration),
-                new NetherModifier(configuration)
-        );
+    private TemperatureModifiers() {
     }
 
-    @Nonnull
-    public List<TempModifier> modifiers() {
-        return Collections.unmodifiableList(this.modifiers);
+    @NotNull
+    public static List<TempModifier> create(@NotNull Temperature settings, @NotNull Logger logger) {
+        Environment environment = settings.environment();
+        return List.of(
+                new BiomeModifier(settings, logger),
+                new HeatSourceModifier(environment.campfire(), environment.lava()),
+                new OutdoorModifier(environment.night().outHouse(), TemperatureModifiers::isNight),
+                new OutdoorModifier(environment.rain().outHouse(), World::hasStorm),
+                new ArmorModifier(settings.armor()),
+                player -> inNether(player.getPlayer().getWorld()) ? settings.nether() : 0.0);
+    }
+
+    private static boolean inNether(@NotNull World world) {
+        return world.getEnvironment() == World.Environment.NETHER;
+    }
+
+    private static boolean isNight(@NotNull World world) {
+        return world.getTime() > 13000L && world.getTime() < 23000L;
     }
 }

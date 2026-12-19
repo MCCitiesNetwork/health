@@ -1,38 +1,32 @@
 package com.minecraftcitiesnetwork.health.database;
 
-import org.apache.ibatis.session.SqlSession;
 import org.jetbrains.annotations.NotNull;
 import com.minecraftcitiesnetwork.health.database.mapper.BlockPositionMapper;
-import com.minecraftcitiesnetwork.health.database.mapper.DiseaseMapper;
+import com.minecraftcitiesnetwork.health.database.mapper.ModelIdMapper;
 import com.minecraftcitiesnetwork.health.database.mapper.PlayerBloodstreamMapper;
 import com.minecraftcitiesnetwork.health.database.mapper.PlayerDiseaseMapper;
+import com.minecraftcitiesnetwork.health.database.mapper.PlayerDiseaseSymptomMapper;
 import com.minecraftcitiesnetwork.health.database.mapper.PlayerTreatmentMapper;
-import com.minecraftcitiesnetwork.health.database.mapper.SymptomMapper;
-import com.minecraftcitiesnetwork.health.database.mapper.TreatmentMapper;
 import com.minecraftcitiesnetwork.health.database.mapper.VaccinationRecordMapper;
-import com.minecraftcitiesnetwork.health.database.mapper.VaccineMapper;
 
 import java.io.Closeable;
 
 public interface SqlSessionWrapper extends Closeable {
 
     @NotNull
-    SqlSession session();
-
-    @NotNull
     BlockPositionMapper blockPositionMapper();
 
     @NotNull
-    DiseaseMapper diseaseMapper();
+    ModelIdMapper diseaseMapper();
 
     @NotNull
-    SymptomMapper symptomMapper();
+    ModelIdMapper symptomMapper();
 
     @NotNull
-    TreatmentMapper treatmentMapper();
+    ModelIdMapper treatmentMapper();
 
     @NotNull
-    VaccineMapper vaccineMapper();
+    ModelIdMapper vaccineMapper();
 
     @NotNull
     VaccinationRecordMapper vaccinationRecordMapper();
@@ -41,11 +35,20 @@ public interface SqlSessionWrapper extends Closeable {
     PlayerDiseaseMapper playerDiseaseMapper();
 
     @NotNull
+    PlayerDiseaseSymptomMapper playerDiseaseSymptomMapper();
+
+    @NotNull
     PlayerTreatmentMapper playerTreatmentMapper();
 
     @NotNull
     PlayerBloodstreamMapper playerBloodstreamMapper();
 
+    void commit();
+
+    /** Undoes everything since the last commit and leaves the session usable. */
+    void rollback();
+
+    /** Undoes whatever was not committed. */
     @Override
     void close();
 }

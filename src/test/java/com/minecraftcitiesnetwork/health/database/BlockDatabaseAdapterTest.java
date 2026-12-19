@@ -1,46 +1,36 @@
 package com.minecraftcitiesnetwork.health.database;
 
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
-import com.minecraftcitiesnetwork.health.database.sqlite.SqliteDatabase;
-
-import java.nio.file.Path;
-import java.sql.SQLException;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
-class BlockDatabaseAdapterTest extends AbstractSqliteDatabaseTest {
-
-    @TempDir
-    private static Path sharedDbDir;
-
-    @BeforeAll
-    static void initDatabaseFile() throws SQLException {
-        prepareDatabase(sharedDbDir, "integration.sqlite");
-    }
+class BlockDatabaseAdapterTest extends AbstractDatabaseTest {
 
     @Test
     void roundTripInsertQueryAndRemove() {
+        BlockDatabaseAdapter adapter = new BlockDatabaseAdapter(this.database);
         UUID world = UUID.randomUUID();
+        DatabaseBlockPosition first = new DatabaseBlockPosition(world, 1, 2, 3);
+        DatabaseBlockPosition second = new DatabaseBlockPosition(world, 4, 5, 6);
 
-        try (SqliteDatabase database = new SqliteDatabase("jdbc:sqlite:" + dbFile.toAbsolutePath())) {
-            BlockDatabaseAdapter adapter = new BlockDatabaseAdapter(database);
+        adapter.insert(first);
+        adapter.insert(second);
+        Assertions.assertEquals(Set.of(first, second), Set.copyOf(adapter.getAllPositions()));
 
-            var firstPosition = new DatabaseBlockPosition(world, 1, 2, 3);
-            var secondPosition = new DatabaseBlockPosition(world, 4, 5, 6);
-            adapter.insertBlockPositions(List.of(firstPosition, secondPosition));
+        adapter.delete(first);
+        Assertions.assertEquals(List.of(second), adapter.getAllPositions());
+    }
 
-            List<DatabaseBlockPosition> loaded = adapter.getAllPositions(world);
-            Assertions.assertEquals(2, loaded.size());
-            Assertions.assertTrue(loaded.contains(firstPosition));
-            Assertions.assertTrue(loaded.contains(secondPosition));
+    @Test
+    void aPositionIsStoredOnce() {
+        BlockDatabaseAdapter adapter = new BlockDatabaseAdapter(this.database);
+        DatabaseBlockPosition position = new DatabaseBlockPosition(UUID.randomUUID(), 1, 2, 3);
 
-            adapter.removeBlockPositions(List.of(firstPosition));
-            loaded = adapter.getAllPositions(world);
-            Assertions.assertEquals(1, loaded.size());
-            Assertions.assertEquals(secondPosition, loaded.getFirst());
-        }
+        adapter.insert(position);
+        adapter.insert(position);
+
+        Assertions.assertEquals(List.of(position), adapter.getAllPositions());
     }
 }

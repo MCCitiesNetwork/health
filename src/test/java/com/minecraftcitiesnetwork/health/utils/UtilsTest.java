@@ -9,12 +9,13 @@ class UtilsTest {
     void formatsDecimalsWithADotRegardlessOfLocale() {
         Assertions.assertEquals("17.5", Utils.format(17.5D));
         Assertions.assertEquals("0", Utils.format(0D));
+        Assertions.assertEquals("0.5", Utils.format(0.5D));
         Assertions.assertEquals("-1.25", Utils.format(-1.25D));
     }
 
     @Test
-    void titleCasesEachWord() {
-        Assertions.assertEquals("Deep Lukewarm Ocean", Utils.toTitleCase("deep lukewarm ocean"));
-        Assertions.assertEquals("Swamp", Utils.toTitleCase("swamp"));
+    void namesAreTitleCasedWordByWord() {
+        Assertions.assertEquals("Deep Lukewarm Ocean", Utils.readableName("DEEP_LUKEWARM_OCEAN"));
+        Assertions.assertEquals("Swamp", Utils.readableName("swamp"));
     }
 }

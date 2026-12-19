@@ -13,7 +13,7 @@ public record Scope(
         @Setting @Required Map<String, List<String>> disabledRegions
 ) {
     public Scope {
-        disabledWorlds = disabledWorlds == null ? List.of() : List.copyOf(disabledWorlds);
-        disabledRegions = disabledRegions == null ? Map.of() : Map.copyOf(disabledRegions);
+        disabledWorlds = List.copyOf(disabledWorlds);
+        disabledRegions = Map.copyOf(disabledRegions);
     }
 }

@@ -1,5 +1,8 @@
 package com.minecraftcitiesnetwork.health.command.util;
 
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import com.minecraftcitiesnetwork.health.localization.MessageContainer;
+import io.papermc.paper.command.brigadier.CommandSourceStack;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.context.CommandInput;
@@ -9,29 +12,32 @@ import org.incendo.cloud.parser.ParserDescriptor;
 import org.incendo.cloud.suggestion.BlockingSuggestionProvider;
 import com.minecraftcitiesnetwork.health.utils.registry.GameModelRegistry;
 import com.minecraftcitiesnetwork.health.utils.registry.Identifiable;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 import java.util.Comparator;
 import java.util.Optional;
 
-public class RegistryParser<C, T extends Identifiable> implements ArgumentParser<C, T>, BlockingSuggestionProvider.Strings<C> {
+public class RegistryParser<T extends Identifiable> implements ArgumentParser<CommandSourceStack, T>, BlockingSuggestionProvider.Strings<CommandSourceStack> {
 
     private final GameModelRegistry<T> registry;
+    private final MessageContainer messageContainer;
 
-    public RegistryParser(@Nonnull GameModelRegistry<T> registry) {
+    private RegistryParser(@NotNull GameModelRegistry<T> registry, @NotNull MessageContainer messageContainer) {
         this.registry = registry;
+        this.messageContainer = messageContainer;
     }
 
-    public static <C, T extends Identifiable> ParserDescriptor<C, T> registryParser(
-            @Nonnull Class<T> type,
-            @Nonnull GameModelRegistry<T> registry
+    public static <T extends Identifiable> ParserDescriptor<CommandSourceStack, T> registryParser(
+            @NotNull Class<T> type,
+            @NotNull GameModelRegistry<T> registry,
+            @NotNull MessageContainer messageContainer
     ) {
-        return ParserDescriptor.of(new RegistryParser<>(registry), type);
+        return ParserDescriptor.of(new RegistryParser<>(registry, messageContainer), type);
     }
 
     @Override
     public @NonNull ArgumentParseResult<@NonNull T> parse(
-            @NonNull CommandContext<@NonNull C> commandContext,
+            @NonNull CommandContext<@NonNull CommandSourceStack> commandContext,
             @NonNull CommandInput commandInput
     ) {
         String id = commandInput.peekString();
@@ -41,11 +47,12 @@ public class RegistryParser<C, T extends Identifiable> implements ArgumentParser
             commandInput.readString();
         }
         return optional.map(ArgumentParseResult::success)
-                .orElseGet(() -> ArgumentParseResult.failure(new IllegalArgumentException(id + " not found in registry: " + registry.name())));
+                .orElseGet(() -> ArgumentParseResult.failure(new IllegalArgumentException(
+                        this.messageContainer.plaintextTemplate("command.unknown-id", Placeholder.unparsed("id", id)))));
     }
 
     @Override
-    public @NonNull Iterable<@NonNull String> stringSuggestions(@NonNull CommandContext<C> commandContext,
+    public @NonNull Iterable<@NonNull String> stringSuggestions(@NonNull CommandContext<CommandSourceStack> commandContext,
                                                                 @NonNull CommandInput input) {
         String rawInput = input.peekString();
         return this.registry.ids().stream()

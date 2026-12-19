@@ -1,8 +1,13 @@
 package com.minecraftcitiesnetwork.health.listener;
 
+import com.minecraftcitiesnetwork.health.disease.TreatmentService;
+import com.minecraftcitiesnetwork.health.disease.DisabledRegions;
+import com.minecraftcitiesnetwork.health.disease.Administerable;
 import com.nexomc.nexo.api.NexoItems;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.entity.Player;
+import org.bukkit.event.Cancellable;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
@@ -10,8 +15,7 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import com.minecraftcitiesnetwork.health.Permissions;
-import com.minecraftcitiesnetwork.health.disease.ItemTreatment;
-import com.minecraftcitiesnetwork.health.disease.NexoItemLookup;
+import com.minecraftcitiesnetwork.health.disease.Treatment;
 import com.minecraftcitiesnetwork.health.disease.Treatment;
 import com.minecraftcitiesnetwork.health.command.util.CommandUtil;
 import com.minecraftcitiesnetwork.health.disease.Vaccine;
@@ -20,173 +24,114 @@ import com.minecraftcitiesnetwork.health.localization.MessageContainer;
 import com.minecraftcitiesnetwork.health.manager.impl.DiseaseManager;
 import com.minecraftcitiesnetwork.health.manager.impl.PlayerManager;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
-import com.minecraftcitiesnetwork.health.utils.registry.GameModelRegistry;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
-import java.util.Optional;
 
 public class InteractListener implements Listener {
     private final PlayerManager playerManager;
-    private final GameModelRegistry<Treatment> treatmentRegistry;
-    private final GameModelRegistry<Vaccine> vaccineRegistry;
     private final DiseaseManager diseaseManager;
+    private final TreatmentService treatmentService;
+    private final DisabledRegions disabledRegions;
     private final MessageContainer messageContainer;
 
     public InteractListener(
-            @Nonnull PlayerManager playerManager,
-            @Nonnull GameModelRegistry<Treatment> treatmentRegistry,
-            @Nonnull GameModelRegistry<Vaccine> vaccineRegistry,
-            @Nonnull DiseaseManager diseaseManager,
-            @Nonnull MessageContainer messageContainer
+            @NotNull PlayerManager playerManager,
+            @NotNull DiseaseManager diseaseManager,
+            @NotNull TreatmentService treatmentService,
+            @NotNull DisabledRegions disabledRegions,
+            @NotNull MessageContainer messageContainer
     ) {
         this.playerManager = playerManager;
-        this.treatmentRegistry = treatmentRegistry;
-        this.vaccineRegistry = vaccineRegistry;
         this.diseaseManager = diseaseManager;
+        this.treatmentService = treatmentService;
+        this.disabledRegions = disabledRegions;
         this.messageContainer = messageContainer;
     }
 
     @EventHandler
     public void onInteract(PlayerInteractEvent event) {
-        if (event.getHand() != EquipmentSlot.HAND || !event.getAction().isLeftClick()) {
-            return;
+        if (event.getHand() == EquipmentSlot.HAND && event.getAction().isLeftClick()) {
+            administer(event, event.getPlayer(), event.getPlayer());
         }
-        Player player = event.getPlayer();
-        ItemStack itemStack = player.getInventory().getItemInMainHand();
-        if (itemStack.getType().isAir()) {
-            return;
-        }
-        String id = NexoItems.idFromItem(itemStack);
-        if (id == null) {
-            return;
-        }
-        Optional<ItemTreatment> optionalTreatment = NexoItemLookup.treatmentFor(this.treatmentRegistry, id);
-        if (optionalTreatment.isPresent()) {
-            ItemTreatment treatment = optionalTreatment.get();
-            if (!treatment.data().selfAdministerable()) {
-                player.sendMessage(this.messageContainer.prefixedTemplate("treatment.self-admin-disabled",
-                        Placeholder.component("treatment", treatment.displayName())));
-                event.setCancelled(true);
-                return;
-            }
-            OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(player);
-            if (onlinePlayer == null) {
-                CommandUtil.sendSessionNotReady(this.messageContainer, player);
-                event.setCancelled(true);
-                return;
-            }
-            onlinePlayer.applyTreatment(treatment, onlinePlayer);
-            consume(itemStack, player);
-            event.setCancelled(true);
-            return;
-        }
-        Optional<Vaccine> optionalVaccine = NexoItemLookup.vaccineFor(this.vaccineRegistry, id);
-        if (optionalVaccine.isEmpty()) {
-            return;
-        }
-        Vaccine vaccine = optionalVaccine.get();
-        if (!vaccine.data().selfAdministerable()) {
-            player.sendMessage(this.messageContainer.prefixedTemplate("vaccine.self-admin-disabled",
-                    Placeholder.component("vaccine", vaccine.name())));
-            event.setCancelled(true);
-            return;
-        }
-        OnlinePlayer onlinePlayer = this.playerManager.getOnlinePlayer(player);
-        if (onlinePlayer == null) {
-            CommandUtil.sendSessionNotReady(this.messageContainer, player);
-            event.setCancelled(true);
-            return;
-        }
-        onlinePlayer.addVaccine(vaccine);
-        player.sendMessage(this.messageContainer.prefixedTemplate("vaccine.administered-self",
-                Placeholder.component("vaccine", vaccine.name()),
-                Placeholder.unparsed("duration", protectionLength(vaccine))));
-        consume(itemStack, player);
-        event.setCancelled(true);
     }
 
     @EventHandler
     public void onEntityInteract(PlayerInteractEntityEvent event) {
-        if (event.getHand() != EquipmentSlot.HAND || !(event.getRightClicked() instanceof Player target)) {
-            return;
+        if (event.getHand() == EquipmentSlot.HAND && event.getRightClicked() instanceof Player target) {
+            administer(event, event.getPlayer(), target);
         }
-        Player player = event.getPlayer();
+    }
+
+    /** Uses the treatment or vaccine {@code player} is holding on {@code target}, who may be themselves. */
+    private void administer(@NotNull Cancellable event, @NotNull Player player, @NotNull Player target) {
         ItemStack itemStack = player.getInventory().getItemInMainHand();
-        if (itemStack.getType().isAir()) {
-            return;
-        }
-        String id = NexoItems.idFromItem(itemStack);
+        String id = itemStack.getType().isAir() ? null : NexoItems.idFromItem(itemStack);
         if (id == null) {
             return;
         }
-        Optional<ItemTreatment> optionalTreatment = NexoItemLookup.treatmentFor(this.treatmentRegistry, id);
-        if (optionalTreatment.isPresent()) {
-            OnlinePlayer applicator = this.playerManager.getOnlinePlayer(player);
-            OnlinePlayer targetPlayer = this.playerManager.getOnlinePlayer(target);
-            if (applicator == null || targetPlayer == null) {
-                CommandUtil.sendSessionNotReady(this.messageContainer, player);
-                event.setCancelled(true);
-                return;
-            }
-            ItemTreatment treatment = optionalTreatment.get();
-            if (!player.hasPermission(Permissions.BYPASS_TREATMENT_REGION_PERMISSION)
-                    && this.diseaseManager.isTreatmentDisabledForOthers(treatment, target.getLocation())) {
-                player.sendMessage(this.messageContainer.prefixedMessageFor("treatment.region-disabled"));
-                event.setCancelled(true);
-                return;
-            }
-            if (!treatment.data().administerableToOthers()) {
-                player.sendMessage(this.messageContainer.prefixedTemplate("treatment.other-admin-disabled",
-                        Placeholder.component("treatment", treatment.displayName())));
-                event.setCancelled(true);
-                return;
-            }
-            targetPlayer.applyTreatment(treatment, applicator);
-            consume(itemStack, player);
-            event.setCancelled(true);
+        Administerable item = this.diseaseManager.administerableFor(id).orElse(null);
+        if (item == null) {
             return;
         }
-        Optional<Vaccine> optionalVaccine = NexoItemLookup.vaccineFor(this.vaccineRegistry, id);
-        if (optionalVaccine.isEmpty()) {
-            return;
+        boolean used = switch (item) {
+            case Treatment treatment -> treat(treatment, player, target);
+            case Vaccine vaccine -> vaccinate(vaccine, player, target);
+        };
+        if (used) {
+            itemStack.setAmount(itemStack.getAmount() - 1);
+            player.updateInventory();
         }
-        Vaccine vaccine = optionalVaccine.get();
-        if (!vaccine.data().administerableToOthers()) {
-            player.sendMessage(this.messageContainer.prefixedTemplate("vaccine.other-admin-disabled",
-                    Placeholder.component("vaccine", vaccine.name())));
-            event.setCancelled(true);
-            return;
-        }
-        OnlinePlayer targetPlayer = this.playerManager.getOnlinePlayer(target);
-        if (targetPlayer == null) {
-            CommandUtil.sendSessionNotReady(this.messageContainer, player);
-            event.setCancelled(true);
-            return;
-        }
-        targetPlayer.addVaccine(vaccine);
-        String duration = protectionLength(vaccine);
-        player.sendMessage(this.messageContainer.prefixedTemplate("vaccine.administered-other",
-                Placeholder.component("vaccine", vaccine.name()),
-                Placeholder.component("target", target.name()),
-                Placeholder.unparsed("duration", duration)));
-        target.sendMessage(this.messageContainer.prefixedTemplate("vaccine.received-other",
-                Placeholder.component("vaccine", vaccine.name()),
-                Placeholder.component("actor", player.name()),
-                Placeholder.unparsed("duration", duration)));
-        consume(itemStack, player);
         event.setCancelled(true);
     }
 
-    @Nonnull
-    private String protectionLength(@Nonnull Vaccine vaccine) {
-        return DurationFormatter.format(this.messageContainer, vaccine.data().protectionLength());
+    private boolean treat(@NotNull Treatment treatment, @NotNull Player player, @NotNull Player target) {
+        boolean self = player.equals(target);
+        if (!self && !player.hasPermission(Permissions.BYPASS_TREATMENT_REGION_PERMISSION)
+                && this.disabledRegions.isDisabledForOthers(treatment, target.getLocation())) {
+            player.sendMessage(this.messageContainer.prefixedMessageFor("treatment.region-disabled"));
+            return false;
+        }
+        if (!(self ? treatment.selfAdministerable() : treatment.administerableToOthers())) {
+            player.sendMessage(this.messageContainer.prefixedTemplate(
+                    self ? "treatment.self-admin-disabled" : "treatment.other-admin-disabled",
+                    Placeholder.component("treatment", treatment.name())));
+            return false;
+        }
+        OnlinePlayer applicator = this.playerManager.getOnlinePlayer(player);
+        OnlinePlayer patient = this.playerManager.getOnlinePlayer(target);
+        if (applicator == null || patient == null) {
+            CommandUtil.sendSessionNotReady(this.messageContainer, this.playerManager, player,
+                    applicator == null ? player : target);
+            return false;
+        }
+        this.treatmentService.administer(treatment, applicator, patient);
+        return true;
     }
 
-    private static void consume(@Nonnull ItemStack itemStack, @Nonnull Player player) {
-        itemStack.setAmount(itemStack.getAmount() - 1);
-        player.updateInventory();
+    private boolean vaccinate(@NotNull Vaccine vaccine, @NotNull Player player, @NotNull Player target) {
+        boolean self = player.equals(target);
+        TagResolver name = Placeholder.component("vaccine", vaccine.name());
+        if (!(self ? vaccine.selfAdministerable() : vaccine.administerableToOthers())) {
+            player.sendMessage(this.messageContainer.prefixedTemplate(
+                    self ? "vaccine.self-admin-disabled" : "vaccine.other-admin-disabled", name));
+            return false;
+        }
+        OnlinePlayer patient = this.playerManager.getOnlinePlayer(target);
+        if (patient == null) {
+            CommandUtil.sendSessionNotReady(this.messageContainer, this.playerManager, player, target);
+            return false;
+        }
+        patient.addVaccine(vaccine);
+        TagResolver duration = Placeholder.unparsed("duration",
+                DurationFormatter.format(this.messageContainer, vaccine.data().protectionLength()));
+        if (self) {
+            player.sendMessage(this.messageContainer.prefixedTemplate("vaccine.administered-self", name, duration));
+            return true;
+        }
+        player.sendMessage(this.messageContainer.prefixedTemplate("vaccine.administered-other", name, duration,
+                Placeholder.component("target", target.name())));
+        target.sendMessage(this.messageContainer.prefixedTemplate("vaccine.received-other", name, duration,
+                Placeholder.component("actor", player.name())));
+        return true;
     }
-
-
 }
-

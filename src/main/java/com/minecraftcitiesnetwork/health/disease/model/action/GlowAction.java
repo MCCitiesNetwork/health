@@ -9,8 +9,8 @@ import com.minecraftcitiesnetwork.health.disease.SymptomHolder;
 import com.minecraftcitiesnetwork.health.player.OnlinePlayer;
 import com.minecraftcitiesnetwork.health.utils.Keys;
 import com.minecraftcitiesnetwork.health.utils.store.TypedKey;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -19,93 +19,86 @@ import java.util.Optional;
 public class GlowAction extends Action {
 
     // Team names are prefixed to avoid collisions with other plugins.
-    // Paper 1.21.4 supports team names longer than the legacy 16-char limit.
     private static final String TEAM_PREFIX = "_h_glow_";
 
-    @SuppressWarnings("unchecked")
-    private static final TypedKey<List<GlowEntry>> KEY_ACTIVE_GLOWS =
-            new TypedKey<>((Class<List<GlowEntry>>) (Class<?>) List.class,
-                    Keys.create("glow-active"));
+    private static final TypedKey<List<GlowAction>> KEY_ACTIVE_GLOWS =
+            new TypedKey<>(Keys.create("glow-active"));
 
     private final NamedTextColor colour;
     private final int priority;
 
-    public GlowAction(int interval, @Nonnull NamedTextColor colour, int priority) {
-        super(ActionType.GLOW, interval);
+    public GlowAction(int interval, @NotNull NamedTextColor colour, int priority) {
+        super(interval);
         this.colour = colour;
         this.priority = priority;
     }
 
     @Override
-    public void apply(OnlinePlayer onlinePlayer, @Nonnull SymptomHolder holder) {
+    public void apply(OnlinePlayer onlinePlayer, @NotNull SymptomHolder holder) {
         Player player = onlinePlayer.getPlayer();
-        List<GlowEntry> entries = onlinePlayer.transientKVStore().getOrCreate(KEY_ACTIVE_GLOWS, ArrayList::new);
-        GlowEntry entry = new GlowEntry(this.priority, this.colour);
-        if (!entries.contains(entry)) {
-            entries.add(entry);
+        List<GlowAction> active = onlinePlayer.keyValueStore().getOrCreate(KEY_ACTIVE_GLOWS, ArrayList::new);
+        if (!active.contains(this)) {
+            active.add(this);
         }
-        applyHighestPriority(player, entries);
+        applyHighestPriority(player, active);
     }
 
     @Override
     public void remove(OnlinePlayer onlinePlayer) {
         Player player = onlinePlayer.getPlayer();
-        List<GlowEntry> entries = onlinePlayer.transientKVStore().getOrCreate(KEY_ACTIVE_GLOWS, ArrayList::new);
-        entries.remove(new GlowEntry(this.priority, this.colour));
-        if (entries.isEmpty()) {
+        List<GlowAction> active = onlinePlayer.keyValueStore().getOrCreate(KEY_ACTIVE_GLOWS, ArrayList::new);
+        active.remove(this);
+        if (active.isEmpty()) {
             if (player.isGlowing()) {
                 player.setGlowing(false);
             }
-            Scoreboard scoreboard = Bukkit.getScoreboardManager().getMainScoreboard();
-            Team currentTeam = scoreboard.getEntryTeam(player.getName());
-            if (currentTeam != null && currentTeam.getName().startsWith(TEAM_PREFIX)) {
-                currentTeam.removeEntry(player.getName());
-                if (currentTeam.getEntries().isEmpty()) {
-                    currentTeam.unregister();
-                }
-            }
+            leaveTeam(player);
         } else {
-            applyHighestPriority(player, entries);
+            applyHighestPriority(player, active);
         }
     }
 
-    public NamedTextColor getColour() {
-        return this.colour;
-    }
-
-    public int getPriority() {
-        return this.priority;
-    }
-
-    public static Optional<NamedTextColor> activeColour(@Nonnull OnlinePlayer onlinePlayer) {
+    public static Optional<NamedTextColor> activeColour(@NotNull OnlinePlayer onlinePlayer) {
         Player player = onlinePlayer.getPlayer();
         if (!player.isGlowing()) {
             return Optional.empty();
         }
-        Scoreboard scoreboard = Bukkit.getScoreboardManager().getMainScoreboard();
-        Team team = scoreboard.getEntryTeam(player.getName());
-        if (team == null || !team.getName().startsWith(TEAM_PREFIX)) {
-            return Optional.empty();
-        }
-        String colourKey = team.getName().substring(TEAM_PREFIX.length());
-        return Optional.ofNullable(NamedTextColor.NAMES.value(colourKey));
+        return glowTeam(player)
+                .map(team -> NamedTextColor.NAMES.value(team.getName().substring(TEAM_PREFIX.length())));
     }
 
-    private static void applyHighestPriority(Player player, List<GlowEntry> entries) {
-        GlowEntry winner = entries.stream()
-                .max(Comparator.comparingInt(GlowEntry::priority))
+    /** The team colouring the player's glow, if Health put them in one. */
+    @NotNull
+    private static Optional<Team> glowTeam(@NotNull Player player) {
+        return Optional.ofNullable(Bukkit.getScoreboardManager().getMainScoreboard().getEntryTeam(player.getName()))
+                .filter(team -> team.getName().startsWith(TEAM_PREFIX));
+    }
+
+    private static void leaveTeam(@NotNull Player player) {
+        glowTeam(player).ifPresent(team -> {
+            team.removeEntry(player.getName());
+            if (team.getEntries().isEmpty()) {
+                team.unregister();
+            }
+        });
+    }
+
+    private static void applyHighestPriority(Player player, List<GlowAction> active) {
+        GlowAction winner = active.stream()
+                .max(Comparator.comparingInt(action -> action.priority))
                 .orElseThrow();
         if (!player.isGlowing()) {
             player.setGlowing(true);
         }
-        Team targetTeam = getOrCreateTeam(winner.colour());
+        Team targetTeam = getOrCreateTeam(winner.colour);
         if (!targetTeam.hasEntry(player.getName())) {
+            leaveTeam(player);
             targetTeam.addEntry(player.getName());
         }
     }
 
-    @Nonnull
-    private static Team getOrCreateTeam(@Nonnull NamedTextColor colour) {
+    @NotNull
+    private static Team getOrCreateTeam(@NotNull NamedTextColor colour) {
         Scoreboard scoreboard = Bukkit.getScoreboardManager().getMainScoreboard();
         String name = teamName(colour);
         Team team = scoreboard.getTeam(name);
@@ -116,10 +109,8 @@ public class GlowAction extends Action {
         return team;
     }
 
-    @Nonnull
-    private static String teamName(@Nonnull NamedTextColor colour) {
+    @NotNull
+    private static String teamName(@NotNull NamedTextColor colour) {
         return TEAM_PREFIX + NamedTextColor.NAMES.key(colour);
     }
-
-    private record GlowEntry(int priority, NamedTextColor colour) {}
 }

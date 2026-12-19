@@ -1,0 +1,8 @@
+id: private-jab
+name: Private Jab
+nexo-id: e2e_private_jab
+protected-diseases:
+- flu
+protection-rate-percent: 100.0
+protection-length: 1h
+administerable-to-others: false
